@@ -142,7 +142,7 @@ export function ThemeBuilder() {
       {cardView && (
         <>
           <ColourCard b={b} left={<PreviewPane name={s.name} css={css} body={cardBody} mode={shownMode} onMode={setMode} darkOff={s.dark === "off"} font={previewFont} />} />
-          <div className="mx-auto flex w-full max-w-[1180px] justify-between gap-2">
+          <div className="mx-auto flex w-full max-w-[1180px] justify-between gap-2 border-t border-border pt-5">
             <button type="button" onClick={() => goStep(step - 1)} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm">
               <ArrowLeft className="size-4" aria-hidden="true" /> Back
             </button>

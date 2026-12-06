@@ -8,8 +8,11 @@ import { DETAILS_ID, chipId } from "./Chip";
 export interface CardDetails {
   /** The chip it belongs to. */
   key: string;
-  title: string;
+  /** Text, or your own control (the name field of a colour of your own). */
+  title: ReactNode;
   sub?: string;
+  /** The big swatch or glyph left of the title. */
+  lead?: ReactNode;
   body: ReactNode;
 }
 
@@ -72,7 +75,7 @@ export function ThemeCard({ label, left, children, details, onClose }: { label: 
       )}
     >
       <div className="min-w-0 border-b border-border p-4 min-[760px]:border-b-0 min-[760px]:border-r">{left}</div>
-      <div className="flex min-w-0 flex-col gap-5 p-5">{children}</div>
+      <div className="flex min-w-0 flex-col gap-5 p-5 pt-[18px]">{children}</div>
       <div
         id={DETAILS_ID}
         role="region"
@@ -80,19 +83,24 @@ export function ThemeCard({ label, left, children, details, onClose }: { label: 
         inert={!open}
         className={cn("min-w-0 min-[760px]:col-span-2 min-[1060px]:col-span-1 min-[1060px]:overflow-hidden", !open && "hidden min-[1060px]:block")}
       >
-        <div ref={panelRef} className="flex h-full flex-col border-t border-border min-[1060px]:w-[360px] min-[1060px]:border-l min-[1060px]:border-t-0">
-          <div className="flex items-start justify-between gap-2 border-b border-border p-4">
-            <div className="min-w-0">
-              <h3 id={titleId} data-details-title tabIndex={-1} className="text-[15px] font-semibold outline-none">
-                {shown?.title}
-              </h3>
-              {shown?.sub && <p className="text-xs text-muted-foreground">{shown.sub}</p>}
+        <div ref={panelRef} className="flex h-full flex-col gap-5 border-t border-border bg-surface p-5 min-[1060px]:w-[360px] min-[1060px]:border-l min-[1060px]:border-t-0">
+          <div className="flex items-start gap-3">
+            {shown?.lead}
+            <div className="min-w-0 flex-1">
+              {typeof shown?.title === "string" ? (
+                <h3 id={titleId} data-details-title tabIndex={-1} className="text-lg font-semibold leading-tight outline-none">
+                  {shown.title}
+                </h3>
+              ) : (
+                <div id={titleId}>{shown?.title}</div>
+              )}
+              {shown?.sub && <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground">{shown.sub}</p>}
             </div>
-            <button type="button" onClick={close} aria-label="Close details" className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <X className="size-4" aria-hidden="true" />
+            <button type="button" onClick={close} aria-label="Close details" className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <X className="size-3.5" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex flex-col gap-4 overflow-y-auto p-4">{shown?.body}</div>
+          {shown?.body}
         </div>
       </div>
     </div>

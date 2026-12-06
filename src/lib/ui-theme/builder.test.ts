@@ -79,12 +79,10 @@ describe("the preview pages", () => {
 });
 
 describe("the small preview beside the settings", () => {
-  it("shows a button and a badge for every colour, yours too", () => {
+  it("shows a badge for every colour, and a button for yours", () => {
     const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: "accent", hex: "#db2777" }] });
-    for (const c of ["primary", "secondary", "success", "warning", "danger", "info", "accent"]) {
-      expect(html).toContain(`ui-btn-${c}`);
-      expect(html).toContain(`ui-badge-${c}`);
-    }
+    for (const c of ["primary", "secondary", "success", "warning", "danger", "info", "accent"]) expect(html).toContain(`ui-badge-${c}`);
+    expect(html).toContain("ui-btn-accent");
   });
   it("escapes a colour name so it cannot add markup", () => {
     const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: `x"><img>`, hex: "#db2777" }] });

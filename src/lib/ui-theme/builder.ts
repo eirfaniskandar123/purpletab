@@ -260,22 +260,29 @@ ${["", "soft", "outline", "ghost"]
 const escapeHtml = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
- * A small screen that fits a narrow column and shows every colour of the theme, yours too:
- * one button and one badge for each, a field, a link and a progress bar.
+ * A small order screen that fits a narrow column. It shows the colours of the theme: a badge for
+ * every colour (yours too), buttons, a link, a message and a field.
  */
 export function cardPreview(s: UiSettings): string {
-  const names = colorNames(s);
-  const buttons = names.map((c) => `<button type="button" class="ui-btn ui-btn-sm ui-btn-${escapeHtml(c)}">${escapeHtml(colorLabel(c))}</button>`).join("");
-  const badges = names.map((c) => `<span class="ui-badge ui-badge-${escapeHtml(c)}">${escapeHtml(colorLabel(c))}</span>`).join("");
-  return `<div class="ui-shell p-3 d-grid gap-3" style="min-height: 0">
+  const badge = (c: string, text: string) => `<span class="ui-badge ui-badge-${escapeHtml(c)}">${escapeHtml(text)}</span>`;
+  const badges = [badge("success", "Paid"), badge("warning", "Pending"), badge("primary", "Shipped"), badge("secondary", "Featured"), badge("danger", "Failed"), badge("info", "Info"), ...s.extraColors.map((c) => badge(c.name, c.name))].join("");
+  const extra = s.extraColors.slice(0, 2).map((c) => `<button type="button" class="ui-btn ui-btn-sm ui-btn-${escapeHtml(c.name)}">${escapeHtml(c.name)}</button>`).join("");
+  // zoom: the column is narrow, so everything is drawn a little smaller
+  return `<div class="ui-shell p-3" style="min-height: 0; zoom: .8">
   <div class="ui-card">
-    <div class="ui-card-header"><h3 class="ui-card-title">Order #1042</h3><span class="ui-badge ui-badge-success ui-badge-dot">Paid</span></div>
-    <p class="ui-card-text">3 items · RM 248.00 · <a href="#">View receipt</a></p>
-    <div class="d-flex flex-wrap gap-2">${buttons}</div>
+    <h3 class="ui-card-title">Your order</h3>
+    <p class="ui-stat-value mb-0">RM 189.00</p>
+    <p class="ui-card-text">Order #1042 · 2 items. <a href="#">View receipt</a></p>
+    <div class="d-flex flex-wrap gap-1">${badges}</div>
+    <div class="ui-alert ui-alert-success" role="alert"><div class="ui-alert-body">Payment received.</div></div>
+    <div class="ui-field"><label class="ui-label" for="cp-email">Email</label><input class="ui-input" id="cp-email" value="aisyah@example.com"></div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="ui-btn ui-btn-sm">Save order</button>
+      <button type="button" class="ui-btn ui-btn-sm ui-btn-soft">Soft</button>
+      <button type="button" class="ui-btn ui-btn-sm ui-btn-outline">Cancel</button>
+      <button type="button" class="ui-btn ui-btn-sm ui-btn-danger">Delete</button>
+      ${extra}
+    </div>
   </div>
-  <div class="d-flex flex-wrap gap-2">${badges}</div>
-  <div class="ui-field"><label class="ui-label" for="cp-email">Email</label><input class="ui-input" id="cp-email" value="aisyah@example.com"><p class="ui-help">We send the receipt here.</p></div>
-  <div class="ui-progress" role="progressbar" aria-label="Daily target" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="ui-progress-bar" style="width: 70%"></div></div>
-  <div class="ui-bg-gradient rounded p-3 fw-semibold text-center">Big sale</div>
 </div>`;
 }
