@@ -130,14 +130,18 @@ test("Color palette: finds the colours and opens a theme in Theme Builder", asyn
   await page.getByRole("button", { name: "Open all in Theme Builder" }).click();
   await expect(page).toHaveURL(/\/theme-builder$/);
   await expect(page.getByLabel("Theme name")).toHaveValue("From my palette");
-  // It opens on the Colours step: the main colour as brand, the rest as your own colours.
-  await expect(page.getByLabel("Brand colour code")).toHaveValue("#7c3aed");
-  await expect(page.getByLabel("Name of colour 1")).toHaveValue("paper");
+  // It opens on the Colour step: the main colour as primary, the rest as your own colours.
+  await page.locator("[id=\"chip-primary\"]").click();
+  await expect(page.getByLabel("Primary colour code")).toHaveValue("#7c3aed");
+  await page.locator("[id=\"chip-x:0\"]").click();
+  await expect(page.getByLabel("Name of this colour")).toHaveValue("paper");
   await expect(page.getByLabel("paper colour code")).toHaveValue("#ffffff");
   // Make it the main colour: the two swap, and the hue name follows the colour.
-  await page.getByRole("button", { name: "Make paper the main colour" }).click();
-  await expect(page.getByLabel("Brand colour code")).toHaveValue("#ffffff");
-  await expect(page.getByLabel("Name of colour 1")).toHaveValue("violet");
+  await page.getByRole("button", { name: "Make this the main colour" }).click();
+  await page.locator("[id=\"chip-primary\"]").click();
+  await expect(page.getByLabel("Primary colour code")).toHaveValue("#ffffff");
+  await page.locator("[id=\"chip-x:0\"]").click();
+  await expect(page.getByLabel("Name of this colour")).toHaveValue("violet");
   await expect(page.getByLabel("violet colour code")).toHaveValue("#7c3aed");
 });
 

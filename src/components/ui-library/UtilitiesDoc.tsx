@@ -259,7 +259,7 @@ ${tiles(own === "primary" ? "success" : own)
       return {
         intro: (
           <>
-            Your theme gradient in one class, set in Theme Builder&apos;s Colours step, and building blocks named like Tailwind&apos;s for any other gradient.
+            Your theme gradient in one class, set in Theme Builder&apos;s Colour step, and building blocks named like Tailwind&apos;s for any other gradient.
           </>
         ),
         parts: [
@@ -285,7 +285,7 @@ ${tiles(own === "primary" ? "success" : own)
                   A shape (<code>ui-bg-linear-to-r</code>, <code>ui-bg-linear-45</code>, <code>ui-bg-radial</code>, <code>ui-bg-conic</code>), then the colours (<code>ui-from-</code>, <code>ui-via-</code>, <code>ui-to-</code>, in every colour and shade,
                   plus <code>white</code>, <code>black</code>, <code>transparent</code>, <code>page</code> and <code>surface</code>). Colours blend in OKLab, so the middle stays bright.
                 </p>
-                {!s.utilities.gradients && <Warning>{lib.theme.label} leaves the building blocks out. Turn them on in Theme Builder&apos;s Get file step.</Warning>}
+                {!s.utilities.gradients && <Warning>{lib.theme.label} leaves the building blocks out. Turn them on in Theme Builder&apos;s Export step.</Warning>}
                 <Example title="Gradient building blocks" html={blocks} lib={lib} minHeight={260} />
               </>
             ),
@@ -362,7 +362,7 @@ function Overview({ lib }: { lib: Library }) {
           <Link href="/theme-builder" className="font-medium text-primary hover:underline">
             Theme Builder
           </Link>
-          &apos;s Get file step you choose which groups go in your own, and see how much each adds. Servers usually send ui.css compressed, at about a fifth of its size.
+          &apos;s Export step you choose which groups go in your own, and see how much each adds. Servers usually send ui.css compressed, at about a fifth of its size.
         </p>
       </section>
     </>
@@ -431,7 +431,7 @@ export function UtilitiesDoc({ slug }: { slug?: string }) {
             </p>
           </>
         )}
-        {off && <Warning>{lib.theme.label} leaves these out. Turn them on in Theme Builder&apos;s Get file step.</Warning>}
+        {off && <Warning>{lib.theme.label} leaves these out. Turn them on in Theme Builder&apos;s Export step.</Warning>}
         <div className="mt-6" />
         <ThemeBar lib={lib} />
         <UpdateBanner lib={lib} />

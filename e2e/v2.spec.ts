@@ -163,7 +163,7 @@ test("Utilities: drawn by the real ui.css, and screen sizes switch with the widt
 
 test("Theme Builder: choose the utilities, see what each adds, and an old ui.css says so", async ({ page }) => {
   await page.goto("/theme-builder");
-  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Get file$/ }).click();
+  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
   const hover = page.getByRole("checkbox", { name: /Hover and focus versions/ });
   await expect(hover).toBeChecked();
   await expect(page.getByText(/^\+\d+\.\d KB$/).first()).toBeVisible();
@@ -173,7 +173,7 @@ test("Theme Builder: choose the utilities, see what each adds, and an old ui.css
   await expect(hover).toBeDisabled();
   await page.getByRole("checkbox", { name: /Colour utilities/ }).check();
   await page.waitForTimeout(400);
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui.css" }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);
   const css = readFileSync((await download.path())!, "utf8");
   expect(css).toContain('"states":false');
   expect(css).toContain(".ui-bg-primary-600 {");
@@ -182,7 +182,7 @@ test("Theme Builder: choose the utilities, see what each adds, and an old ui.css
   // Opening a ui.css from before versions.
   const old = css.replace(/ · version [\d.]+ ·/, " ·").replace(/\s*--ui-version: \d+;[^\n]*/, "");
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Start$/ }).click();
-  await page.getByRole("button", { name: /Open my ui\.css/ }).first().click();
+  await page.getByRole("button", { name: /^Update my ui\.css/ }).click();
   await page.getByLabel("Open a ui.css or purpletab-theme.json").setInputFiles({ name: "ui.css", mimeType: "text/css", buffer: Buffer.from(old) });
-  await expect(page.getByText(/made with ui\.css 2\.0: download it again/)).toBeVisible();
+  await expect(page.getByText(/Version 2\.5\.0 is out/)).toBeVisible();
 });

@@ -217,12 +217,12 @@ test("the DataTables page and the Table examples show the new looks, and Theme B
   await slow.poll(() => cards.locator("tbody tr").first().evaluate((el) => getComputedStyle(el).display, null, { timeout: 5000 })).toBe("grid");
 
   await page.goto("/theme-builder");
-  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Get file$/ }).click();
+  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
   const box = page.getByRole("checkbox", { name: /DataTables look/ });
   await expect(box).toBeChecked();
   await box.uncheck();
   await page.waitForTimeout(400);
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui.css" }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);
   const css = readFileSync((await download.path())!, "utf8");
   expect(css).toContain('"datatables":false');
   expect(css).not.toContain(".ui-datatables");

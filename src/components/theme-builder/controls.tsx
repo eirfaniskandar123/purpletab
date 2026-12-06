@@ -40,38 +40,6 @@ export function Seg<T extends string | number>({
   );
 }
 
-/** One group of settings, with a heading and an optional note on the right. */
-export function Group({ title, note, children }: { title: string; note?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2.5 border-t border-border py-4 first:border-t-0 first:pt-0">
-      <h3 className="flex items-baseline justify-between gap-3 text-[13.5px] font-semibold">
-        {title}
-        {note && <span className="text-xs font-normal text-muted-foreground">{note}</span>}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-/** A label above a control, inside a group. */
-export function Sub({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-export function StepHead({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="mb-4">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <p className="text-sm text-muted-foreground">{text}</p>
-    </div>
-  );
-}
-
 export function Hint({ children, className }: { children: React.ReactNode; className?: string }) {
   return <p className={cn("text-xs text-muted-foreground [&_b]:font-medium [&_b]:text-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.95em] [&_code]:text-foreground", className)}>{children}</p>;
 }

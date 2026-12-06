@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { pick, watchErrors } from "./helpers";
 
 const step = (page: Page, name: string) => page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: new RegExp(`${name}$`) }).click();
+const chip = (page: Page, id: string) => page.locator(`[id="chip-${id}"]`);
 const preview = (page: Page) => page.frameLocator('iframe[title="Theme preview"]');
 
 test("the theme dropdown: search, keyboard, and Esc gives focus back", async ({ page }) => {
@@ -35,10 +36,11 @@ test("the theme dropdown: search, keyboard, and Esc gives focus back", async ({ 
 test("the colour picker: typing, swatches, the hue bar and Esc", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/theme-builder");
-  await step(page, "Colours");
-  const code = page.getByLabel("Brand colour code");
-  await page.getByRole("button", { name: "Brand colour", exact: true }).click();
-  const picker = page.getByRole("dialog", { name: "Brand colour" });
+  await step(page, "Colour");
+  await chip(page, "primary").click();
+  const code = page.getByLabel("Primary colour code");
+  await page.getByRole("button", { name: "Primary colour", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Primary colour" });
   await expect(picker).toBeVisible();
   await expect(picker.getByRole("slider", { name: "Shade" })).toBeFocused();
 
@@ -66,7 +68,9 @@ test("the colour picker: typing, swatches, the hue bar and Esc", async ({ page }
 
   await page.keyboard.press("Escape");
   await expect(picker).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Brand colour", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Primary colour", exact: true })).toBeFocused();
+  // Escape closed the picker only; the details stay open.
+  await expect(chip(page, "primary")).toHaveAttribute("aria-expanded", "true");
   expect(errors).toEqual([]);
 });
 
@@ -74,34 +78,34 @@ test("your own colours: add, name, colour, and they reach ui.css and the library
   const errors = watchErrors(page);
   await page.goto("/theme-builder");
   await page.getByLabel("Theme name").fill("Own colours");
-  await step(page, "Colours");
-  await page.getByRole("button", { name: "Add a colour" }).click();
-  const name = page.getByLabel("Name of colour 1");
+  await step(page, "Colour");
+  await page.getByRole("button", { name: "Add new colour" }).click();
+  const name = page.getByLabel("Name of this colour");
   await expect(name).toBeFocused();
   await expect(name).toHaveValue("colour-1");
 
   // A name the theme already uses is refused, with the reason.
   await name.fill("primary");
-  await expect(page.locator("#extra-colour-0-problem")).toContainText("“primary” is already used by the theme.");
+  await expect(page.locator("#extra-colour-problem")).toContainText("“primary” is already used by the theme.");
   await name.fill("accent");
-  await expect(page.locator("#extra-colour-0-problem")).toHaveCount(0);
+  await expect(page.locator("#extra-colour-problem")).toHaveCount(0);
   await page.getByLabel("accent colour code").fill("#db2777");
 
-  // It joins the colour scale list and the readability checks.
-  await pick(page, "Colour scale to show", "accent");
-  await expect(page.getByText("ui-btn-accent-700")).toBeVisible();
-  await expect(page.getByText("Text on accent buttons")).toBeVisible();
+  // It gets its own shades and a readability check.
+  await expect(page.locator('[title^="accent-700"]')).toBeVisible();
+  await expect(page.getByRole("list", { name: "Can people read it?" })).toContainText("text on this colour");
+  await expect(chip(page, "x:0")).toContainText("accent");
 
   await page.waitForTimeout(500); // saved a moment after the last change
-  await step(page, "Get file");
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui.css" }).click()]);
+  await step(page, "Export");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);
   const css = readFileSync((await download.path())!, "utf8");
   expect(css).toContain('"extraColors":[{"name":"accent","hex":"#db2777"}]');
   expect(css).toContain("--ui-accent: #db2777;");
   expect(css).toContain(".ui-btn-accent,");
 
   // The library's Playground offers it while this theme is showing.
-  await page.getByRole("link", { name: "Open the component library in this theme" }).click();
+  await page.getByRole("link", { name: /Open the components/ }).click();
   await page.goto("/components/button");
   await expect(page.getByLabel("Theme for the examples")).toHaveText("Own colours");
   await pick(page, "Colour", "accent");
@@ -111,8 +115,9 @@ test("your own colours: add, name, colour, and they reach ui.css and the library
 
   // Removing it takes it out again.
   await page.goto("/theme-builder");
-  await step(page, "Colours");
-  await page.getByRole("button", { name: "Remove accent" }).click();
-  await expect(page.getByLabel("Name of colour 1")).toHaveCount(0);
+  await step(page, "Colour");
+  await chip(page, "x:0").click();
+  await page.getByRole("button", { name: "Remove this colour" }).click();
+  await expect(chip(page, "x:0")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

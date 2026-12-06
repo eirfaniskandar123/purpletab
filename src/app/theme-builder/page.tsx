@@ -6,7 +6,7 @@ export const metadata = toolMetadata("theme-builder");
 
 export default function Page() {
   return (
-    <ToolPage slug="theme-builder" wide>
+    <ToolPage slug="theme-builder" wide compact>
       <ThemeBuilder />
     </ToolPage>
   );
