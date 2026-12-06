@@ -21,7 +21,7 @@ export interface CardDetails {
  * of the chip you clicked sliding in on the right. Under 1060px the details open below, and under
  * 760px everything stacks. The slide is off for people who ask for less motion.
  */
-export function ThemeCard({ label, left, children, details, onClose }: { label: string; left: ReactNode; children: ReactNode; details: CardDetails | null; onClose: () => void }) {
+export function ThemeCard({ label, left, children, details, onClose, pinned }: { label: string; left: ReactNode; children: ReactNode; details: CardDetails | null; onClose: () => void; /** The panel stays open (Export), so it has no close button. */ pinned?: boolean }) {
   const open = details !== null;
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -43,10 +43,10 @@ export function ThemeCard({ label, left, children, details, onClose }: { label: 
   // Opening, or switching to another chip, moves focus to the details so the keyboard follows.
   const openKey = details?.key;
   useEffect(() => {
-    if (!openKey) return;
+    if (!openKey || pinned) return;
     const id = requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("[data-details-title]")?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(id);
-  }, [openKey]);
+  }, [openKey, pinned]);
 
   const close = () => {
     const key = details?.key;
@@ -55,7 +55,7 @@ export function ThemeCard({ label, left, children, details, onClose }: { label: 
     if (key) requestAnimationFrame(() => document.getElementById(chipId(key))?.focus());
   };
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || !open || e.defaultPrevented) return;
+    if (e.key !== "Escape" || !open || pinned || e.defaultPrevented) return;
     // A colour picker or menu inside the card closes first.
     if ((e.target as Element).closest('[role="dialog"],[role="listbox"],[role="menu"]')) return;
     e.preventDefault();
@@ -96,9 +96,9 @@ export function ThemeCard({ label, left, children, details, onClose }: { label: 
               )}
               {shown?.sub && <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground">{shown.sub}</p>}
             </div>
-            <button type="button" onClick={close} aria-label="Close details" className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {!pinned && <button type="button" onClick={close} aria-label="Close details" className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X className="size-3.5" aria-hidden="true" />
-            </button>
+            </button>}
           </div>
           {shown?.body}
         </div>

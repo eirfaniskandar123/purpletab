@@ -178,13 +178,13 @@ test("the docs: charts draw in the previews, and the page says to add ui.js", as
 
 test("Theme Builder: ui.js in the steps, and charts can be left out", async ({ page }) => {
   await page.goto("/theme-builder");
-  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Get file$/ }).click();
+  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
   await expect(page.getByRole("link", { name: "Download ui.js" })).toHaveAttribute("href", "/ui.js");
-  const charts = page.getByRole("checkbox", { name: /Charts and chart colours/ });
+  const charts = page.getByRole("checkbox", { name: /^Charts/ });
   await expect(charts).toBeChecked();
   await charts.uncheck();
   await page.waitForTimeout(400);
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui.css" }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);
   const css = readFileSync((await download.path())!, "utf8");
   expect(css).toContain('"charts":false');
   expect(css).not.toContain(".ui-chart");

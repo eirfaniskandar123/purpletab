@@ -1,55 +1,32 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Eye, Monitor, Moon, Plus, Smartphone, SlidersHorizontal, Sun, Tablet, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
 import { changedAgo } from "@/lib/time-ago";
-import { DEVICE_WIDTHS, DeviceFrame, type Device } from "@/components/ui-library/DeviceFrame";
-import { SAMPLE_SCREEN, STATES_SCREEN, cardPreview } from "@/lib/ui-theme/builder";
-import { forcedStatesCss, previewCss } from "@/lib/ui-theme/library";
-import { fontLabel } from "@/lib/ui-theme/settings";
+import { cardPreview } from "@/lib/ui-theme/builder";
+import { previewCss, showInLibrary } from "@/lib/ui-theme/library";
 import { cn } from "@/lib/utils";
 import { PreviewPane } from "./card/PreviewPane";
 import { ColourCard } from "./ColourCard";
 import { selectCls } from "./controls";
+import { ExportCard } from "./ExportCard";
 import { usePreviewFont } from "./FontUpload";
-import { GetFileStep, ShapeStep, StatesStep, TextStep } from "./steps";
+import { MotionCard } from "./MotionCard";
+import { ShapeCard } from "./ShapeCard";
 import { StartCard } from "./StartCard";
 import { STEPS, Stepper } from "./Stepper";
+import { TextCard } from "./TextCard";
 import { useBuilder } from "./useBuilder";
 
-function Toggle<T extends string>({ label, value, options, onChange, disabled }: { label: string; value: T; options: [T, string, React.ReactNode][]; onChange: (v: T) => void; disabled?: (v: T) => boolean }) {
-  return (
-    <div role="group" aria-label={label} className="inline-flex gap-0.5 rounded-lg border border-border bg-surface p-0.5">
-      {options.map(([v, name, icon]) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={value === v}
-          aria-label={name}
-          title={name}
-          disabled={disabled?.(v)}
-          onClick={() => onChange(v)}
-          className={cn("inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium disabled:opacity-40", value === v ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-        >
-          {icon}
-        </button>
-      ))}
-    </div>
-  );
-}
-
+/** The Theme Builder: six steps, each one card. Your theme on the left, settings in the middle, details on the right. */
 export function ThemeBuilder() {
   const b = useBuilder();
   const s = b.settings;
   const [step, setStep] = useState(0);
   const [start, setStart] = useState({ ready: false, updateOnly: false });
-  const [view, setView] = useState<"screen" | "states">("screen");
   const [mode, setMode] = useState<"light" | "dark">("light");
-  const [device, setDevice] = useState<Device>("desktop");
-  const [pane, setPane] = useState<"settings" | "preview">("settings");
   const [confirmDelete, setConfirmDelete] = useState(false);
   // A theme made from Color palette opens on its colours, ready to trim and change.
   useEffect(() => {
@@ -63,24 +40,17 @@ export function ThemeBuilder() {
   // The file is rebuilt on every change; let typing and dragging stay smooth while it catches up.
   const deferred = useDeferredValue(s);
   const css = useMemo(() => previewCss(deferred), [deferred]);
-  const frameCss = useMemo(() => (view === "states" ? `${css}\n${forcedStatesCss(css)}` : css), [css, view]);
+  const cardBody = useMemo(() => cardPreview(deferred), [deferred]);
   const shownMode = s.dark === "off" ? "light" : mode;
   const previewFont = usePreviewFont(b);
-  const cardBody = useMemo(() => cardPreview(deferred), [deferred]);
-  const cardView = step <= 1;
   const updateOnly = step === 0 && start.updateOnly;
+  const last = step === STEPS.length - 1;
 
-  const goStep = (n: number) => {
-    setStep(n);
-    if (n === 4) setView("states");
-    else if (step === 4) setView("screen");
-    setPane("settings");
-  };
-
-  const widthNote = { phone: `Phone · 375px, under md (${s.breakpoints.md}px)`, tablet: `Tablet · 768px: md ${s.breakpoints.md <= 768 ? "on" : "off"}`, desktop: `Desktop · 1200px: lg ${s.breakpoints.lg <= 1200 ? "on" : "off"}` }[device];
+  const goStep = (n: number) => setStep(Math.max(0, Math.min(STEPS.length - 1, n)));
+  const left = <PreviewPane name={s.name} css={css} body={cardBody} mode={shownMode} onMode={setMode} darkOff={s.dark === "off"} font={previewFont} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-lg font-semibold tracking-tight">Theme Builder</h1>
         <input value={s.name} onChange={(e) => b.update({ name: e.target.value })} aria-label="Theme name" className={cn(selectCls, "w-40 font-medium")} />
@@ -100,9 +70,7 @@ export function ThemeBuilder() {
           }}
           groups={[
             { items: b.themes.map((t) => ({ value: t.id, label: t.settings.name, dot: t.settings.colors.primary, meta: t.id === b.id ? "Open now" : changedAgo(t.updatedAt) })) },
-            ...(b.studio.length
-              ? [{ label: "From Theme Studio (opens a copy)", items: b.studio.map((t) => ({ value: `studio:${t.id}`, label: t.name, dot: t.brand, tag: "Theme Studio", meta: changedAgo(t.updatedAt) })) }]
-              : []),
+            ...(b.studio.length ? [{ label: "From Theme Studio (opens a copy)", items: b.studio.map((t) => ({ value: `studio:${t.id}`, label: t.name, dot: t.brand, tag: "Theme Studio", meta: changedAgo(t.updatedAt) })) }] : []),
           ]}
           actions={[
             {
@@ -137,108 +105,28 @@ export function ThemeBuilder() {
       <Stepper step={step} onStep={goStep} dimFrom={updateOnly ? 1 : undefined} />
       {updateOnly && <p className="mx-auto -mt-2 w-full max-w-[1180px] text-sm text-muted-foreground">You&apos;re done if you only wanted to update. The other steps are only for changing your theme.</p>}
 
-      {cardView && (
-        <>
-          {step === 0 ? <StartCard b={b} onGo={goStep} onState={setStart} /> : <ColourCard b={b} left={<PreviewPane name={s.name} css={css} body={cardBody} mode={shownMode} onMode={setMode} darkOff={s.dark === "off"} font={previewFont} />} />}
-          <div className="mx-auto flex w-full max-w-[1180px] justify-between gap-2 border-t border-border pt-5">
-            <button type="button" onClick={() => goStep(step - 1)} className={cn("inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm", step === 0 && "invisible")}>
-              <ArrowLeft className="size-4" aria-hidden="true" /> Back
-            </button>
-            {step === 0 && (!start.ready || updateOnly) ? (
-              <span />
-            ) : (
-              <button type="button" onClick={() => goStep(step + 1)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-                Next: {STEPS[step + 1]} <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </>
-      )}
+      {step === 0 && <StartCard b={b} onGo={goStep} onState={setStart} />}
+      {step === 1 && <ColourCard b={b} left={left} />}
+      {step === 2 && <TextCard b={b} left={left} />}
+      {step === 3 && <ShapeCard b={b} left={left} />}
+      {step === 4 && <MotionCard b={b} left={left} css={css} mode={shownMode} font={previewFont} />}
+      {step === 5 && <ExportCard b={b} css={css} mode={mode} onMode={setMode} font={previewFont} goStep={goStep} />}
 
-      <div role="group" aria-label="Show" className={cn("flex gap-1 rounded-lg border border-border bg-surface p-1 lg:hidden", cardView && "hidden")}>
-        {(
-          [
-            ["settings", "Settings", <SlidersHorizontal key="s" className="size-4" aria-hidden="true" />],
-            ["preview", "Preview", <Eye key="p" className="size-4" aria-hidden="true" />],
-          ] as const
-        ).map(([v, text, icon]) => (
-          <button key={v} type="button" aria-pressed={pane === v} onClick={() => setPane(v)} className={cn("inline-flex h-8 flex-1 items-center justify-center gap-2 rounded-md text-sm font-medium", pane === v ? "bg-muted text-foreground" : "text-muted-foreground")}>
-            {icon}
-            {text}
+      <div className="mx-auto flex w-full max-w-[1180px] justify-between gap-2 border-t border-border pt-5">
+        <button type="button" onClick={() => goStep(step - 1)} className={cn("inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm", step === 0 && "invisible")}>
+          <ArrowLeft className="size-4" aria-hidden="true" /> Back
+        </button>
+        {step === 0 && (!start.ready || updateOnly) ? (
+          <span />
+        ) : last ? (
+          <Link href="/components" onClick={() => showInLibrary(b.settings, b.id)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Components <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        ) : (
+          <button type="button" onClick={() => goStep(step + 1)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Next: {STEPS[step + 1]} <ArrowRight className="size-4" aria-hidden="true" />
           </button>
-        ))}
-      </div>
-
-      <div className={cn("grid items-start gap-5 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]", cardView && "hidden")}>
-        <section aria-label="Theme settings" className={cn("min-w-0 rounded-2xl border border-border bg-card", pane === "preview" && "hidden lg:block")}>
-          <div className="p-4">
-            {step === 2 && <TextStep b={b} />}
-            {step === 3 && <ShapeStep b={b} />}
-            {step === 4 && <StatesStep b={b} />}
-            {step === 5 && <GetFileStep b={b} goStep={goStep} />}
-          </div>
-          <div className="flex justify-between gap-2 border-t border-border p-4">
-            <button type="button" onClick={() => goStep(step - 1)} className={cn("inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm", step === 0 && "invisible")}>
-              <ArrowLeft className="size-4" aria-hidden="true" /> Back
-            </button>
-            {step < 5 ? (
-              <button type="button" onClick={() => goStep(step + 1)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-                Next: {STEPS[step + 1]} <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
-            ) : (
-              <Link href="/components" className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-                Components <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        </section>
-
-        <section aria-label="Live preview" className={cn("min-w-0 overflow-hidden rounded-2xl border border-border bg-card lg:sticky lg:top-4", pane === "settings" && "hidden lg:block")}>
-          <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
-            <div role="group" aria-label="Preview" className="inline-flex gap-0.5 rounded-lg border border-border bg-surface p-0.5">
-              {(
-                [
-                  ["screen", "Sample screen"],
-                  ["states", "All states"],
-                ] as const
-              ).map(([v, t]) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("h-7 rounded-md px-2.5 text-xs font-medium", view === v ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                  {t}
-                </button>
-              ))}
-            </div>
-            <Toggle
-              label="Light or dark preview"
-              value={shownMode}
-              onChange={setMode}
-              disabled={(v) => v === "dark" && s.dark === "off"}
-              options={[
-                ["light", "Light", <Sun key="l" className="size-3.5" aria-hidden="true" />],
-                ["dark", "Dark", <Moon key="d" className="size-3.5" aria-hidden="true" />],
-              ]}
-            />
-            <span className="ml-auto" />
-            <Toggle
-              label="Preview width"
-              value={device}
-              onChange={setDevice}
-              options={[
-                ["phone", "Phone", <Smartphone key="p" className="size-3.5" aria-hidden="true" />],
-                ["tablet", "Tablet", <Tablet key="t" className="size-3.5" aria-hidden="true" />],
-                ["desktop", "Desktop", <Monitor key="d" className="size-3.5" aria-hidden="true" />],
-              ]}
-            />
-          </div>
-          <div className="max-h-[calc(100dvh-9rem)] overflow-auto bg-surface p-3">
-            <DeviceFrame width={DEVICE_WIDTHS[device]}>
-              <BootstrapFrame title="Theme preview" body={view === "states" ? STATES_SCREEN : SAMPLE_SCREEN} themeCss={frameCss} mode={shownMode} font={previewFont} fit minHeight={300} />
-            </DeviceFrame>
-          </div>
-          <p className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted-foreground">
-            <span>{widthNote}</span>
-            <span>{view === "states" ? "Every state at once, so you don't need a mouse." : `${fontLabel(s)} · ${s.radius}px corners · ${s.motion === "off" ? "no motion" : `${s.motion} motion`}`}</span>
-          </p>
-        </section>
+        )}
       </div>
     </div>
   );

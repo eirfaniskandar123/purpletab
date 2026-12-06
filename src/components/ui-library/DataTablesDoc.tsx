@@ -147,7 +147,7 @@ export function DataTablesDoc() {
             <Link href="/theme-builder" className="font-medium text-primary hover:underline">
               Theme Builder
             </Link>
-            &apos;s Get file step, untick DataTables to keep it out of your ui.css.
+            &apos;s Export step, untick DataTables to keep it out of your ui.css.
           </p>
         </section>
       </main>

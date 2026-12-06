@@ -1,0 +1,279 @@
+"use client";
+
+import { Download, Monitor, Smartphone, Tablet } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { BootstrapFrame, type PreviewFont } from "@/components/ui-library/BootstrapFrame";
+import { CodeBox, CopyButton } from "@/components/ui-library/Code";
+import { DEVICE_WIDTHS, DeviceFrame, type Device } from "@/components/ui-library/DeviceFrame";
+import { ScriptSetup } from "@/components/ui-library/ScriptSetup";
+import { downloadBlob } from "@/lib/image/process";
+import { SAMPLE_SCREEN, STATES_SCREEN } from "@/lib/ui-theme/builder";
+import { chartsSize, uiCss } from "@/lib/ui-theme/css";
+import { forcedStatesCss, showInLibrary } from "@/lib/ui-theme/library";
+import { ALL_UTILITIES, LOOKS, UTILITY_GROUPS, colorHex, colorNames, fontLabel, type UtilityGroup } from "@/lib/ui-theme/settings";
+import { dataTablesSize } from "@/lib/ui-theme/tables";
+import { cn } from "@/lib/utils";
+import { ChipGroup } from "./card/ChipGroup";
+import { Lead } from "./card/Parts";
+import { ThemeCard } from "./card/ThemeCard";
+import { Hint } from "./controls";
+import type { Builder } from "./useBuilder";
+
+const LINK = `<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`;
+const UTILITY_INFO: Record<UtilityGroup, [string, string, UtilityGroup | null]> = {
+  colors: ["Colour utilities", "ui-bg-indigo-500, ui-text-rose-700, ui-border-primary-300 …", null],
+  text: ["Text sizes and weights", "ui-text-xs to ui-text-5xl, ui-font-semibold", null],
+  shape: ["Corners, shadows and borders", "ui-rounded-2xl, ui-shadow-lg, ui-border", null],
+  screens: ["Screen-size versions", "md:ui-text-2xl, lg:ui-shadow-lg … for text, corners and shadows", null],
+  states: ["Hover and focus versions", "hover:ui-bg-primary-600, focus:ui-border-success-500", "colors"],
+  gradients: ["Gradient building blocks", "ui-bg-linear-to-r ui-from-primary ui-to-rose-500, ui-bg-radial, ui-from-10%", null],
+};
+const DEVICES: [Device, string, typeof Monitor][] = [["desktop", "Desktop", Monitor], ["tablet", "Tablet", Tablet], ["phone", "Phone", Smartphone]];
+
+/** Where the font files go, and ui.css with them as one ZIP. */
+function FontFilesStep({ b, css, n }: { b: Builder; css: string; n: number }) {
+  const cf = b.settings.customFont!;
+  const files = b.fontFiles;
+  const dir = "public/css/fonts";
+  const [busy, setBusy] = useState(false);
+  const zip = async () => {
+    if (!files) return;
+    setBusy(true);
+    try {
+      const { default: JSZip } = await import("jszip");
+      const z = new JSZip();
+      z.file("ui.css", css);
+      for (const f of files.faces) z.file(`fonts/${f.file}`, f.data);
+      downloadBlob(await z.generateAsync({ type: "blob" }), "ui-css-with-fonts.zip");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <li className="flex flex-col gap-2">
+      <p className="text-sm">
+        <b className="font-semibold">{n}.</b> Save your font files in a fonts folder next to ui.css, in {dir}.
+      </p>
+      <CodeBox title={`${dir}/`} code={cf.faces.map((f) => f.file).join("\n")} copyLabel="Copy the font file names" />
+      {files ? (
+        <button type="button" onClick={zip} disabled={busy} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium hover:border-primary/60 disabled:opacity-60">
+          <Download className="size-4" aria-hidden="true" /> {busy ? "Making the ZIP…" : "Download ui.css with the fonts (ZIP)"}
+        </button>
+      ) : (
+        <Hint>The font files aren&apos;t in this browser, so they can&apos;t go in a ZIP. Use the copies you have, or add them again in the Text step.</Hint>
+      )}
+      <Hint>
+        ui.css finds them at <code>fonts/…</code>, next to itself. Keep the file names as they are.
+      </Hint>
+    </li>
+  );
+}
+
+/** One row of the summary on the left: what you chose, and a way back to change it. */
+function SummaryRow({ title, value, lead, step, goStep }: { title: string; value: string; lead: ReactNode; step: number; goStep: (n: number) => void }) {
+  return (
+    <button type="button" onClick={() => goStep(step)} aria-label={`Change ${title.toLowerCase()}`} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {lead}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <b className="text-[14px] font-semibold">{title}</b>
+        <small className="truncate text-[12.5px] text-muted-foreground">{value}</small>
+      </span>
+      <span className="text-xs text-primary">Change</span>
+    </button>
+  );
+}
+
+/** Step 6. Look the theme over on a real page; the file and how to add it are in the panel on the right. */
+export function ExportCard({
+  b,
+  css,
+  mode,
+  onMode,
+  font,
+  goStep,
+}: {
+  b: Builder;
+  /** The theme for the preview frame (no font files). */
+  css: string;
+  mode: "light" | "dark";
+  onMode: (m: "light" | "dark") => void;
+  font?: PreviewFont | null;
+  goStep: (n: number) => void;
+}) {
+  const s = b.settings;
+  const [view, setView] = useState<"screen" | "states">("screen");
+  const [device, setDevice] = useState<Device>("desktop");
+  const [unfold, setUnfold] = useState(false);
+  const [shown, setShown] = useState(false);
+  // The panel slides in when you arrive, so it is clear it belongs to this step.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const file = useMemo(() => uiCss(s), [s]);
+  const frameCss = useMemo(() => (view === "states" ? `${css}\n${forcedStatesCss(css)}` : css), [css, view]);
+  const darkOff = s.dark === "off";
+  const shownMode = darkOff ? "light" : mode;
+  const U = s.utilities;
+  // What each group adds to this theme's file: the file with it, minus the file without it.
+  const sizes = useMemo(() => {
+    const full = uiCss({ ...s, utilities: { ...ALL_UTILITIES } }).length;
+    return Object.fromEntries(UTILITY_GROUPS.map((g) => [g, full - uiCss({ ...s, utilities: { ...ALL_UTILITIES, [g]: false, ...(g === "colors" ? { states: false } : {}) } }).length])) as Record<UtilityGroup, number>;
+  }, [s]);
+  const charts = useMemo(() => chartsSize(s), [s]);
+  const kb = (n: number) => `+${Math.max(0.1, n / 1024).toFixed(1)} KB`;
+  const custom = s.font === "custom" && s.customFont;
+  const n = (k: number) => (custom ? k + 1 : k);
+
+  const toggles: { id: string; label: string; hint: string; size: string; on: boolean; blocked?: boolean; set: (v: boolean) => void }[] = [
+    ...UTILITY_GROUPS.map((g) => {
+      const [label, example, needs] = UTILITY_INFO[g];
+      const blocked = !!((needs && !U[needs]) || (g === "screens" && !U.text && !U.shape));
+      return { id: g, label, hint: blocked ? (g === "states" ? "Needs the colour utilities" : "Needs text or corners") : example, size: kb(sizes[g]), on: U[g] && !blocked, blocked, set: (v: boolean) => b.update({ utilities: { ...U, [g]: v } }) };
+    }),
+    { id: "charts", label: "Charts", hint: "Line, column and bar charts, segmented bar, meter list, sparkline", size: kb(charts), on: s.charts, set: (v) => b.update({ charts: v }) },
+    { id: "datatables", label: "DataTables look", hint: "For pages that use the DataTables jQuery plugin", size: kb(dataTablesSize()), on: s.datatables, set: (v) => b.update({ datatables: v }) },
+  ];
+
+  const left = (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[13.5px] font-semibold">Your theme</p>
+          <p className="truncate text-xs text-muted-foreground">{s.name || "Untitled theme"}</p>
+        </div>
+        <div role="group" aria-label="Preview mode" className="inline-flex shrink-0 gap-0.5 rounded-lg border border-border bg-surface p-0.5">
+          {(["light", "dark"] as const).map((m) => (
+            <button key={m} type="button" aria-pressed={shownMode === m} disabled={m === "dark" && darkOff} onClick={() => onMode(m)} className={cn("h-7 rounded-md px-2.5 text-xs font-medium capitalize disabled:cursor-not-allowed disabled:opacity-40", shownMode === m ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}>
+              {m}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <SummaryRow
+          title="Colour"
+          value={`${colorNames(s).length} colours`}
+          step={1}
+          goStep={goStep}
+          lead={
+            <span className="flex shrink-0 overflow-hidden rounded-[9px] ring-1 ring-inset ring-black/10" aria-hidden="true">
+              {colorNames(s).slice(0, 4).map((c) => (
+                <i key={c} className="block size-[26px] first:rounded-l-[9px] last:rounded-r-[9px]" style={{ background: colorHex(s, c), width: 14 }} />
+              ))}
+            </span>
+          }
+        />
+        <SummaryRow title="Text" value={`${fontLabel(s)}, ${s.base}px`} step={2} goStep={goStep} lead={<Lead className="size-[34px] rounded-[10px] text-sm">Aa</Lead>} />
+        <SummaryRow title="Shape" value={`${LOOKS[s.look].label}, ${s.radius}px corners`} step={3} goStep={goStep} lead={<Lead className="size-[34px] rounded-[10px] text-sm">◻</Lead>} />
+        <SummaryRow title="Motion" value={`${s.motion === "off" ? "No" : s.motion} motion, ${s.hover} hover`} step={4} goStep={goStep} lead={<Lead className="size-[34px] rounded-[10px] text-sm">↗</Lead>} />
+      </div>
+    </div>
+  );
+
+  const body = (
+    <>
+      <p className="text-sm text-muted-foreground">Look it over on a real page. Then export on the right.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            ["screen", "Sample screen"],
+            ["states", "All states"],
+          ] as const
+        ).map(([v, t]) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("h-9 rounded-full border px-3.5 text-sm font-medium", view === v ? "border-primary bg-primary/10 shadow-[0_0_0_1px_var(--primary)]" : "border-border bg-surface hover:border-primary/45")}>
+            {t}
+          </button>
+        ))}
+        <span className="ml-auto inline-flex gap-0.5" role="group" aria-label="Preview width">
+          {DEVICES.map(([d, name, Icon]) => (
+            <button key={d} type="button" aria-pressed={device === d} aria-label={name} title={name} onClick={() => setDevice(d)} className={cn("grid size-8 place-items-center rounded-md", device === d ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}>
+              <Icon className="size-4" aria-hidden="true" />
+            </button>
+          ))}
+        </span>
+      </div>
+      <div className="max-h-[420px] overflow-auto rounded-xl border border-border bg-surface p-3">
+        <DeviceFrame width={DEVICE_WIDTHS[device]}>
+          <BootstrapFrame title="Theme preview" body={view === "states" ? STATES_SCREEN : SAMPLE_SCREEN} themeCss={frameCss} mode={shownMode} font={font} fit minHeight={280} />
+        </DeviceFrame>
+      </div>
+      <ChipGroup title="What goes in the file" note="Leave out what you don't use. The size updates.">
+        {toggles.map((t) => (
+          <label key={t.id} title={t.hint} className={cn("inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm", t.blocked ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-primary/45", t.on ? "border-primary/60 bg-primary/10" : "border-border bg-surface")}>
+            <input type="checkbox" className="size-4 accent-primary" checked={t.on} disabled={t.blocked} onChange={(e) => t.set(e.target.checked)} />
+            <span className="font-medium">{t.label}</span>
+            <small className="font-mono text-xs text-muted-foreground">{t.size}</small>
+          </label>
+        ))}
+      </ChipGroup>
+      <div className="flex flex-col gap-2 border-t border-border pt-3">
+        <button type="button" onClick={() => setUnfold((u) => !u)} aria-expanded={unfold} className="self-start text-[13px] text-primary underline underline-offset-2">
+          {unfold ? "Hide the file" : "Show the whole file"}
+        </button>
+        {unfold && <CodeBox title="ui.css" code={file} copyLabel="Copy ui.css" />}
+      </div>
+    </>
+  );
+
+  const panel = (
+    <>
+      <ol className="flex flex-col gap-4">
+        <li className="flex flex-col gap-2">
+          <p className="text-sm">
+            <b className="font-semibold">1.</b> Save it in <code className="rounded bg-muted px-1 font-mono text-[0.95em]">public/css</code>.
+          </p>
+          <button
+            type="button"
+            onClick={() => downloadBlob(new Blob([file], { type: "text/css" }), "ui.css")}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            <Download className="size-4" aria-hidden="true" /> Download ui.css <span className="font-medium opacity-70">· {(file.length / 1024).toFixed(0)} KB</span>
+          </button>
+          <CopyButton text={file} label="Copy the whole ui.css" className="h-8 justify-center px-3" />
+        </li>
+        {custom && <FontFilesStep b={b} css={file} n={2} />}
+        <li className="flex flex-col gap-2">
+          <p className="text-sm">
+            <b className="font-semibold">{n(2)}.</b> Add one line after Bootstrap, in your layout.
+          </p>
+          <div className="flex items-start gap-2 overflow-hidden rounded-lg border border-border bg-card px-3 py-2">
+            <code className="min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere font-mono text-[11.5px] text-zinc-300">{LINK}</code>
+            <CopyButton text={LINK} label="Copy the ui.css line" />
+          </div>
+        </li>
+        <li className="flex flex-col gap-2">
+          <p className="text-sm">
+            <b className="font-semibold">{n(3)}.</b> Some components need ui.js. Add it once, too.
+          </p>
+          <ScriptSetup compact />
+        </li>
+        <li className="flex flex-col gap-2">
+          <p className="text-sm">
+            <b className="font-semibold">{n(4)}.</b> Copy components. The library shows them in this theme.
+          </p>
+          <Link href="/components" onClick={() => showInLibrary(b.settings, b.id)} className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium hover:border-primary/60">
+            Open the components →
+          </Link>
+        </li>
+      </ol>
+      <Hint>
+        To change it later, choose <b>Update my ui.css</b> in step 1. Your settings are inside the file.
+      </Hint>
+    </>
+  );
+
+  return (
+    <ThemeCard
+      label="Export"
+      left={left}
+      pinned
+      onClose={() => undefined}
+      details={shown ? { key: "export", title: "Export", sub: "Your ui.css is ready. Four steps and you're done.", lead: <Lead>↓</Lead>, body: panel } : null}
+    >
+      {body}
+    </ThemeCard>
+  );
+}
