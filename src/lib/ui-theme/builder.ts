@@ -190,8 +190,7 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
             <div class="ui-card h-100">
               <div class="d-flex justify-content-between"><p class="ui-stat-label">Sales today</p><span class="ui-badge ui-badge-success">+12%</span></div>
               <p class="ui-stat-value">RM 4,812</p>
-              <div class="ui-progress" role="progressbar" aria-label="Daily target" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><div class="ui-progress-bar" style="width: 80%"></div></div>
-              <p class="ui-help mb-0">80% of the RM 6,000 target</p>
+                          <p class="ui-help mb-0">80% of the RM 6,000 target</p>
             </div>
           </div>
           <div class="col-md-6">
@@ -255,3 +254,28 @@ ${["", "soft", "outline", "ghost"]
     <div class="d-flex flex-wrap gap-2">${[400, 500, 600, 700, 800].map((n) => `<button type="button" class="ui-btn ui-btn-primary-${n}" tabindex="-1">${n}</button>`).join("")}</div>
   </div>
 </div>`;
+
+/* ---------- The small preview beside the settings ---------- */
+
+const escapeHtml = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * A small screen that fits a narrow column and shows every colour of the theme, yours too:
+ * one button and one badge for each, a field, a link and a progress bar.
+ */
+export function cardPreview(s: UiSettings): string {
+  const names = colorNames(s);
+  const buttons = names.map((c) => `<button type="button" class="ui-btn ui-btn-sm ui-btn-${escapeHtml(c)}">${escapeHtml(colorLabel(c))}</button>`).join("");
+  const badges = names.map((c) => `<span class="ui-badge ui-badge-${escapeHtml(c)}">${escapeHtml(colorLabel(c))}</span>`).join("");
+  return `<div class="ui-shell p-3 d-grid gap-3" style="min-height: 0">
+  <div class="ui-card">
+    <div class="ui-card-header"><h3 class="ui-card-title">Order #1042</h3><span class="ui-badge ui-badge-success ui-badge-dot">Paid</span></div>
+    <p class="ui-card-text">3 items · RM 248.00 · <a href="#">View receipt</a></p>
+    <div class="d-flex flex-wrap gap-2">${buttons}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">${badges}</div>
+  <div class="ui-field"><label class="ui-label" for="cp-email">Email</label><input class="ui-input" id="cp-email" value="aisyah@example.com"><p class="ui-help">We send the receipt here.</p></div>
+  <div class="ui-progress" role="progressbar" aria-label="Daily target" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="ui-progress-bar" style="width: 70%"></div></div>
+  <div class="ui-bg-gradient rounded p-3 fw-semibold text-center">Big sale</div>
+</div>`;
+}

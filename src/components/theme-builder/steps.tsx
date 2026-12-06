@@ -1,43 +1,33 @@
 "use client";
 
-import { ChevronRight, Download, FileCode, FileUp, FolderOpen, LayoutTemplate, MonitorSmartphone, Plus, Sparkles, Star, Trash2 } from "lucide-react";
+import { ChevronRight, Download, FileCode, FileUp, FolderOpen, LayoutTemplate, MonitorSmartphone, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ColourField, type Swatch } from "@/components/ui/colour-picker";
+import { useMemo, useRef, useState } from "react";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { CodeBox, CopyButton } from "@/components/ui-library/Code";
 import { ScriptSetup } from "@/components/ui-library/ScriptSetup";
 import { downloadBlob } from "@/lib/image/process";
-import { MAX_FILE_BYTES, colorLabel, darkerShade, readStartFile, readability } from "@/lib/ui-theme/builder";
+import { MAX_FILE_BYTES, readStartFile } from "@/lib/ui-theme/builder";
 import { chartsSize, uiCss } from "@/lib/ui-theme/css";
 import { dataTablesSize } from "@/lib/ui-theme/tables";
 import { DEFAULT_THEME, STARTER_THEMES, showInLibrary } from "@/lib/ui-theme/library";
-import { buildScale, contrast } from "@/lib/ui-theme/scale";
 import {
   ALL_UTILITIES,
   BREAKPOINTS,
   BREAKPOINT_NAMES,
   LOOKS,
-  MAX_EXTRA_COLORS,
-  SHADES,
-  UI_COLORS,
   UI_FONTS,
   colorHex,
-  colorNameProblem,
   colorNames,
-  GRADIENT_ANGLES,
   fontLabel,
   fontStack,
-  withColor,
   withLook,
   type Breakpoints,
-  type ExtraColor,
   type LookId,
   type UiFontId,
   type UtilityGroup,
   UTILITY_GROUPS,
 } from "@/lib/ui-theme/settings";
-import { freeName, hueName, isHueName } from "@/lib/ui-theme/from-palette";
 import { cn } from "@/lib/utils";
 import { Group, Hint, Seg, StepHead, Sub } from "./controls";
 import { FontUpload, usePageFont } from "./FontUpload";
@@ -133,287 +123,6 @@ export function StartStep({ b, choice, setChoice }: { b: Builder; choice: StartC
             </button>
           ))}
         </div>
-      </Group>
-    </>
-  );
-}
-
-/* ---------- 2. Colours ---------- */
-
-/** The theme's own colours, offered as swatches in every colour picker of the step. */
-const themeSwatches = (s: Builder["settings"]): Swatch[] => colorNames(s).map((c) => ({ name: c, hex: colorHex(s, c) }));
-
-/** Your own colours: a name, a colour and Remove. The name is checked as you type. */
-function ExtraColours({ b }: { b: Builder }) {
-  const s = b.settings;
-  // Names being typed that can't be used yet: { index: text }. The saved name stays until it's fixed.
-  const [drafts, setDrafts] = useState<Record<number, string>>({});
-  const [focusLast, setFocusLast] = useState(false);
-  const lastRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (focusLast) {
-      lastRef.current?.focus();
-      lastRef.current?.select();
-      setFocusLast(false);
-    }
-  }, [focusLast]);
-  const list = s.extraColors;
-  const setList = (extraColors: ExtraColor[]) => b.update({ extraColors });
-  const add = () => {
-    const pool = ["#db2777", "#0d9488", "#ca8a04", "#9333ea", "#2563eb", "#65a30d", "#ea580c"];
-    let k = 1;
-    while (list.some((c) => c.name === `colour-${k}`)) k++;
-    setList([...list, { name: `colour-${k}`, hex: pool.find((h) => !list.some((c) => c.hex === h)) ?? pool[0] }]);
-    setFocusLast(true);
-  };
-  return (
-    <>
-      {list.map((c, i) => {
-        const text = drafts[i] ?? c.name;
-        const problem = drafts[i] !== undefined ? colorNameProblem(drafts[i], list.filter((_, j) => j !== i).map((x) => x.name)) : null;
-        return (
-          <div key={i} className="flex flex-col gap-1">
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1 pl-1.5 pr-1">
-              <input
-                ref={i === list.length - 1 ? lastRef : undefined}
-                value={text}
-                aria-label={`Name of colour ${i + 1}`}
-                aria-invalid={!!problem}
-                aria-describedby={problem ? `extra-colour-${i}-problem` : undefined}
-                spellCheck={false}
-                autoComplete="off"
-                onChange={(e) => {
-                  const v = e.target.value.toLowerCase().replace(/\s+/g, "-");
-                  const p = colorNameProblem(v, list.filter((_, j) => j !== i).map((x) => x.name));
-                  if (p) setDrafts({ ...drafts, [i]: v });
-                  else {
-                    const rest = { ...drafts };
-                    delete rest[i];
-                    setDrafts(rest);
-                    setList(list.map((x, j) => (j === i ? { ...x, name: v } : x)));
-                  }
-                }}
-                onBlur={() => {
-                  const rest = { ...drafts };
-                  delete rest[i];
-                  setDrafts(rest);
-                }}
-                className={cn("h-8 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1.5 font-mono text-[13px] outline-none hover:border-border focus:border-ring focus:bg-card", problem && "border-destructive hover:border-destructive focus:border-destructive")}
-              />
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">yours</span>
-              <ColourField value={c.hex} onChange={(hex) => setList(list.map((x, j) => (j === i ? { ...x, hex } : x)))} label={`${c.name} colour`} swatches={themeSwatches(s)} />
-              <button
-                type="button"
-                onClick={() => {
-                  // Swap with the main colour. A name made from the colour's hue follows the new colour.
-                  const old = s.colors.primary;
-                  const others = list.filter((_, j) => j !== i).map((x) => x.name);
-                  const name = isHueName(c.name, c.hex) ? freeName(hueName(old), others) : c.name;
-                  setDrafts({});
-                  b.update({ colors: { ...s.colors, primary: c.hex }, extraColors: list.map((x, j) => (j === i ? { name, hex: old } : x)) });
-                }}
-                aria-label={`Make ${c.name} the main colour`}
-                title="Make this the main colour"
-                className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <Star className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrafts({});
-                  setList(list.filter((_, j) => j !== i));
-                }}
-                aria-label={`Remove ${c.name}`}
-                className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            {problem && (
-              <p id={`extra-colour-${i}-problem`} role="alert" className="pl-2 text-xs text-destructive">
-                {problem} Until then it stays “{c.name}”.
-              </p>
-            )}
-          </div>
-        );
-      })}
-      <button
-        type="button"
-        onClick={add}
-        disabled={list.length >= MAX_EXTRA_COLORS}
-        className="flex h-10 items-center justify-center gap-2 rounded-lg border border-dashed border-border text-[13.5px] font-medium text-muted-foreground hover:border-primary/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:text-muted-foreground"
-      >
-        <Plus className="size-4" aria-hidden="true" />
-        {list.length >= MAX_EXTRA_COLORS ? `Up to ${MAX_EXTRA_COLORS} colours of your own` : "Add a colour"}
-      </button>
-    </>
-  );
-}
-
-const ARROWS: Record<number, string> = { 0: "↑", 45: "↗", 90: "→", 135: "↘", 180: "↓", 225: "↙", 270: "←", 315: "↖" };
-
-/** The theme gradient (ui-bg-gradient, ui-text-gradient): from, an optional middle, to, and a direction. */
-function GradientChoice({ b }: { b: Builder }) {
-  const s = b.settings;
-  const g = s.gradient;
-  const names = colorNames(s);
-  // A colour by name ("primary", "primary-800") as a hex code, for the preview and the dots.
-  const hexOf = (ref: string) => {
-    const name = names.find((n) => ref === n || ref.startsWith(`${n}-`) && SHADES.includes(Number(ref.slice(n.length + 1)) as (typeof SHADES)[number]));
-    if (!name) return "#000000";
-    const shade = ref.slice(name.length + 1);
-    return shade ? buildScale(colorHex(s, name)).shades[Number(shade) as (typeof SHADES)[number]] : colorHex(s, name);
-  };
-  const groups = names.map((n) => ({
-    label: colorLabel(n),
-    items: [{ value: n, label: colorLabel(n), dot: colorHex(s, n) }, ...SHADES.map((sh) => ({ value: `${n}-${sh}`, label: `${colorLabel(n)} ${sh}`, dot: hexOf(`${n}-${sh}`) }))],
-  }));
-  const set = (part: Partial<typeof g>) => b.update({ gradient: { ...g, ...part } });
-  const preview = `linear-gradient(${g.angle}deg, ${[g.from, g.via, g.to].filter(Boolean).map(hexOf).join(", ")})`;
-  return (
-    <Group title="Gradient" note="ui-bg-gradient, ui-text-gradient">
-      <div className="flex h-16 items-center justify-center rounded-lg text-lg font-semibold text-white ring-1 ring-white/10" style={{ backgroundImage: preview }} role="img" aria-label="Your theme gradient">
-        <span className="drop-shadow">Big sale</span>
-      </div>
-      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-[13px] text-muted-foreground">
-        <span aria-hidden="true">From</span>
-        <SelectMenu label="Gradient from" size="sm" search="Find a colour" value={g.from} onChange={(from) => set({ from })} groups={groups} className="w-full" />
-        <span aria-hidden="true">Middle</span>
-        <SelectMenu label="Gradient middle" size="sm" search="Find a colour" value={g.via || "none"} onChange={(via) => set({ via: via === "none" ? "" : via })} groups={[{ items: [{ value: "none", label: "No middle colour" }] }, ...groups]} className="w-full" />
-        <span aria-hidden="true">To</span>
-        <SelectMenu label="Gradient to" size="sm" search="Find a colour" value={g.to} onChange={(to) => set({ to })} groups={groups} className="w-full" />
-      </div>
-      <Seg label="Gradient direction" full value={g.angle} options={GRADIENT_ANGLES.map((a): [number, string] => [a, ARROWS[a]])} onChange={(angle) => set({ angle })} />
-      <Hint>
-        One class for heroes and headers: <code>ui-bg-gradient</code>, or <code>ui-text-gradient</code> for gradient text. <code>ui-bg-gradient-{s.extraColors[0]?.name ?? "success"}</code> works for any colour, and the building blocks (
-        <code>ui-bg-linear-to-r ui-from-… ui-to-…</code>) are on the Utilities page.
-      </Hint>
-    </Group>
-  );
-}
-
-export function ColoursStep({ b }: { b: Builder }) {
-  const s = b.settings;
-  const names = colorNames(s);
-  const [pickedScale, setScaleOf] = useState("primary");
-  const scaleOf = names.includes(pickedScale) ? pickedScale : "primary";
-  const scaleHex = colorHex(s, scaleOf);
-  const scale = useMemo(() => buildScale(scaleHex), [scaleHex]);
-  const brandAnchor = useMemo(() => buildScale(s.colors.primary).anchor, [s.colors.primary]);
-  const checks = useMemo(() => readability(s), [s]);
-  const setColor = (c: string, hex: string) => b.update(withColor(s, c, hex));
-  const swatches = themeSwatches(s);
-  return (
-    <>
-      <StepHead title="Colours" text="Pick your brand colour. Every colour gets a full scale from 50 to 950, like Tailwind." />
-      <Group title="Brand colour">
-        <div className="flex flex-wrap items-center gap-3">
-          <ColourField value={s.colors.primary} onChange={(h) => setColor("primary", h)} label="Brand colour" swatches={swatches} />
-          <Hint>
-            Your colour sits at <b>{brandAnchor}</b> in its scale.
-          </Hint>
-        </div>
-      </Group>
-      <Group title="Colour scale" note="numbers show contrast with the text on top">
-        <SelectMenu
-          label="Colour scale to show"
-          size="sm"
-          value={scaleOf}
-          onChange={setScaleOf}
-          className="w-full sm:w-56"
-          groups={[
-            { label: "Built in", items: UI_COLORS.map((c) => ({ value: c, label: colorLabel(c), dot: s.colors[c] })) },
-            ...(s.extraColors.length ? [{ label: "Yours", items: s.extraColors.map((c) => ({ value: c.name, label: c.name, dot: c.hex })) }] : []),
-          ]}
-        />
-        <div className="grid grid-cols-11 gap-1">
-          {SHADES.map((sh) => {
-            const hex = scale.shades[sh];
-            const white = contrast(hex, "#ffffff");
-            const dark = contrast(hex, "#111111");
-            const useWhite = white >= dark;
-            return (
-              <div key={sh} className="flex min-w-0 flex-col items-center gap-1">
-                <span
-                  title={`${scaleOf}-${sh} ${hex}`}
-                  className={cn("grid h-11 w-full place-items-center rounded-md text-[10.5px] font-semibold", sh === scale.anchor && "ring-2 ring-foreground ring-offset-2 ring-offset-card")}
-                  style={{ background: hex, color: useWhite ? "#fff" : "#111" }}
-                >
-                  {(useWhite ? white : dark).toFixed(1)}
-                </span>
-                <span className={cn("font-mono text-[10px] text-muted-foreground", sh === scale.anchor && "font-semibold text-foreground")}>{sh}</span>
-              </div>
-            );
-          })}
-        </div>
-        <Hint>
-          Use any shade by name: <code>ui-btn-{scaleOf}-700</code> in HTML, <code>color=&quot;{scaleOf}-700&quot;</code> in Blade. The ringed shade is your exact colour.
-        </Hint>
-      </Group>
-      <Group title="Other colours" note="status colours, plus your own">
-        <div className="grid grid-cols-1 gap-2">
-          {UI_COLORS.filter((c) => c !== "primary").map((c) => (
-            <div key={c} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface py-1 pl-3 pr-1">
-              <span className="text-sm">{colorLabel(c)}</span>
-              <ColourField value={s.colors[c]} onChange={(h) => setColor(c, h)} label={`${colorLabel(c)} colour`} swatches={swatches} />
-            </div>
-          ))}
-          <ExtraColours b={b} />
-        </div>
-        <Hint>
-          Your own colours work like the built-in ones: <code>ui-btn-{s.extraColors[0]?.name ?? "accent"}</code>, <code>ui-bg-{s.extraColors[0]?.name ?? "accent"}-100</code>, <code>color=&quot;{s.extraColors[0]?.name ?? "accent"}&quot;</code> in Blade, and every shade from 50 to 950.
-        </Hint>
-      </Group>
-      <GradientChoice b={b} />
-      <Group title="Backgrounds and text">
-        <Seg label="Greys" value={s.neutral} options={[["gray", "Gray"], ["cool", "Cool"], ["warm", "Warm"], ["brand", "Tinted with brand"]]} onChange={(neutral) => b.update({ neutral })} />
-        <Sub label="Dark mode">
-          <Seg
-            label="Dark mode"
-            full
-            value={s.dark}
-            options={[
-              ["attribute", "Follows data-bs-theme"],
-              ["device", "Also the device"],
-              ["off", "Light only"],
-            ]}
-            onChange={(dark) => b.update({ dark })}
-          />
-        </Sub>
-        <Hint>
-          {s.dark === "attribute"
-            ? 'Components turn dark inside data-bs-theme="dark", the switch Bootstrap uses. A light page stays light, even on a computer set to dark mode.'
-            : s.dark === "device"
-              ? 'Also dark when the device is set to dark mode, unless the page says data-bs-theme="light".'
-              : "Components always stay light."}
-        </Hint>
-      </Group>
-      <Group title="Readability" note="in light mode">
-        <ul className="flex flex-col gap-1.5">
-          {checks.map((c) => {
-            const v = c.ratio >= 4.5 ? "ok" : c.ratio >= 3 ? "mid" : "bad";
-            return (
-              <li key={c.label} className="flex items-center gap-2 text-[13px]">
-                <span className="grid h-6 w-9 shrink-0 place-items-center rounded-md text-[11px] font-bold ring-1 ring-border" style={{ background: c.bg, color: c.fg }} aria-hidden="true">
-                  Aa
-                </span>
-                <span className="min-w-0 flex-1">
-                  {c.label}
-                  {v !== "ok" && c.fix && (
-                    <button type="button" onClick={() => setColor(c.fix!, darkerShade(colorHex(s, c.fix!)))} className="ml-2 text-xs text-primary underline underline-offset-2">
-                      Use a darker shade
-                    </button>
-                  )}
-                </span>
-                <span className="font-mono text-xs text-muted-foreground">{c.ratio.toFixed(1)}</span>
-                <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", v === "ok" ? "bg-success/15 text-success" : v === "mid" ? "bg-amber-400/15 text-amber-400" : "bg-destructive/15 text-destructive")}>
-                  {v === "ok" ? "Passes" : v === "mid" ? "Large text only" : "Hard to read"}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
       </Group>
     </>
   );

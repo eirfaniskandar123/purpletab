@@ -3,7 +3,7 @@ import { join } from "node:path";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { parseTemplate } from "@/lib/theme-studio/kit/template";
-import { SAMPLE_SCREEN, STATES_SCREEN, darkerShade, fontFromName, readStartFile, readability } from "./builder";
+import { SAMPLE_SCREEN, STATES_SCREEN, cardPreview, darkerShade, fontFromName, readStartFile, readability } from "./builder";
 import { defaultUiCss, uiCss } from "./css";
 import { contrast } from "./scale";
 import { DEFAULT_UI, cleanSettings } from "./settings";
@@ -75,5 +75,19 @@ describe("the preview pages", () => {
     });
     const used = [...(SAMPLE_SCREEN + STATES_SCREEN).matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => /^([a-z]+:)?ui-/.test(c));
     expect([...new Set(used)].filter((c) => !defined.has(c))).toEqual([]);
+  });
+});
+
+describe("the small preview beside the settings", () => {
+  it("shows a button and a badge for every colour, yours too", () => {
+    const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: "accent", hex: "#db2777" }] });
+    for (const c of ["primary", "secondary", "success", "warning", "danger", "info", "accent"]) {
+      expect(html).toContain(`ui-btn-${c}`);
+      expect(html).toContain(`ui-badge-${c}`);
+    }
+  });
+  it("escapes a colour name so it cannot add markup", () => {
+    const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: `x"><img>`, hex: "#db2777" }] });
+    expect(html).not.toContain("<img>");
   });
 });

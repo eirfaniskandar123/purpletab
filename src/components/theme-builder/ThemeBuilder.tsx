@@ -7,16 +7,17 @@ import { SelectMenu } from "@/components/ui/select-menu";
 import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
 import { changedAgo } from "@/lib/time-ago";
 import { DEVICE_WIDTHS, DeviceFrame, type Device } from "@/components/ui-library/DeviceFrame";
-import { SAMPLE_SCREEN, STATES_SCREEN } from "@/lib/ui-theme/builder";
+import { SAMPLE_SCREEN, STATES_SCREEN, cardPreview } from "@/lib/ui-theme/builder";
 import { forcedStatesCss, previewCss } from "@/lib/ui-theme/library";
 import { fontLabel } from "@/lib/ui-theme/settings";
 import { cn } from "@/lib/utils";
+import { PreviewPane } from "./card/PreviewPane";
+import { ColourCard } from "./ColourCard";
 import { selectCls } from "./controls";
 import { usePreviewFont } from "./FontUpload";
-import { ColoursStep, GetFileStep, ShapeStep, StartStep, StatesStep, TextStep, type StartChoice } from "./steps";
+import { GetFileStep, ShapeStep, StartStep, StatesStep, TextStep, type StartChoice } from "./steps";
+import { STEPS, Stepper } from "./Stepper";
 import { useBuilder } from "./useBuilder";
-
-const STEPS = ["Start", "Colours", "Text", "Shape", "States", "Get file"];
 
 function Toggle<T extends string>({ label, value, options, onChange, disabled }: { label: string; value: T; options: [T, string, React.ReactNode][]; onChange: (v: T) => void; disabled?: (v: T) => boolean }) {
   return (
@@ -64,6 +65,8 @@ export function ThemeBuilder() {
   const frameCss = useMemo(() => (view === "states" ? `${css}\n${forcedStatesCss(css)}` : css), [css, view]);
   const shownMode = s.dark === "off" ? "light" : mode;
   const previewFont = usePreviewFont(b);
+  const cardBody = useMemo(() => cardPreview(deferred), [deferred]);
+  const cardView = step === 1;
 
   const goStep = (n: number) => {
     setStep(n);
@@ -134,7 +137,23 @@ export function ThemeBuilder() {
         </span>
       </div>
 
-      <div role="group" aria-label="Show" className="flex gap-1 rounded-lg border border-border bg-surface p-1 lg:hidden">
+      <Stepper step={step} onStep={goStep} />
+
+      {cardView && (
+        <>
+          <ColourCard b={b} left={<PreviewPane name={s.name} css={css} body={cardBody} mode={shownMode} onMode={setMode} darkOff={s.dark === "off"} font={previewFont} />} />
+          <div className="mx-auto flex w-full max-w-[1180px] justify-between gap-2">
+            <button type="button" onClick={() => goStep(step - 1)} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm">
+              <ArrowLeft className="size-4" aria-hidden="true" /> Back
+            </button>
+            <button type="button" onClick={() => goStep(step + 1)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+              Next: {STEPS[step + 1]} <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        </>
+      )}
+
+      <div role="group" aria-label="Show" className={cn("flex gap-1 rounded-lg border border-border bg-surface p-1 lg:hidden", cardView && "hidden")}>
         {(
           [
             ["settings", "Settings", <SlidersHorizontal key="s" className="size-4" aria-hidden="true" />],
@@ -148,25 +167,10 @@ export function ThemeBuilder() {
         ))}
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
+      <div className={cn("grid items-start gap-5 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]", cardView && "hidden")}>
         <section aria-label="Theme settings" className={cn("min-w-0 rounded-2xl border border-border bg-card", pane === "preview" && "hidden lg:block")}>
-          <nav aria-label="Steps" className="flex gap-1 overflow-x-auto border-b border-border p-2">
-            {STEPS.map((name, i) => (
-              <button
-                key={name}
-                type="button"
-                aria-current={i === step ? "step" : undefined}
-                onClick={() => goStep(i)}
-                className={cn("flex flex-1 shrink-0 flex-col items-center gap-0.5 rounded-lg px-1.5 py-1.5 text-xs font-medium", i === step ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-              >
-                <span className={cn("grid size-5 place-items-center rounded-full border font-mono text-[10.5px]", i === step ? "border-primary bg-primary text-primary-foreground" : i < step ? "border-primary/60 text-primary" : "border-border")}>{i + 1}</span>
-                {name}
-              </button>
-            ))}
-          </nav>
           <div className="p-4">
             {step === 0 && <StartStep b={b} choice={choice} setChoice={setChoice} />}
-            {step === 1 && <ColoursStep b={b} />}
             {step === 2 && <TextStep b={b} />}
             {step === 3 && <ShapeStep b={b} />}
             {step === 4 && <StatesStep b={b} />}
