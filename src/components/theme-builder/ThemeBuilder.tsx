@@ -15,7 +15,8 @@ import { PreviewPane } from "./card/PreviewPane";
 import { ColourCard } from "./ColourCard";
 import { selectCls } from "./controls";
 import { usePreviewFont } from "./FontUpload";
-import { GetFileStep, ShapeStep, StartStep, StatesStep, TextStep, type StartChoice } from "./steps";
+import { GetFileStep, ShapeStep, StatesStep, TextStep } from "./steps";
+import { StartCard } from "./StartCard";
 import { STEPS, Stepper } from "./Stepper";
 import { useBuilder } from "./useBuilder";
 
@@ -44,7 +45,7 @@ export function ThemeBuilder() {
   const b = useBuilder();
   const s = b.settings;
   const [step, setStep] = useState(0);
-  const [choice, setChoice] = useState<StartChoice>("bootstrap");
+  const [start, setStart] = useState({ ready: false, updateOnly: false });
   const [view, setView] = useState<"screen" | "states">("screen");
   const [mode, setMode] = useState<"light" | "dark">("light");
   const [device, setDevice] = useState<Device>("desktop");
@@ -66,7 +67,8 @@ export function ThemeBuilder() {
   const shownMode = s.dark === "off" ? "light" : mode;
   const previewFont = usePreviewFont(b);
   const cardBody = useMemo(() => cardPreview(deferred), [deferred]);
-  const cardView = step === 1;
+  const cardView = step <= 1;
+  const updateOnly = step === 0 && start.updateOnly;
 
   const goStep = (n: number) => {
     setStep(n);
@@ -79,46 +81,41 @@ export function ThemeBuilder() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-          <span aria-hidden="true">Your themes</span>
-          <SelectMenu
-            label="Your themes"
-            search="Find a theme"
-            emptyText="No theme with that name"
-            className="w-56"
-            value={b.id}
-            onChange={(v) => {
-              setConfirmDelete(false);
-              if (v.startsWith("studio:")) b.openStudio(v.slice(7));
-              else b.open(v);
-            }}
-            groups={[
-              { items: b.themes.map((t) => ({ value: t.id, label: t.settings.name, dot: t.settings.colors.primary, meta: t.id === b.id ? "Open now" : changedAgo(t.updatedAt) })) },
-              ...(b.studio.length
-                ? [{ label: "From Theme Studio (opens a copy)", items: b.studio.map((t) => ({ value: `studio:${t.id}`, label: t.name, dot: t.brand, tag: "Theme Studio", meta: changedAgo(t.updatedAt) })) }]
-                : []),
-            ]}
-            actions={[
-              {
-                label: "New theme",
-                icon: <Plus aria-hidden="true" />,
-                onSelect: () => {
-                  setConfirmDelete(false);
-                  b.create();
-                },
-              },
-            ]}
-          />
-        </div>
-        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          Theme name
-          <input value={s.name} onChange={(e) => b.update({ name: e.target.value })} className={cn(selectCls, "w-48 font-medium")} />
-        </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-lg font-semibold tracking-tight">Theme Builder</h1>
+        <input value={s.name} onChange={(e) => b.update({ name: e.target.value })} aria-label="Theme name" className={cn(selectCls, "w-40 font-medium")} />
         <span className="inline-flex h-9 items-center gap-1.5 text-xs text-muted-foreground">
           <Check className="size-3.5 text-success" aria-hidden="true" /> Saved in this browser
         </span>
-        <span className="ml-auto inline-flex h-9 items-center gap-2 text-xs">
+        <SelectMenu
+          label="Your themes"
+          search="Find a theme"
+          emptyText="No theme with that name"
+          className="w-44"
+          value={b.id}
+          onChange={(v) => {
+            setConfirmDelete(false);
+            if (v.startsWith("studio:")) b.openStudio(v.slice(7));
+            else b.open(v);
+          }}
+          groups={[
+            { items: b.themes.map((t) => ({ value: t.id, label: t.settings.name, dot: t.settings.colors.primary, meta: t.id === b.id ? "Open now" : changedAgo(t.updatedAt) })) },
+            ...(b.studio.length
+              ? [{ label: "From Theme Studio (opens a copy)", items: b.studio.map((t) => ({ value: `studio:${t.id}`, label: t.name, dot: t.brand, tag: "Theme Studio", meta: changedAgo(t.updatedAt) })) }]
+              : []),
+          ]}
+          actions={[
+            {
+              label: "New theme",
+              icon: <Plus aria-hidden="true" />,
+              onSelect: () => {
+                setConfirmDelete(false);
+                b.create();
+              },
+            },
+          ]}
+        />
+        <span className="inline-flex h-9 items-center gap-2 text-xs">
           {confirmDelete ? (
             <>
               Delete “{s.name}”?
@@ -130,25 +127,30 @@ export function ThemeBuilder() {
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-destructive">
-              <Trash2 className="size-3.5" aria-hidden="true" /> Delete this theme
+            <button type="button" onClick={() => setConfirmDelete(true)} aria-label="Delete this theme" title="Delete this theme" className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive">
+              <Trash2 className="size-4" aria-hidden="true" />
             </button>
           )}
         </span>
       </div>
 
-      <Stepper step={step} onStep={goStep} />
+      <Stepper step={step} onStep={goStep} dimFrom={updateOnly ? 1 : undefined} />
+      {updateOnly && <p className="mx-auto -mt-2 w-full max-w-[1180px] text-sm text-muted-foreground">You&apos;re done if you only wanted to update. The other steps are only for changing your theme.</p>}
 
       {cardView && (
         <>
-          <ColourCard b={b} left={<PreviewPane name={s.name} css={css} body={cardBody} mode={shownMode} onMode={setMode} darkOff={s.dark === "off"} font={previewFont} />} />
+          {step === 0 ? <StartCard b={b} onGo={goStep} onState={setStart} /> : <ColourCard b={b} left={<PreviewPane name={s.name} css={css} body={cardBody} mode={shownMode} onMode={setMode} darkOff={s.dark === "off"} font={previewFont} />} />}
           <div className="mx-auto flex w-full max-w-[1180px] justify-between gap-2 border-t border-border pt-5">
-            <button type="button" onClick={() => goStep(step - 1)} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm">
+            <button type="button" onClick={() => goStep(step - 1)} className={cn("inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm", step === 0 && "invisible")}>
               <ArrowLeft className="size-4" aria-hidden="true" /> Back
             </button>
-            <button type="button" onClick={() => goStep(step + 1)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-              Next: {STEPS[step + 1]} <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
+            {step === 0 && (!start.ready || updateOnly) ? (
+              <span />
+            ) : (
+              <button type="button" onClick={() => goStep(step + 1)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                Next: {STEPS[step + 1]} <ArrowRight className="size-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </>
       )}
@@ -170,7 +172,6 @@ export function ThemeBuilder() {
       <div className={cn("grid items-start gap-5 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]", cardView && "hidden")}>
         <section aria-label="Theme settings" className={cn("min-w-0 rounded-2xl border border-border bg-card", pane === "preview" && "hidden lg:block")}>
           <div className="p-4">
-            {step === 0 && <StartStep b={b} choice={choice} setChoice={setChoice} />}
             {step === 2 && <TextStep b={b} />}
             {step === 3 && <ShapeStep b={b} />}
             {step === 4 && <StatesStep b={b} />}

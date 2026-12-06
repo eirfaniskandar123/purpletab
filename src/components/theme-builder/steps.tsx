@@ -1,16 +1,15 @@
 "use client";
 
-import { ChevronRight, Download, FileCode, FileUp, FolderOpen, LayoutTemplate, MonitorSmartphone, Sparkles } from "lucide-react";
+import { ChevronRight, Download, MonitorSmartphone } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { CodeBox, CopyButton } from "@/components/ui-library/Code";
 import { ScriptSetup } from "@/components/ui-library/ScriptSetup";
 import { downloadBlob } from "@/lib/image/process";
-import { MAX_FILE_BYTES, readStartFile } from "@/lib/ui-theme/builder";
 import { chartsSize, uiCss } from "@/lib/ui-theme/css";
 import { dataTablesSize } from "@/lib/ui-theme/tables";
-import { DEFAULT_THEME, STARTER_THEMES, showInLibrary } from "@/lib/ui-theme/library";
+import { showInLibrary } from "@/lib/ui-theme/library";
 import {
   ALL_UTILITIES,
   BREAKPOINTS,
@@ -32,101 +31,6 @@ import { cn } from "@/lib/utils";
 import { Group, Hint, Seg, StepHead, Sub } from "./controls";
 import { FontUpload, usePageFont } from "./FontUpload";
 import type { Builder } from "./useBuilder";
-
-export type StartChoice = "bootstrap" | "template" | "own" | "none" | "open";
-
-/* ---------- 1. Start ---------- */
-
-const CHOICES: [StartChoice, string, string, typeof FileUp][] = [
-  ["bootstrap", "Bootstrap", "Laravel Blade or plain HTML.", LayoutTemplate],
-  ["template", "A Bootstrap template", "Upload its CSS. We read its colours, font and corners.", FileUp],
-  ["own", "My own CSS", "Upload it. We find your brand colour and corners.", FileCode],
-  ["none", "Nothing yet", "Start from the default look.", Sparkles],
-  ["open", "Open my ui.css", "Or a purpletab-theme.json from Theme Studio.", FolderOpen],
-];
-
-export function StartStep({ b, choice, setChoice }: { b: Builder; choice: StartChoice; setChoice: (c: StartChoice) => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const wantsFile = choice === "template" || choice === "own" || choice === "open";
-  const pick = (c: StartChoice) => {
-    setChoice(c);
-    setMsg(null);
-  };
-  const read = async (file: File) => {
-    if (file.size > MAX_FILE_BYTES) return setMsg({ ok: false, text: "That file is too big to be a theme file." });
-    const text = await file.text();
-    const r = readStartFile(choice as "template" | "own" | "open", file.name, text, b.settings);
-    if ("error" in r) return setMsg({ ok: false, text: r.error });
-    b.replace(r.settings, choice !== "open");
-    setMsg({ ok: true, text: r.summary });
-  };
-  return (
-    <>
-      <StepHead title="What do you have?" text="Start from Bootstrap, or read the colours and corners from files you already have. You can change everything later." />
-      <Group title="Start from">
-        <div role="group" aria-label="What do you have" className="grid gap-2 sm:grid-cols-2">
-          {CHOICES.map(([id, title, text, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={choice === id}
-              onClick={() => pick(id)}
-              className={cn(
-                "flex flex-col gap-0.5 rounded-xl border p-3 text-left transition",
-                choice === id ? "border-primary bg-accent shadow-[0_0_0_1px_var(--primary)]" : "border-border bg-surface hover:border-primary/50",
-              )}
-            >
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                <Icon className="size-4 text-primary" aria-hidden="true" />
-                {title}
-              </span>
-              <span className="text-xs text-muted-foreground">{text}</span>
-            </button>
-          ))}
-        </div>
-        {wantsFile && (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-primary/50 bg-accent/40 p-4 text-center text-sm">
-            <FileUp className="size-5 text-primary" aria-hidden="true" />
-            <span className="text-muted-foreground">
-              {choice === "open" ? "Choose your ui.css or purpletab-theme.json" : choice === "template" ? "Choose the template's main CSS file, like assets/css/styles.css" : "Choose the CSS file your pages use"}. It&apos;s read in your browser and never uploaded.
-            </span>
-            <button type="button" onClick={() => fileRef.current?.click()} className="h-8 rounded-lg border border-border bg-card px-3 text-xs font-medium hover:border-primary/60">
-              Choose a file
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              hidden
-              aria-label={choice === "open" ? "Open a ui.css or purpletab-theme.json" : "Choose a CSS file"}
-              accept={choice === "open" ? ".css,.json,text/css,application/json" : ".css,text/css"}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) void read(f);
-              }}
-            />
-            {msg && (
-              <p role={msg.ok ? "status" : "alert"} className={cn("text-xs", msg.ok ? "text-success" : "text-destructive")}>
-                {msg.text}
-              </p>
-            )}
-          </div>
-        )}
-      </Group>
-      <Group title="Or start from a ready-made theme" note="you can change everything after">
-        <div className="flex flex-wrap gap-2">
-          {[DEFAULT_THEME, ...STARTER_THEMES].map((t) => (
-            <button key={t.id} type="button" onClick={() => b.replace(t.settings)} className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-surface pl-1.5 pr-3 text-xs font-medium hover:border-primary/60">
-              <span className="size-5 rounded-full ring-1 ring-white/20" style={{ background: t.settings.colors.primary }} aria-hidden="true" />
-              {t.id === "default" ? "Default" : t.label}
-            </button>
-          ))}
-        </div>
-      </Group>
-    </>
-  );
-}
 
 /* ---------- 3. Text ---------- */
 

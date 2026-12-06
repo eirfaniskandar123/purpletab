@@ -5,11 +5,11 @@
 import { importTheme } from "@/lib/theme-studio/palette";
 import { parseTemplate, toPx, type TemplateInfo } from "@/lib/theme-studio/kit/template";
 import type { SavedTheme } from "@/lib/theme-studio/storage";
-import { readSettings, themeSurfaces } from "./css";
-import { UI_VERSION, readVersion, versionName } from "./versions";
+import { readSettings, themeSurfaces, uiCss } from "./css";
+import { RELEASES, UI_VERSION, readVersion, versionName } from "./versions";
 import { fromStudioTheme } from "./library";
 import { buildScale, contrast } from "./scale";
-import { UI_COLORS, UI_FONTS, cleanSettings, colorHex, colorNames, type UiColor, type UiFontId, type UiSettings } from "./settings";
+import { DEFAULT_UI, LOOKS, UI_COLORS, UI_FONTS, cleanSettings, colorHex, colorNames, withLook, type LookId, type UiColor, type UiFontId, type UiSettings } from "./settings";
 
 /** Files people open on the Start step are read in the browser; anything bigger isn't a theme file. */
 export const MAX_FILE_BYTES = 3_000_000;
@@ -285,4 +285,69 @@ export function cardPreview(s: UiSettings): string {
     </div>
   </div>
 </div>`;
+}
+
+/* ---------- Update my ui.css ---------- */
+
+export type UiFileReport =
+  | { error: string }
+  | {
+      /** A ui.css made here, or a theme from Theme Studio (nothing to update). */
+      kind: "ui" | "studio";
+      name: string;
+      settings: UiSettings;
+      /** The version the file is, like "2.3.0". Empty for a Theme Studio file. */
+      version: string;
+      /** True when the file already has everything in this release. */
+      current: boolean;
+      /** What an older file is missing, oldest first. */
+      adds: { version: string; text: string }[];
+      summary: string;
+    };
+
+/** Reads a file dropped on "Update my ui.css": what version it is, and what a new download would add. */
+export function checkUiFile(name: string, text: string, base: UiSettings): UiFileReport {
+  const r = readStartFile("open", name, text, base);
+  if ("error" in r) return r;
+  if (!readSettings(text)) return { kind: "studio", name, settings: r.settings, version: "", current: true, adds: [], summary: r.summary };
+  const level = readVersion(text);
+  const exact = text.slice(0, 40_000).match(/^\/\*! ui\.css[^\n]*· version (\d+\.\d+\.\d+) ·/)?.[1];
+  const version = exact ?? RELEASES.filter((x) => x.level === level).at(-1)?.version ?? versionName(level);
+  const adds = RELEASES.filter((x) => x.level > level && x.adds)
+    .map((x) => ({ version: x.version, text: x.adds as string }))
+    .reverse();
+  return { kind: "ui", name, settings: r.settings, version, current: level >= UI_VERSION, adds, summary: r.summary };
+}
+
+/** Files for the "Try an example" links: a small template, an older ui.css, and a current one. */
+export function exampleStartFile(kind: "template" | "old" | "new"): { name: string; text: string } {
+  if (kind === "template") {
+    return {
+      name: "example-template.css",
+      text: `:root{--bs-primary:#0f766e;--bs-primary-rgb:15,118,110;--bs-body-font-family:"DM Sans",system-ui,sans-serif;--bs-body-font-size:1rem;--bs-border-radius:.75rem}
+.btn-primary{--bs-btn-bg:#0f766e;--bs-btn-border-color:#0f766e}
+`,
+    };
+  }
+  const css = uiCss({ ...DEFAULT_UI, name: "My shop" });
+  if (kind === "new") return { name: "my-ui.css", text: css };
+  // Older: the same file, stamped as the release before the last two.
+  const older = RELEASES.find((x) => x.level === UI_VERSION - 2) ?? RELEASES.at(-1)!;
+  return {
+    name: "my-old-ui.css",
+        text: css.replace(/--ui-version:\s*\d+\s*;/, `--ui-version: ${older.level};`).replace(/· version \d+\.\d+\.\d+ ·/, `· version ${older.version} ·`),
+  };
+}
+
+/* ---------- Surprise me ---------- */
+
+/** Brand colours that read well under white text, so a surprise never starts with a failing check. */
+export const SURPRISE_BRANDS = ["#4f46e5", "#7c3aed", "#6d28d9", "#2563eb", "#0369a1", "#0f766e", "#15803d", "#b45309", "#c2410c", "#be185d", "#be123c", "#475569"];
+const SURPRISE_FONTS: UiFontId[] = ["geist", "inter", "dm-sans", "plus-jakarta-sans", "ibm-plex-sans", "nunito", "figtree"];
+
+/** A random theme from good parts: a brand colour, a hosted font, a look and a grey. `rnd` is Math.random, or a fixed one in tests. */
+export function randomTheme(base: UiSettings, rnd: () => number = Math.random): UiSettings {
+  const pick = <T,>(list: readonly T[]) => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
+  const looks = Object.keys(LOOKS) as LookId[];
+  return withLook({ ...base, colors: { ...base.colors, primary: pick(SURPRISE_BRANDS) }, font: pick(SURPRISE_FONTS), neutral: pick(["gray", "cool", "warm", "brand"] as const) }, pick(looks));
 }

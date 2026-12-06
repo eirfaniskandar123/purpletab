@@ -3,8 +3,9 @@ import { join } from "node:path";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { parseTemplate } from "@/lib/theme-studio/kit/template";
-import { SAMPLE_SCREEN, STATES_SCREEN, cardPreview, darkerShade, fontFromName, readStartFile, readability } from "./builder";
+import { SAMPLE_SCREEN, STATES_SCREEN, SURPRISE_BRANDS, cardPreview, checkUiFile, darkerShade, exampleStartFile, fontFromName, randomTheme, readStartFile, readability } from "./builder";
 import { defaultUiCss, uiCss } from "./css";
+import { UI_RELEASE } from "./versions";
 import { contrast } from "./scale";
 import { DEFAULT_UI, cleanSettings } from "./settings";
 
@@ -87,5 +88,56 @@ describe("the small preview beside the settings", () => {
   it("escapes a colour name so it cannot add markup", () => {
     const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: `x"><img>`, hex: "#db2777" }] });
     expect(html).not.toContain("<img>");
+  });
+});
+
+describe("Update my ui.css", () => {
+  it("says an older file is out of date, and what the new one adds", () => {
+    const f = exampleStartFile("old");
+    const r = checkUiFile(f.name, f.text, DEFAULT_UI);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.kind).toBe("ui");
+    expect(r.current).toBe(false);
+    expect(r.adds.length).toBeGreaterThan(0);
+    expect(r.adds.at(-1)?.version).toBe(UI_RELEASE);
+    expect(r.settings.name).toBe("My shop");
+  });
+  it("says a current file is up to date", () => {
+    const f = exampleStartFile("new");
+    const r = checkUiFile(f.name, f.text, DEFAULT_UI);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.current).toBe(true);
+    expect(r.adds).toEqual([]);
+    expect(r.version).toBe(UI_RELEASE);
+  });
+  it("opens a Theme Studio file with nothing to update", () => {
+    const r = checkUiFile("purpletab-theme.json", JSON.stringify({ name: "Studio", brand: "#0f766e" }), DEFAULT_UI);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.kind).toBe("studio");
+    expect(r.settings.colors.primary).toBe("#0f766e");
+  });
+  it("explains a file that is not a theme file", () => {
+    expect("error" in checkUiFile("x.css", "body { color: red }", DEFAULT_UI)).toBe(true);
+  });
+  it("reads the example template", () => {
+    const f = exampleStartFile("template");
+    const r = readStartFile("template", f.name, f.text, DEFAULT_UI);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.settings.colors.primary).toBe("#0f766e");
+  });
+});
+
+describe("Surprise me", () => {
+  it("only uses brand colours that pass under white text", () => {
+    for (const hex of SURPRISE_BRANDS) expect(contrast("#ffffff", hex)).toBeGreaterThanOrEqual(4.5);
+  });
+  it("makes a valid theme that passes every readability check on its buttons", () => {
+    let n = 0;
+    const rnd = () => ((n = (n * 9301 + 49297) % 233280) || 1) / 233280;
+    for (let i = 0; i < 30; i++) {
+      const t = randomTheme(DEFAULT_UI, rnd);
+      expect(cleanSettings(t)).toEqual(t);
+      expect(readability(t).filter((c) => c.fix === "primary").every((c) => c.ratio >= 4.5)).toBe(true);
+    }
   });
 });
