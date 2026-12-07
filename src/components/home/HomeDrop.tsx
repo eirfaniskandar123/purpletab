@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Dropzone } from "@/components/tool/Dropzone";
 import { ToolTile } from "@/components/site/ToolTile";
+import { Hairline } from "@/components/home/Hairline";
 import { Button } from "@/components/ui/button";
 import { fileType } from "@/lib/image/decode";
 import { stagger } from "@/lib/motion";
@@ -16,13 +17,13 @@ const ANY_IMAGE = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/
 /** Custom tools that take many files; the other custom tools with `accept` take one image. */
 const MULTI = new Set(["image-to-pdf"]);
 
-/** Drop images first, then pick what to do with them. */
+/** Drop images first, then pick what to do with them. Sits in the wall on the home page, so it is a small card. */
 export function HomeDrop() {
   const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
 
   if (!files.length) {
-    return <Dropzone accept={ANY_IMAGE} onFiles={setFiles} title="Drop an image, or choose one" />;
+    return <Dropzone card art={<Hairline name="drop" size={64} />} accept={ANY_IMAGE} onFiles={setFiles} title="Drop an image" />;
   }
 
   const types = new Set(files.map(fileType));
@@ -32,7 +33,7 @@ export function HomeDrop() {
   const size = files.reduce((a, f) => a + f.size, 0);
 
   return (
-    <div className="fade-in flex flex-col gap-4">
+    <div data-choosing className="fade-in flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-semibold">What do you want to do?</p>
@@ -44,7 +45,7 @@ export function HomeDrop() {
           <ArrowLeft /> Different files
         </Button>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid gap-2">
         {fits.map((t, i) => (
           <li key={t.slug} className="motion-enter" style={stagger(i)}>
             <button
