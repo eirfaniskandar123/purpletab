@@ -54,8 +54,11 @@ test("the colour picker: typing, swatches, the hue bar and Esc", async ({ page }
   await picker.getByLabel("Blue", { exact: true }).fill("200");
   await expect(code).toHaveValue("#0f76c8");
 
-  await picker.getByRole("button", { name: "pink-500 #ec4899" }).click();
-  await expect(code).toHaveValue("#ec4899");
+  // One of the theme's own colours.
+  const danger = picker.getByRole("button", { name: /^danger #[0-9a-f]{6}$/i });
+  const dangerHex = (await danger.getAttribute("title"))!.split(" ")[1];
+  await danger.click();
+  await expect(code).toHaveValue(dangerHex);
   // The colour just picked is now in "Recently used".
   await expect(picker.getByText("Recently used")).toBeVisible();
 
@@ -64,7 +67,7 @@ test("the colour picker: typing, swatches, the hue bar and Esc", async ({ page }
   await hue.focus();
   await page.keyboard.press("Shift+ArrowRight");
   await expect(hue).toHaveAttribute("aria-valuenow", String(Math.round((before + 10) % 360)));
-  await expect(code).not.toHaveValue("#ec4899");
+  await expect(code).not.toHaveValue(dangerHex);
 
   await page.keyboard.press("Escape");
   await expect(picker).toHaveCount(0);

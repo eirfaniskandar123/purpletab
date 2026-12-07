@@ -3,7 +3,7 @@
  *
  * - The theme gradient, from Theme Builder: --ui-gradient, used by ui-bg-gradient and ui-text-gradient,
  *   plus ui-bg-gradient-{colour} for any theme colour.
- * - Building blocks named like Tailwind's (the "gradients" utility group):
+ * - Building blocks for any other gradient (the "gradients" utility group):
  *   ui-bg-linear-to-r / ui-bg-linear-45 / ui-bg-radial / ui-bg-conic for the shape,
  *   ui-from-{colour}, ui-via-{colour}, ui-to-{colour} for the colours and ui-from-10% … for where they sit.
  *

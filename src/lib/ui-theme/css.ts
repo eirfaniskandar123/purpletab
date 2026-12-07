@@ -1116,7 +1116,7 @@ function responsive(s: UiSettings): string[] {
 
 /* ---------- Utilities ---------- */
 
-/** Tailwind's text scale, measured from the theme's base size. [name, size × base, line height] */
+/** The text size scale, measured from the theme's base size. [name, size × base, line height] */
 export const TEXT_SCALE: [string, number, string][] = [
   ["xs", 0.75, "1.333"],
   ["sm", 0.875, "1.43"],

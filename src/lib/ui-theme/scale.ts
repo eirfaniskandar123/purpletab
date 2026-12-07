@@ -3,7 +3,7 @@ import { SHADES, type Shade } from "./settings";
 
 const toOklch = converter("oklch");
 
-/** Lightness of each shade in OKLCH, and how much of the colour's chroma it keeps. Close to Tailwind's scales. */
+/** Lightness of each shade in OKLCH, and how much of the colour's chroma it keeps. */
 const L: Record<Shade, number> = { 50: 0.975, 100: 0.945, 200: 0.89, 300: 0.81, 400: 0.71, 500: 0.62, 600: 0.54, 700: 0.47, 800: 0.4, 900: 0.34, 950: 0.26 };
 const C: Record<Shade, number> = { 50: 0.12, 100: 0.25, 200: 0.45, 300: 0.7, 400: 0.9, 500: 1, 600: 1, 700: 0.92, 800: 0.8, 900: 0.68, 950: 0.55 };
 

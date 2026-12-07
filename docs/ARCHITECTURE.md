@@ -73,7 +73,7 @@ Before processing, `exifr` reads only privacy-relevant blocks (EXIF, GPS, XMP, I
 | Image to PDF | `ImageToPdf.tsx` | `src/lib/pdf/layout.ts` (page size, orientation, margins); PDFs are written with pdf-lib, loaded on demand |
 | Blur & pixelate | `BlurTool.tsx` | `src/lib/image/obscure.ts` (scale down and up, no canvas `filter`, so it works in every browser) |
 | Remove background | `RemoveBgTool.tsx` | `src/lib/image/background.ts` (border colour detection, flood fill with tolerance, soft edges, de-tinting) |
-| Color palette | `PaletteTool.tsx` | `src/lib/image/palette.ts` (k-means in OKLab, CSS/Tailwind/SCSS/JSON export). "Open all in Theme Builder" passes every colour with `setThemeSeed` (see THEME_BUILDER.md, From Color palette) |
+| Color palette | `PaletteTool.tsx` | `src/lib/image/palette.ts` (k-means in OKLab, CSS/SCSS/JSON export). "Open all in Theme Builder" passes every colour with `setThemeSeed` (see THEME_BUILDER.md, From Color palette) |
 | Social media sizes | `SocialSizesTool.tsx` | `src/lib/image/social.ts` (presets, cover and contain maths) |
 
 One-image tools share `useSingleImage`, `ImageIntake`, `FileBar` and `ContinueWith` from `SingleImage.tsx`. Add watermark and HEIC to JPG use the standard shell; the watermark is a pipeline step (`drawWatermark`) that also draws the live preview.

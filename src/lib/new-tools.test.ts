@@ -157,7 +157,6 @@ describe("colour palette", () => {
     const sw = [{ hex: "#7c3aed", rgb: [124, 58, 237] as [number, number, number], share: 1 }];
     expect(exportPalette(sw, "css")).toContain("--color-1: #7c3aed;");
     expect(exportPalette(sw, "scss")).toBe("$color-1: #7c3aed;");
-    expect(exportPalette(sw, "tailwind")).toContain("--color-palette-1: #7c3aed;");
     expect(JSON.parse(exportPalette(sw, "json"))[0].hex).toBe("#7c3aed");
     expect(hslString([255, 0, 0])).toBe("hsl(0 100% 50%)");
   });

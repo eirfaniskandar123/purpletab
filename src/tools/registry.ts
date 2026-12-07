@@ -704,7 +704,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     accept: ALL_IMAGES,
     title: "Get a colour palette from an image, free: HEX, RGB and CSS",
-    description: "Find the main colours in any photo or logo. Copy HEX, RGB and HSL codes, or export them for CSS, Tailwind and SCSS. Free and private.",
+    description: "Find the main colours in any photo or logo. Copy HEX, RGB and HSL codes, or export them for CSS, SCSS and JSON. Free and private.",
     howTo: [
       "Drop a photo, logo or screenshot.",
       "Choose how many colours you want.",
@@ -712,7 +712,7 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     details: [
       "A colour palette is the small set of colours that gives an image its look. Designers pull palettes from photos to match a brand, a website or a presentation to a picture they like.",
-      "PurpleTab groups similar colours and sorts them by how much of the image they cover, so the first colour is the most common. Copy codes one by one, export the whole palette for CSS, Tailwind or SCSS, or send a colour to Theme Builder to build a full theme from it.",
+      "PurpleTab groups similar colours and sorts them by how much of the image they cover, so the first colour is the most common. Copy codes one by one, export the whole palette for CSS, SCSS or JSON, or send a colour to Theme Builder to build a full theme from it.",
     ],
     faq: [
       { q: "Why don't I see a small accent colour?", a: "Small areas get grouped with nearby colours. Choose more colours, for example 12, to bring them out." },

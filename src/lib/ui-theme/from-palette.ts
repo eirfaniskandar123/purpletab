@@ -21,7 +21,7 @@ function lch(hex: string) {
   return { L, C: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
 }
 
-/** OKLCH hues of Tailwind's colours, so names match what people expect ("teal", "rose"…). */
+/** OKLCH hues of common colour names, so names match what people expect ("teal", "rose"…). */
 const HUES: [string, number][] = [
   ["red", 25],
   ["orange", 48],
