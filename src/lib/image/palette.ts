@@ -148,15 +148,13 @@ export function hslString([r, g, b]: [number, number, number]) {
   return `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
 }
 
-export type PaletteFormat = "css" | "tailwind" | "scss" | "json";
+export type PaletteFormat = "css" | "scss" | "json";
 
 export function exportPalette(swatches: Swatch[], format: PaletteFormat): string {
   const names = swatches.map((_, i) => `color-${i + 1}`);
   switch (format) {
     case "css":
       return `:root {\n${swatches.map((s, i) => `  --${names[i]}: ${s.hex};`).join("\n")}\n}`;
-    case "tailwind":
-      return `/* Tailwind v4: add to your main CSS file */\n@theme {\n${swatches.map((s, i) => `  --color-palette-${i + 1}: ${s.hex};`).join("\n")}\n}\n\n/* Tailwind v3: tailwind.config.js */\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        palette: {\n${swatches.map((s, i) => `          ${i + 1}: "${s.hex}",`).join("\n")}\n        },\n      },\n    },\n  },\n};`;
     case "scss":
       return swatches.map((s, i) => `$${names[i]}: ${s.hex};`).join("\n");
     case "json":

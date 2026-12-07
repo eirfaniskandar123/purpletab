@@ -4,8 +4,8 @@
  * The site's colour field, in place of <input type="color">: a swatch button with the hex code
  * next to it (type or paste straight in), and a picker that opens from the swatch. The picker has
  * a shade square, a hue bar, HEX / RGB / HSL values, "pick from screen" where the browser can, and
- * swatches: the theme's colours (when given), recently used ones (kept in this browser) and a
- * Tailwind row. Portalled to <body> with fixed positioning, like SelectMenu.
+ * swatches: the theme's colours (when given) and recently used ones (kept in this browser).
+ * Portalled to <body> with fixed positioning, like SelectMenu.
  */
 import { Pipette } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -19,17 +19,6 @@ export interface Swatch {
 }
 
 const RECENT_KEY = "purpletab:recent-colours";
-const TAILWIND: Swatch[] = [
-  ["red", "#ef4444"],
-  ["orange", "#f97316"],
-  ["amber", "#f59e0b"],
-  ["green", "#22c55e"],
-  ["teal", "#14b8a6"],
-  ["sky", "#0ea5e9"],
-  ["indigo", "#6366f1"],
-  ["purple", "#a855f7"],
-  ["pink", "#ec4899"],
-].map(([name, hex]) => ({ name: `${name}-500`, hex }));
 
 function readRecent(): string[] {
   try {
@@ -332,7 +321,6 @@ function ColourPopover({
   const groups: [string, Swatch[]][] = [
     [swatchesTitle, swatches ?? []],
     ["Recently used", recent.map((h) => ({ hex: h }))],
-    ["Tailwind", TAILWIND],
   ];
 
   return createPortal(

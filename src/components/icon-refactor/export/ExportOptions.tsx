@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { planFiles } from "@/lib/icon-refactor/export";
 import type { ExportSettings, Format, GeneratedFile, Preset, Size } from "@/lib/icon-refactor/types";
 import { SizeAdder, SizeChips } from "../steps/PlacementStep";
-import { Button, Card, ImageAllInTag, PanelSection, Slider, cx } from "../ui";
+import { Button, Card, PanelSection, Slider, cx } from "../ui";
 
 const FORMATS: { id: Format; label: string; hint: string }[] = [
   { id: "png", label: "PNG", hint: "Lossless, works everywhere" },
@@ -77,7 +77,7 @@ export function ExportOptions({
   return (
     <div className="space-y-4">
       <Card className="overflow-hidden">
-        <PanelSection icon={<FileType className="h-3.5 w-3.5" />} title="Formats" aside={<ImageAllInTag />}>
+        <PanelSection icon={<FileType className="h-3.5 w-3.5" />} title="Formats">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {FORMATS.map((f) => {
               const disabled = f.id === "avif" && !avifOk;
@@ -109,7 +109,7 @@ export function ExportOptions({
           <p className="text-xs text-muted-foreground">Each placement only gets formats its platform supports (iOS app icons are always PNG).</p>
         </PanelSection>
 
-        <PanelSection icon={<Gauge className="h-3.5 w-3.5" />} title="Compression" aside={<ImageAllInTag />}>
+        <PanelSection icon={<Gauge className="h-3.5 w-3.5" />} title="Compression">
           <Slider label="Quality" min={0.4} max={1} step={0.01} value={exp.quality} display={`${Math.round(exp.quality * 100)}%`} onChange={(quality) => onExp({ quality })} />
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <label className="flex items-center gap-2 font-medium text-foreground">
@@ -135,7 +135,7 @@ export function ExportOptions({
           <p className="text-xs text-muted-foreground">WebP and AVIF lower their quality until they fit. PNG is lossless, so oversized PNGs are flagged in red.</p>
         </PanelSection>
 
-        <PanelSection icon={<Ruler className="h-3.5 w-3.5" />} title="Extra sizes" aside={<ImageAllInTag />}>
+        <PanelSection icon={<Ruler className="h-3.5 w-3.5" />} title="Extra sizes">
           {customSizes.length > 0 ? (
             <SizeChips sizes={customSizes} onRemove={(i) => onCustomSizes(customSizes.filter((_, j) => j !== i))} />
           ) : (

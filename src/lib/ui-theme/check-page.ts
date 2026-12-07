@@ -186,7 +186,7 @@ function scriptNeeds(source: string, used: ComponentId[]): { needed: boolean; mo
   return { needed, modules: SCRIPT_MODULE_IDS.filter((m) => modules.has(m)) };
 }
 
-function setupProblems(source: string, usesUi: boolean, needsScript: boolean): string[] {
+function setupProblems(source: string, usesUi: boolean): string[] {
   const out: string[] = [];
   const bootstrapCss = /<link[^>]*bootstrap[^>]*\.css[^>]*>/i.exec(source);
   const uiCssLinks = [...source.matchAll(/<link[^>]*ui(?:\.min)?\.css[^>]*>/gi)];
@@ -197,7 +197,6 @@ function setupProblems(source: string, usesUi: boolean, needsScript: boolean): s
   const min = uiCssLinks.some((m) => /ui\.min\.css/i.test(m[0]));
   if (plain && min) out.push("Both ui.css and ui.min.css are linked. Keep one of them.");
   if (/data-bs-(?:toggle|dismiss|target)/i.test(source) && !/<script[^>]*bootstrap[^>]*>/i.test(source)) out.push("The page uses Bootstrap's script (data-bs-toggle…), but it isn't linked, so pop-ups, menus and accordions won't open.");
-  if (needsScript && !/<script[^>]*ui(?:\.min)?\.js[^>]*>/i.test(source)) out.push("The page needs ui.js, but it isn't linked.");
   return out;
 }
 
@@ -232,7 +231,7 @@ export function checkPage(source: string, theme: UiSettings): PageReport {
     add: planOf(addFixes),
     only: planOf(onlyFixes),
     script: { ...needs, present: fullPage ? /<script[^>]*ui(?:\.min)?\.js[^>]*>/i.test(source) : null },
-    setup: fullPage ? setupProblems(source, used.length > 0, needs.needed) : [],
+    setup: fullPage ? setupProblems(source, used.length > 0) : [],
     fullPage,
   };
 }

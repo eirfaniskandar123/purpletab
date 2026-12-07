@@ -16,7 +16,6 @@ test("Check my page: an example page lists what is wrong and what it needs", asy
   await expect(page.getByText("is not in any ui.css").or(page.getByText("are not in any ui.css")).first()).toBeVisible();
   await expect(page.locator("code", { hasText: "ui-sparkle" })).toBeVisible();
   await expect(page.getByText("(charts). It isn't linked.")).toBeVisible();
-  await expect(page.getByText("The page needs ui.js, but it isn't linked.")).toBeVisible();
 });
 
 test("Check my page: a page the file already covers says so, and a part of a page skips the head checks", async ({ page }) => {

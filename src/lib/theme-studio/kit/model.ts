@@ -1,4 +1,4 @@
-import { FONTS, NEUTRALS, contrast, mix, toHex, type FontId, type NeutralId, type ThemeInput } from "../palette";
+import { FONTS, NEUTRALS, contrast, toHex, type FontId, type NeutralId, type ThemeInput } from "../palette";
 import type { TemplateInfo } from "./template";
 
 /** Bootstrap 5.3's own colours. Index 0 (primary) is replaced by the theme's brand colour. */
@@ -12,9 +12,6 @@ export const BOOTSTRAP_COLORS: Record<string, string> = {
   light: "#f8f9fa",
   dark: "#212529",
 };
-
-/** Names Bootstrap already uses for something else, so a custom colour can't take them. */
-export const RESERVED_COLOR_NAMES = ["white", "black", "body", "transparent", "opacity", "reset", "muted-foreground"];
 
 /** A template CSS path inside public/: folders and a .css file, no "..", no leading slash. It ends up in zip paths and Blade. */
 export const TPL_PATH = /^(?!.*\.\.)[\w.-]+(\/[\w.-]+)*\.css$/i;
@@ -100,36 +97,11 @@ export const SHADOWS = {
   strong: ["0 10px 24px -8px rgba(16, 24, 40, .20), 0 4px 8px -4px rgba(16, 24, 40, .10)", "0 24px 48px -12px rgba(16, 24, 40, .35)"],
 } as const;
 
-/**
- * Shadow shapes per look. The Shadow setting picks how strong; the look picks the shape:
- * [cards, pop-ups, raised (hovered clickable cards)].
- */
-export function shadowsFor(look: LookId, strength: "subtle" | "strong"): [string, string, string] {
-  if (look === "soft")
-    return strength === "subtle"
-      ? ["0 8px 24px -10px rgba(var(--bs-primary-rgb), .22)", "0 24px 48px -12px rgba(var(--bs-primary-rgb), .3)", "0 16px 36px -12px rgba(var(--bs-primary-rgb), .32)"]
-      : ["0 14px 32px -10px rgba(var(--bs-primary-rgb), .32)", "0 28px 56px -14px rgba(var(--bs-primary-rgb), .4)", "0 22px 44px -12px rgba(var(--bs-primary-rgb), .42)"];
-  if (look === "bold")
-    return strength === "subtle"
-      ? ["3px 3px 0 var(--bs-border-color)", "5px 5px 0 var(--bs-border-color)", "5px 5px 0 var(--bs-border-color)"]
-      : ["5px 5px 0 var(--bs-border-color)", "8px 8px 0 var(--bs-border-color)", "8px 8px 0 var(--bs-border-color)"];
-  const [card, pop] = SHADOWS[strength];
-  return [card, pop, strength === "subtle" ? "0 2px 4px rgba(16, 24, 40, .06), 0 12px 24px -8px rgba(16, 24, 40, .18)" : "0 16px 32px -10px rgba(16, 24, 40, .28), 0 6px 12px -6px rgba(16, 24, 40, .12)"];
-}
-
 export const LOOKS: Record<LookId, { label: string; desc: string }> = {
   classic: { label: "Classic", desc: "Bootstrap as it comes: grey borders, no shadows, flat buttons. Only your colours change." },
   modern: { label: "Modern", desc: "Crisp, like shadcn/ui: faint tinted borders, soft layered shadows, a thin focus ring and tighter headings." },
   soft: { label: "Soft", desc: "Friendly and calm: rounder corners, borderless cards, filled fields and shadows tinted with your colour." },
   bold: { label: "Bold", desc: "Loud and graphic: thick dark borders, hard offset shadows and heavy headings." },
-};
-
-/** The corner, border, shadow and heading settings each look starts from. They can still be changed after. */
-export const LOOK_PRESETS: Record<LookId, Partial<KitSettings>> = {
-  classic: { preset: "custom", radius: 6, perPart: false, border: 1, cardOutline: true, shadow: "none", weight: 500 },
-  modern: { preset: "rounded", radius: 8, perPart: false, border: 1, cardOutline: true, shadow: "subtle", weight: 600 },
-  soft: { perPart: true, parts: { button: 12, input: 12, card: 20, badge: 8 }, pills: { button: true, badge: true }, border: 1, cardOutline: false, shadow: "subtle", weight: 600 },
-  bold: { preset: "custom", radius: 6, perPart: false, border: 2, cardOutline: true, shadow: "subtle", weight: 800 },
 };
 
 export const MOTIONS: Record<MotionId, { label: string; desc: string; fast: number; base: number; slow: number; press: number; lift: number; enter: number; ease: string }> = {
@@ -266,11 +238,6 @@ export function withKit(t: ThemeInput & { kit?: Partial<KitSettings> }): StudioT
   return { name, brand, neutral, radius, font, kit };
 }
 
-export const isTemplate = (t: StudioTheme) => t.kit.base === "template" && !!t.kit.tpl;
-
-/** The project the kit is for. A loaded template is always "Laravel + your template's CSS". */
-export const kitTarget = (t: StudioTheme): Project | "template" => (isTemplate(t) ? "template" : t.kit.project);
-
 export interface Radii {
   button: number;
   input: number;
@@ -293,78 +260,9 @@ export function rem(px: number) {
   return (v === 0 ? "0" : String(v).replace(/^0\./, ".")) + "rem";
 }
 
-export function rgbTriplet(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
-}
-
 /** Black or white text, whichever reads better on the colour. */
 export const ink = (bg: string) => (contrast(bg, "#ffffff") >= contrast(bg, "#000000") ? "#ffffff" : "#000000");
 
 /** The colour value for a palette name, falling back to Bootstrap's. */
 export const colourOf = (k: KitSettings, name: string) => k.palette.find((c) => c.name === name)?.hex ?? BOOTSTRAP_COLORS[name] ?? "#6c757d";
 
-export interface FontInfo {
-  /** CSS font-family value. */
-  css: string;
-  /** Bunny Fonts family id (Laravel's default font host), when the font can be loaded from there. */
-  bunny: string | null;
-  label: string;
-}
-
-export function fontInfo(t: StudioTheme): FontInfo {
-  const k = t.kit;
-  if (k.fontSource === "upload" && k.customFont) return { css: `'${k.customFont.family}', system-ui, -apple-system, 'Segoe UI', sans-serif`, bunny: null, label: k.customFont.family };
-  if (k.fontSource === "template" && isTemplate(t) && k.tpl!.font) return { css: k.tpl!.font.stack, bunny: null, label: k.tpl!.font.name };
-  const f = FONTS[t.font] ?? FONTS.geist;
-  return { css: f.stack.join(", "), bunny: "bunny" in f ? (f.bunny as string) : null, label: f.label };
-}
-
-/**
- * Light and dark page colours for plain Bootstrap, from the theme's neutral greys,
- * nudged by the look: Modern tints borders with the brand, Soft washes the page with it,
- * Bold draws borders in the text colour. `field` is the filled field background (Soft).
- */
-export function plainSurfaces(t: StudioTheme) {
-  const n = NEUTRALS[t.neutral];
-  const look = t.kit.look;
-  const b = t.brand;
-  type Surface = Record<"bg" | "card" | "tertiary" | "secondaryBg" | "border" | "text" | "muted" | "field", string>;
-  const s: { light: Surface; dark: Surface } = {
-    light: {
-      bg: mix(n.light.background, n.light.muted, 0.55),
-      card: n.light.card,
-      tertiary: n.light.background,
-      secondaryBg: n.light.muted,
-      border: n.light.border,
-      text: n.light.foreground,
-      muted: n.light.mutedForeground,
-      field: n.light.muted,
-    },
-    dark: {
-      bg: n.dark.background,
-      card: n.dark.card,
-      tertiary: n.dark.card,
-      secondaryBg: n.dark.muted,
-      border: n.dark.border,
-      text: n.dark.foreground,
-      muted: n.dark.mutedForeground,
-      field: n.dark.muted,
-    },
-  };
-  if (look === "modern") {
-    s.light.border = mix(s.light.border, b, 0.08);
-    s.dark.border = mix(s.dark.border, b, 0.1);
-  } else if (look === "soft") {
-    s.light.bg = mix(n.light.background, b, 0.04);
-    s.light.border = mix(s.light.border, b, 0.12);
-    s.light.field = mix(n.light.muted, b, 0.06);
-    s.dark.bg = mix(n.dark.background, b, 0.05);
-    s.dark.border = mix(s.dark.border, b, 0.12);
-    s.dark.field = mix(n.dark.muted, b, 0.08);
-  } else if (look === "bold") {
-    s.light.border = s.light.text;
-    s.dark.border = s.dark.text;
-  }
-  return s;
-}

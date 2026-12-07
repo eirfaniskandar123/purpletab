@@ -40,24 +40,6 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-/**
- * The Image All-in proposal is now part of PurpleTab (Compress, Convert and Resize are tools of their own),
- * so the old "from Image All-in" tag no longer renders. Kept as a no-op so existing call sites stay valid.
- */
-export function ImageAllInTag(props: { className?: string }) {
-  void props;
-  return null;
-}
-
-export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
-  return (
-    <div className="mb-3 flex items-center justify-between gap-2">
-      <h3 className="text-sm font-semibold text-foreground">{children}</h3>
-      {aside}
-    </div>
-  );
-}
-
 export function Slider({
   label,
   value,

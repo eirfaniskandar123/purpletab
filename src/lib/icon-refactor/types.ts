@@ -39,7 +39,6 @@ export interface Preset {
   svgPath?: string;
   ico?: { path: string; sizes: number[] };
   details: [string, string][];
-  imageAllIn?: boolean;
 }
 
 export interface EditSettings {

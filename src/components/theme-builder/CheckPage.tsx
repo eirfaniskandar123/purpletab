@@ -10,7 +10,7 @@ import type { Builder } from "./useBuilder";
 const EXAMPLE = `<!doctype html>
 <html lang="en">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
 </head>
 <body>
@@ -67,14 +67,14 @@ function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) =
       <ul className="flex flex-col gap-2">
         {r.missing.length > 0 ? (
           <Item ok={false}>
-            <b className="font-medium">{plural(r.missing.length, "class", "classes")} have no style in your file.</b> {names(r.missing.map((m) => m.name))}. They are in ui.css, but your settings leave them out.
+            <b className="font-medium">{plural(r.missing.length, "class", "classes")} {r.missing.length === 1 ? "has" : "have"} no style in your file.</b> {names(r.missing.map((m) => m.name))}. {r.missing.length === 1 ? "It is" : "They are"} in ui.css, but your settings leave {r.missing.length === 1 ? "it" : "them"} out.
           </Item>
         ) : (
           r.classes > 0 && <Item ok>Every class that ui.css has is styled in your file.</Item>
         )}
         {r.unknown.length > 0 && (
           <Item ok={false}>
-            <b className="font-medium">{plural(r.unknown.length, "class", "classes")} are not in any ui.css.</b> {names(r.unknown)}. Check the spelling, or they may be your own.
+            <b className="font-medium">{plural(r.unknown.length, "class", "classes")} {r.unknown.length === 1 ? "is" : "are"} not in any ui.css.</b> {names(r.unknown)}. Check the spelling, or they may be your own.
           </Item>
         )}
         {r.script.needed ? (

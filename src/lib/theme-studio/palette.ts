@@ -154,29 +154,6 @@ export function buildTheme(input: ThemeInput): Theme {
   return { ...input, brand, scale, light, dark };
 }
 
-export const TOKEN_ORDER: (keyof Tokens)[] = [
-  "background",
-  "foreground",
-  "card",
-  "muted",
-  "mutedForeground",
-  "border",
-  "primary",
-  "primaryForeground",
-  "accent",
-  "accentForeground",
-  "destructive",
-  "ring",
-];
-
-export function kebab(s: string) {
-  return s.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
-}
-
-export function camel(s: string) {
-  return s.charAt(0).toLowerCase() + s.slice(1);
-}
-
 /** Pull a theme out of pasted code: a primary colour plus optional radius. */
 export function importTheme(text: string): Partial<ThemeInput> | null {
   const patterns = [

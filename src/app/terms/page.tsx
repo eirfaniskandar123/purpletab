@@ -62,7 +62,7 @@ export default function Terms() {
         <p>
           Apple, iOS, iPadOS and Xcode are trademarks of Apple Inc. Android and Google Play are trademarks of Google LLC.
           Other names may be trademarks of their respective owners. PurpleTab is not affiliated with, endorsed or
-          sponsored by any of them, nor by the makers of Tailwind CSS or Bootstrap. Platform names are used only to describe compatibility.
+          sponsored by any of them, nor by the makers of Bootstrap. Platform names are used only to describe compatibility.
         </p>
       </section>
 

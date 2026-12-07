@@ -62,7 +62,7 @@ async function toggleCollapse(d: Document, el: HTMLElement | null, button: Eleme
 }
 
 /** Shows a toast like Bootstrap does, then hides it after a few seconds. */
-export function showToast(d: Document, t: Element | null) {
+export function showToast(_d: Document, t: Element | null) {
   if (!t) return;
   t.classList.remove("show");
   void (t as HTMLElement).offsetWidth;

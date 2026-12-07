@@ -177,7 +177,6 @@ export function PaletteTool() {
               value={format}
               options={[
                 { value: "css", label: "CSS" },
-                { value: "tailwind", label: "Tailwind" },
                 { value: "scss", label: "SCSS" },
                 { value: "json", label: "JSON" },
               ]}

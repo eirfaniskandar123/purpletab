@@ -217,7 +217,6 @@ export function customPreset(sizes: Size[]): Preset {
     formats: ["png", "webp", "avif", "svg"],
     sizes: sizes.map((s) => ({ ...s, path: `custom/icon-${sizeLabel(s)}` })),
     svgPath: "custom/icon",
-    imageAllIn: true,
     details: [
       ["Sizes", sizes.length ? sizes.map((s) => `${s.w}×${s.h}`).join(", ") : "None yet"],
       ["Safe zone", "5% margin"],

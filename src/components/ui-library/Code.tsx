@@ -25,7 +25,7 @@ export function highlight(code: string): string {
 function highlightLine(code: string): string {
   return esc(code).replace(
     /(\{\{--[\s\S]*?--\}\}|&lt;!--[\s\S]*?--&gt;|\/\*[\s\S]*?\*\/)|(@[a-z]+\b)|(&lt;\/?)([\w.:-]+)|([\w:@.-]+)(=)("[^"]*")/gi,
-    (m, comment, directive, lt, tag, attr, eq, val) => {
+    (_m, comment, directive, lt, tag, attr, eq, val) => {
       if (comment) return `<span class="text-muted-foreground">${comment}</span>`;
       if (directive) return `<span class="text-pink-300">${directive}</span>`;
       if (lt) return `${lt}<span class="text-violet-300">${tag}</span>`;
