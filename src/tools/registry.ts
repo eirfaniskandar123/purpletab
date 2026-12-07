@@ -622,7 +622,7 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     details: [
       "ui.css only adds --ui-* variables and ui- classes, so your existing Bootstrap pages don't change. Use the new components page by page.",
-      "Every colour gets a full scale from 50 to 950, like Tailwind, and the readability checks show which text is hard to read and fix it with a darker shade.",
+      "Every colour gets a full scale from 50 to 950, and the readability checks show which text is hard to read and fix it with a darker shade.",
       "The settings are saved inside the file. To change the theme later, open the same ui.css here, change what you need and replace the file. Your component code stays the same.",
     ],
     faq: [

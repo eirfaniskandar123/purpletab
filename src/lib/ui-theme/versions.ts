@@ -79,7 +79,7 @@ export const RELEASES: Release[] = [
     adds: "the gradients",
     items: [
       { text: "Your theme gradient in one class, for backgrounds or text.", href: "/components/utilities/gradients", isNew: true },
-      { text: "Building blocks for any other gradient, named like Tailwind's: ui-bg-linear-to-r ui-from-primary ui-to-info.", href: "/components/utilities/gradients", isNew: true },
+      { text: "Building blocks for any other gradient: ui-bg-linear-to-r ui-from-primary ui-to-info.", href: "/components/utilities/gradients", isNew: true },
       { text: "Colours blend in OKLab where the browser can, so blue to yellow doesn't turn grey in the middle." },
       { text: "Theme Builder sets the theme gradient in the Colours step." },
     ],
@@ -131,7 +131,7 @@ export const RELEASES: Release[] = [
     version: "2.0.0",
     date: "2 December 2026",
     title: "First release",
-    items: [{ text: "46 components for Bootstrap and Tailwind, as Blade and HTML." }, { text: "Your own colours and fonts came later in 2.0, and need no new file." }],
+    items: [{ text: "46 components for Bootstrap, as Blade and HTML." }, { text: "Your own colours and fonts came later in 2.0, and need no new file." }],
   },
 ];
 
