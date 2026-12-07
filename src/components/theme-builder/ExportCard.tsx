@@ -6,21 +6,23 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BootstrapFrame, type PreviewFont } from "@/components/ui-library/BootstrapFrame";
 import { CodeBox, CopyButton } from "@/components/ui-library/Code";
 import { DEVICE_WIDTHS, DeviceFrame, type Device } from "@/components/ui-library/DeviceFrame";
-import { ScriptSetup } from "@/components/ui-library/ScriptSetup";
 import { downloadBlob } from "@/lib/image/process";
 import { SAMPLE_SCREEN, STATES_SCREEN } from "@/lib/ui-theme/builder";
-import { chartsSize, uiCss } from "@/lib/ui-theme/css";
+import { uiCss } from "@/lib/ui-theme/css";
+import { EXPORT_MINIFIED_KEY, cssLine, cssName, exportCss, sizeLabel } from "@/lib/ui-theme/export-files";
 import { forcedStatesCss, showInLibrary } from "@/lib/ui-theme/library";
+import { minifyCss } from "@/lib/ui-theme/minify";
+import { scriptFor } from "@/lib/ui-theme/parts";
 import { ALL_UTILITIES, LOOKS, UTILITY_GROUPS, colorHex, colorNames, fontLabel, type UtilityGroup } from "@/lib/ui-theme/settings";
-import { dataTablesSize } from "@/lib/ui-theme/tables";
 import { cn } from "@/lib/utils";
 import { ChipGroup } from "./card/ChipGroup";
+import { ComponentPicks } from "./ComponentPicks";
+import { ExportScript } from "./ExportScript";
 import { Lead } from "./card/Parts";
 import { ThemeCard } from "./card/ThemeCard";
 import { Hint } from "./controls";
 import type { Builder } from "./useBuilder";
 
-const LINK = `<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`;
 const UTILITY_INFO: Record<UtilityGroup, [string, string, UtilityGroup | null]> = {
   colors: ["Colour utilities", "ui-bg-indigo-500, ui-text-rose-700, ui-border-primary-300 …", null],
   text: ["Text sizes and weights", "ui-text-xs to ui-text-5xl, ui-font-semibold", null],
@@ -32,7 +34,7 @@ const UTILITY_INFO: Record<UtilityGroup, [string, string, UtilityGroup | null]> 
 const DEVICES: [Device, string, typeof Monitor][] = [["desktop", "Desktop", Monitor], ["tablet", "Tablet", Tablet], ["phone", "Phone", Smartphone]];
 
 /** Where the font files go, and ui.css with them as one ZIP. */
-function FontFilesStep({ b, css, n }: { b: Builder; css: string; n: number }) {
+function FontFilesStep({ b, css, name, n }: { b: Builder; css: string; name: string; n: number }) {
   const cf = b.settings.customFont!;
   const files = b.fontFiles;
   const dir = "public/css/fonts";
@@ -43,7 +45,7 @@ function FontFilesStep({ b, css, n }: { b: Builder; css: string; n: number }) {
     try {
       const { default: JSZip } = await import("jszip");
       const z = new JSZip();
-      z.file("ui.css", css);
+      z.file(name, css);
       for (const f of files.faces) z.file(`fonts/${f.file}`, f.data);
       downloadBlob(await z.generateAsync({ type: "blob" }), "ui-css-with-fonts.zip");
     } finally {
@@ -53,18 +55,18 @@ function FontFilesStep({ b, css, n }: { b: Builder; css: string; n: number }) {
   return (
     <li className="flex flex-col gap-2">
       <p className="text-sm">
-        <b className="font-semibold">{n}.</b> Save your font files in a fonts folder next to ui.css, in {dir}.
+        <b className="font-semibold">{n}.</b> Save your font files in a fonts folder next to {name}, in {dir}.
       </p>
       <CodeBox title={`${dir}/`} code={cf.faces.map((f) => f.file).join("\n")} copyLabel="Copy the font file names" />
       {files ? (
         <button type="button" onClick={zip} disabled={busy} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium hover:border-primary/60 disabled:opacity-60">
-          <Download className="size-4" aria-hidden="true" /> {busy ? "Making the ZIP…" : "Download ui.css with the fonts (ZIP)"}
+          <Download className="size-4" aria-hidden="true" /> {busy ? "Making the ZIP…" : `Download ${name} with the fonts (ZIP)`}
         </button>
       ) : (
         <Hint>The font files aren&apos;t in this browser, so they can&apos;t go in a ZIP. Use the copies you have, or add them again in the Text step.</Hint>
       )}
       <Hint>
-        ui.css finds them at <code>fonts/…</code>, next to itself. Keep the file names as they are.
+        {name} finds them at <code>fonts/…</code>, next to itself. Keep the file names as they are.
       </Hint>
     </li>
   );
@@ -112,20 +114,52 @@ export function ExportCard({
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const file = useMemo(() => uiCss(s), [s]);
+  // Minified is a choice of the person, kept in this browser and not in the theme.
+  const [minified, setMinified] = useState(false);
+  useEffect(() => {
+    try {
+      setMinified(localStorage.getItem(EXPORT_MINIFIED_KEY) === "1");
+    } catch {
+      /* private mode: the switch just starts off */
+    }
+  }, []);
+  const chooseMinified = (v: boolean) => {
+    setMinified(v);
+    try {
+      localStorage.setItem(EXPORT_MINIFIED_KEY, v ? "1" : "0");
+    } catch {
+      /* not saved */
+    }
+  };
+
+  const file = useMemo(() => exportCss(s, minified), [s, minified]);
+  const readable = useMemo(() => (minified ? uiCss(s) : file), [s, minified, file]);
+  const fileName = cssName(minified);
+  // Both sizes, for the switch.
+  const fileSizes = useMemo(() => ({ raw: readable.length, min: minified ? file.length : minifyCss(readable).length }), [readable, file, minified]);
   const frameCss = useMemo(() => (view === "states" ? `${css}\n${forcedStatesCss(css)}` : css), [css, view]);
   const darkOff = s.dark === "off";
   const shownMode = darkOff ? "light" : mode;
   const U = s.utilities;
+  // The size of the file this person would download, for some other settings.
+  const measure = useMemo(() => (t: typeof s) => (minified ? minifyCss(uiCss(t)) : uiCss(t)).length, [minified]);
+  const measureLeaveOut = useMemo(() => (leaveOut: string[]) => measure({ ...s, leaveOut }), [measure, s]);
   // What each group adds to this theme's file: the file with it, minus the file without it.
   const sizes = useMemo(() => {
-    const full = uiCss({ ...s, utilities: { ...ALL_UTILITIES } }).length;
-    return Object.fromEntries(UTILITY_GROUPS.map((g) => [g, full - uiCss({ ...s, utilities: { ...ALL_UTILITIES, [g]: false, ...(g === "colors" ? { states: false } : {}) } }).length])) as Record<UtilityGroup, number>;
-  }, [s]);
-  const charts = useMemo(() => chartsSize(s), [s]);
-  const kb = (n: number) => `+${Math.max(0.1, n / 1024).toFixed(1)} KB`;
+    const full = measure({ ...s, utilities: { ...ALL_UTILITIES } });
+    return {
+      ...(Object.fromEntries(UTILITY_GROUPS.map((g) => [g, full - measure({ ...s, utilities: { ...ALL_UTILITIES, [g]: false, ...(g === "colors" ? { states: false } : {}) } })])) as Record<UtilityGroup, number>),
+      datatables: measure({ ...s, datatables: true }) - measure({ ...s, datatables: false }),
+    };
+  }, [s, measure]);
+  const kb = (n: number) => `+${sizeLabel(Math.max(100, n))}`;
+  const script = useMemo(() => scriptFor(s.leaveOut), [s.leaveOut]);
   const custom = s.font === "custom" && s.customFont;
-  const n = (k: number) => (custom ? k + 1 : k);
+  // The steps on the right are numbered as they appear: the file, then the fonts, the link, ui.js, the components.
+  const nFont = 2;
+  const nLink = custom ? 3 : 2;
+  const nScript = nLink + 1;
+  const nOpen = nScript + (script.needed ? 1 : 0);
 
   const toggles: { id: string; label: string; hint: string; size: string; on: boolean; blocked?: boolean; set: (v: boolean) => void }[] = [
     ...UTILITY_GROUPS.map((g) => {
@@ -133,8 +167,7 @@ export function ExportCard({
       const blocked = !!((needs && !U[needs]) || (g === "screens" && !U.text && !U.shape));
       return { id: g, label, hint: blocked ? (g === "states" ? "Needs the colour utilities" : "Needs text or corners") : example, size: kb(sizes[g]), on: U[g] && !blocked, blocked, set: (v: boolean) => b.update({ utilities: { ...U, [g]: v } }) };
     }),
-    { id: "charts", label: "Charts", hint: "Line, column and bar charts, segmented bar, meter list, sparkline", size: kb(charts), on: s.charts, set: (v) => b.update({ charts: v }) },
-    { id: "datatables", label: "DataTables look", hint: "For pages that use the DataTables jQuery plugin", size: kb(dataTablesSize()), on: s.datatables, set: (v) => b.update({ datatables: v }) },
+    { id: "datatables", label: "DataTables look", hint: "For pages that use the DataTables jQuery plugin", size: kb(sizes.datatables), on: s.datatables, set: (v) => b.update({ datatables: v }) },
   ];
 
   const left = (
@@ -200,7 +233,8 @@ export function ExportCard({
           <BootstrapFrame title="Theme preview" body={view === "states" ? STATES_SCREEN : SAMPLE_SCREEN} themeCss={frameCss} mode={shownMode} font={font} fit minHeight={280} />
         </DeviceFrame>
       </div>
-      <ChipGroup title="What goes in the file" note="Leave out what you don't use. The size updates.">
+      <ComponentPicks leaveOut={s.leaveOut} onChange={(leaveOut) => b.update({ leaveOut })} measure={measureLeaveOut} kb={(bytes) => sizeLabel(Math.max(100, bytes))} />
+      <ChipGroup title="Utilities and DataTables" note="Leave out what you don't use. The size updates.">
         {toggles.map((t) => (
           <label key={t.id} title={t.hint} className={cn("inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm", t.blocked ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-primary/45", t.on ? "border-primary/60 bg-primary/10" : "border-border bg-surface")}>
             <input type="checkbox" className="size-4 accent-primary" checked={t.on} disabled={t.blocked} onChange={(e) => t.set(e.target.checked)} />
@@ -213,7 +247,7 @@ export function ExportCard({
         <button type="button" onClick={() => setUnfold((u) => !u)} aria-expanded={unfold} className="self-start text-[13px] text-primary underline underline-offset-2">
           {unfold ? "Hide the file" : "Show the whole file"}
         </button>
-        {unfold && <CodeBox title="ui.css" code={file} copyLabel="Copy ui.css" />}
+        {unfold && <CodeBox title="ui.css" code={readable} copyLabel="Copy ui.css" />}
       </div>
     </>
   );
@@ -225,40 +259,52 @@ export function ExportCard({
           <p className="text-sm">
             <b className="font-semibold">1.</b> Save it in <code className="rounded bg-muted px-1 font-mono text-[0.95em]">public/css</code>.
           </p>
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2">
+            <input type="checkbox" role="switch" className="mt-0.5 size-4 accent-primary" checked={minified} onChange={(e) => chooseMinified(e.target.checked)} />
+            <span className="flex flex-col">
+              <b className="text-sm font-medium">Minified</b>
+              <small className="text-[12.5px] text-muted-foreground">
+                {sizeLabel(fileSizes.raw)} becomes {sizeLabel(fileSizes.min)}. It is harder to read, and it opens in Theme Builder too.
+              </small>
+            </span>
+          </label>
           <button
             type="button"
-            onClick={() => downloadBlob(new Blob([file], { type: "text/css" }), "ui.css")}
+            onClick={() => downloadBlob(new Blob([file], { type: "text/css" }), fileName)}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
           >
-            <Download className="size-4" aria-hidden="true" /> Download ui.css <span className="font-medium opacity-70">· {(file.length / 1024).toFixed(0)} KB</span>
+            <Download className="size-4" aria-hidden="true" /> Download {fileName} <span className="font-medium opacity-70">· {sizeLabel(file.length)}</span>
           </button>
-          <CopyButton text={file} label="Copy the whole ui.css" className="h-8 justify-center px-3" />
+          <CopyButton text={file} label={`Copy the whole ${fileName}`} className="h-8 justify-center px-3" />
         </li>
-        {custom && <FontFilesStep b={b} css={file} n={2} />}
+        {custom && <FontFilesStep b={b} css={file} name={fileName} n={nFont} />}
         <li className="flex flex-col gap-2">
           <p className="text-sm">
-            <b className="font-semibold">{n(2)}.</b> Add one line after Bootstrap, in your layout.
+            <b className="font-semibold">{nLink}.</b> Add one line after Bootstrap, in your layout.
           </p>
           <div className="flex items-start gap-2 overflow-hidden rounded-lg border border-border bg-card px-3 py-2">
-            <code className="min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere font-mono text-[11.5px] text-zinc-300">{LINK}</code>
-            <CopyButton text={LINK} label="Copy the ui.css line" />
+            <code className="min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere font-mono text-[11.5px] text-zinc-300">{cssLine(minified)}</code>
+            <CopyButton text={cssLine(minified)} label={`Copy the ${fileName} line`} />
           </div>
         </li>
+        {script.needed && (
+          <li className="flex flex-col gap-2">
+            <p className="text-sm">
+              <b className="font-semibold">{nScript}.</b> Some of what you kept needs ui.js. Add it once, too.
+            </p>
+            <ExportScript modules={script.modules} minified={minified} />
+          </li>
+        )}
         <li className="flex flex-col gap-2">
           <p className="text-sm">
-            <b className="font-semibold">{n(3)}.</b> Some components need ui.js. Add it once, too.
-          </p>
-          <ScriptSetup compact />
-        </li>
-        <li className="flex flex-col gap-2">
-          <p className="text-sm">
-            <b className="font-semibold">{n(4)}.</b> Copy components. The library shows them in this theme.
+            <b className="font-semibold">{nOpen}.</b> Copy components. The library shows them in this theme.
           </p>
           <Link href="/components" onClick={() => showInLibrary(b.settings, b.id)} className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium hover:border-primary/60">
             Open the components →
           </Link>
         </li>
       </ol>
+      {!script.needed && <Hint>Nothing you kept needs ui.js, so there is no script to add.</Hint>}
       <Hint>
         To change it later, choose <b>Update my ui.css</b> in step 1. Your settings are inside the file.
       </Hint>

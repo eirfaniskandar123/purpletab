@@ -128,10 +128,11 @@ export function readUiThemes(raw: string | null): StoredUiTheme[] {
 
 /**
  * ui.css for the preview frames: without the font @import and the uploaded font's @font-face (its
- * files aren't on this site; the preview loads them from the browser instead).
+ * files aren't on this site; the preview loads them from the browser instead). It has every component,
+ * even when the theme's file leaves some out, so the previews and the library show everything.
  */
 export function previewCss(s: UiSettings): string {
-  return uiCss(s)
+  return uiCss({ ...s, leaveOut: [] })
     .replace(/^@import url\([^)]*\);\n/m, "")
     .replace(/@font-face \{[^}]*\}\n*/g, "");
 }

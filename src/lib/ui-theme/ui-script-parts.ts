@@ -9,13 +9,6 @@ import { UI_FEATURE, UI_HEADER, UI_PIECES, UI_PIECES_MIN } from "./ui-script-pie
 export type ScriptModule = keyof typeof UI_PIECES.modules;
 export const SCRIPT_MODULES = Object.keys(UI_PIECES.modules) as ScriptModule[];
 
-/** What each module is for, in words a person would use. */
-export const SCRIPT_MODULE_LABEL: Record<ScriptModule, string> = {
-  uiCharts: "charts",
-  uiTables: "tables on phones",
-  uiDataTables: "data tables",
-};
-
 export function buildScript(use: readonly ScriptModule[], minified: boolean): string {
   const has = (m: ScriptModule) => use.includes(m);
   const guard = `if (window.uiEnhance && window.uiEnhance.version >= ${UI_FEATURE}) return;`;

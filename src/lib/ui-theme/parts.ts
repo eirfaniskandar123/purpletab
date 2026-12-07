@@ -104,6 +104,12 @@ export const COMPONENT_STYLES: Partial<Record<ComponentId, readonly ComponentId[
   "auth-layout": ["card"],
 };
 
+/**
+ * Parts a component only uses when asked to (a stat card draws a sparkline only when it is given one), so
+ * leaving them out doesn't bring them back.
+ */
+const OPTIONAL_USES: Partial<Record<ComponentId, readonly ComponentId[]>> = { stat: ["sparkline"] };
+
 const KNOWN = new Set<string>(COMPONENT_IDS);
 export const isComponentId = (id: unknown): id is ComponentId => typeof id === "string" && KNOWN.has(id);
 
@@ -116,7 +122,7 @@ export function includedComponents(leaveOut: readonly string[], withStyles = tru
   const add = (id: ComponentId) => {
     if (out.has(id)) return;
     out.add(id);
-    for (const u of COMPONENT_USES[id]) add(u);
+    for (const u of COMPONENT_USES[id]) if (!OPTIONAL_USES[id]?.includes(u)) add(u);
     if (withStyles) for (const u of COMPONENT_STYLES[id] ?? []) add(u);
   };
   const left = new Set(leaveOut);
@@ -240,3 +246,89 @@ export function scriptFor(leaveOut: readonly string[]): { needed: boolean; modul
   }
   return { needed, modules: SCRIPT_MODULE_IDS.filter((m) => modules.has(m)) };
 }
+
+/** The library's groups, with their components in order (a test compares this with the library). */
+export const COMPONENT_GROUPS: readonly { id: string; label: string; ids: readonly ComponentId[] }[] = [
+  { id: "actions", label: "Actions", ids: ["button", "button-group", "dropdown", "dropdown-item", "confirm-delete", "modal"] },
+  { id: "forms", label: "Form inputs", ids: ["input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field"] },
+  { id: "display", label: "Data display", ids: ["card", "badge", "table", "data-table", "stat", "avatar", "details", "list-group", "accordion", "accordion-item", "timeline", "progress", "empty", "icon"] },
+  { id: "tables", label: "Table parts", ids: ["table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer"] },
+  { id: "charts", label: "Charts", ids: ["line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline"] },
+  { id: "navigation", label: "Navigation", ids: ["navbar", "nav-link", "sidebar", "breadcrumb", "tabs", "pagination", "steps"] },
+  { id: "feedback", label: "Feedback", ids: ["alert", "flash", "toast", "spinner", "skeleton", "tooltip"] },
+  { id: "layout", label: "Layout", ids: ["layout", "page-header", "auth-layout", "offcanvas", "divider"] },
+];
+
+/** The name of each component, as the library shows it. */
+export const COMPONENT_NAME: Record<ComponentId, string> = {
+  button: "Button",
+  "button-group": "Button group",
+  dropdown: "Dropdown menu",
+  "dropdown-item": "Dropdown item",
+  "confirm-delete": "Confirm delete",
+  modal: "Pop-up (modal)",
+  input: "Text field",
+  textarea: "Text area",
+  select: "Dropdown",
+  "select-menu": "Select menu",
+  checkbox: "Checkbox",
+  switch: "Switch",
+  radio: "Radio group",
+  file: "File upload",
+  range: "Range slider",
+  search: "Search box",
+  "colour-field": "Colour field",
+  card: "Card",
+  badge: "Badge",
+  table: "Table",
+  "data-table": "Data table",
+  stat: "Stat card",
+  avatar: "Avatar",
+  details: "Details list",
+  "list-group": "List group",
+  accordion: "Accordion",
+  "accordion-item": "Accordion item",
+  timeline: "Timeline",
+  progress: "Progress bar",
+  empty: "Empty state",
+  icon: "Icon",
+  "table-toolbar": "Table toolbar",
+  "filter-chips": "Filter chips",
+  "bulk-actions": "Bulk actions",
+  "row-check": "Row tick box",
+  "column-picker": "Column picker",
+  "row-actions": "Row menu",
+  person: "Person cell",
+  "table-footer": "Table footer",
+  "line-chart": "Line chart",
+  "column-chart": "Column chart",
+  "bar-chart": "Bar chart",
+  "segmented-bar": "Segmented bar",
+  "meter-list": "Meter list",
+  sparkline: "Sparkline",
+  navbar: "Top bar",
+  "nav-link": "Nav link",
+  sidebar: "Sidebar",
+  breadcrumb: "Breadcrumb",
+  tabs: "Tabs",
+  pagination: "Pagination",
+  steps: "Steps",
+  alert: "Alert",
+  flash: "Flash messages",
+  toast: "Toast",
+  spinner: "Spinner",
+  skeleton: "Loading placeholder",
+  tooltip: "Tooltip",
+  layout: "Page layout",
+  "page-header": "Page header",
+  "auth-layout": "Login page layout",
+  offcanvas: "Side panel",
+  divider: "Divider",
+};
+
+/** What each ui.js module is for, in words a person would use. The core is select menus and colour fields. */
+export const SCRIPT_MODULE_LABEL: Record<ScriptModuleId, string> = {
+  uiCharts: "charts",
+  uiTables: "tables on phones",
+  uiDataTables: "data tables",
+};

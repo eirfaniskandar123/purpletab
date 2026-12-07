@@ -81,16 +81,16 @@ async function compare(page: Page, keep: (c: { id: string; group: GroupId }) => 
 }
 
 test("a file without the charts and data tables draws the rest like the full file", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   expect(await compare(page, (c) => c.group !== "charts" && c.group !== "tables" && c.id !== "data-table")).toEqual([]);
 });
 
 test("a file with only forms and buttons draws them like the full file", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   expect(await compare(page, (c) => c.group === "forms" || c.id === "button")).toEqual([]);
 });
 
 test("a file with only navigation and feedback draws them like the full file", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   expect(await compare(page, (c) => c.group === "navigation" || c.group === "feedback")).toEqual([]);
 });

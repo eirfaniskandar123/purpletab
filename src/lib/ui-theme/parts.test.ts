@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { UI_COMPONENTS } from "./components";
+import { GROUPS, UI_COMPONENTS } from "./components";
 import { defaultUiCss, readSettings, settingsLine, uiCss } from "./css";
-import { COMPONENT_IDS, COMPONENT_USES, SCRIPT_NEEDS, SECTION_COMPONENTS, TONE_PREFIX, headingTitle, includedComponents, scriptFor, type ComponentId } from "./parts";
+import { COMPONENT_GROUPS, COMPONENT_IDS, COMPONENT_NAME, COMPONENT_USES, SCRIPT_NEEDS, SECTION_COMPONENTS, TONE_PREFIX, headingTitle, includedComponents, scriptFor, type ComponentId } from "./parts";
 import { DEFAULT_UI, cleanSettings } from "./settings";
 
 const FULL = defaultUiCss();
@@ -14,6 +14,11 @@ describe("the component list", () => {
   it("names every component in the library, in its order, with what it is built from", () => {
     expect([...COMPONENT_IDS]).toEqual(UI_COMPONENTS.map((c) => c.id));
     for (const c of UI_COMPONENTS) expect([...COMPONENT_USES[c.id as ComponentId]].sort(), c.id).toEqual([...(c.uses ?? [])].sort());
+  });
+
+  it("has the library's groups and names", () => {
+    expect(COMPONENT_GROUPS.map((g) => ({ id: g.id, label: g.label, ids: [...g.ids] }))).toEqual(GROUPS.map((g) => ({ id: g.id, label: g.label, ids: UI_COMPONENTS.filter((c) => c.group === g.id).map((c) => c.id) })));
+    for (const c of UI_COMPONENTS) expect(COMPONENT_NAME[c.id as ComponentId], c.id).toBe(c.name);
   });
 
   it("keeps what a kept component is built from", () => {
@@ -79,12 +84,13 @@ describe("leaving components out of ui.css", () => {
 
   it("leaves out the chart colours when every chart is left out", () => {
     const charts = ["line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline"];
-    // The stat card is built from a sparkline, so it goes too.
-    const css = without([...charts, "stat"]);
+    const css = without(charts);
     expect(css).not.toContain("--ui-chart-1");
     expect(sectionTitles(css)).not.toContain("Charts");
-    // With the stat card kept, the sparkline it needs (and the chart colours) stay.
-    expect(without(charts)).toContain("--ui-chart-1");
+    // The stat card draws a sparkline only when it is given one, so it doesn't bring the charts back.
+    expect(includedComponents(charts).has("stat")).toBe(true);
+    expect(includedComponents(charts).has("sparkline")).toBe(false);
+    expect(without(charts.filter((id) => id !== "meter-list"))).toContain("--ui-chart-1");
   });
 
   it("is much smaller with only one component", () => {
@@ -134,8 +140,7 @@ describe("what ui.js each component needs", () => {
   }
 
   it("needs no ui.js without a component that uses it", () => {
-    // The stat card is built from a sparkline, so it goes too.
-    const leaveOut = [...COMPONENT_IDS.filter((id) => SCRIPT_NEEDS[id]), "stat"];
+    const leaveOut = COMPONENT_IDS.filter((id) => SCRIPT_NEEDS[id]);
     expect(scriptFor(leaveOut)).toEqual({ needed: false, modules: [] });
   });
 
