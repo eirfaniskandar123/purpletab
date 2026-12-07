@@ -5,6 +5,7 @@
  * nothing that is already there. The settings are saved inside the file (see readSettings in css.ts),
  * so a ui.css can be opened again in Theme Builder.
  */
+import { COMPONENT_IDS, isComponentId } from "./parts";
 
 export const UI_COLORS = ["primary", "secondary", "success", "danger", "warning", "info"] as const;
 export type UiColor = (typeof UI_COLORS)[number];
@@ -177,6 +178,8 @@ export interface UiSettings {
   charts: boolean;
   /** DataTables (the jQuery plugin) in the theme's look, inside .ui-datatables. */
   datatables: boolean;
+  /** Components left out of the file (their ids, see parts.ts). Anything they are built from stays. */
+  leaveOut: string[];
   /** The theme gradient (ui-bg-gradient, ui-text-gradient): colours by name, like "primary" or "primary-800". */
   gradient: GradientSetting;
 }
@@ -251,6 +254,7 @@ export const DEFAULT_UI: UiSettings = {
   utilities: { ...ALL_UTILITIES },
   charts: true,
   datatables: true,
+  leaveOut: [],
   gradient: { ...DEFAULT_GRADIENT },
 };
 
@@ -328,6 +332,13 @@ function cleanUtilities(v: unknown): UtilityGroups {
   return Object.fromEntries(UTILITY_GROUPS.map((k) => [k, o[k] !== false])) as UtilityGroups;
 }
 
+/** Only known component ids, once each, in the library's order. */
+function cleanLeaveOut(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const left = new Set(v.filter(isComponentId));
+  return COMPONENT_IDS.filter((id) => left.has(id));
+}
+
 export function cleanSettings(input: unknown): UiSettings {
   const o = obj(input);
   const d = DEFAULT_UI;
@@ -365,6 +376,7 @@ export function cleanSettings(input: unknown): UiSettings {
     // Files from before charts get them, like the utilities.
     charts: o.charts !== false,
     datatables: o.datatables !== false,
+    leaveOut: cleanLeaveOut(o.leaveOut),
     gradient: cleanGradient(o.gradient, { extraColors: cleanExtraColors(o.extraColors) }),
   };
 }

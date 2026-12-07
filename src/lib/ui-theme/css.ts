@@ -13,6 +13,7 @@
 import { SITE_URL } from "@/lib/site";
 import { UI_RELEASE, UI_VERSION } from "./versions";
 import { GRADIENT_SPACE, gradientShortcuts, gradientUtilities, gradientVars } from "./gradients";
+import { CHART_COMPONENTS, TONE_PREFIX, dropSections, includedComponents } from "./parts";
 import { dataTableClasses, dataTablesSkin, tableClasses, tableModes } from "./tables";
 import { buildScale, inkOn, mixHex, contrast, type Scale } from "./scale";
 import {
@@ -108,7 +109,9 @@ const indent = (block: string) => block.replace(/^(?=.)/gm, "  ");
 
 /** The settings, as one line of JSON that can't end the comment it sits in. */
 export function settingsLine(s: UiSettings): string {
-  return JSON.stringify(s).replace(/\//g, "\\/");
+  // Left out when empty, so a file with every component stays as it always was.
+  const { leaveOut, ...rest } = s;
+  return JSON.stringify(leaveOut.length ? s : rest).replace(/\//g, "\\/");
 }
 
 /** Read the settings back out of a ui.css. null when the file has none or they can't be read. */
@@ -494,6 +497,7 @@ function others(s: UiSettings): string[] {
     rule(".ui-colour-option", [RING, "width: 1.5rem;", "height: 1.5rem;", "padding: 0;", "border: 0;", "border-radius: 50%;", "cursor: pointer;", "box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);"]),
     rule('.ui-colour-option[aria-pressed="true"]', ["box-shadow: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-text);"]),
     rule(".ui-colour-option:focus-visible", ["outline: none;", "box-shadow: var(--ui-ring);"]),
+    heading("Input group, field sizes and help text", '<div class="ui-input-group"> with ui-input-addon, ui-input-sm and -lg, and ui-help or ui-error under a field.'),
     rule(".ui-input-group", ["display: flex;", "align-items: stretch;", "width: 100%;"]),
     rule(".ui-input-group > .ui-input", ["flex: 1;", "min-width: 0;"]),
     rule(".ui-input-group > .ui-input:not(:first-child)", ["border-top-left-radius: 0;", "border-bottom-left-radius: 0;"]),
@@ -1051,15 +1055,19 @@ function more(): string[] {
   ];
 }
 
-function tones(s: UiSettings): string[] {
-  const out = [heading("Colours", "ui-btn-success, ui-badge-danger, ui-alert-warning … and any shade: ui-btn-primary-700.")];
+function tones(s: UiSettings, included: ReadonlySet<string>): string[] {
+  const out: string[] = [];
+  // Each colour variant is written once for every component that has it. A left-out component's go with it.
+  const names = (c: string, only?: string[]) => TONE_PREFIX.filter(([p, id]) => included.has(id) && (!only || only.includes(p))).map(([p]) => `.ui-${p}-${c}`);
+  if (names("x").length) out.push(heading("Colours", "ui-btn-success, ui-badge-danger, ui-alert-warning … and any shade: ui-btn-primary-700."));
   for (const c of colorNames(s)) {
-    out.push(rule(`.ui-btn-${c},\n.ui-badge-${c},\n.ui-alert-${c},\n.ui-progress-${c},\n.ui-avatar-${c},\n.ui-toast-${c},\n.ui-timeline-dot-${c}`, [`--c: var(--ui-${c});`, `--c-on: var(--ui-${c}-on);`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`]));
+    if (names(c).length) out.push(rule(names(c).join(",\n"), [`--c: var(--ui-${c});`, `--c-on: var(--ui-${c}-on);`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`]));
   }
   for (const c of colorNames(s)) {
     const sc = buildScale(colorHex(s, c));
     for (const sh of SHADES) {
-      out.push(rule(`.ui-btn-${c}-${sh},\n.ui-badge-${c}-${sh},\n.ui-progress-${c}-${sh}`, [`--c: var(--ui-${c}-${sh});`, `--c-on: ${inkOn(sc.shades[sh])};`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`]));
+      const list = names(`${c}-${sh}`, ["btn", "badge", "progress"]);
+      if (list.length) out.push(rule(list.join(",\n"), [`--c: var(--ui-${c}-${sh});`, `--c-on: ${inkOn(sc.shades[sh])};`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`]));
     }
   }
   out.push(heading("Text colours"), rule(".ui-text-muted", ["color: var(--ui-muted);"]));
@@ -1249,7 +1257,11 @@ const KEYFRAMES = [
 
 /** The whole ui.css. */
 export function uiCss(input: UiSettings): string {
-  const s = cleanSettings(input);
+  const asked = cleanSettings(input);
+  // What goes in the file: the components that weren't left out, and what those are built from.
+  const included = includedComponents(asked.leaveOut);
+  // The chart colours go when no chart is left.
+  const s = { ...asked, charts: asked.charts && CHART_COMPONENTS.some((id) => included.has(id)) };
   const scales: Record<string, Scale> = Object.fromEntries(colorNames(s).map((c) => [c, buildScale(colorHex(s, c))]));
   const N = neutrals(s, scales.primary.shades);
   const font = fontImport(s);
@@ -1266,7 +1278,7 @@ export function uiCss(input: UiSettings): string {
       s.font === "custom" && s.customFont ? ` *  Your font: save its files in a fonts folder next to this file (${s.customFont.faces.map((f) => `fonts/${f.file}`).join(", ")}).` : "",
       ` *  Components to copy: ${SITE_URL}/components`,
       ` *  To change this theme, open ${SITE_URL}/theme-builder, choose "Open my ui.css" and drop this file in.`,
-      ` *  @settings ${settingsLine(s)}`,
+      ` *  @settings ${settingsLine(asked)}`,
       " */",
     ]
       .filter(Boolean)
@@ -1283,10 +1295,11 @@ export function uiCss(input: UiSettings): string {
     if (s.dark === "device") parts.push(`@media (prefers-color-scheme: dark) {\n${indent(rule(DEVICE_DARK, modeVars(s, N.dark, "dark", scales)))}\n}`);
   }
   parts.push(heading("Text, shape, states and motion"), rule(":root", settingVars(s)), GRADIENT_SPACE);
-  const components = [...buttons(s), ...others(s), ...more(), ...tableClasses(s), ...dataTableClasses(), ...(s.charts ? charts() : []), heading("Theme gradient", "ui-bg-gradient, ui-text-gradient and ui-bg-gradient-{colour}. Change it in Theme Builder's Colours step."), ...gradientShortcuts(s), ...helpers(), ...tones(s), ...lookRules(s), ...responsive(s)];
+  const pick = (blocks: string[]) => (asked.leaveOut.length ? dropSections(blocks, included) : blocks);
+  const components = pick([...buttons(s), ...others(s), ...more(), ...tableClasses(s), ...dataTableClasses(), ...(s.charts ? charts() : []), heading("Theme gradient", "ui-bg-gradient, ui-text-gradient and ui-bg-gradient-{colour}. Change it in Theme Builder's Colours step."), ...gradientShortcuts(s), ...helpers(), ...tones(s, included), ...lookRules(s), ...responsive(s)]);
   // What tables do on phones, and the DataTables look. Utilities come last, so they win over a
   // component's own look.
-  components.push(...tableModes(), ...(s.datatables ? dataTablesSkin() : []), ...utilities(s));
+  components.push(...pick(tableModes()), ...(s.datatables ? dataTablesSkin() : []), ...utilities(s));
   parts.push(...components);
   parts.push(...KEYFRAMES);
   return `${parts.filter(Boolean).join("\n\n")}\n`;

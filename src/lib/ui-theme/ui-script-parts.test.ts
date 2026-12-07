@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { SCRIPT_MODULE_IDS } from "./parts";
 import { SCRIPT_MODULES, asScriptTag, buildScript } from "./ui-script-parts";
 import { UI_JS, UI_SCRIPT } from "./ui-script-text";
 
 describe("ui.js from its parts", () => {
+  it("has the modules that parts.ts says components need, in the same order", () => {
+    expect(SCRIPT_MODULES).toEqual([...SCRIPT_MODULE_IDS]);
+  });
+
   it("with every module it is the file at /ui.js", () => {
     expect(buildScript(SCRIPT_MODULES, false)).toBe(UI_JS);
     expect(asScriptTag(buildScript(SCRIPT_MODULES, false))).toBe(UI_SCRIPT);
