@@ -21,7 +21,7 @@ import { UI_COMPONENTS } from "./index";
 const settings = cleanSettings({ ...DEFAULT_UI, ...JSON.parse(process.env.PT_SETTINGS ?? "{}") });
 type Comp = (typeof UI_COMPONENTS)[number];
 type Ex = Comp["examples"][number];
-const BS_HEAD = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+const BS_HEAD = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="/css/ui.css">
 <script src="/js/ui.js" defer></script>`;
 const page = (head: string, body: string) => `<!doctype html>

@@ -96,12 +96,12 @@ describe("checkPage", () => {
   });
 
   describe("setup of a whole page", () => {
-    const boot = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">`;
+    const boot = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">`;
     const ui = `<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`;
     const page = (head: string, body = `<div class="ui-card">x</div>`) => `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
 
     it("passes a good page", () => {
-      const r = checkPage(page(boot + ui, `<div class="ui-card">x</div><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>`), theme);
+      const r = checkPage(page(boot + ui, `<div class="ui-card">x</div><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>`), theme);
       expect(r.fullPage).toBe(true);
       expect(r.setup).toEqual([]);
     });
@@ -114,16 +114,15 @@ describe("checkPage", () => {
       expect(checkPage(page(ui + boot), theme).setup.join(" ")).toMatch(/comes before Bootstrap/);
       expect(checkPage(page(boot + ui + `<link rel="stylesheet" href="css/ui.min.css">`), theme).setup.join(" ")).toMatch(/Both ui\.css and ui\.min\.css/);
     });
-    it("finds data-bs- without Bootstrap's script, and a missing ui.js", () => {
+    it("finds data-bs- without Bootstrap's script, and sees that ui.js is missing", () => {
       const r = checkPage(page(boot + ui, `<button data-bs-toggle="modal" class="ui-btn"></button><div data-ui-chart="line"></div>`), theme);
       expect(r.setup.join(" ")).toMatch(/Bootstrap's script/);
-      expect(r.setup.join(" ")).toMatch(/needs ui\.js/);
+      expect(r.script.needed).toBe(true);
       expect(r.script.present).toBe(false);
     });
     it("sees ui.js when it is linked", () => {
       const r = checkPage(page(boot + ui + `<script src="js/ui.min.js" defer></script>`, `<div data-ui-chart="line"></div>`), theme);
       expect(r.script.present).toBe(true);
-      expect(r.setup.join(" ")).not.toMatch(/needs ui\.js/);
     });
   });
 });

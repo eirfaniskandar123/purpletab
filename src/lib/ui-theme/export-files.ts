@@ -24,7 +24,7 @@ export const cssLine = (minified: boolean) => `<link rel="stylesheet" href="{{ a
 /** The script line for a Laravel layout, and for a plain HTML page. */
 export const jsLine = (minified: boolean, html = false) => (html ? `<script src="js/${jsName(minified)}" defer></script>` : `<script src="{{ asset('js/${jsName(minified)}') }}" defer></script>`);
 
-const BOOTSTRAP = "5.3.3";
+const BOOTSTRAP = "5.3.9";
 
 /**
  * A starting layout for a Laravel app: an anonymous component, used as `<x-layouts.app title="Orders">…</x-layouts.app>`.

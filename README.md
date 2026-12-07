@@ -9,6 +9,8 @@ PurpleTab is a free library of simple tools in the style of iLovePDF: compress, 
 | ![Home](docs/screenshots/home.png) | ![Mega menu](docs/screenshots/mega-menu.png) |
 | **A tool** | **Theme Builder** |
 | ![Compress image](docs/screenshots/tool.png) | ![Theme Builder](docs/screenshots/theme-builder.png) |
+| **Components** | **Check my page** |
+| ![Components](docs/screenshots/components.png) | ![Check my page in Theme Builder](docs/screenshots/theme-builder-check.png) |
 
 ## Tools
 
