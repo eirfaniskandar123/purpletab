@@ -27,11 +27,3 @@ export function loadThemes(): SavedTheme[] {
     return STARTERS;
   }
 }
-
-export function saveThemes(list: SavedTheme[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch {
-    /* storage blocked or full: themes stay for this visit only */
-  }
-}

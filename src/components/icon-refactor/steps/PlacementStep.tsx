@@ -8,7 +8,7 @@ import { CUSTOM_ID, PRESETS, customPreset, findPreset, presetSpecs } from "@/lib
 import { extractArtwork } from "@/lib/icon-refactor/render";
 import type { EditSettings, ExportSettings, Preset, Size, Source } from "@/lib/icon-refactor/types";
 import { IconImage } from "../IconImage";
-import { Button, Card, ImageAllInTag, checker, cx } from "../ui";
+import { Button, Card, checker, cx } from "../ui";
 
 export function SizeAdder({ onAdd }: { onAdd: (s: Size) => void }) {
   const [w, setW] = useState("72");
@@ -112,7 +112,7 @@ function PresetCard({
           <div className="font-semibold leading-snug text-foreground">{preset.name}</div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <PlatformBadge platform={preset.platform} />
-            {custom ? <ImageAllInTag /> : <span className="text-xs text-muted-foreground">{files} files</span>}
+            {!custom && <span className="text-xs text-muted-foreground">{files} files</span>}
           </div>
         </div>
         <span
@@ -241,7 +241,6 @@ export function PlacementStep({
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{fp.description}</p>
             </div>
           </div>
-          {fp.imageAllIn && <ImageAllInTag className="mt-3" />}
 
           {fp.id !== CUSTOM_ID && (
             <div className="mt-4 flex items-center gap-4 rounded-xl bg-surface p-3">

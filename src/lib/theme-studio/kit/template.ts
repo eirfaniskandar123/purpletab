@@ -1,5 +1,3 @@
-import { mix } from "../palette";
-
 /**
  * Reads a Bootstrap template's compiled CSS (for example public/assets/css/styles.css) in the browser
  * and finds its colours, corners, fonts and anything that would stop a theme from applying cleanly.
@@ -67,9 +65,6 @@ export function parseColor(value: string | undefined | null): Rgba | null {
   if (/^black$/i.test(v)) return { hex: "#000000", a: 1 };
   return null;
 }
-
-/** A see-through colour flattened onto its background. */
-export const flatten = (c: Rgba, bg: string) => (c.a >= 1 ? c.hex : mix(bg, c.hex, c.a));
 
 export function toPx(value: string | undefined | null): number | null {
   if (value == null) return null;
