@@ -1,88 +1,27 @@
 "use client";
 
-import { ArrowRight, Check, Download, Shuffle, Upload } from "lucide-react";
-import { useEffect, useId, useState, type DragEvent, type ReactNode } from "react";
+import { ArrowRight, Check, Download, Shuffle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { downloadBlob } from "@/lib/image/process";
-import { MAX_FILE_BYTES, checkUiFile, exampleStartFile, randomTheme, readStartFile, type UiFileReport } from "@/lib/ui-theme/builder";
+import { checkUiFile, exampleStartFile, randomTheme, readStartFile, type UiFileReport } from "@/lib/ui-theme/builder";
 import { uiCss } from "@/lib/ui-theme/css";
 import { DEFAULT_THEME, STARTER_THEMES } from "@/lib/ui-theme/library";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { LOOKS, fontLabel, type UiSettings } from "@/lib/ui-theme/settings";
 import { cn } from "@/lib/utils";
+import { CheckPage } from "./CheckPage";
+import { DropZone, Facts, linkBtn, readText } from "./StartParts";
 import type { Builder } from "./useBuilder";
 
-export type StartTab = "template" | "pick" | "update";
+export type StartTab = "template" | "pick" | "update" | "check";
 type UiReport = Exclude<UiFileReport, { error: string }>;
 
 const TABS: [StartTab, string, string][] = [
   ["template", "Use my Bootstrap template", "Read its colours, font and corners"],
   ["pick", "Pick a theme", "Start from a ready-made one"],
   ["update", "Update my ui.css", "Bring an older file up to date"],
+  ["check", "Check my page", "See what a Blade or HTML page needs"],
 ];
-
-/** A box to drop a file on, or to click. The file is read in the browser and never uploaded. */
-function DropZone({ title, text, accept, label, onFile }: { title: string; text: string; accept: string; label: string; onFile: (f: File) => void }) {
-  const id = useId();
-  const [over, setOver] = useState(false);
-  const drop = (e: DragEvent) => {
-    e.preventDefault();
-    setOver(false);
-    const f = e.dataTransfer.files?.[0];
-    if (f) onFile(f);
-  };
-  return (
-    <label
-      htmlFor={id}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={drop}
-      className={cn("flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed px-6 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-ring", over ? "border-primary bg-primary/10" : "border-border bg-surface hover:border-primary/50")}
-    >
-      <span className="mb-1 grid size-11 place-items-center rounded-full bg-muted text-muted-foreground">
-        <Upload className="size-5" aria-hidden="true" />
-      </span>
-      <b className="text-[15px] font-semibold">{title}</b>
-      <span className="max-w-md text-[13.5px] text-muted-foreground">{text}</span>
-      <span className="mt-1 text-[13px] text-muted-foreground">
-        or <u>choose a file</u>
-      </span>
-      <input
-        id={id}
-        type="file"
-        hidden
-        accept={accept}
-        aria-label={label}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) onFile(f);
-        }}
-      />
-    </label>
-  );
-}
-
-const linkBtn = "text-[13px] text-primary underline underline-offset-2";
-
-function Facts({ items }: { items: ReactNode[] }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((x, i) => (
-        <span key={i} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[13px]">
-          {x}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-async function readText(file: File): Promise<string | { error: string }> {
-  if (file.size > MAX_FILE_BYTES) return { error: "That file is too big to be a theme file." };
-  return file.text();
-}
 
 /** The little thumbnail of a starter theme: its brand colour in light and dark. */
 function Thumb({ s }: { s: UiSettings }) {
@@ -101,7 +40,7 @@ function Thumb({ s }: { s: UiSettings }) {
   );
 }
 
-/** Step 1. Three ways in: read a Bootstrap template, pick a ready-made theme, or bring an older ui.css up to date. */
+/** Step 1. Four ways in: read a Bootstrap template, pick a ready-made theme, bring an older ui.css up to date, or check a page. */
 export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) => void; onState: (s: { ready: boolean; updateOnly: boolean }) => void }) {
   const [tab, setTab] = useState<StartTab>("template");
   const [tpl, setTpl] = useState<{ name: string; settings: UiSettings } | null>(null);
@@ -276,7 +215,7 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
         <h2 className="text-[26px] font-semibold tracking-tight">How do you want to start?</h2>
         <p className="mt-1.5 text-[15.5px] text-muted-foreground">Choose one. You can change everything later.</p>
       </div>
-      <div role="group" aria-label="Start from" className="grid gap-1 rounded-2xl border border-border p-1 sm:grid-cols-3">
+      <div role="group" aria-label="Start from" className="grid gap-1 rounded-2xl border border-border p-1 sm:grid-cols-2 lg:grid-cols-4">
         {TABS.map(([id, title, text]) => (
           <button
             key={id}
@@ -295,7 +234,7 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
           {err}
         </p>
       )}
-      {tab === "template" ? template : tab === "pick" ? pick : update}
+      {tab === "template" ? template : tab === "pick" ? pick : tab === "update" ? update : <CheckPage b={b} onGo={onGo} onError={setErr} />}
     </section>
   );
 }

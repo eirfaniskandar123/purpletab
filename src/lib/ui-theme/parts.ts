@@ -326,6 +326,18 @@ export const COMPONENT_NAME: Record<ComponentId, string> = {
   divider: "Divider",
 };
 
+/**
+ * What ui.js looks for in a page's markup, and the part of ui.js that answers it. A page with one of these
+ * attributes needs that part (the core is the select menu and the colour field).
+ */
+export const SCRIPT_ATTRIBUTES: readonly (readonly [RegExp, "core" | ScriptModuleId])[] = [
+  [/data-ui-(?:chart|sparkline)\b/, "uiCharts"],
+  [/data-ui-mobile\b/, "uiTables"],
+  [/data-ui-(?:dt|toolbar|menu|columns?|bulk(?:-count|-clear)?|search|sort|select-all|autosubmit)\b/, "uiDataTables"],
+  [/data-ui-colour\b/, "core"],
+  [/<select[^>]*data-ui-select/, "core"],
+];
+
 /** What each ui.js module is for, in words a person would use. The core is select menus and colour fields. */
 export const SCRIPT_MODULE_LABEL: Record<ScriptModuleId, string> = {
   uiCharts: "charts",
