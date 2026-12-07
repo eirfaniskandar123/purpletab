@@ -94,9 +94,21 @@ More classes from phase B: `ui-btn-group`, `ui-menu`, `ui-modal`, `ui-panel`, `u
 - States: `--ui-hover-mix`, `--ui-soft`, `--ui-soft-hover`, `--ui-ring-width`, `--ui-ring-gap`, `--ui-ring-color`, `--ui-press`, `--ui-disabled`.
 - Motion: `--ui-fast`, `--ui-base`, `--ui-slow`, `--ui-ease`, `--ui-lift`, `--ui-enter`. All zero when the device asks for less motion.
 
+## Smaller files
+
+A theme can leave components out, and both files can be minified. Neither changes what the rest looks like, and a theme that leaves nothing out makes the same file as before (`leaveOut` is written into `@settings` only when it has something in it).
+
+- **Which part of ui.css is which component.** `src/lib/ui-theme/parts.ts` maps each section (by the title of its heading comment, `SECTION_COMPONENTS`) to the components that need it. A section stays while any of its components is kept. A heading that isn't listed (colours, text, helpers, utilities, keyframes) is always kept. `dropSections` cuts the blocks between headings. The colour variants are written once for several components, so `tones()` in `css.ts` writes only the prefixes of kept components (`TONE_PREFIX`). Sections in `css.ts` must start with a `heading()` of their own for this to work: a block of rules with no heading belongs to the heading above it.
+- **What a component needs.** `COMPONENT_USES` (its Blade parts, checked against the library), `COMPONENT_STYLES` (classes it writes itself) and `OPTIONAL_USES`. `includedComponents(leaveOut)` is every kept component plus what they need.
+- **Tests.** `parts.test.ts` checks that the list matches the library, that every mapped title exists in the generated file, and, for each of the 63 components, that every `ui-` class in its own Blade file is still defined in a file that has only that component. `e2e/leave-out.spec.ts` renders the examples with a smaller file and with the full one and compares every computed style.
+- **Minified.** `minifyCss` (`minify.ts`) drops comments (but not the first `/*!` one, which carries `@settings`) and white space CSS doesn't need. It never touches strings, `url(...)` or the spaces `calc()` needs. `e2e/minified.spec.ts` renders every example with both files, light and dark, and compares every computed style. It is served as `/ui.min.css` (the default theme). Theme Builder makes the file for a theme in the browser (`export-files.ts`).
+- **ui.js.** See below: ui.min.js and a file with only the modules a theme needs.
+
 ## ui.js
 
 One script for every component that needs one, the same for every theme. Sources: `src/lib/ui-theme/ui-script.js` (`uiEnhance(root)`: select menu, colour field), `ui-chart.js` (`uiCharts`), `ui-table.js` (`uiTables`, tables on phones) and `ui-data-table.js` (`uiDataTables`). `node scripts/gen-ui-script.mjs` builds them into `ui-script-text.ts`: `UI_JS` (the file, served at `/ui.js`) and `UI_SCRIPT` (the same inside `<script>`, for people who paste it). A test checks both are up to date and that the first line says the current version. It runs once per page however often it's loaded (`window.uiEnhance`), and `uiEnhance(element)` handles content added later.
+
+**Pieces and ui.min.js.** `gen-ui-script.mjs` also writes `ui-script-pieces.ts`: the core and each module (`uiCharts`, `uiTables`, `uiDataTables`), readable and minified (rolldown's minifier, a dev dependency, one piece at a time so the names the core calls stay). `buildScript(modules, minified)` in `ui-script-parts.ts` puts them together. A module that is left out becomes an empty function, so the core, which calls all of them, stays exactly as it is. With every module and readable it makes the same file as `/ui.js` (a test checks). `/ui.min.js` is the full file minified. `e2e/ui-js-parts.spec.ts` runs the readable, the minified and the smaller builds on a page of every example and checks the result is the same, and that a left-out module does nothing.
 
 Since 2.2 the Blade files no longer paste the script (`@once`); the page layout component loads `ui.js` next to ui.css, and the component pages that need it say so. Preview frames run no scripts, so `BootstrapFrame` calls `uiEnhance` on the frame's document from the page.
 
