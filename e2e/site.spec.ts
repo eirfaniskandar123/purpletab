@@ -72,6 +72,25 @@ test("home: click an icon to copy it, and open a question", async ({ page, conte
   await expect(q).toHaveAttribute("aria-expanded", "false");
 });
 
+for (const width of [390, 900, 1440]) {
+  test(`home: nothing hidden by the wall's clip can be tabbed to (${width}px wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const clipped = await page.locator(".wallw").evaluate((wall) => {
+      const box = wall.getBoundingClientRect();
+      return [...wall.querySelectorAll<HTMLElement>("button, a, input, [tabindex]")]
+        .filter((el) => el.getClientRects().length > 0 && !el.classList.contains("sr-only"))
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.bottom > box.bottom + 1 || r.top < box.top - 1;
+        })
+        .map((el) => el.outerHTML.slice(0, 60));
+    });
+    expect(clipped).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
 test("home: Choose an image in the headline opens the picker and lists tools", async ({ page }) => {
   await page.goto("/");
   const chooser = page.waitForEvent("filechooser");

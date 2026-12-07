@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Cell } from "@/components/home/Cell";
+import { ColourSample } from "@/components/home/ColourSample";
 import { Hairline, type HairlineName } from "@/components/home/Hairline";
 import { CATEGORIES, getTool, toolHref, toolsIn, type Category } from "@/tools/registry";
 
@@ -107,7 +108,7 @@ export function KitCells() {
       </Cell>
       <Cell href="/components/colour-field" name="Colour field" text="Swatch and hex code">
         <div className="pv">
-          <div className="mi" style={{ gap: 8 }}><i style={{ width: 16, height: 16, borderRadius: 5, background: "var(--p)" }} />#7c3aed</div>
+          <ColourSample />
         </div>
       </Cell>
       <Cell href="/components/alert" name="Alerts" text="Info, success, danger">

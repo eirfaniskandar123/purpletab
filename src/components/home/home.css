@@ -257,3 +257,11 @@
   .hm.js .hl [pathLength] { stroke-dashoffset: 0; opacity: 1; }
   .hm .hl .fall, .hm .wc .dropart { animation: none; }
 }
+
+/* Cards that fall below the clip of the wall are removed, so nothing you can't see can be tabbed to. */
+@media (max-width: 1000px) {
+  .hm .wcol:nth-child(n + 3) { display: none; }
+}
+@media (max-width: 700px) {
+  .hm .wcol:nth-child(n + 2) { display: none; }
+}
