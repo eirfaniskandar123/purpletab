@@ -178,7 +178,7 @@ export function ToolPage({
                 All tools
               </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/#tools" className="hover:text-foreground">
+              <Link href="/tools" className="hover:text-foreground">
                 {cat.label}
               </Link>
               <span aria-hidden="true">/</span>

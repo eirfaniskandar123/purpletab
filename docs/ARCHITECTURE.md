@@ -6,7 +6,8 @@ PurpleTab is a statically built Next.js app. There is no server code: every tool
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: drop zone ("What do you want to do?"), searchable tool library with category tabs |
+| `/` | Home: a ruled grid with a wall of real tools and components (the first card is a working drop zone), cells for the tools, components, icons and kit, a Theme Builder picture and a FAQ. See [HOME_PAGE.md](HOME_PAGE.md) |
+| `/tools` | Every tool, grouped, with category tabs and a search. `/tools#convert` opens one group |
 | `/[tool]` | Every standard image tool, generated from the registry at build time (`generateStaticParams`, `dynamicParams = false`) |
 | `/icon-refactor`, `/theme-builder`, `/image-to-base64`, `/pixel-profile-maker`, `/image-to-pdf`, `/blur-image`, `/remove-background`, `/color-palette`, `/social-media-sizes` | Tools with their own screens (`kind: "custom"` in the registry) |
 | `/components`, `/components/[id]` | Component library: 63 components, charts and the data table with its parts included (Blade `<x-pt.*>` and HTML), plus `/components/utilities` (an overview, then one page per group at `/components/utilities/[slug]`, listed in `src/lib/ui-theme/utility-pages.ts`; old `#section` links forward there), `/components/datatables` (DataTables in the theme) and `/components/whats-new`, on the `ui-` layer, with live previews, code and options (static pages). `/ui.css` is the default theme file and `/ui.js` its script. See [UI_CSS.md](UI_CSS.md) |
@@ -18,7 +19,7 @@ PurpleTab is a statically built Next.js app. There is no server code: every tool
 
 ## The tool registry
 
-`src/tools/registry.ts` lists all 27 tools and pages (22 live, 5 planned) with their slug, name, category, icon, status (`live` or `soon`), badge, accepted file types, page title and description, how-to steps, an About text (`details`), FAQ and "Continue with" suggestions. `ToolInfo` in `src/components/tool/ToolPage.tsx` renders the how-to, About and FAQ plus HowTo/FAQ structured data. The home library, the Tools menu, mobile menu, footer, site search, sitemap and tool pages are all built from `TOOLS`, which holds only live tools, so a new tool shows up everywhere at once. Planned tools stay in `PLANNED_TOOLS` and are not shown or routed until their status becomes `live`. Motion rules and classes are described in [MOTION.md](MOTION.md).
+`src/tools/registry.ts` lists all 27 tools and pages (22 live, 5 planned) with their slug, name, category, icon, status (`live` or `soon`), badge, accepted file types, page title and description, how-to steps, an About text (`details`), FAQ and "Continue with" suggestions. `ToolInfo` in `src/components/tool/ToolPage.tsx` renders the how-to, About and FAQ plus HowTo/FAQ structured data. The tools page, the home page cells, the Tools menu, mobile menu, footer, site search, sitemap and tool pages are all built from `TOOLS`, which holds only live tools, so a new tool shows up everywhere at once. Planned tools stay in `PLANNED_TOOLS` and are not shown or routed until their status becomes `live`. Motion rules and classes are described in [MOTION.md](MOTION.md).
 
 ## Standard image tools
 
@@ -96,4 +97,4 @@ See [THEME_BUILDER.md](THEME_BUILDER.md) and [UI_CSS.md](UI_CSS.md). The `ui.css
 ## Tests
 
 - **Vitest** (`src/**/*.test.ts`): geometry, palette and contrast, theme import, the template reader, ui.css (scoped selectors, valid CSS, settings round trip, readable shades), the components (every class exists, every tag and icon exists), Theme Builder's file reading, registry rules.
-- **Playwright** (`e2e/`): home (paths, groups, the live design kit demo), the Tools menu (hover and keyboard), site search, phone menu, no source-code links, headers and AdSense tags, legal pages, every live tool's main flow including ZIP downloads, "Continue with", metadata removal, ui.css on a real Bootstrap page (nothing Bootstrap styles changes), the component library (search, code, themes, Open my ui.css, playground), Theme Builder (preview, md: sizes, states, download, imports, library link, phone), Icon Refactor end to end. No console or CSP errors are allowed.
+- **Playwright** (`e2e/`): home (the wall and its links, picking a colour, copying an icon, the FAQ, the headline file picker), the tools page (groups, filters, search), the Tools menu (hover and keyboard), site search, phone menu, no source-code links, headers and AdSense tags, legal pages, every live tool's main flow including ZIP downloads, "Continue with", metadata removal, ui.css on a real Bootstrap page (nothing Bootstrap styles changes), the component library (search, code, themes, Open my ui.css, playground), Theme Builder (preview, md: sizes, states, download, imports, library link, phone), Icon Refactor end to end. No console or CSP errors are allowed.

@@ -18,7 +18,7 @@ export function RecentTools() {
 
   if (!tools.length) return null;
   return (
-    <section aria-labelledby="recent-heading" className="motion-enter mx-auto flex max-w-6xl flex-col gap-3 px-4 pt-2 sm:px-6">
+    <section aria-labelledby="recent-heading" className="sec recent motion-enter flex flex-col gap-3">
       <div className="flex items-center gap-2 text-sm">
         <History aria-hidden="true" className="size-4 text-muted-foreground" />
         <h2 id="recent-heading" className="font-semibold">

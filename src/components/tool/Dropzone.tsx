@@ -26,12 +26,17 @@ export function Dropzone({
   accept,
   onFiles,
   compact,
+  card,
+  art,
   multiple = true,
   title = "Drop images here",
 }: {
   accept: string[];
   onFiles: (files: File[]) => void;
   compact?: boolean;
+  /** The small bordered card used on the home page (styles come from home.css). Pass a drawing as `art`. */
+  card?: boolean;
+  art?: React.ReactNode;
   multiple?: boolean;
   title?: string;
 }) {
@@ -63,6 +68,34 @@ export function Dropzone({
       }}
     />
   );
+
+  if (card) {
+    return (
+      <div
+        data-over={over}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          const files = Array.from(e.dataTransfer.files);
+          if (files.length) onFiles(files);
+        }}
+        className="dz dropzone"
+      >
+        {pick}
+        {art && <span className="dropart">{art}</span>}
+        <b>{title}</b>
+        <small>{multiple ? "Up to 50 files, 50 MB each. You can also paste." : "One file, up to 50 MB. You can also paste."}</small>
+        <button type="button" className="mb" onClick={() => input.current?.click()}>
+          Choose {multiple ? "images" : "an image"}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div

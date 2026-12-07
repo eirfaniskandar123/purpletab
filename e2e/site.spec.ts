@@ -1,15 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { watchErrors } from "./helpers";
 
-test("home: two paths, tools by group, and the filters", async ({ page }) => {
+test("home: the wall, the tools by group and the links", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
   await expect(page).toHaveTitle(/PurpleTab/);
   await expect(page.getByRole("heading", { level: 1, name: "Tools for your images. A design kit for your app." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "I have an image" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "I'm building an app" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Popular tools" }).getByRole("link", { name: "HEIC to JPG" })).toHaveAttribute("href", "/heic-to-jpg");
+  await expect(page.getByRole("region", { name: "A few of the tools and components" })).toBeAttached();
+  const tools = page.locator("#tools");
+  await expect(tools.getByRole("heading", { level: 2, name: /^\d+ free image tools$/ })).toBeVisible();
+  await expect(tools.getByRole("link", { name: /^Make smaller/ })).toHaveAttribute("href", "/tools#optimize");
+  await expect(tools.getByRole("link", { name: /^HEIC to JPG/ })).toHaveAttribute("href", "/heic-to-jpg");
+  await expect(tools.getByRole("link", { name: "Browse all tools" })).toHaveAttribute("href", "/tools");
+  await expect(page.locator("#kit").getByRole("link", { name: /^Button/ })).toHaveAttribute("href", "/components/button");
+  await expect(page.locator("#kit").getByRole("link", { name: "Browse components" })).toHaveAttribute("href", "/components");
+  await expect(page.locator("#icons").getByRole("link", { name: "Browse icons" })).toHaveAttribute("href", "/icons");
+  await expect(page.locator("#theme").getByRole("link", { name: "Open Theme Builder" })).toHaveAttribute("href", "/theme-builder");
+  expect(errors).toEqual([]);
+});
 
+test("tools page: groups, filters and search", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/tools");
+  await expect(page.getByRole("heading", { level: 1, name: "One tool for each job" })).toBeVisible();
   const grid = page.locator("#tools");
   await expect(grid.getByRole("heading", { name: /^Make smaller/ })).toBeVisible();
   await page.getByRole("button", { name: /^Change format \d+$/ }).click();
@@ -22,19 +35,69 @@ test("home: two paths, tools by group, and the filters", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("home: the design kit demo uses the real ui.css", async ({ page }) => {
+test("tools page: a link from the home page opens that group", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#kit").scrollIntoViewIfNeeded();
-  const frame = page.frameLocator('iframe[title="Example app page in the chosen theme"]');
-  const send = frame.getByRole("button", { name: "Send receipt" });
-  await expect.poll(() => send.evaluate((el) => getComputedStyle(el).backgroundColor), { timeout: 15_000 }).toBe("rgb(124, 58, 237)");
-  await page.getByRole("group", { name: "Brand colour" }).getByRole("button", { name: "Brand colour #0d9488" }).click();
-  await expect.poll(() => send.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(13, 148, 136)");
-  // Bootstrap's own button doesn't change.
-  await expect.poll(() => frame.getByRole("button", { name: "Old button" }).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(13, 110, 253)");
-  await page.getByRole("group", { name: "Code for" }).getByRole("button", { name: "HTML" }).click();
-  await expect(page.locator("#kit pre code")).toContainText('class="ui-btn');
-  await expect(page.getByRole("group", { name: "Code for" }).getByRole("button", { name: "Tailwind" })).toHaveCount(0);
+  await page.locator("#tools").getByRole("link", { name: /^Change format/ }).click();
+  await expect(page).toHaveURL(/\/tools#convert$/);
+  await expect(page.locator("#tools").getByRole("link", { name: /Convert to WebP/ })).toBeVisible();
+  await expect(page.locator("#tools").getByRole("link", { name: /Compress image/ })).toHaveCount(0);
+});
+
+test("home: a colour picked on the page re-themes the page but not the navbar", async ({ page }) => {
+  await page.goto("/");
+  const accent = page.locator(".hero h1 em");
+  const before = await accent.evaluate((el) => getComputedStyle(el).color);
+  await page.locator(".wall").getByRole("button", { name: "Teal" }).click();
+  await expect.poll(() => accent.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(45, 212, 191)");
+  expect(before).not.toBe("rgb(45, 212, 191)");
+  // The same colour is picked in the Theme Builder picture too.
+  await expect(page.locator("#theme").getByRole("button", { name: "Teal" })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.getByRole("banner").evaluate((el) => getComputedStyle(el).getPropertyValue("--primary").trim())).toBe("#a78bfa");
+});
+
+test("home: click an icon to copy it, and open a question", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Copy the bell icon as SVG" }).click();
+  await expect(page.getByRole("status")).toContainText("Copied the bell icon");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<svg");
+  const q = page.getByRole("button", { name: "Is it free?" });
+  await expect(q).toHaveAttribute("aria-expanded", "false");
+  await q.click();
+  await expect(q).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("There is no account, no watermark")).toBeVisible();
+  // One question is open at a time, and the open one closes again on a second click.
+  await expect(page.getByRole("button", { name: "Do my images get uploaded?" })).toHaveAttribute("aria-expanded", "false");
+  await q.click();
+  await expect(q).toHaveAttribute("aria-expanded", "false");
+});
+
+for (const width of [390, 900, 1440]) {
+  test(`home: nothing hidden by the wall's clip can be tabbed to (${width}px wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const clipped = await page.locator(".wallw").evaluate((wall) => {
+      const box = wall.getBoundingClientRect();
+      return [...wall.querySelectorAll<HTMLElement>("button, a, input, [tabindex]")]
+        .filter((el) => el.getClientRects().length > 0 && !el.classList.contains("sr-only"))
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.bottom > box.bottom + 1 || r.top < box.top - 1;
+        })
+        .map((el) => el.outerHTML.slice(0, 60));
+    });
+    expect(clipped).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("home: Choose an image in the headline opens the picker and lists tools", async ({ page }) => {
+  await page.goto("/");
+  const chooser = page.waitForEvent("filechooser");
+  await page.locator(".hero").getByRole("button", { name: "Choose an image" }).click();
+  await (await chooser).setFiles([{ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") }]);
+  await expect(page.getByText("What do you want to do?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Compress image" })).toBeVisible();
 });
 
 test("navbar: the Tools menu has every group, and the design kit has its own links", async ({ page }) => {
@@ -118,7 +181,7 @@ test("phone menu lists the tools", async ({ page }) => {
 });
 
 test("planned tools are not shown anywhere", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tools");
   await expect(page.locator("#tools").getByText("Soon", { exact: true })).toHaveCount(0);
   await expect(page.locator("#tools").getByText("Collage")).toHaveCount(0);
   await page.getByRole("banner").getByRole("button", { name: "Tools", exact: true }).hover();

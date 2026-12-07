@@ -2,17 +2,23 @@
 
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ToolBadge } from "@/components/site/ToolBadge";
 import { ToolTile } from "@/components/site/ToolTile";
 import { stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, TOOLS, toolHref, type Category } from "@/tools/registry";
 
-/** Every tool, grouped by what you want to do, with tabs and a search. */
+/** Every tool, grouped by what you want to do, with tabs and a search. A link like /tools#convert opens that group. */
 export function ToolLibrary() {
   const [cat, setCat] = useState<Category | "all">("all");
   const [q, setQ] = useState("");
+
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    const found = CATEGORIES.find((c) => c.id === id);
+    if (found) setCat(found.id);
+  }, []);
 
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -31,9 +37,9 @@ export function ToolLibrary() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:px-6">
         <div className="flex flex-col gap-2">
           <p className="font-mono text-[12.5px] font-medium tracking-wide text-primary uppercase">Every tool</p>
-          <h2 id="tools-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 id="tools-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
             One tool for each job
-          </h2>
+          </h1>
           <p className="max-w-[62ch] text-muted-foreground">Grouped by what you want to do. Each tool opens with sensible settings, so most jobs take two clicks.</p>
         </div>
 

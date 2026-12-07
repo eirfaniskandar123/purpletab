@@ -22,7 +22,7 @@ PurpleTab is a free library of simple tools in the style of iLovePDF: compress, 
 | **Make graphics** | Pixel Profile Maker · Icon Refactor · Social media sizes |
 | **For developers** | Theme Builder · Components · Icons · Color palette · Image to Base64 |
 
-The navbar has a **Tools** menu (every group, five columns), direct links to **Theme Builder**, **Components** and **Icons**, and site search on **Ctrl K** (tools, components and their examples, and the icons). The home page offers two paths: "I have an image" (drop it and pick a tool) and "I'm building an app" (the design kit), with a live demo of the components in a theme you pick.
+The navbar has a **Tools** menu (every group, five columns), direct links to **Theme Builder**, **Components** and **Icons**, and site search on **Ctrl K** (tools, components and their examples, and the icons). The home page is a ruled grid. Under the headline is a wall of real tools and components: the first card is a working drop zone (drop an image and pick a tool), and a colour card re-themes the whole page. Below it are the tools, the components, a picture of Theme Builder, the icons and the FAQ. `/tools` lists every tool with filters and a search.
 
 Every image tool handles up to 50 files at once, shows a before/after comparison, downloads one file or a ZIP, and can pass its results straight to the next tool ("Continue with"). iPhone photos (HEIC) work in every image tool, not only HEIC to JPG.
 
@@ -72,7 +72,7 @@ src/
   components/
     ui/                   shadcn/ui-style components (Radix underneath)
     site/                 Navbar (Tools menu, kit links), SiteSearch (Ctrl K), mobile menu, Footer, Logo
-    home/                 tool library, home drop zone
+    home/                 home page (wall, cells, motion, drop zone), tool library (/tools)
     tool/                 ToolShell (upload → settings → result), ToolPage, Dropzone, BeforeAfter, Base64Tool
     theme-builder/        Theme Builder screen
     ui-library/           component library pages, preview frames

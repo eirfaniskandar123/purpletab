@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...UTILITY_PAGES.map((p) => ({ url: `${SITE_URL}${utilityHref(p.slug)}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${SITE_URL}/components/whats-new`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/components/datatables`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/tools`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
