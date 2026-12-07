@@ -1228,7 +1228,7 @@ function utilities(s: UiSettings): string[] {
     out.push(heading("Utilities: text, corners and shadows", "ui-text-xl, ui-font-semibold, ui-rounded-2xl, ui-rounded-t-none, ui-shadow-lg, ui-border …"));
     for (const [cls, decls] of sizes) out.push(rule(`.${cls}`, decls));
     if (U.screens) {
-      out.push(heading("Utilities by screen size", "md:ui-text-2xl applies from the md width up, like Tailwind. Widths: the theme's screen sizes."));
+      out.push(heading("Utilities by screen size", "md:ui-text-2xl applies from the md width up. Widths: the theme's screen sizes."));
       for (const bp of BREAKPOINT_NAMES) {
         out.push(`@media (min-width: ${s.breakpoints[bp]}px) {\n${indent(sizeUtilities(s, true).map(([cls, decls]) => rule(`.${bp}\\:${cls}`, decls)).join("\n"))}\n}`);
       }

@@ -3,7 +3,7 @@ import { UtilitiesDoc } from "@/components/ui-library/UtilitiesDoc";
 import { ogImage } from "@/lib/seo";
 
 const title = "Utility classes for Bootstrap: colour shades, text sizes, corners";
-const description = "ui.css utilities for Bootstrap, named like Tailwind's: ui-bg-indigo-500, ui-text-xl, ui-rounded-2xl, ui-shadow-lg, with md: versions and hover: and focus:. They read your theme.";
+const description = "ui.css utilities for Bootstrap: ui-bg-indigo-500, ui-text-xl, ui-rounded-2xl, ui-shadow-lg, with md: versions and hover: and focus:. They read your theme.";
 
 export const metadata: Metadata = {
   title,

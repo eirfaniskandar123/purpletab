@@ -167,7 +167,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
       const type = `<div class="d-grid gap-1">\n${TEXT_SCALE.map(([n]) => `  <p class="ui-text-${n} mb-0">ui-text-${n} · Order #1042 shipped</p>`).join("\n")}\n</div>`;
       const weights = `<p class="ui-text-lg mb-0">\n${WEIGHTS.map(([n]) => `  <span class="ui-font-${n} me-3">ui-font-${n}</span>`).join("\n")}\n</p>`;
       return {
-        intro: <>Tailwind&apos;s scale, measured from your theme&apos;s base size ({s.base}px here), so the whole scale grows if you raise it in Theme Builder. Each size sets a matching line height.</>,
+        intro: <>A text size scale, measured from your theme&apos;s base size ({s.base}px here), so the whole scale grows if you raise it in Theme Builder. Each size sets a matching line height.</>,
         parts: [
           { id: "sizes", title: "Text sizes", body: <Example title="Text sizes" html={type} lib={lib} minHeight={300} /> },
           { id: "weights", title: "Weights", body: <Example title="Weights" html={weights} lib={lib} /> },
@@ -185,7 +185,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
       return {
         intro: (
           <>
-            <code>ui-rounded</code>, <code>ui-rounded-card</code>, <code>ui-shadow-sm</code>, <code>ui-shadow</code> and <code>ui-shadow-raised</code> use your theme&apos;s own values; the others are fixed sizes like Tailwind&apos;s. One side at a time:{" "}
+            <code>ui-rounded</code>, <code>ui-rounded-card</code>, <code>ui-shadow-sm</code>, <code>ui-shadow</code> and <code>ui-shadow-raised</code> use your theme&apos;s own values; the others are fixed sizes. One side at a time:{" "}
             <code>ui-rounded-t-xl</code>, <code>ui-rounded-b-none</code>, <code>ui-rounded-s-lg</code> (start) and <code>-e-</code> (end).
           </>
         ),
@@ -213,7 +213,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
       return {
         intro: (
           <>
-            Put a screen size in front and the class only applies from that width up, like Tailwind: <code>md:ui-text-2xl</code>. It works for text sizes, weights, corners, shadows, gradient directions and button sizes (<code>md:ui-btn-lg</code>). For
+            Put a screen size in front and the class only applies from that width up: <code>md:ui-text-2xl</code>. It works for text sizes, weights, corners, shadows, gradient directions and button sizes (<code>md:ui-btn-lg</code>). For
             layout and spacing, keep Bootstrap&apos;s own: <code>d-md-flex</code>, <code>p-lg-4</code>, <code>col-md-6</code>.
           </>
         ),
@@ -259,7 +259,7 @@ ${tiles(own === "primary" ? "success" : own)
       return {
         intro: (
           <>
-            Your theme gradient in one class, set in Theme Builder&apos;s Colour step, and building blocks named like Tailwind&apos;s for any other gradient.
+            Your theme gradient in one class, set in Theme Builder&apos;s Colour step, and building blocks for any other gradient.
           </>
         ),
         parts: [
@@ -269,8 +269,7 @@ ${tiles(own === "primary" ? "success" : own)
             body: (
               <>
                 <p className={prose}>
-                  <code>ui-bg-gradient</code> for a background, <code>ui-text-gradient</code> for text, and <code>ui-bg-gradient-{own}</code> for any colour (into its 800 shade). These are in the Tailwind ui.css too, as <code>bg-ui-gradient</code> and{" "}
-                  <code>text-ui-gradient</code>.
+                  <code>ui-bg-gradient</code> for a background, <code>ui-text-gradient</code> for text, and <code>ui-bg-gradient-{own}</code> for any colour (into its 800 shade).
                 </p>
                 <Example title="Theme gradient" html={theme} lib={lib} minHeight={260} />
               </>
@@ -426,8 +425,8 @@ export function UtilitiesDoc({ slug }: { slug?: string }) {
         ) : (
           <>
             <p className={`mt-2 text-lg ${prose}`}>
-              Small classes for the styling Bootstrap doesn&apos;t have: every colour in every shade, a text size scale, corners, shadows and gradients, each with <code>sm:</code> to <code>xxl:</code> versions. Names follow Tailwind&apos;s with{" "}
-              <code>ui-</code> in front, so they never clash with Bootstrap. They read your theme, your own colours included.
+              Small classes for the styling Bootstrap doesn&apos;t have: every colour in every shade, a text size scale, corners, shadows and gradients, each with <code>sm:</code> to <code>xxl:</code> versions. Every name starts with{" "}
+              <code>ui-</code>, so they never clash with Bootstrap. They read your theme, your own colours included.
             </p>
           </>
         )}

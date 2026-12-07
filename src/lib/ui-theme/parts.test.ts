@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GROUPS, UI_COMPONENTS } from "./components";
 import { defaultUiCss, readSettings, settingsLine, uiCss } from "./css";
-import { COMPONENT_GROUPS, COMPONENT_IDS, COMPONENT_NAME, COMPONENT_USES, SCRIPT_NEEDS, SECTION_COMPONENTS, TONE_PREFIX, headingTitle, includedComponents, scriptFor, type ComponentId } from "./parts";
+import { COMPONENT_GROUPS, COMPONENT_IDS, COMPONENT_NAME, COMPONENT_USES, SCRIPT_ATTRIBUTES, SCRIPT_NEEDS, SECTION_COMPONENTS, TONE_PREFIX, headingTitle, includedComponents, scriptFor, type ComponentId } from "./parts";
 import { DEFAULT_UI, cleanSettings } from "./settings";
 
 const FULL = defaultUiCss();
@@ -119,17 +119,10 @@ describe("every component keeps what it needs", () => {
 
 describe("what ui.js each component needs", () => {
   // From the attributes in the markup.
-  const NEEDS: [RegExp, "core" | "uiCharts" | "uiTables" | "uiDataTables"][] = [
-    [/data-ui-(?:chart|sparkline)\b/, "uiCharts"],
-    [/data-ui-mobile\b/, "uiTables"],
-    [/data-ui-(?:dt|toolbar|menu|columns?|bulk(?:-count|-clear)?|search|sort|select-all|autosubmit)\b/, "uiDataTables"],
-    [/data-ui-colour\b/, "core"],
-    [/<select[^>]*data-ui-select/, "core"],
-  ];
   for (const c of UI_COMPONENTS) {
     it(`${c.id}`, () => {
       const markup = [c.source, ...c.examples.map((e) => e.html)].join("\n");
-      const want = NEEDS.filter(([re]) => re.test(markup)).map(([, n]) => n);
+      const want = SCRIPT_ATTRIBUTES.filter(([re]) => re.test(markup)).map(([, n]) => n);
       const got = scriptFor(COMPONENT_IDS.filter((x) => x !== c.id));
       for (const n of want) {
         if (n === "core") expect(got.needed, "needs ui.js").toBe(true);
