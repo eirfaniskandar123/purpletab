@@ -9,7 +9,7 @@ import { DEVICE_WIDTHS, DeviceFrame, type Device } from "@/components/ui-library
 import { downloadBlob } from "@/lib/image/process";
 import { SAMPLE_SCREEN, STATES_SCREEN } from "@/lib/ui-theme/builder";
 import { uiCss } from "@/lib/ui-theme/css";
-import { EXPORT_MINIFIED_KEY, cssLine, cssName, exportCss, sizeLabel } from "@/lib/ui-theme/export-files";
+import { EXPORT_MINIFIED_KEY, cssLine, cssName, exportCss, sizeLabel, starterLayout } from "@/lib/ui-theme/export-files";
 import { forcedStatesCss, showInLibrary } from "@/lib/ui-theme/library";
 import { minifyCss } from "@/lib/ui-theme/minify";
 import { scriptFor } from "@/lib/ui-theme/parts";
@@ -154,6 +154,7 @@ export function ExportCard({
   }, [s, measure]);
   const kb = (n: number) => `+${sizeLabel(Math.max(100, n))}`;
   const script = useMemo(() => scriptFor(s.leaveOut), [s.leaveOut]);
+  const layout = useMemo(() => starterLayout({ dark: s.dark, minified, script: script.needed }), [s.dark, minified, script.needed]);
   const custom = s.font === "custom" && s.customFont;
   // The steps on the right are numbered as they appear: the file, then the fonts, the link, ui.js, the components.
   const nFont = 2;
@@ -286,6 +287,22 @@ export function ExportCard({
             <code className="min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere font-mono text-[11.5px] text-zinc-300">{cssLine(minified)}</code>
             <CopyButton text={cssLine(minified)} label={`Copy the ${fileName} line`} />
           </div>
+          <details className="rounded-lg border border-border bg-card">
+            <summary className="cursor-pointer select-none px-3 py-2 text-[13px] font-medium text-muted-foreground hover:text-foreground">Or start from a layout file</summary>
+            <div className="flex flex-col gap-2 border-t border-border p-3">
+              <p className="text-[13px] text-muted-foreground">
+                A page layout with Bootstrap and your files already in it. Save it as <code className="font-mono text-foreground">resources/views/components/layouts/app.blade.php</code>, then wrap a page in <code className="font-mono text-foreground">&lt;x-layouts.app&gt;</code>.
+              </p>
+              <button
+                type="button"
+                onClick={() => downloadBlob(new Blob([layout], { type: "text/plain" }), "app.blade.php")}
+                className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium hover:border-primary/60"
+              >
+                <Download className="size-4" aria-hidden="true" /> Download app.blade.php
+              </button>
+              <CodeBox title="app.blade.php" code={layout} copyLabel="Copy the layout" maxHeight={240} />
+            </div>
+          </details>
         </li>
         {script.needed && (
           <li className="flex flex-col gap-2">

@@ -50,11 +50,11 @@ test("Export: one by one, and a part that another one needs stays in", async ({ 
 test("Export: Minified gives ui.min.css and ui.min.js, and is remembered", async ({ page }) => {
   await exportStep(page);
   const readable = await save(page, /^Download ui\.css\s*·/);
-  await expect(page.getByText("<link rel=\"stylesheet\" href=\"{{ asset('css/ui.css') }}\">")).toBeVisible();
+  await expect(page.getByText("<link rel=\"stylesheet\" href=\"{{ asset('css/ui.css') }}\">").filter({ visible: true }).first()).toBeVisible();
   const readableJs = await save(page, /^Download ui\.js\s*·/);
 
   await page.getByRole("switch", { name: /^Minified/ }).check();
-  await expect(page.getByText("<link rel=\"stylesheet\" href=\"{{ asset('css/ui.min.css') }}\">")).toBeVisible();
+  await expect(page.getByText("<link rel=\"stylesheet\" href=\"{{ asset('css/ui.min.css') }}\">").filter({ visible: true }).first()).toBeVisible();
   const min = await save(page, /^Download ui\.min\.css\s*·/);
   expect(min.length).toBeLessThan(readable.length * 0.9);
   expect(min.startsWith("/*! ui.css")).toBe(true);
@@ -64,7 +64,7 @@ test("Export: Minified gives ui.min.css and ui.min.js, and is remembered", async
   const minJs = await save(page, /^Download ui\.min\.js\s*·/);
   expect(minJs.length).toBeLessThan(readableJs.length * 0.7);
   expect(minJs.startsWith("/*! ui.js")).toBe(true);
-  await expect(page.getByText("<script src=\"{{ asset('js/ui.min.js') }}\" defer></script>")).toBeVisible();
+  await expect(page.getByText("<script src=\"{{ asset('js/ui.min.js') }}\" defer></script>").filter({ visible: true }).first()).toBeVisible();
 
   // Kept in this browser.
   await page.waitForTimeout(300);
@@ -81,7 +81,7 @@ test("Export: a file without anything that needs ui.js has no script step", asyn
   await exportStep(page);
   await expect(page.getByRole("button", { name: /^Download ui\.js\s*·/ })).toBeVisible();
   for (const g of GROUPS) await page.getByRole("checkbox", { name: new RegExp(`^${g}`) }).uncheck();
-  await expect(page.getByText("Nothing you kept needs ui.js, so there is no script to add.")).toBeVisible();
+  await expect(page.getByText("Nothing you kept needs ui.js, so there is no script to add.").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Download ui\.js\s*·/ })).toHaveCount(0);
   const css = await save(page, /^Download ui\.css\s*·/);
   expect(css).toContain("/* Colours ---");
@@ -102,4 +102,17 @@ test("Export: a minified ui.css opens again in Theme Builder with its picks", as
   await step(page, "Export");
   await expect(page.getByRole("checkbox", { name: /^Charts/ })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Navigation/ })).toBeChecked();
+});
+
+test("Export: a starting layout file with the chosen files in it", async ({ page }) => {
+  await exportStep(page);
+  await page.getByText("Or start from a layout file").click();
+  const layout = await save(page, /^Download app\.blade\.php/);
+  expect(layout).toContain("{{ asset('css/ui.css') }}");
+  expect(layout).toContain("{{ asset('js/ui.js') }}");
+  await page.getByRole("switch", { name: /^Minified/ }).check();
+  for (const g of GROUPS) await page.getByRole("checkbox", { name: new RegExp(`^${g}`) }).uncheck();
+  const small = await save(page, /^Download app\.blade\.php/);
+  expect(small).toContain("{{ asset('css/ui.min.css') }}");
+  expect(small).not.toContain("ui.min.js");
 });
