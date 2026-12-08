@@ -3,15 +3,15 @@ import { join } from "node:path";
 import { it } from "vitest";
 import { uiCss } from "../css";
 import { DEFAULT_UI, cleanSettings } from "../settings";
+import { spriteFile, symbolFor } from "../../icons/sprite";
 import { ICON_DATA } from "../icon-data";
-import { iconFile } from "./icons";
 import { UI_JS } from "../ui-script-text";
 import { UI_COMPONENTS } from "./index";
 
 /**
  * Puts every component into a Laravel app to try them for real. Skipped unless PT_LARAVEL is set:
  *   PT_LARAVEL=/path/to/laravel-app npx vitest run laravel-export
- * Writes resources/views/components/pt/*, resources/views/icons/*, one view per example in
+ * Writes resources/views/components/pt/*, public/ui-icons.min.svg, one view per example in
  * resources/views/pt-lib/, public/css/ui.css and public/js/ui.js. Then render the views in that app.
  *
  * It also writes two pages that show every example, pt-cmp/bs-html (the HTML) and pt-cmp/bs-blade
@@ -45,7 +45,7 @@ const target = process.env.PT_LARAVEL;
 
 it.skipIf(!target)("exports the components to a Laravel app", () => {
   const at = (p: string) => join(target!, p);
-  for (const d of ["resources/views/components/pt", "resources/views/icons", "resources/views/pt-lib"]) {
+  for (const d of ["resources/views/components/pt", "resources/views/pt-lib"]) {
     rmSync(at(d), { recursive: true, force: true });
     mkdirSync(at(d), { recursive: true });
   }
@@ -53,7 +53,9 @@ it.skipIf(!target)("exports the components to a Laravel app", () => {
     writeFileSync(at(`resources/views/components/pt/${c.id}.blade.php`), c.source);
     for (const e of c.examples) writeFileSync(at(`resources/views/pt-lib/${c.id}--${e.id}.blade.php`), `${e.blade}\n`);
   }
-  for (const n of Object.keys(ICON_DATA)) writeFileSync(at(`resources/views/icons/${n}.blade.php`), iconFile(n));
+  rmSync(at("resources/views/icons"), { recursive: true, force: true });
+  mkdirSync(at("public"), { recursive: true });
+  writeFileSync(at("public/ui-icons.min.svg"), spriteFile(Object.entries(ICON_DATA).map(([name, inner]) => symbolFor(name, inner))));
   mkdirSync(at("public/css"), { recursive: true });
   writeFileSync(at("public/css/ui.css"), uiCss(settings));
   mkdirSync(at("public/js"), { recursive: true });

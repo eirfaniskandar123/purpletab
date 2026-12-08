@@ -41,16 +41,20 @@ describe("component files", () => {
     const icon = files.find((f) => f.label === "icon.blade.php")!;
     expect(icon.section).toBe("Shared");
     expect(icon.others).toBeGreaterThan(20);
-    expect(files.some((f) => f.path === "resources/views/icons/search.blade.php" && f.section === "Icons")).toBe(true);
+    const icons = files.find((f) => f.section === "Icons")!;
+    expect(icons).toMatchObject({ path: "public/ui-icons.min.svg", inZip: false });
+    expect(icons.icons).toContain("search");
+    expect(icons.code).toContain('<symbol id="ui-i-search" viewBox="0 0 24 24">');
     expect(files.at(-1)).toMatchObject({ section: "Example", inZip: false });
   });
 
-  it("for every component, the zip holds exactly its Blade files and the icons they draw", () => {
+  it("for every component, the zip holds exactly its Blade files, and the icon lines name every icon they draw", () => {
     for (const c of UI_COMPONENTS) {
       const parts = filesFor(c);
       const icons = new Set([...c.examples.flatMap((e) => iconsIn(e.blade)), ...parts.flatMap((p) => [...iconsIn(p.source), ...(p.icons ?? [])])]);
       const zip = componentFiles(c).filter((f) => f.inZip).map((f) => f.path).sort();
-      const want = [...parts.map((p) => `resources/views/components/pt/${p.id}.blade.php`), ...[...icons].map((n) => `resources/views/icons/${n}.blade.php`)].sort();
+      const want = parts.map((p) => `resources/views/components/pt/${p.id}.blade.php`).sort();
+      expect(componentFiles(c).find((f) => f.section === "Icons")?.icons ?? [], c.id).toEqual([...icons].sort());
       expect(zip, c.id).toEqual(want);
       expect(new Set(zip).size, c.id).toBe(zip.length);
     }

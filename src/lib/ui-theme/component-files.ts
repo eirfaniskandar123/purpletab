@@ -1,10 +1,18 @@
 /**
  * The files to save for a component, as the component page's file browser lists them and as its
- * "Download all" zip holds them: the component's own Blade file, the parts it uses, the icons it
- * draws, and (shown only, never in the zip) its example controller.
+ * "Download all" zip holds them: the component's own Blade file and the parts it uses. Two things
+ * are shown only: the lines for the icons it draws (a ui-icons.min.svg in the zip would replace
+ * yours) and its example controller.
  */
+import { SPRITE_FILE, symbolFor } from "../icons/sprite";
 import { UI_COMPONENTS, filesFor, type UiComponent } from "./components";
-import { iconFile, iconsIn } from "./components/icons";
+import { iconsIn } from "./components/icons";
+import { ICON_DATA } from "./icon-data";
+
+/** The icons these components draw by themselves: with them in your file, no component has a gap. */
+export function builtInIcons(components: UiComponent[] = UI_COMPONENTS): string[] {
+  return [...new Set(components.flatMap((c) => [...iconsIn(c.source), ...(c.icons ?? [])]))].sort();
+}
 
 export type FileSection = "This component" | "Its parts" | "Shared" | "Icons" | "Example";
 export const FILE_SECTIONS: FileSection[] = ["This component", "Its parts", "Shared", "Icons", "Example"];
@@ -18,8 +26,10 @@ export interface ComponentFile {
   section: FileSection;
   /** For Shared files: how many components outside this one use it too. */
   others?: number;
-  /** In the zip. The example controller isn't: it's there to read and adapt. */
+  /** In the zip. The icon lines and the example controller aren't. */
   inZip: boolean;
+  /** For the icon lines: the names in them. */
+  icons?: string[];
 }
 
 /** Components that use a file but aren't part of this component (so a reader may have it already). */
@@ -42,7 +52,10 @@ export function componentFiles(c: UiComponent): ComponentFile[] {
     };
   });
   const icons = [...new Set([...c.examples.flatMap((e) => iconsIn(e.blade)), ...parts.flatMap((p) => [...iconsIn(p.source), ...(p.icons ?? [])])])].sort();
-  for (const n of icons) out.push({ path: `resources/views/icons/${n}.blade.php`, label: `${n}.blade.php`, code: iconFile(n), section: "Icons", inZip: true });
+  if (icons.length) {
+    const code = `${icons.map((n) => symbolFor(n, ICON_DATA[n]).symbol).join("\n")}\n`;
+    out.push({ path: `public/${SPRITE_FILE}`, label: SPRITE_FILE, code, section: "Icons", inZip: false, icons });
+  }
   if (c.usage) out.push({ path: "Example: controller and routes", label: "Controller and routes", code: c.usage, section: "Example", inZip: false });
   return out.sort((a, b) => FILE_SECTIONS.indexOf(a.section) - FILE_SECTIONS.indexOf(b.section));
 }
