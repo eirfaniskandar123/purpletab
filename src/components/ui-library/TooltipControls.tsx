@@ -1,13 +1,12 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { ANY_COLOUR, ColourButton } from "@/components/ui/colour-picker";
 import { tooltipColors, type TooltipLook } from "@/lib/ui-theme/components/tooltip";
 import { DARK_INK } from "@/lib/ui-theme/scale";
 import { colorHex, type UiSettings } from "@/lib/ui-theme/settings";
 import { cn } from "@/lib/utils";
 import { Choice } from "./Choice";
-
-const RAINBOW = "conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444)";
 
 /** Round colour buttons, then a picker for any other colour. */
 function Swatches({ label, value, options, onChange }: { label: string; value: string; options: [string, string, string][]; onChange: (v: string) => void }) {
@@ -21,10 +20,15 @@ function Swatches({ label, value, options, onChange }: { label: string; value: s
           <button key={v} type="button" aria-label={name} title={name} aria-pressed={value === v} onClick={() => onChange(v)} className={dot(value === v)} style={{ background: hex }} />
         ))}
         {/* A rainbow with a plus until you pick one, so it doesn't look like one of the ready colours. */}
-        <span className={cn(dot(own), "relative grid place-items-center focus-within:ring-2 focus-within:ring-primary")} style={{ background: own ? value : RAINBOW }}>
+        <ColourButton
+          value={own ? value : "#6d28d9"}
+          onChange={onChange}
+          label={`${label}: your own`}
+          className={cn(dot(own), "grid cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary")}
+          style={{ background: own ? value : ANY_COLOUR }}
+        >
           {!own && <Plus className="size-3.5 text-white drop-shadow-[0_0_2px_rgb(0_0_0/.8)]" aria-hidden="true" />}
-          <input type="color" aria-label={`${label}: your own`} title="Your own" value={own ? value : "#6d28d9"} onChange={(ev) => onChange(ev.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
-        </span>
+        </ColourButton>
       </div>
     </div>
   );

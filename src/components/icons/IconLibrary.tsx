@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, Download, Image as ImageIcon, Search, WandSparkles, X } from "lucide-react";
+import { Check, Download, Image as ImageIcon, Plus, Search, WandSparkles, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Seg } from "@/components/theme-builder/controls";
+import { ANY_COLOUR, ColourButton } from "@/components/ui/colour-picker";
 import { CopyButton, highlight } from "@/components/ui-library/Code";
 import { LazyFrame } from "@/components/ui-library/LazyFrame";
 import type { Library } from "@/components/ui-library/useLibrary";
@@ -380,14 +381,17 @@ export function IconLibrary({
           </span>
           <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             Colour <Seg label="Icon colour" value={prefs.color} options={COLORS.map((c) => [c as IconColor, COLOR_NAME[c]])} onChange={(color) => setPrefs({ color })} />
-            <input
-              type="color"
-              aria-label="Your own colour"
-              title="Your own colour"
+            <ColourButton
               value={own || "#6d28d9"}
-              onChange={(e) => setPrefs({ color: e.target.value as IconColor })}
-              className={cn("size-8 cursor-pointer rounded-lg border bg-surface p-1", own ? "border-primary" : "border-border")}
-            />
+              onChange={(hex) => setPrefs({ color: hex as IconColor })}
+              label="Your own colour"
+              swatches={(["primary", "success", "warning", "danger", "info"] as const).map((n) => ({ name: n, hex: lib.theme.settings.colors[n] }))}
+              swatchesTitle="Theme colours"
+              className={cn("grid size-8 cursor-pointer place-items-center rounded-lg border focus-visible:outline-2 focus-visible:outline-primary", own ? "border-primary ring-1 ring-primary" : "border-border")}
+              style={{ background: own || ANY_COLOUR }}
+            >
+              {!own && <Plus className="size-4 text-white drop-shadow-[0_0_2px_rgb(0_0_0/.8)]" aria-hidden="true" />}
+            </ColourButton>
           </span>
         </div>
         <div role="group" aria-label="Categories" className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
