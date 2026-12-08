@@ -21,12 +21,11 @@ test("icon library: search, copy in every format, and download", async ({ page, 
   const code = panel.locator("pre code").first();
   await panel.getByRole("button", { name: "Blade", exact: true }).click();
   await expect(code).toHaveText('<x-pt.icon name="trash" />');
-  await expect(panel.getByText("resources/views/icons/trash.blade.php")).toBeVisible();
 
   // Size and colour go into the code.
   await page.getByRole("group", { name: "Icon size" }).getByRole("button", { name: "32" }).click();
-  await page.getByRole("group", { name: "Icon colour" }).getByRole("button", { name: "Brand" }).click();
-  await expect(code).toHaveText('<x-pt.icon name="trash" size="32" class="ui-text-primary" />');
+  await page.getByRole("group", { name: "Icon colour" }).getByRole("button", { name: "Primary" }).click();
+  await expect(code).toHaveText('<x-pt.icon name="trash" size="32" color="primary" />');
   await panel.getByRole("button", { name: "HTML", exact: true }).click();
   await expect(code).toContainText('class="ui-icon ui-text-primary" style="width: 32px; height: 32px"');
   await expect(panel.getByRole("button", { name: "Tailwind", exact: true })).toHaveCount(0);
@@ -117,4 +116,97 @@ test("scrolling: the search bar stays at the top, with nothing showing above or 
   // The details panel sits below the bar.
   const panel = (await page.getByRole("complementary", { name: /^Icon:/ }).boundingBox())!;
   expect(panel.y).toBeGreaterThanOrEqual(box.y + box.height);
+});
+
+test("tick icons, then download the file or copy lines for your own", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = watchErrors(page);
+  await page.goto("/icons");
+  const bar = page.getByRole("status", { name: "Your icons" });
+  // A first visit starts with the icons the components draw.
+  await expect(bar).toContainText(/\d+ icons ticked/);
+  await expect(page.locator('button[title="a-arrow-down"]')).toBeVisible();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(bar).toContainText("0 icons ticked");
+
+  // Your own file: its icons are ticked, and its drawings are kept as they are.
+  const mine = '<svg xmlns="http://www.w3.org/2000/svg">\n<symbol id="ui-i-heart" viewBox="0 0 24 24"><path d="M1 1h2"/></symbol>\n<symbol id="logo" viewBox="0 0 24 24"><path d="M2 2h3"/></symbol>\n</svg>\n';
+  await page.getByLabel("Your icon file").setInputFiles({ name: "ui-icons.min.svg", mimeType: "image/svg+xml", buffer: Buffer.from(mine) });
+  await expect(bar).toContainText("1 icon ticked");
+  await page.getByLabel("Search icons").fill("anchor");
+  await page.getByRole("button", { name: "Tick anchor", exact: true }).click();
+  await expect(bar).toContainText("2 icons ticked");
+
+  await page.getByRole("button", { name: "Get these icons" }).click();
+  await page.getByRole("button", { name: "Copy Lines to paste" }).click();
+  const lines = await page.evaluate(() => navigator.clipboard.readText());
+  expect(lines).toContain('<symbol id="ui-i-anchor"');
+  expect(lines).not.toContain("ui-i-heart");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui-icons.min.svg" }).click()]);
+  expect(file.suggestedFilename()).toBe("ui-icons.min.svg");
+  const text = readFileSync((await file.path())!, "utf8");
+  for (const part of ['id="ui-i-anchor"', 'id="ui-i-heart" viewBox="0 0 24 24"><path d="M1 1h2"/>', 'id="logo"', "Lucide"]) expect(text).toContain(part);
+
+  await page.getByRole("button", { name: "Remove heart" }).click();
+  await expect(page.getByText("You unticked an icon your file has.")).toBeVisible();
+  await page.getByRole("button", { name: "Next: use it" }).click();
+  await expect(page.getByText('<x-pt.icon name="save" size="24" stroke="2.5" color="primary" />')).toBeVisible();
+
+  // The ticks are still there on the next visit.
+  await page.reload();
+  await expect(bar).toContainText("1 icon ticked");
+  expect(errors).toEqual([]);
+});
+
+test("a link can tick icons, and size and stroke take any number", async ({ page }) => {
+  await page.goto("/icons");
+  const bar = page.getByRole("status", { name: "Your icons" });
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(bar).toContainText("0 icons ticked");
+
+  await page.goto("/icons?add=anchor,not-an-icon#anchor");
+  await expect(bar).toContainText("1 icon ticked");
+  await expect(page).toHaveURL(/\/icons#anchor$/);
+
+  await page.getByLabel("Any size in pixels").fill("37");
+  await page.getByLabel("Any stroke width").fill("1.25");
+  const code = page.getByRole("complementary", { name: "Icon: anchor" }).locator("pre code").first();
+  await expect(code).toHaveText('<x-pt.icon name="anchor" size="37" stroke="1.25" />');
+  await page.reload();
+  await expect(page.getByLabel("Any size in pixels")).toHaveValue("37");
+  await expect(code).toHaveText('<x-pt.icon name="anchor" size="37" stroke="1.25" />');
+});
+
+test.describe("a page of your own", () => {
+  // The site's offline worker would answer for the test page.
+  test.use({ serviceWorkers: "block" });
+
+  test("the downloaded file draws on a page, at any stroke", async ({ page }) => {
+    await page.goto("/icons?add=save");
+    await page.getByRole("button", { name: "Get these icons" }).click();
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui-icons.min.svg" }).click()]);
+    const sprite = readFileSync((await file.path())!, "utf8");
+
+    const icon = (stroke: number) =>
+      `<svg id="s${stroke}" width="64" height="64" fill="none" stroke="#000" stroke-width="${stroke}" style="display:block"><use href="/probe-icons.svg#ui-i-save"></use></svg>`;
+    await page.route("**/probe-icons.svg", (r) => r.fulfill({ contentType: "image/svg+xml", body: sprite }));
+    await page.route("**/probe.html", (r) => r.fulfill({ contentType: "text/html", body: `<body style="background:#fff">${icon(1)}${icon(3)}</body>` }));
+    await page.goto("/probe.html");
+    const ink = async (stroke: number) => {
+      const shot = (await page.locator(`#s${stroke}`).screenshot()).toString("base64");
+      return page.evaluate(async (data) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }).getContext("2d")!;
+        c.drawImage(img, 0, 0);
+        const px = c.getImageData(0, 0, img.width, img.height).data;
+        let dark = 0;
+        for (let i = 0; i < px.length; i += 4) if (px[i] < 128) dark++;
+        return dark;
+      }, shot);
+    };
+    await expect.poll(() => ink(1)).toBeGreaterThan(100);
+    expect(await ink(3)).toBeGreaterThan((await ink(1)) * 2);
+  });
 });
