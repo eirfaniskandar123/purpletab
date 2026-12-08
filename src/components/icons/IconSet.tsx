@@ -262,7 +262,7 @@ export function UseIt() {
             </div>
           ))}
         </dl>
-        <p className="text-[13.5px] text-muted-foreground">Need another icon later? Open your file on the first step, tick the icon and download again.</p>
+        <p className="text-[13.5px] text-muted-foreground">Need another icon later? Choose icons again, open your file, tick the icon and download.</p>
       </Card>
     </div>
   );
