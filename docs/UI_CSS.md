@@ -73,6 +73,8 @@ The docs pages (December 2026 redesign, text written to [WRITING.md](WRITING.md)
 
 More classes from phase B: `ui-btn-group`, `ui-menu`, `ui-modal`, `ui-panel`, `ui-toast(s)`, `ui-tooltip`, `ui-accordion`, `ui-table(-wrap)`, `ui-pagination` / `ui-page`, `ui-breadcrumb`, `ui-tabs` / `ui-tab`, `ui-navbar`, `ui-nav-link`, `ui-sidebar`, `ui-steps`, `ui-page-header`, `ui-stat-*`, `ui-details`, `ui-list`, `ui-timeline`, `ui-empty`, `ui-avatar`, `ui-skeleton`, `ui-search`, `ui-range`, `ui-divider`, `ui-shell`, `ui-auth`, `ui-input-group`.
 
+**Tooltip** (2.7, `components/tooltip.ts`): `ui-tooltip` with `data-tooltip`. The hint is `::after` and its arrow `::before`. Sides are `-right`, `-bottom`, `-left`, and `-start` / `-end` slide it along a side. `-md` and `-lg` set the text size. `-{colour}` and `-light` set the colours, or set `--ui-tooltip-bg` and `--ui-tooltip-color`. `-fade`, `-grow` and `-no-transition` change how it arrives. `-no-arrow` hides the arrow and `-open` keeps it showing. It doesn't flip at screen edges.
+
 ## Classes (phase A)
 
 | Component | Classes |
