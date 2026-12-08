@@ -18,10 +18,13 @@
 
 ## Your icon file
 
-The page works in three steps: pick icons, get the file, use it.
+The page opens as a plain library. **Export icons** asks for one of two ways:
+
+- **Download all** gives one file with every icon, plus the older names the components use (about 500 KB).
+- **Choose icons** shows tick boxes and three steps: pick icons, get the file, use it.
 
 - `ui-icons.min.svg` is one SVG with a `<symbol id="ui-i-{name}">` for each icon, one per line (`src/lib/icons/sprite.ts`). A `<use>` takes fill, stroke, stroke width and colour from the outer `<svg>`, so every setting is free. The file must be on the same site as the page.
-- Ticks are saved in `localStorage` (`purpletab:icon-picks`). A first visit starts with the icons the components draw.
+- Ticks are saved in `localStorage` (`purpletab:icon-picks`). Nothing is ticked to begin with. **Get the file** offers to add the icons the components draw.
 - **Open my icon file** ticks what your file holds. Its drawings and your own symbols are written back as they were, and are never shown on the page.
 - **Get the file** downloads it, or gives the lines to paste above `</svg>` in yours.
 - `x-pt.icon` (`src/lib/ui-theme/components/icon-source.ts`) draws from `public/ui-icons.min.svg`. Icons saved one file each in `resources/views/icons` still work.

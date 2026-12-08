@@ -115,6 +115,9 @@ export function ColourField({
   );
 }
 
+/** The look of a "your own colour" button before a colour is picked. */
+export const ANY_COLOUR = "conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444)";
+
 /** Any button that opens the colour picker (the swatch in ColourField, or a tool's own swatch). */
 export function ColourButton({
   value,

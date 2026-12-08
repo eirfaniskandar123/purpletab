@@ -1,11 +1,11 @@
 "use client";
 
-import { Download, X } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { Download, ListChecks, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CopyButton, highlight } from "@/components/ui-library/Code";
 import { downloadBlob } from "@/lib/image/process";
 import type { Icon } from "@/lib/icons/library";
-import { findIcon, newLines, pickedFile, pickedIcons, type Picks } from "@/lib/icons/picks";
+import { allPicks, findIcon, newLines, pickedFile, pickedIcons, type Picks } from "@/lib/icons/picks";
 import { SPRITE_FILE } from "@/lib/icons/sprite";
 import { ICON_COMPONENT_SOURCE } from "@/lib/ui-theme/components/icon-source";
 import { cn } from "@/lib/utils";
@@ -74,7 +74,69 @@ function Block({ code, label }: { code: string; label?: string }) {
   );
 }
 
-export function GetFile({ picks, icons, remove, next }: { picks: Picks; icons: Icon[]; remove: (name: string) => void; next: () => void }) {
+const choiceButton = "flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-3.5 text-left hover:border-primary/60";
+
+/** Export icons: pick your own, or take the whole library. */
+export function ExportDialog({ icons, builtIn, choose, howTo, close }: { icons: Icon[]; builtIn: string[]; choose: () => void; howTo: () => void; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [done, setDone] = useState(false);
+  const all = useFile(useMemo(() => allPicks(icons, builtIn), [icons, builtIn]), icons);
+  useEffect(() => {
+    if (!ref.current?.open) ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Export icons"
+      onClose={close}
+      onClick={(e) => e.target === ref.current && close()}
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-0 text-foreground backdrop:bg-black/60"
+    >
+      <div className="flex flex-col gap-3 p-4.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[17px] font-semibold">Export icons</h2>
+          <button type="button" aria-label="Close" onClick={close} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground">
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <button type="button" onClick={choose} className={choiceButton}>
+          <ListChecks className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <b className="block font-semibold">Choose icons</b>
+            <span className="text-[13px] text-muted-foreground">Tick the ones you need, for a small file.</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            downloadBlob(new Blob([all.file], { type: "image/svg+xml" }), SPRITE_FILE);
+            setDone(true);
+          }}
+          className={choiceButton}
+        >
+          <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <b className="block font-semibold">Download all {icons.length.toLocaleString()} icons</b>
+            <span className="text-[13px] text-muted-foreground">One file with every icon, {all.size}.</span>
+          </span>
+        </button>
+        {done && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="text-[13px] text-emerald-400">
+              Downloaded {SPRITE_FILE}.
+            </p>
+            <button type="button" onClick={howTo} className={plainButton}>
+              How to use it
+            </button>
+          </div>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
+export function GetFile({ picks, icons, builtIn, add, remove, next }: { picks: Picks; icons: Icon[]; builtIn: string[]; add: (names: string[]) => void; remove: (name: string) => void; next: () => void }) {
+  const missing = builtIn.filter((n) => !picks.names.includes(n));
   const { file, size, count } = useFile(picks, icons);
   const lines = useMemo(() => newLines(picks, icons), [picks, icons]);
   const [done, setDone] = useState(false);
@@ -105,6 +167,16 @@ export function GetFile({ picks, icons, remove, next }: { picks: Picks; icons: I
         <p className="text-[13px]">
           File size <b className="font-semibold tabular-nums">{size}</b>
         </p>
+        {missing.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
+            <p className="text-[13px] text-muted-foreground">
+              Using the Laravel components? They draw {missing.length} {missing.length === 1 ? "icon" : "icons"} not in your list.
+            </p>
+            <button type="button" onClick={() => add(missing)} className={plainButton}>
+              Add them
+            </button>
+          </div>
+        )}
       </Card>
 
       <div className="flex min-w-0 flex-col gap-4">
@@ -190,7 +262,7 @@ export function UseIt() {
             </div>
           ))}
         </dl>
-        <p className="text-[13.5px] text-muted-foreground">Need another icon later? Open your file on the first step, tick the icon and download again.</p>
+        <p className="text-[13.5px] text-muted-foreground">Need another icon later? Choose icons again, open your file, tick the icon and download.</p>
       </Card>
     </div>
   );

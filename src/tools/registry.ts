@@ -676,10 +676,10 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Icons: 2,100+ free Lucide icons for HTML and Laravel Blade",
     description:
-      "Search 2,100+ free icons, tick the ones you need and download them as one small file. Call each by name in Blade or HTML. The icon maker makes app icons.",
+      "Search 2,100+ free icons, then export the ones you need, or all of them, as one file. Call each by name in Blade or HTML. The icon maker makes app icons.",
     howTo: [
       "Search for an icon, or pick a category. Everyday words work too: delete finds the bin, edit finds the pencil.",
-      "Tick the icons you need. Then download ui-icons.min.svg, or copy lines into the file you already have.",
+      "Press Export icons. Choose the icons you need, or download all of them as ui-icons.min.svg.",
       "Save the file in your public folder and call an icon by its name. Size, stroke and colour can differ on each one.",
       "For an app icon or a feature icon, open it in the icon maker, pick a shape and colours, and download a PNG or SVG.",
     ],

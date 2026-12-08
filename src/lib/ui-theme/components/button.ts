@@ -88,7 +88,7 @@ export const ICON: UiComponent = {
     {
       id: "basic",
       title: "Icons in text",
-      text: "Icons are 1.25em, so they grow with the text, and they take the text colour. The drawings come from one file, <code>public/ui-icons.min.svg</code>. Tick the icons you need on the Icons page.",
+      text: "Icons are 1.25em, so they grow with the text, and they take the text colour. The drawings come from one file, <code>public/ui-icons.min.svg</code>. Get it from the Icons page with Export icons.",
       blade: `<p><x-pt.icon name="package" /> 3 items in this order</p>\n<p class="ui-text-success"><x-pt.icon name="circle-check" /> Paid</p>\n<p class="ui-text-danger"><x-pt.icon name="circle-alert" label="Problem" /> Payment failed</p>`,
       html: `<p>${svg("package")} 3 items in this order</p>\n<p class="ui-text-success">${svg("circle-check")} Paid</p>\n<p class="ui-text-danger"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Problem">${svg("circle-alert").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg> Payment failed</p>`,
     },

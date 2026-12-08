@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { watchErrors } from "./helpers";
 
@@ -87,7 +87,7 @@ test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
 
 test("on a phone: details open in a sheet, with no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/icons");
+  await page.goto("/icons?add=anchor");
   // The bar for your ticked icons is on top of the page's controls, not under them.
   const get = page.getByRole("button", { name: "Get these icons" });
   await expect(get).toBeInViewport();
@@ -122,16 +122,71 @@ test("scrolling: the search bar stays at the top, with nothing showing above or 
   expect(panel.y).toBeGreaterThanOrEqual(box.y + box.height);
 });
 
+const choose = async (page: Page) => {
+  await page.getByRole("button", { name: "Export icons" }).click();
+  await page.getByRole("button", { name: /^Choose icons/ }).click();
+};
+
+test("the library opens plain: nothing to tick until you export", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/icons#trash");
+  await expect(page.locator('button[title="a-arrow-down"]')).toBeVisible();
+  const ticks = page.getByRole("button", { name: /^Tick/ });
+  const bar = page.getByRole("status", { name: "Your icons" });
+  await expect(ticks).toHaveCount(0);
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open my icon file" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Steps" })).toHaveCount(0);
+
+  await choose(page);
+  await expect(page.getByRole("button", { name: "Tick a-arrow-down", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tick it" })).toBeVisible();
+  await expect(bar).toContainText("0 icons ticked");
+  await page.getByRole("button", { name: "Back to the library" }).click();
+  await expect(ticks).toHaveCount(0);
+  await expect(bar).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("export: download the whole library", async ({ page }) => {
+  await page.goto("/icons");
+  await page.getByRole("button", { name: "Export icons" }).click();
+  const dialog = page.getByRole("dialog", { name: "Export icons" });
+  const all = dialog.getByRole("button", { name: /^Download all 2,1\d\d icons/ });
+  await expect(all).toContainText(/\d+\.\d KB/);
+  const [file] = await Promise.all([page.waitForEvent("download"), all.click()]);
+  expect(file.suggestedFilename()).toBe("ui-icons.min.svg");
+  const text = readFileSync((await file.path())!, "utf8");
+  expect(text.match(/<symbol /g)!.length).toBeGreaterThan(2100);
+  // The components call some icons by their older names.
+  expect(text).toContain('id="ui-i-trash-2"');
+  await dialog.getByRole("button", { name: "How to use it" }).click();
+  await expect(page.getByText("public/ui-icons.min.svg", { exact: true })).toBeVisible();
+
+  // Escape closes the dialog.
+  await page.getByRole("button", { name: "Back to the library" }).click();
+  await page.getByRole("button", { name: "Export icons" }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("the file for your icons can include the ones the components draw", async ({ page }) => {
+  await page.goto("/icons?add=anchor");
+  await page.getByRole("button", { name: "Get these icons" }).click();
+  await expect(page.getByRole("button", { name: "Remove anchor" })).toBeVisible();
+  await page.getByRole("button", { name: "Add them" }).click();
+  await expect(page.getByRole("button", { name: "Remove trash-2" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add them" })).toHaveCount(0);
+});
+
 test("tick icons, then download the file or copy lines for your own", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const errors = watchErrors(page);
   await page.goto("/icons");
   const bar = page.getByRole("status", { name: "Your icons" });
-  // A first visit starts with the icons the components draw.
-  await expect(bar).toContainText(/\d+ icons ticked/);
-  await expect(page.locator('button[title="a-arrow-down"]')).toBeVisible();
-  await page.getByRole("button", { name: "Clear" }).click();
+  await choose(page);
   await expect(bar).toContainText("0 icons ticked");
+  await expect(page.getByRole("button", { name: "Get these icons" })).toBeDisabled();
 
   // Your own file: its icons are ticked, and its drawings are kept as they are.
   const mine = '<svg xmlns="http://www.w3.org/2000/svg">\n<symbol id="ui-i-heart" viewBox="0 0 24 24"><path d="M1 1h2"/></symbol>\n<symbol id="logo" viewBox="0 0 24 24"><path d="M2 2h3"/></symbol>\n</svg>\n';
@@ -156,18 +211,15 @@ test("tick icons, then download the file or copy lines for your own", async ({ p
   await page.getByRole("button", { name: "Next: use it" }).click();
   await expect(page.getByText('<x-pt.icon name="save" size="24" stroke="2.5" color="primary" />')).toBeVisible();
 
-  // The ticks are still there on the next visit.
+  // The next visit opens as the plain library. The ticks are still there when you choose again.
   await page.reload();
+  await choose(page);
   await expect(bar).toContainText("1 icon ticked");
   expect(errors).toEqual([]);
 });
 
 test("a link can tick icons, and size and stroke take any number", async ({ page }) => {
-  await page.goto("/icons");
   const bar = page.getByRole("status", { name: "Your icons" });
-  await page.getByRole("button", { name: "Clear" }).click();
-  await expect(bar).toContainText("0 icons ticked");
-
   await page.goto("/icons?add=anchor,not-an-icon#anchor");
   await expect(bar).toContainText("1 icon ticked");
   await expect(page).toHaveURL(/\/icons#anchor$/);
@@ -213,4 +265,14 @@ test.describe("a page of your own", () => {
     await expect.poll(() => ink(1)).toBeGreaterThan(100);
     expect(await ink(3)).toBeGreaterThan((await ink(1)) * 2);
   });
+});
+
+test("your own colour comes from the site's colour picker", async ({ page }) => {
+  await page.goto("/icons#anchor");
+  await page.getByRole("button", { name: "Your own colour" }).click();
+  const picker = page.getByRole("dialog", { name: "Your own colour" });
+  await picker.getByLabel("Hex code").fill("#ff0000");
+  const code = page.getByRole("complementary", { name: "Icon: anchor" }).locator("pre code").first();
+  await expect(code).toHaveText('<x-pt.icon name="anchor" color="#ff0000" />');
+  await expect(page.locator('input[type="color"]')).toHaveCount(0);
 });
