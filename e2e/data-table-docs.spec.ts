@@ -114,6 +114,17 @@ test("the controls change the layout, the state shown and the code", async ({ pa
   expect(errors).toEqual([]);
 });
 
+test("on a phone, a layout choice applies without shrinking the preview or scrolling the page sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const { box, frame } = await open(page);
+  const width = () => frame.locator("body").evaluate((body) => body.ownerDocument.defaultView!.innerWidth);
+  const before = await width();
+  await box.getByRole("button", { name: "Scroll" }).click();
+  await expect(frame.locator("[data-ui-mobile]")).toHaveAttribute("data-ui-mobile", "scroll");
+  expect(await width()).toBe(before);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test("the phone example works too", async ({ page }) => {
   const errors = watchErrors(page);
   const { frame, info } = await open(page, "On a phone");

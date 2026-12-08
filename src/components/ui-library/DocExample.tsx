@@ -112,7 +112,8 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
             onChange={(mobile) => {
               setLook({ ...look, mobile });
               // The three look the same on a wide screen: show the choice at phone width.
-              setWidth("phone");
+              // A small screen is already that narrow, and has no width buttons to switch back.
+              if (window.matchMedia("(min-width: 640px)").matches) setWidth("phone");
             }}
           />
           <Choice
