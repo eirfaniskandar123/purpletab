@@ -668,7 +668,7 @@ const ALL_TOOLS: ToolDef[] = [
   {
     slug: "icons",
     name: "Icons",
-    short: "2,100+ Lucide icons to copy as HTML, Blade or SVG, and an icon maker.",
+    short: "2,100+ Lucide icons to put in one small file of your own, and an icon maker.",
     category: "code",
     icon: Smile,
     status: "live",
@@ -676,20 +676,22 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Icons: 2,100+ free Lucide icons for HTML and Laravel Blade",
     description:
-      "Search 2,100+ free icons and copy them as HTML or a Blade component, or download SVG and PNG. The icon maker puts any icon on a background for app icons and features.",
+      "Search 2,100+ free icons, tick the ones you need and download them as one small file. Call each by name in Blade or HTML. The icon maker makes app icons.",
     howTo: [
       "Search for an icon, or pick a category. Everyday words work too: delete finds the bin, edit finds the pencil.",
-      "Choose the size, line thickness and colour, then copy the icon as HTML, Blade or an SVG file.",
+      "Tick the icons you need. Then download ui-icons.min.svg, or copy lines into the file you already have.",
+      "Save the file in your public folder and call an icon by its name. Size, stroke and colour can differ on each one.",
       "For an app icon or a feature icon, open it in the icon maker, pick a shape and colours, and download a PNG or SVG.",
     ],
     details: [
-      "Every icon is from Lucide, drawn on the same 24px grid with a 2px line, so they all match. Icons go into your page as plain SVG: there's no icon font and nothing to install.",
-      "In Laravel, x-pt.icon draws any icon from a small file in resources/views/icons. The page shows that file and the component, and the buttons in the component library use the same icons.",
+      "Every icon is from Lucide, drawn on the same 24px grid with a 2px stroke, so they all match. Icons are SVG. There's no icon font and nothing to install.",
+      "In Laravel, x-pt.icon draws any icon in your file by name. The buttons in the component library use the same file. Size, stroke and colour are settings, so there are no extra classes to learn.",
       "The icon maker puts an icon on a circle, rounded square or squircle, in a solid, soft or gradient colour, which can come from your Theme Builder theme. Icon Refactor then turns it into favicons and app icons in every size.",
     ],
     faq: [
       { q: "Can I use the icons in my own projects?", a: "Yes. Lucide's icons are free under the ISC licence, for personal and commercial projects. Keeping the licence notice in your project's credits is enough." },
-      { q: "Why isn't the icon the size I chose?", a: "With ui.css, icons are 1.25 times the text size unless you give them a size. The code from this page adds the size when it isn't 20px." },
+      { q: "Why isn't the icon the size I chose?", a: "With ui.css, icons are 1.25 times the text size unless you give them a size. Any number of pixels works." },
+      { q: "Why doesn't my icon show?", a: "Check that its name is in your ui-icons.min.svg. The file also has to be on the same site as your pages." },
       { q: "An example uses an icon name I can't find.", a: "Lucide renamed some icons. Search for the old name: the page finds the icon and shows its other names." },
       PRIVACY_FAQ,
     ],

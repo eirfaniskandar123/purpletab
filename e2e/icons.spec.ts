@@ -88,6 +88,10 @@ test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
 test("on a phone: details open in a sheet, with no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/icons");
+  // The bar for your ticked icons is on top of the page's controls, not under them.
+  const get = page.getByRole("button", { name: "Get these icons" });
+  await expect(get).toBeInViewport();
+  await expect.poll(() => get.evaluate((b) => ((r) => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b)(b.getBoundingClientRect()))).toBe(true);
   await page.getByLabel("Search icons").fill("home");
   await page.locator('button[title="house"]').click();
   const sheet = page.getByRole("dialog", { name: "Icon: house" });

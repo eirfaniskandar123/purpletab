@@ -349,7 +349,7 @@ export function IconLibrary({
   return (
     <section aria-label="Icon library" className="flex flex-col">
       {/* Pinned to the very top (the site header scrolls away), with a solid background so icons don't show through. */}
-      <div ref={barRef} className="sticky top-0 z-20 -mx-1 flex flex-col gap-2.5 border-b border-border bg-background px-1 py-2.5 max-sm:static">
+      <div ref={barRef} className="sticky top-0 z-20 -mx-1 flex flex-col gap-2.5 border-b border-border bg-background px-1 py-2.5 max-sm:static max-sm:z-auto">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <label className="relative min-w-0 flex-[1_1_280px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
