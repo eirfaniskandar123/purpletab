@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { watchErrors } from "./helpers";
+import { UI_RELEASE } from "../src/lib/ui-theme/versions";
 
 const TEMPLATE = join(__dirname, "..", "src", "lib", "theme-studio", "kit", "fixtures", "template.css");
 const INTER = join(__dirname, "..", "public", "vendor", "fonts", "inter.woff2");
@@ -123,12 +124,12 @@ test("Start: a template, a theme to pick, an older ui.css to update, and a Theme
   const older = css.replace(/--ui-version:\s*\d+;/, "--ui-version: 4;").replace(/· version \d+\.\d+\.\d+ ·/, "· version 2.3.0 ·");
   await page.getByRole("button", { name: /^Update my ui\.css/ }).click();
   await page.getByLabel("Open a ui.css or purpletab-theme.json").setInputFiles({ name: "my-ui.css", mimeType: "text/css", buffer: Buffer.from(older) });
-  await expect(page.getByText("my-ui.css is ui.css 2.3.0. Version 2.6.0 is out.")).toBeVisible();
+  await expect(page.getByText(`my-ui.css is ui.css 2.3.0. Version ${UI_RELEASE} is out.`)).toBeVisible();
   await expect(page.getByText("You're done if you only wanted to update.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Next:/ })).toHaveCount(0);
   const [updated] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download updated ui.css" }).click()]);
   const text = readFileSync((await updated.path())!, "utf8");
-  expect(text).toMatch(/^\/\*! ui\.css · Opened shop · version 2\.6\.0 ·/);
+  expect(text).toContain(`/*! ui.css · Opened shop · version ${UI_RELEASE} ·`);
   expect(text).toContain('"primary":"#be185d"');
   await page.getByRole("button", { name: /^Adjust my theme/ }).click();
   await expect(page.getByLabel("Theme name")).toHaveValue("Opened shop");

@@ -28,7 +28,7 @@ export const RESERVED_COLOR_WORDS = [
   "dark", "dash", "default", "disabled", "dot", "ease", "edge", "enter", "fast", "field", "font", "fs", "gap", "ghost", "gradient", "group", "h", "head", "page",
   "hover", "icon", "inherit", "item", "l", "label", "lg", "lift", "light", "line", "linear", "link", "md", "min", "mix", "muted", "on", "outline", "pad",
   "press", "pressed", "pulse", "radial", "radius", "raised", "ring", "shadow", "slow", "sm", "soft", "solid", "space", "status", "strong", "subtle", "surface", "t", "text", "tint",
-  "title", "tracking", "transparent", "version", "wash", "white", "xl", "xs", "xxl",
+  "tip", "title", "tooltip", "tracking", "transparent", "version", "wash", "white", "xl", "xs", "xxl",
 ];
 /** Endings that would clash with what every colour gets: --ui-accent-on, --ui-accent-text, --color-ui-accent-soft … */
 const RESERVED_ENDINGS = ["on", "text", "hover", "soft", "line", "tint", "wash", "edge"];

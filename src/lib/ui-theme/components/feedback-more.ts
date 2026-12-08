@@ -171,34 +171,3 @@ export const SKELETON: UiComponent = {
 </div>
 `,
 };
-
-export const TOOLTIP: UiComponent = {
-  id: "tooltip",
-  name: "Tooltip",
-  group: "feedback",
-  tag: "x-pt.tooltip",
-  lede: "A short hint on hover or keyboard focus, with no JavaScript.",
-  uses: ["button"],
-  examples: [
-    {
-      id: "basic",
-      title: "On a button and on text",
-      text: 'Point at them, or Tab to the button. <code>placement="bottom"</code> puts the hint underneath.',
-      blade: `<x-pt.tooltip text="Copies the shop link">\n    <x-pt.button variant="outline" icon="copy">Copy link</x-pt.button>\n</x-pt.tooltip>\n<x-pt.tooltip text="Sales and Service Tax, 8%" placement="bottom">\n    <span class="text-decoration-underline">SST</span>\n</x-pt.tooltip>`,
-      html: `<div class="d-flex align-items-center gap-4 py-4">\n  <span class="ui-tooltip" data-tooltip="Copies the shop link">${btnHtml({ label: "Copy link", variant: "outline", icon: "copy" })}<span class="visually-hidden">(Copies the shop link)</span></span>\n  <span class="ui-tooltip ui-tooltip-bottom" data-tooltip="Sales and Service Tax, 8%"><span class="text-decoration-underline" tabindex="0">SST</span><span class="visually-hidden">(Sales and Service Tax, 8%)</span></span>\n</div>`,
-    },
-  ],
-  options: [
-    ["text", "required", "The hint."],
-    ["placement", "top", "<code>top</code> or <code>bottom</code>."],
-  ],
-  a11y: ["<b>Keyboard.</b> It shows on focus as well as on hover.", "<b>Screen readers.</b> The hint is also in hidden text, so it's read out.", "<b>Phones.</b> They have no hover, so don't put anything important only in a tooltip."],
-  source: `{{-- Tooltip without JavaScript: <x-pt.tooltip text="…">…</x-pt.tooltip>. Docs: /components/tooltip --}}
-@props(['text', 'placement' => 'top'])
-
-<span data-tooltip="{{ $text }}" {{ $attributes->class(['ui-tooltip', 'ui-tooltip-bottom' => $placement === 'bottom']) }}>
-    {{ $slot }}
-    <span class="ui-sr-only">({{ $text }})</span>
-</span>
-`,
-};

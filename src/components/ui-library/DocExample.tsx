@@ -4,14 +4,17 @@ import { Link2, Monitor, RotateCw, Smartphone, Tablet } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { UiComponent, UiExample } from "@/lib/ui-theme/components";
 import { LOOK, ordersCode, type TableLook } from "@/lib/ui-theme/components/data-table";
+import { TOOLTIP_LOOK, tooltipCode, tooltipPreview, type TooltipLook } from "@/lib/ui-theme/components/tooltip";
 import { demoHtml, type Show } from "@/lib/ui-theme/data-table-demo";
 import { exampleCode } from "@/lib/ui-theme/example-code";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { cn } from "@/lib/utils";
+import { Choice, tab } from "./Choice";
 import { CopyButton, highlight } from "./Code";
 import { wireDataTable } from "./dataTableDemo";
 import { DEVICE_WIDTHS, DeviceFrame } from "./DeviceFrame";
 import { LazyFrame } from "./LazyFrame";
+import { TooltipControls } from "./TooltipControls";
 import type { Library } from "./useLibrary";
 
 type Width = "desktop" | "tablet" | "phone";
@@ -21,25 +24,8 @@ const WIDTHS: [Width, string, typeof Monitor][] = [
   ["phone", "Phone", Smartphone],
 ];
 
-const tab = (on: boolean) => cn("h-7 rounded-md px-2.5 text-xs font-medium transition", on ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground");
 const iconBtn = (on: boolean) =>
   cn("grid size-8 place-items-center rounded-md border transition", on ? "border-border bg-muted text-foreground" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground");
-
-/** One of the data table's controls: a label and its choices. */
-function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-lg border border-border bg-surface p-0.5">
-        {options.map(([v, text]) => (
-          <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={tab(value === v)}>
-            {text}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /**
  * An example's preview and code, in one box. The toolbar has Preview and Code on the left; on the
@@ -52,15 +38,19 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
   const [replay, setReplay] = useState(0);
   const [look, setLook] = useState<TableLook>(LOOK);
   const [show, setShow] = useState<Show>("rows");
+  const [tip, setTip] = useState<TooltipLook>(TOOLTIP_LOOK);
+  const [open, setOpen] = useState(true);
   const table = e.demo === "table";
-  const code = useMemo(() => exampleCode(table ? { ...e, ...ordersCode(look) } : e, lib.lang), [e, table, look, lib.lang]);
+  const tooltip = e.demo === "tooltip";
+  const code = useMemo(() => exampleCode(table ? { ...e, ...ordersCode(look) } : tooltip ? { ...e, ...tooltipCode(tip) } : e, lib.lang), [e, table, tooltip, look, tip, lib.lang]);
   const html = useMemo(() => {
     if (e.demo === "table") return demoHtml(look, show);
     if (e.demo === "table-phone") return `<div style="max-width: 24rem; margin: 0 auto">${demoHtml()}</div>`;
+    if (e.demo === "tooltip") return tooltipPreview(tip, open);
     return e.preview ?? e.html;
-  }, [e, look, show]);
+  }, [e, look, show, tip, open]);
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
-  const frame = <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} replay={replay} wire={e.demo ? wireDataTable : undefined} />;
+  const frame = <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} replay={replay} wire={e.demo?.startsWith("table") ? wireDataTable : undefined} />;
   return (
     <article aria-label={`${c.name}: ${e.title}`} className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1.5">
@@ -139,6 +129,7 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
           )}
         </div>
       )}
+      {tooltip && <TooltipControls look={tip} onChange={setTip} open={open} onOpen={setOpen} settings={lib.theme.settings} mode={lib.mode} preview={view === "preview"} />}
       <div hidden={view !== "preview"} className={cn(width !== "desktop" && "bg-surface p-3 sm:p-5")}>
         <DeviceFrame width={width === "desktop" ? undefined : DEVICE_WIDTHS[width]} className={width === "desktop" ? "" : undefined}>
           {frame}

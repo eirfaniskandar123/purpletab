@@ -59,7 +59,7 @@ describe("ui.css only touches ui- things", () => {
       }
       // @property only for ui- variables (the gradient parts, which mustn't pass down to children).
       if (a.name === "property" && !a.params.startsWith("--ui-")) bad.push(`@property ${a.params}`);
-      if (!["import", "media", "keyframes", "container", "supports", "property"].includes(a.name)) bad.push(`@${a.name}`);
+      if (!["import", "media", "keyframes", "container", "supports", "property", "starting-style"].includes(a.name)) bad.push(`@${a.name}`);
     });
     root.walkRules((r: Rule) => {
       if (r.parent?.type === "atrule" && (r.parent as postcss.AtRule).name === "keyframes") return;

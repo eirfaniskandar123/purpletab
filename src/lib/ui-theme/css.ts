@@ -15,7 +15,7 @@ import { UI_RELEASE, UI_VERSION } from "./versions";
 import { GRADIENT_SPACE, gradientShortcuts, gradientUtilities, gradientVars } from "./gradients";
 import { CHART_COMPONENTS, TONE_PREFIX, dropSections, includedComponents } from "./parts";
 import { dataTableClasses, dataTablesSkin, tableClasses, tableModes } from "./tables";
-import { buildScale, inkOn, mixHex, contrast, type Scale } from "./scale";
+import { DARK_INK, buildScale, inkOn, mixHex, contrast, type Scale } from "./scale";
 import {
   BREAKPOINT_NAMES,
   DEFAULT_UI,
@@ -687,8 +687,120 @@ function charts(): string[] {
   ];
 }
 
+/**
+ * The tooltip: the hint is ::after and its arrow ::before, both placed against the trigger. A hidden
+ * one is display: none, so it can't make the page scroll; @starting-style gives it its way in.
+ */
+function tooltip(s: UiSettings): string[] {
+  // A colour of your own with one of these names gets no tooltip colour class, so it can't move the tooltip.
+  const TOOLTIP_WORDS = ["top", "bottom", "left", "right", "start", "end", "fade", "grow", "open"];
+  const both = (selector: string) => `${selector}::before,\n${selector}::after`;
+  const shown = [".ui-tooltip:hover", ".ui-tooltip:focus-within", ".ui-tooltip.ui-tooltip-open"].map(both).join(",\n");
+  const transition = "opacity var(--ui-base) var(--ui-ease), translate var(--ui-base) var(--ui-ease), scale var(--ui-base) var(--ui-ease)";
+  const upright = ":not(.ui-tooltip-left, .ui-tooltip-right)";
+  const sideways = ":is(.ui-tooltip-left, .ui-tooltip-right)";
+  return [
+    heading(
+      "Tooltip",
+      'No JavaScript: <span class="ui-tooltip" data-tooltip="…">…</span>. Shows on hover and keyboard focus.',
+      "Place it with ui-tooltip-bottom, -left or -right, and slide it along that side with -start or -end.",
+      "ui-tooltip-md and -lg for bigger text, ui-tooltip-{colour} or -light, ui-tooltip-fade, -grow or -no-transition, -no-arrow, -open to keep it showing.",
+      "Your own colours: --ui-tooltip-bg and --ui-tooltip-color. Also --ui-tooltip-width (16rem) and --ui-tooltip-delay (.15s).",
+    ),
+    rule(".ui-tooltip", ["--ui-tip-from: 0 6px;", "--ui-tip-scale: 1;", "position: relative;", "display: inline-flex;"]),
+    rule(both(".ui-tooltip"), [
+      "position: absolute;",
+      "box-sizing: border-box;",
+      "display: none;",
+      "background-color: var(--ui-tooltip-bg, var(--ui-text));",
+      "opacity: 0;",
+      "pointer-events: none;",
+      "translate: var(--ui-tip-from);",
+      `transition: ${transition};`,
+      // A browser that doesn't know allow-discrete keeps the line above.
+      `transition: ${transition}, display var(--ui-base) allow-discrete;`,
+    ]),
+    rule(".ui-tooltip::after", [
+      "content: attr(data-tooltip);",
+      "z-index: 1070;",
+      "bottom: calc(100% + 8px);",
+      "left: -100rem;",
+      "right: -100rem;",
+      "width: max-content;",
+      "max-width: var(--ui-tooltip-width, 16rem);",
+      "margin-inline: auto;",
+      "padding: .3rem .55rem;",
+      "font-family: var(--ui-font, inherit);",
+      "font-size: .75rem;",
+      "font-style: normal;",
+      "font-weight: 500;",
+      "line-height: 1.35;",
+      "letter-spacing: normal;",
+      "text-transform: none;",
+      "text-align: center;",
+      "white-space: normal;",
+      "overflow-wrap: break-word;",
+      "color: var(--ui-tooltip-color, var(--ui-bg));",
+      "border-radius: calc(var(--ui-radius) * .75);",
+      "box-shadow: var(--ui-shadow);",
+      "scale: var(--ui-tip-scale);",
+      "transform-origin: bottom;",
+    ]),
+    "/* The arrow: a small square on its corner, half under the hint's edge. */",
+    rule(".ui-tooltip::before", ['content: "";', "z-index: 1071;", "bottom: calc(100% + 4px);", "left: calc(50% - 4px);", "width: 8px;", "height: 8px;", "transform: rotate(45deg);"]),
+
+    "/* Where it goes */",
+    rule(".ui-tooltip-bottom", ["--ui-tip-from: 0 -6px;"]),
+    rule(".ui-tooltip-left", ["--ui-tip-from: 6px 0;"]),
+    rule(".ui-tooltip-right", ["--ui-tip-from: -6px 0;"]),
+    rule(".ui-tooltip-bottom::after", ["top: calc(100% + 8px);", "bottom: auto;", "transform-origin: top;"]),
+    rule(".ui-tooltip-bottom::before", ["top: calc(100% + 4px);", "bottom: auto;"]),
+    rule(`.ui-tooltip${sideways}::after`, ["top: -100rem;", "bottom: -100rem;", "height: max-content;", "margin: auto 0;"]),
+    rule(`.ui-tooltip${sideways}::before`, ["top: calc(50% - 4px);", "bottom: auto;"]),
+    rule(".ui-tooltip-left::after", ["right: calc(100% + 8px);", "left: auto;", "transform-origin: right;"]),
+    rule(".ui-tooltip-left::before", ["right: calc(100% + 4px);", "left: auto;"]),
+    rule(".ui-tooltip-right::after", ["left: calc(100% + 8px);", "right: auto;", "transform-origin: left;"]),
+    rule(".ui-tooltip-right::before", ["left: calc(100% + 4px);", "right: auto;"]),
+    rule(`.ui-tooltip-start${upright}::after`, ["left: 0;", "right: auto;", "margin-inline: 0;"]),
+    rule(`.ui-tooltip-start${upright}::before`, ["left: min(50% - 4px, .75rem);"]),
+    rule(`.ui-tooltip-end${upright}::after`, ["left: auto;", "right: 0;", "margin-inline: 0;"]),
+    rule(`.ui-tooltip-end${upright}::before`, ["left: auto;", "right: min(50% - 4px, .75rem);"]),
+    rule(`.ui-tooltip-start${sideways}::after`, ["top: 0;", "bottom: auto;", "margin-block: 0;"]),
+    rule(`.ui-tooltip-start${sideways}::before`, ["top: min(50% - 4px, .5rem);"]),
+    rule(`.ui-tooltip-end${sideways}::after`, ["top: auto;", "bottom: 0;", "margin-block: 0;"]),
+    rule(`.ui-tooltip-end${sideways}::before`, ["top: auto;", "bottom: min(50% - 4px, .5rem);"]),
+
+    "/* Text size and colour */",
+    rule(".ui-tooltip-md::after", ["font-size: .875rem;"]),
+    rule(".ui-tooltip-lg::after", ["font-size: 1rem;", "padding: .4rem .7rem;"]),
+    ...colorNames(s).filter((c) => !TOOLTIP_WORDS.includes(c)).map((c) => rule(`.ui-tooltip-${c}`, [`--ui-tooltip-bg: var(--ui-${c});`, `--ui-tooltip-color: var(--ui-${c}-on);`])),
+    rule(".ui-tooltip-light", ["--ui-tooltip-bg: #fff;", `--ui-tooltip-color: ${DARK_INK};`]),
+    rule(both(".ui-tooltip-light"), ["border: 1px solid rgb(0 0 0 / .16);"]),
+    rule(".ui-tooltip-light::before", ["border-width: 0 1px 1px 0;"]),
+    rule(".ui-tooltip-light.ui-tooltip-bottom::before", ["border-width: 1px 0 0 1px;"]),
+    rule(".ui-tooltip-light.ui-tooltip-left::before", ["border-width: 1px 1px 0 0;"]),
+    rule(".ui-tooltip-light.ui-tooltip-right::before", ["border-width: 0 0 1px 1px;"]),
+    rule(".ui-tooltip-no-arrow::before", ["content: none;"]),
+
+    "/* How it arrives: it slides away from the trigger unless you say otherwise. */",
+    rule(".ui-tooltip-fade", ["--ui-tip-from: 0 0;"]),
+    rule(".ui-tooltip-grow", ["--ui-tip-from: 0 0;", "--ui-tip-scale: .8;"]),
+    rule(both(".ui-tooltip-no-transition"), ["transition: none;"]),
+    rule(shown, ["display: block;", "opacity: 1;", "translate: 0 0;", "scale: 1;"]),
+    "/* Pointing at it waits a moment, so passing over doesn't flash it. The keyboard doesn't wait. */",
+    rule(both(".ui-tooltip:hover"), ["transition-delay: var(--ui-tooltip-delay, .15s);"]),
+    rule(both(".ui-tooltip:focus-within"), ["transition-delay: 0s;"]),
+    `@starting-style {\n${indent(
+      [
+        rule([".ui-tooltip:hover", ".ui-tooltip:focus-within"].map(both).join(",\n"), ["opacity: 0;", "translate: var(--ui-tip-from);"]),
+        rule(".ui-tooltip:hover::after,\n.ui-tooltip:focus-within::after", ["scale: var(--ui-tip-scale);"]),
+      ].join("\n"),
+    )}\n}`,
+  ];
+}
+
 /** Components built on Bootstrap's JavaScript keep their classes (.dropdown-menu, .modal …) and get a ui- skin. */
-function more(): string[] {
+function more(s: UiSettings): string[] {
   const fs = (k: number) => `font-size: calc(var(--ui-text-base) * ${k});`;
   const line = "max(1px, var(--ui-bw))";
   return [
@@ -778,31 +890,7 @@ function more(): string[] {
     rule(".ui-toast .ui-btn-ghost", ["--c-ghost: var(--ui-muted);"]),
     rule(".ui-toast.is-hiding", ["opacity: 0;", "transform: translateY(var(--ui-enter));"]),
 
-    heading("Tooltip", 'No JavaScript: <span class="ui-tooltip" data-tooltip="…">…</span>. Shows on hover and keyboard focus.'),
-    rule(".ui-tooltip", ["position: relative;", "display: inline-flex;"]),
-    rule(".ui-tooltip::after", [
-      "content: attr(data-tooltip);",
-      "position: absolute;",
-      "bottom: calc(100% + 8px);",
-      "left: 50%;",
-      "z-index: 1070;",
-      "padding: .3rem .55rem;",
-      "font-family: var(--ui-font, inherit);",
-      "font-size: .75rem;",
-      "font-weight: 500;",
-      "line-height: 1.3;",
-      "white-space: nowrap;",
-      "color: var(--ui-bg);",
-      "background-color: var(--ui-text);",
-      "border-radius: calc(var(--ui-radius) * .75);",
-      "box-shadow: var(--ui-shadow);",
-      "opacity: 0;",
-      "pointer-events: none;",
-      "transform: translate(-50%, 4px);",
-      T(["opacity", "transform"]),
-    ]),
-    rule(".ui-tooltip-bottom::after", ["top: calc(100% + 8px);", "bottom: auto;", "transform: translate(-50%, -4px);"]),
-    rule(".ui-tooltip:hover::after,\n.ui-tooltip:focus-within::after", ["opacity: 1;", "transform: translate(-50%, 0);"]),
+    ...tooltip(s),
 
     heading("Accordion", "Sections that open and close, with Bootstrap's collapse."),
     rule(".ui-accordion", ["overflow: hidden;", "color: var(--ui-text);", "background-color: var(--ui-bg);", "border: var(--ui-bw) solid var(--ui-border);", "border-radius: var(--ui-radius-card);"]),
@@ -1296,7 +1384,7 @@ export function uiCss(input: UiSettings): string {
   }
   parts.push(heading("Text, shape, states and motion"), rule(":root", settingVars(s)), GRADIENT_SPACE);
   const pick = (blocks: string[]) => (asked.leaveOut.length ? dropSections(blocks, included) : blocks);
-  const components = pick([...buttons(s), ...others(s), ...more(), ...tableClasses(s), ...dataTableClasses(), ...(s.charts ? charts() : []), heading("Theme gradient", "ui-bg-gradient, ui-text-gradient and ui-bg-gradient-{colour}. Change it in Theme Builder's Colours step."), ...gradientShortcuts(s), ...helpers(), ...tones(s, included), ...lookRules(s), ...responsive(s)]);
+  const components = pick([...buttons(s), ...others(s), ...more(s), ...tableClasses(s), ...dataTableClasses(), ...(s.charts ? charts() : []), heading("Theme gradient", "ui-bg-gradient, ui-text-gradient and ui-bg-gradient-{colour}. Change it in Theme Builder's Colours step."), ...gradientShortcuts(s), ...helpers(), ...tones(s, included), ...lookRules(s), ...responsive(s)]);
   // What tables do on phones, and the DataTables look. Utilities come last, so they win over a
   // component's own look.
   components.push(...pick(tableModes()), ...(s.datatables ? dataTablesSkin() : []), ...utilities(s));
