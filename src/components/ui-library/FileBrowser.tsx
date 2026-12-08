@@ -12,15 +12,15 @@ import { CodeBox, CopyButton, highlight } from "./Code";
 /**
  * Every file a component needs, in one place: a list on the left (grouped: this component, its
  * parts, shared files, icons, the example controller) and the chosen file on the right, with
- * "Download all" for the lot as a zip, laid out as they go in a Laravel app.
+ * "Download all" for the Blade files as a zip, laid out as they go in a Laravel app.
  */
 export function FileBrowser({ c }: { c: UiComponent }) {
   const files = useMemo(() => componentFiles(c), [c]);
   const [pick, setPick] = useState(files[0].path);
   const [zipping, setZipping] = useState(false);
   const zipped = files.filter((f) => f.inZip);
-  const icons = files.filter((f) => f.section === "Icons").length;
-  const blade = zipped.length - icons;
+  const icons = files.find((f) => f.section === "Icons")?.icons?.length ?? 0;
+  const blade = zipped.length;
   const file = files.find((f) => f.path === pick) ?? files[0];
 
   // One file and nothing else: just the file.
@@ -96,11 +96,11 @@ export function FileBrowser({ c }: { c: UiComponent }) {
           )}
           {file.section === "Icons" && (
             <p className="border-b border-border bg-accent/40 px-3.5 py-2 text-[13px] text-muted-foreground">
-              An icon this component draws. Every other icon is on the{" "}
-              <Link href="/icons" className="text-accent-foreground underline underline-offset-2">
-                Icons page
-              </Link>
-              .
+              The icons this component draws. Paste these lines above &lt;/svg&gt; in your file, or{" "}
+              <Link href={`/icons?add=${file.icons?.join(",")}`} className="text-accent-foreground underline underline-offset-2">
+                tick them on the Icons page
+              </Link>{" "}
+              and download it. They aren&apos;t in the zip.
             </p>
           )}
           {file.section === "Example" && <p className="border-b border-border bg-accent/40 px-3.5 py-2 text-[13px] text-muted-foreground">An example to adapt, not a file to save as it is. It isn&apos;t in the zip.</p>}

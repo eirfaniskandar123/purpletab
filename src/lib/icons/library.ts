@@ -2,6 +2,8 @@
  * The Icons page: Lucide's icons, search, and the code to copy (HTML with ui.css, Blade, an SVG
  * file). The data comes from public/lucide/lucide-<version>.json (scripts/gen-icon-library.mjs).
  */
+import { SPRITE_FILE, SYMBOL_PREFIX } from "./sprite";
+
 export interface Icon {
   name: string;
   /** The shapes inside <svg>: path, circle, rect, line, polyline, polygon, ellipse. */
@@ -126,22 +128,22 @@ export function searchIcons(icons: Icon[], query: string, category?: string | nu
 /* ---------- Code to copy ---------- */
 
 export type IconFormat = "html" | "blade" | "svg";
-export type IconColor = "text" | "primary" | "muted";
+/** A theme colour's name, "text" for the text colour, or your own #rrggbb. */
+export type IconColor = "text" | "primary" | "success" | "danger" | "muted" | `#${string}`;
 export interface IconStyle {
-  /** px */
+  /** px, any positive number */
   size: number;
   stroke: number;
   color: IconColor;
 }
 export const DEFAULT_STYLE: IconStyle = { size: 20, stroke: 2, color: "text" };
-export const SIZES = [16, 20, 24, 32] as const;
+/** The shortcuts. Any other number can be typed. */
+export const SIZES = [16, 20, 24, 32, 48] as const;
 export const STROKES = [1, 1.5, 2, 2.5] as const;
+export const COLORS = ["text", "primary", "success", "danger", "muted"] as const;
 
-const UI_COLOR: Record<IconColor, string> = {
-  text: "",
-  primary: "ui-text-primary",
-  muted: "ui-text-muted",
-};
+const own = (color: IconColor) => (color.startsWith("#") ? color : "");
+const themeClass = (color: IconColor) => (color === "text" || own(color) ? "" : `ui-text-${color}`);
 
 /** The shapes one per line, for code. */
 const lines = (inner: string, indent = "  ") =>
@@ -150,28 +152,29 @@ const lines = (inner: string, indent = "  ") =>
     .split("\n")
     .map((l) => indent + l)
     .join("\n");
-const attrs = (stroke: number) => `viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"`;
+const paint = (stroke: number, color = "currentColor") => `fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"`;
+const symbolUse = (name: string) => `<use href="/${SPRITE_FILE}#${SYMBOL_PREFIX}${name}"></use>`;
 
-/** The ui.css icon is 1.25em (20px next to 16px text); other sizes go in a style, which beats the class. */
-const uiSize = (size: number) => (size === 20 ? "" : ` style="width: ${size}px; height: ${size}px"`);
+/** The ui.css icon is 1.25em (20px next to 16px text); other sizes and your own colour go in a style. */
+function uiStyle(s: IconStyle): string {
+  const style = [s.size !== 20 && `width: ${s.size}px; height: ${s.size}px`, own(s.color) && `color: ${own(s.color)}`].filter(Boolean).join("; ");
+  return style ? ` style="${style}"` : "";
+}
 
 export function iconCode(icon: Icon, format: IconFormat, s: IconStyle): string {
   switch (format) {
     case "html": {
-      const cls = ["ui-icon", UI_COLOR[s.color]].filter(Boolean).join(" ");
-      return `<svg class="${cls}"${uiSize(s.size)} ${attrs(s.stroke)} aria-hidden="true">\n${lines(icon.inner)}\n</svg>`;
+      const cls = ["ui-icon", themeClass(s.color)].filter(Boolean).join(" ");
+      return `<svg class="${cls}"${uiStyle(s)} ${paint(s.stroke)} aria-hidden="true">\n  ${symbolUse(icon.name)}\n</svg>`;
     }
     case "svg":
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.size}" height="${s.size}" ${attrs(s.stroke)}>\n${lines(icon.inner)}\n</svg>\n`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.size}" height="${s.size}" viewBox="0 0 24 24" ${paint(s.stroke, own(s.color) || "currentColor")}>\n${lines(icon.inner)}\n</svg>\n`;
     case "blade": {
-      const extra = [s.size !== 20 ? `size="${s.size}"` : "", s.stroke !== 2 ? `stroke="${s.stroke}"` : "", UI_COLOR[s.color] ? `class="${UI_COLOR[s.color]}"` : ""].filter(Boolean);
+      const extra = [s.size !== 20 && `size="${s.size}"`, s.stroke !== 2 && `stroke="${s.stroke}"`, s.color !== "text" && `color="${s.color}"`].filter(Boolean);
       return `<x-pt.icon name="${icon.name}"${extra.length ? ` ${extra.join(" ")}` : ""} />`;
     }
   }
 }
-
-/** resources/views/icons/{name}.blade.php: only the drawing. x-pt.icon wraps it in <svg>. */
-export const bladeIconFile = (icon: Icon) => `${lines(icon.inner, "")}\n`;
 
 /** A standalone SVG file, for downloads. */
 export const svgFile = (icon: Icon, s: IconStyle) => iconCode(icon, "svg", s);
@@ -186,7 +189,7 @@ export function buttonCode(icon: Icon, format: Exclude<IconFormat, "svg">, strok
       `<x-pt.button icon="${n}" label="Open cart" />`,
     ].join("\n");
   }
-  const i = `<svg ${attrs(stroke)} aria-hidden="true">${icon.inner}</svg>`;
+  const i = `<svg class="ui-icon" ${paint(stroke)} aria-hidden="true">${symbolUse(n)}</svg>`;
   return [
     `<button type="button" class="ui-btn">${i}Add to cart</button>`,
     `<button type="button" class="ui-btn ui-btn-outline">Checkout${i}</button>`,

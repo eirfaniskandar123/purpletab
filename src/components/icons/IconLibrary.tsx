@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Image as ImageIcon, Search, WandSparkles, X } from "lucide-react";
+import { Check, Download, Image as ImageIcon, Search, WandSparkles, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Seg } from "@/components/theme-builder/controls";
@@ -8,12 +8,14 @@ import { CopyButton, highlight } from "@/components/ui-library/Code";
 import { LazyFrame } from "@/components/ui-library/LazyFrame";
 import type { Library } from "@/components/ui-library/useLibrary";
 import { downloadBlob } from "@/lib/image/process";
-import { SIZES, STROKES, bladeIconFile, buttonCode, iconCode, searchIcons, svgFile, type Icon, type IconColor, type IconFormat, type IconStyle } from "@/lib/icons/library";
+import { COLORS, SIZES, STROKES, buttonCode, iconCode, searchIcons, svgFile, type Icon, type IconColor, type IconFormat, type IconStyle } from "@/lib/icons/library";
 import { makerSvg, svgToPng, DEFAULT_MAKER } from "@/lib/icons/maker";
 import { ICON_LIBRARY } from "@/lib/icons/meta";
-import { ICON_COMPONENT_SOURCE } from "@/lib/ui-theme/components/icon-source";
+import { add, isTicked, openFile, startPicks, toggle, type Picks } from "@/lib/icons/picks";
+import { SPRITE_FILE, SPRITE_LIMIT } from "@/lib/icons/sprite";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { cn } from "@/lib/utils";
+import { countText, plainButton, primaryButton, useFile } from "./IconSet";
 import { IconSvg } from "./shared";
 
 const PAGE = 240;
@@ -22,11 +24,14 @@ const FORMATS: [IconFormat, string][] = [
   ["blade", "Blade"],
   ["svg", "SVG file"],
 ];
-const COLOR_CLASS: Record<IconColor, string> = {
+const COLOR_CLASS: Record<(typeof COLORS)[number], string> = {
   text: "text-foreground",
   primary: "text-primary",
+  success: "text-emerald-400",
+  danger: "text-red-400",
   muted: "text-muted-foreground",
 };
+const COLOR_NAME: Record<(typeof COLORS)[number], string> = { text: "Text", primary: "Primary", success: "Success", danger: "Danger", muted: "Muted" };
 
 export interface LibraryPrefs extends IconStyle {
   format: IconFormat;
@@ -43,6 +48,29 @@ function useWide() {
     },
     () => window.matchMedia(WIDE).matches,
     () => true,
+  );
+}
+
+/** Any number: typed text is kept as typed, and used once it's a number above zero. */
+function Free({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => {
+    setText((t) => (Number(t) === value ? t : String(value)));
+  }, [value]);
+  return (
+    <input
+      type="number"
+      step="any"
+      min="0"
+      aria-label={label}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = Number(e.target.value);
+        if (n > 0) onChange(n);
+      }}
+      className="h-8 w-16 rounded-lg border border-border bg-surface px-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
+    />
   );
 }
 
@@ -63,6 +91,10 @@ export function IconLibrary({
   lib,
   openInMaker,
   seed,
+  picks,
+  setPicks,
+  builtIn,
+  getFile,
 }: {
   icons: Icon[];
   prefs: LibraryPrefs;
@@ -72,7 +104,22 @@ export function IconLibrary({
   lib: Library;
   openInMaker: (name: string) => void;
   seed?: { q: string } | null;
+  picks: Picks;
+  setPicks: (p: Picks) => void;
+  /** The icons the components draw by themselves. */
+  builtIn: string[];
+  getFile: () => void;
 }) {
+  const ticked = useMemo(() => new Set(picks.names), [picks.names]);
+  const { size: fileSize, count } = useFile(picks, icons);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<{ bad: boolean; text: string } | null>(null);
+  const read = async (file: File) => {
+    const opened = file.size > SPRITE_LIMIT ? null : openFile(await file.text());
+    if (!opened) return setMessage({ bad: true, text: `${file.name} isn't an icon file. Choose your ${SPRITE_FILE}.` });
+    setPicks(opened);
+    setMessage({ bad: false, text: `Read ${file.name}. Its ${opened.names.length === 1 ? "icon is" : `${opened.names.length} icons are`} ticked. Tick more to add them.` });
+  };
   const [query, setQuery] = useState("");
   useEffect(() => {
     if (seed) setQuery(seed.q);
@@ -142,11 +189,8 @@ export function IconLibrary({
   const code = prefs.format === "blade" ? iconCode(selected, prefs.format, style) : formatHtml(iconCode(selected, prefs.format, style));
   const btnFormat = prefs.format === "svg" ? "html" : prefs.format;
   const btnCode = btnFormat === "blade" ? buttonCode(selected, btnFormat, prefs.stroke) : formatHtml(buttonCode(selected, btnFormat, prefs.stroke));
-  const pngColor = {
-    text: "#18181b",
-    primary: lib.theme.settings.colors.primary,
-    muted: "#71717a",
-  }[prefs.color];
+  const own = prefs.color.startsWith("#") ? prefs.color : "";
+  const pngColor = own || { text: "#18181b", muted: "#71717a", primary: lib.theme.settings.colors.primary, success: lib.theme.settings.colors.success, danger: lib.theme.settings.colors.danger }[prefs.color as (typeof COLORS)[number]];
   const savePng = async () => {
     const svg = makerSvg(
       {
@@ -175,6 +219,10 @@ export function IconLibrary({
       <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
         <h2 className="min-w-0 truncate font-mono text-[15px] font-semibold">{selected.name}</h2>
         <div className="flex items-center gap-1.5">
+          <button type="button" aria-pressed={isTicked(ticked, selected)} onClick={() => setPicks(toggle(picks, selected))} className={cn(plainButton, "h-7 px-2 text-xs aria-pressed:border-primary aria-pressed:bg-accent")}>
+            {isTicked(ticked, selected) && <Check className="size-3.5" aria-hidden="true" />}
+            {isTicked(ticked, selected) ? "Ticked" : "Tick it"}
+          </button>
           <CopyButton text={selected.name} label={`Copy the name ${selected.name}`} />
           <button
             ref={closeRef}
@@ -209,7 +257,7 @@ export function IconLibrary({
         </div>
         {selected.aliases.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Also called <span className="font-mono text-foreground">{selected.aliases.join(", ")}</span>. Some component examples use an older name; save the icon file under that name for them.
+            Also called <span className="font-mono text-foreground">{selected.aliases.join(", ")}</span>.
           </p>
         )}
       </div>
@@ -218,7 +266,7 @@ export function IconLibrary({
         <h3 className="flex items-baseline justify-between gap-2 text-[13px] font-semibold">
           Copy
           <small className="font-normal text-muted-foreground">
-            {prefs.size}px · line {prefs.stroke}
+            {prefs.size}px · stroke {prefs.stroke}
           </small>
         </h3>
         <div className="overflow-hidden rounded-xl border border-border">
@@ -240,41 +288,18 @@ export function IconLibrary({
           </div>
           <Code code={code} />
         </div>
-        {prefs.format === "blade" && (
-          <>
-            <div className="overflow-hidden rounded-xl border border-border">
-              <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-1">
-                <span className="min-w-0 truncate font-mono text-[11.5px] text-muted-foreground">resources/views/icons/{selected.name}.blade.php</span>
-                <CopyButton text={bladeIconFile(selected)} label={`Copy the icon file ${selected.name}.blade.php`} />
-              </div>
-              <Code code={bladeIconFile(selected)} />
-            </div>
-            <p className="text-xs text-muted-foreground">Save this file once. Every icon you use is one small file like it.</p>
-            <details className="rounded-lg border border-border bg-surface text-[12.5px]">
-              <summary className="cursor-pointer px-3 py-2 text-muted-foreground">
-                <b className="font-medium text-foreground">First time?</b> Save the icon component once
-              </summary>
-              <div className="border-t border-border">
-                <div className="flex items-center justify-between gap-2 px-3 py-1">
-                  <span className="min-w-0 truncate font-mono text-[11.5px] text-muted-foreground">resources/views/components/pt/icon.blade.php</span>
-                  <CopyButton text={ICON_COMPONENT_SOURCE} label="Copy the icon component" />
-                </div>
-                <Code code={ICON_COMPONENT_SOURCE} />
-              </div>
-            </details>
-          </>
-        )}
         <p className="text-xs text-muted-foreground">
           {prefs.format === "blade" ? (
             <>
-              Hidden from screen readers by default. If the icon is the only thing that says what it means, add <code className="font-mono text-foreground">label=&quot;…&quot;</code>.
+              Draws from your {SPRITE_FILE}, so tick this icon. Hidden from screen readers by default. If the icon is the only thing that says what it means, add{" "}
+              <code className="font-mono text-foreground">label=&quot;…&quot;</code>.
             </>
           ) : prefs.format === "svg" ? (
             <>An SVG file to save. It uses the text colour where it&apos;s shown (black when opened on its own).</>
           ) : (
             <>
               Decorative icons keep <code className="font-mono text-foreground">aria-hidden=&quot;true&quot;</code>. If the icon stands alone, give its button an{" "}
-              <code className="font-mono text-foreground">aria-label</code>.{prefs.format === "html" && " Needs ui.css."}
+              <code className="font-mono text-foreground">aria-label</code>.{prefs.format === "html" && ` Needs ui.css, and this icon ticked in your ${SPRITE_FILE}.`}
             </>
           )}
         </p>
@@ -324,7 +349,7 @@ export function IconLibrary({
   return (
     <section aria-label="Icon library" className="flex flex-col">
       {/* Pinned to the very top (the site header scrolls away), with a solid background so icons don't show through. */}
-      <div ref={barRef} className="sticky top-0 z-20 -mx-1 flex flex-col gap-2.5 border-b border-border bg-background px-1 py-2.5 max-sm:static">
+      <div ref={barRef} className="sticky top-0 z-20 -mx-1 flex flex-col gap-2.5 border-b border-border bg-background px-1 py-2.5 max-sm:static max-sm:z-auto">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <label className="relative min-w-0 flex-[1_1_280px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -345,23 +370,23 @@ export function IconLibrary({
               /
             </kbd>
           </label>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            Size <Seg label="Icon size" value={prefs.size} options={SIZES.map((s) => [s, String(s)])} onChange={(size) => setPrefs({ size })} />
+          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            Size <Seg label="Icon size" value={prefs.size} options={SIZES.map((s) => [s as number, String(s)])} onChange={(size) => setPrefs({ size })} />
+            <Free label="Any size in pixels" value={prefs.size} onChange={(size) => setPrefs({ size })} />
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            Line <Seg label="Line thickness" value={prefs.stroke} options={STROKES.map((s) => [s, String(s)])} onChange={(stroke) => setPrefs({ stroke })} />
+          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            Stroke <Seg label="Stroke width" value={prefs.stroke} options={STROKES.map((s) => [s as number, String(s)])} onChange={(stroke) => setPrefs({ stroke })} />
+            <Free label="Any stroke width" value={prefs.stroke} onChange={(stroke) => setPrefs({ stroke })} />
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            Colour{" "}
-            <Seg
-              label="Icon colour"
-              value={prefs.color}
-              options={[
-                ["text", "Text"],
-                ["primary", "Brand"],
-                ["muted", "Muted"],
-              ]}
-              onChange={(color) => setPrefs({ color })}
+          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            Colour <Seg label="Icon colour" value={prefs.color} options={COLORS.map((c) => [c as IconColor, COLOR_NAME[c]])} onChange={(color) => setPrefs({ color })} />
+            <input
+              type="color"
+              aria-label="Your own colour"
+              title="Your own colour"
+              value={own || "#6d28d9"}
+              onChange={(e) => setPrefs({ color: e.target.value as IconColor })}
+              className={cn("size-8 cursor-pointer rounded-lg border bg-surface p-1", own ? "border-primary" : "border-border")}
             />
           </span>
         </div>
@@ -388,9 +413,46 @@ export function IconLibrary({
 
       <div className="grid items-start gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
-          <p className="mb-2.5 text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
-            {found.length === icons.length ? `${icons.length.toLocaleString()} icons` : `${found.length.toLocaleString()} of ${icons.length.toLocaleString()} icons`}
-          </p>
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
+              {found.length === icons.length ? `${icons.length.toLocaleString()} icons` : `${found.length.toLocaleString()} of ${icons.length.toLocaleString()} icons`}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => setPicks(add(picks, builtIn))} className={plainButton}>
+                Tick the icons components use
+              </button>
+              <button type="button" onClick={() => fileRef.current?.click()} className={plainButton}>
+                Open my icon file
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".svg,image/svg+xml"
+                aria-label="Your icon file"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void read(file);
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setPicks(startPicks([]));
+                  setMessage(null);
+                }}
+                className={plainButton}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+          {message && (
+            <p role={message.bad ? "alert" : "status"} className={cn("mb-2.5 text-[13px]", message.bad ? "text-amber-300" : "text-emerald-400")}>
+              {message.text}
+            </p>
+          )}
           {found.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border px-4 py-10 text-center text-muted-foreground">
               <b className="text-foreground">No icons match “{query}”.</b>
@@ -415,21 +477,36 @@ export function IconLibrary({
               .
             </div>
           ) : (
-            <ul className={cn("grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5 max-sm:grid-cols-[repeat(auto-fill,minmax(80px,1fr))]", COLOR_CLASS[prefs.color])}>
-              {shown.map((icon) => (
-                <li key={icon.name} className="[contain-intrinsic-size:96px_92px] [content-visibility:auto]">
-                  <button
-                    type="button"
-                    aria-pressed={icon.name === selected.name}
-                    title={icon.name}
-                    onClick={(e) => pick(icon.name, e.currentTarget)}
-                    className="group flex aspect-[1/0.92] w-full flex-col items-center justify-center gap-2 rounded-xl border border-transparent bg-card px-1.5 py-2 hover:border-border hover:bg-muted aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:shadow-[0_0_0_1px_var(--primary)]"
-                  >
-                    <IconSvg icon={icon} size={prefs.size} stroke={prefs.stroke} className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
-                    <span className="max-w-full truncate text-[11px] text-muted-foreground">{icon.name}</span>
-                  </button>
-                </li>
-              ))}
+            <ul style={own ? { color: own } : undefined} className={cn("grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5 max-sm:grid-cols-[repeat(auto-fill,minmax(80px,1fr))]", !own && COLOR_CLASS[prefs.color as (typeof COLORS)[number]])}>
+              {shown.map((icon) => {
+                const on = isTicked(ticked, icon);
+                return (
+                  <li key={icon.name} className="relative [contain-intrinsic-size:96px_92px] [content-visibility:auto]">
+                    <button
+                      type="button"
+                      aria-pressed={icon.name === selected.name}
+                      title={icon.name}
+                      onClick={(e) => pick(icon.name, e.currentTarget)}
+                      className={cn(
+                        "group flex aspect-[1/0.92] w-full flex-col items-center justify-center gap-2 rounded-xl border bg-card px-1.5 py-2 hover:border-border hover:bg-muted aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:shadow-[0_0_0_1px_var(--primary)]",
+                        on ? "border-primary/45" : "border-transparent",
+                      )}
+                    >
+                      <IconSvg icon={icon} size={Math.min(prefs.size, 48)} stroke={prefs.stroke} className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
+                      <span className="max-w-full truncate text-[11px] text-muted-foreground">{icon.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Tick ${icon.name}`}
+                      aria-pressed={on}
+                      onClick={() => setPicks(toggle(picks, icon))}
+                      className={cn("absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-zinc-600 text-transparent hover:border-primary")}
+                    >
+                      <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
           {found.length > limit && (
@@ -467,6 +544,16 @@ export function IconLibrary({
             document.body,
           )
         )}
+      </div>
+
+      <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/45 bg-card px-4 py-3 shadow-[0_10px_40px_-10px_rgb(0_0_0/.8)]">
+        <p role="status" aria-label="Your icons" className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+          <b className="font-semibold tabular-nums">{countText(count)}</b>
+          <span className="text-[13px] text-muted-foreground tabular-nums">File size {fileSize}</span>
+        </p>
+        <button type="button" onClick={getFile} className={primaryButton}>
+          Get these icons
+        </button>
       </div>
     </section>
   );

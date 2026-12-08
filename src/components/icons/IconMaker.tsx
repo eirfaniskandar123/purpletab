@@ -188,7 +188,7 @@ export function IconMaker({
           </div>
           {find.trim() && pickList.length === 0 && <p className="text-xs text-muted-foreground">No icons match. Try another word.</p>}
           <Range label="Size" value={m.scale} min={30} max={100} step={2} unit="%" onChange={(scale) => setM({ scale })} />
-          <Range label="Line" value={m.stroke} min={1} max={3} step={0.25} onChange={(stroke) => setM({ stroke })} />
+          <Range label="Stroke" value={m.stroke} min={1} max={3} step={0.25} onChange={(stroke) => setM({ stroke })} />
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="w-16 shrink-0">Colour</span>
             <ColorInput swatches={themeSwatches} label="Icon colour" value={m.fg ?? m.bg1} onChange={(fg) => setM({ fg })} />

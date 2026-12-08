@@ -51,7 +51,8 @@ describe("component library data", () => {
     const missing: string[] = [];
     for (const c of UI_COMPONENTS) {
       for (const e of c.examples) for (const cls of htmlClasses(e.html + (e.preview ?? ""))) if (!DEFINED.has(cls)) missing.push(`${c.id}/${e.id}: ${cls}`);
-      for (const cls of bladeClasses(c.source)) if (!DEFINED.has(cls)) missing.push(`${c.id}.blade.php: ${cls}`);
+      // ui-icons.min.svg and its ui-i- symbol ids are a file and its parts, not classes.
+      for (const cls of bladeClasses(c.source)) if (!DEFINED.has(cls) && !["ui-icons", "ui-i-"].includes(cls)) missing.push(`${c.id}.blade.php: ${cls}`);
     }
     expect(missing).toEqual([]);
   });

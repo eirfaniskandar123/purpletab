@@ -3,12 +3,14 @@
 import { Grid3x3, WandSparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useLibrary } from "@/components/ui-library/useLibrary";
-import { DEFAULT_STYLE, SIZES, STROKES, type IconFormat } from "@/lib/icons/library";
+import { COLORS, DEFAULT_STYLE, type IconColor, type IconFormat } from "@/lib/icons/library";
 import { DEFAULT_MAKER, EXPORT_SIZES, type MakerSettings } from "@/lib/icons/maker";
 import { ICON_LIBRARY } from "@/lib/icons/meta";
+import { add, cleanPicks, startPicks, findIcon, type Picks } from "@/lib/icons/picks";
 import { cn } from "@/lib/utils";
 import { IconLibrary, type LibraryPrefs } from "./IconLibrary";
 import { IconMaker } from "./IconMaker";
+import { GetFile, Steps, UseIt, type Step } from "./IconSet";
 import { useIcons, useStored } from "./shared";
 
 type Tab = "library" | "maker";
@@ -16,10 +18,11 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const oneOf = <T,>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
+const positive = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);
 const cleanPrefs = (p: Partial<LibraryPrefs>): LibraryPrefs => ({
-  size: oneOf(p.size, SIZES, DEFAULT_STYLE.size),
-  stroke: oneOf(p.stroke, STROKES, DEFAULT_STYLE.stroke),
-  color: oneOf(p.color, ["text", "primary", "muted"] as const, DEFAULT_STYLE.color),
+  size: positive(p.size, DEFAULT_STYLE.size),
+  stroke: positive(p.stroke, DEFAULT_STYLE.stroke),
+  color: typeof p.color === "string" && HEX.test(p.color) ? (p.color as IconColor) : oneOf<IconColor>(p.color, COLORS, DEFAULT_STYLE.color),
   format: oneOf<IconFormat>(p.format, ["html", "blade", "svg"], "blade"),
 });
 interface MakerPrefs extends MakerSettings {
@@ -37,8 +40,11 @@ const cleanMaker = (p: Partial<MakerPrefs>): MakerPrefs => ({
   size: oneOf(p.size, EXPORT_SIZES, 512),
 });
 
-/** The Icons page: the Lucide library and the icon maker. #maker opens the maker; #<icon-name> picks an icon; #search=… searches. */
-export function IconsApp() {
+/**
+ * The Icons page: the Lucide library and the icon maker. #maker opens the maker; #<icon-name> picks
+ * an icon; #search=… searches; ?add=a,b ticks icons (the component pages link to it).
+ */
+export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const { icons, error } = useIcons();
   const lib = useLibrary();
   const [tab, setTabState] = useState<Tab>("library");
@@ -47,9 +53,25 @@ export function IconsApp() {
   const [seed, setSeed] = useState<{ q: string } | null>(null);
   const [prefs, setPrefs] = useStored<LibraryPrefs>("purpletab:icons", { ...DEFAULT_STYLE, format: "blade" }, cleanPrefs);
   const [maker, setMaker] = useStored<MakerPrefs>("purpletab:icon-maker", { ...DEFAULT_MAKER, size: 512 }, cleanMaker);
+  // A first visit starts with the icons the components draw, so a downloaded file has no gaps.
+  const [picks, savePicks] = useStored<Picks>("purpletab:icon-picks", startPicks(builtIn), cleanPicks);
+  const [step, setStep] = useState<Step>("pick");
+
+  // Icons named in the address. This waits for the icons, so the saved ticks are already in place.
+  useEffect(() => {
+    if (!icons) return;
+    const query = new URLSearchParams(location.search);
+    const names = (query.get("add") ?? "").split(",").filter((n) => findIcon(icons, n));
+    if (!query.has("add")) return;
+    savePicks(add(picks, names));
+    query.delete("add");
+    history.replaceState(null, "", `${location.pathname}${query.size ? `?${query}` : ""}${location.hash}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [icons]);
 
   const fromHash = useCallback(() => {
     const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("search=") || NAME.test(h)) setStep("pick");
     if (h === "maker") setTabState("maker");
     else if (h === "library") setTabState("library");
     else if (h.startsWith("search=")) {
@@ -73,6 +95,11 @@ export function IconsApp() {
   const select = (name: string) => {
     setSelected(name);
     history.replaceState(null, "", `#${name}`);
+  };
+
+  const goTo = (s: Step) => {
+    setStep(s);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const current = icons?.find((i) => i.name === selected) ?? icons?.find((i) => i.aliases.includes(selected)) ?? icons?.find((i) => i.name === "shopping-cart");
@@ -116,6 +143,8 @@ export function IconsApp() {
         </div>
       </div>
 
+      {tab === "library" && <Steps step={step} onChange={goTo} />}
+
       {error ? (
         <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
           {error}
@@ -126,8 +155,16 @@ export function IconsApp() {
             <div key={i} className="aspect-[1/0.92] animate-pulse rounded-xl bg-card motion-reduce:animate-none" />
           ))}
         </div>
+      ) : tab === "library" && step === "get" ? (
+        <GetFile picks={picks} icons={icons} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
+      ) : tab === "library" && step === "use" ? (
+        <UseIt />
       ) : tab === "library" ? (
         <IconLibrary
+          picks={picks}
+          setPicks={savePicks}
+          builtIn={builtIn}
+          getFile={() => goTo("get")}
           seed={seed}
           icons={icons}
           prefs={prefs}
