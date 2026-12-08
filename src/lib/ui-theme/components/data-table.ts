@@ -10,10 +10,10 @@
  */
 import { btnClasses, btnHtml } from "./button";
 import { svg } from "./icons";
-import type { UiComponent } from "./types";
+import { esc, type UiComponent } from "./types";
 
-type Order = { n: number; name: string; email: string; date: string; status: string; colour: string; pay: string; total: string };
-const ORDERS: Order[] = [
+export type Order = { n: number; name: string; email: string; date: string; status: string; colour: string; pay: string; total: string };
+export const ORDERS: Order[] = [
   { n: 1052, name: "Aisyah Rahman", email: "aisyah@kedaibatik.my", date: "3 Dec 2026", status: "Paid", colour: "success", pay: "FPX", total: "RM 248.00" },
   { n: 1051, name: "Daniel Tan", email: "daniel.tan@gmail.com", date: "3 Dec 2026", status: "Shipped", colour: "info", pay: "Card", total: "RM 96.50" },
   { n: 1049, name: "Muhammad Hafiz", email: "hafiz@tokohafiz.com", date: "2 Dec 2026", status: "Shipped", colour: "info", pay: "FPX", total: "RM 412.90" },
@@ -21,16 +21,30 @@ const ORDERS: Order[] = [
   { n: 1045, name: "Farah Izzati", email: "farah@izzati.studio", date: "30 Nov 2026", status: "Paid", colour: "success", pay: "Card", total: "RM 1,289.00" },
 ];
 const STATUSES = ["Paid", "Pending", "Shipped", "Refunded", "Cancelled"];
-const CHOSEN = ["Paid", "Shipped"];
 const initials = (name: string) =>
   name
     .split(" ")
     .slice(0, 2)
     .map((w) => w[0])
     .join("");
-/** The filters in use, as a query string (for the example's links). */
-const QS = CHOSEN.map((s) => `status[]=${s}`).join("&amp;");
 const indent = (s: string, n = 1) => s.replace(/^(?=.)/gm, "  ".repeat(n));
+
+/** What the orders table is showing: what a real page keeps in its address. */
+export interface TableView {
+  q: string;
+  status: string[];
+  sort: "number" | "date" | "total";
+  direction: "asc" | "desc";
+  page: number;
+  per: number;
+  /** How many orders match, on all pages. */
+  total: number;
+}
+export const START: TableView = { q: "", status: ["Paid", "Shipped"], sort: "date", direction: "desc", page: 1, per: 5, total: 118 };
+
+/** The example's links, with the search and filters in use. */
+const href = (v: Pick<TableView, "q" | "status">, extra: string[] = [], path = "/orders") =>
+  `${path}?${[...(v.q ? [`q=${encodeURIComponent(v.q)}`] : []), ...v.status.map((s) => `status[]=${s}`), ...extra].join("&amp;")}`;
 
 const outline = { variant: "outline" as const, color: "secondary" };
 const summary = (label: string, icon: string, count = "") => `<summary class="${btnClasses({ label, ...outline })}">${svg(icon)}${label}${count}</summary>`;
@@ -38,69 +52,131 @@ const summary = (label: string, icon: string, count = "") => `<summary class="${
 const searchBox = (id: string, placeholder: string, client = false) =>
   `<div class="ui-dt-search">\n  <label for="${id}-q" class="visually-hidden">${placeholder}</label>\n  ${svg("search")}\n  <input type="search" id="${id}-q" name="q" value="" placeholder="${placeholder}" class="ui-input"${client ? " data-ui-search" : ""}>\n</div>`;
 
-const statusMenu = () =>
-  `<details class="ui-dt-menu" data-ui-menu>\n  ${summary("Status", "filter", ` <span class="ui-dt-count">${CHOSEN.length}</span>`)}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Status</legend>\n${STATUSES.map((s) => `      <label class="ui-check"><input type="checkbox" name="status[]" value="${s}"${CHOSEN.includes(s) ? " checked" : ""}> ${s}</label>`).join("\n")}\n    </fieldset>\n    ${btnHtml({ label: "Apply", size: "sm", block: true, type: "submit" })}\n  </div>\n</details>`;
+export const countHtml = (n: number) => ` <span class="ui-dt-count">${n}</span>`;
+
+const statusMenu = (v: TableView = START) =>
+  `<details class="ui-dt-menu" data-ui-menu>\n  ${summary("Status", "filter", v.status.length ? countHtml(v.status.length) : "")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Status</legend>\n${STATUSES.map((s) => `      <label class="ui-check"><input type="checkbox" name="status[]" value="${s}"${v.status.includes(s) ? " checked" : ""}> ${s}</label>`).join("\n")}\n    </fieldset>\n    ${btnHtml({ label: "Apply", size: "sm", block: true, type: "submit" })}\n  </div>\n</details>`;
 
 const columnPicker = (cols: [string, string][]) =>
   `<details class="ui-dt-menu" data-ui-menu data-ui-columns hidden>\n  ${summary("Columns", "columns-3")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Show columns</legend>\n${cols.map(([k, l]) => `      <label class="ui-check"><input type="checkbox" data-ui-column="${k}" checked> ${l}</label>`).join("\n")}\n    </fieldset>\n  </div>\n</details>`;
 
 const actions = () =>
-  `<div class="ui-dt-actions">\n  ${btnHtml({ label: "Export", icon: "download", href: `/orders/export?${QS}`, ...outline })}\n  ${btnHtml({ label: "New order", icon: "plus", href: "/orders/create" })}\n</div>`;
+  `<div class="ui-dt-actions">\n  ${btnHtml({ label: "Export", icon: "download", href: href(START, [], "/orders/export"), ...outline })}\n  ${btnHtml({ label: "New order", icon: "plus", href: "/orders/create" })}\n</div>`;
 
-const toolbar = () =>
-  `<form id="orders-find" method="get" action="/orders" role="search" class="ui-dt-toolbar" data-ui-toolbar>\n  <input type="hidden" name="sort" value="date">\n  <input type="hidden" name="direction" value="desc">\n${indent(searchBox("orders", "Search orders"))}\n${indent(statusMenu())}\n${indent(columnPicker([["date", "Date"], ["payment", "Payment"]]))}\n${indent(actions())}\n</form>`;
+const toolbar = (v: TableView = START) =>
+  `<form id="orders-find" method="get" action="/orders" role="search" class="ui-dt-toolbar" data-ui-toolbar>\n  <input type="hidden" name="sort" value="date">\n  <input type="hidden" name="direction" value="desc">\n${indent(searchBox("orders", "Search orders"))}\n${indent(statusMenu(v))}\n${indent(columnPicker([["date", "Date"], ["payment", "Payment"]]))}\n${indent(actions())}\n</form>`;
 
-const chips = () =>
-  `<div class="ui-dt-chips">\n${CHOSEN.map((s) => `  <span class="ui-chip">Status: <b>${s}</b><a href="/orders?${CHOSEN.filter((x) => x !== s).map((x) => `status[]=${x}`).join("&amp;")}&amp;sort=date&amp;direction=desc" aria-label="Remove Status: ${s}">${svg("x")}</a></span>`).join("\n")}\n  <a href="/orders?sort=date&amp;direction=desc" class="ui-dt-clear">Clear filters</a>\n</div>`;
+/** The search and filters in use. Nothing when there are none. */
+export function chipsHtml(v: TableView = START): string {
+  const sorted = [`sort=${v.sort}`, `direction=${v.direction}`];
+  const chip = (name: string, value: string, without: Pick<TableView, "q" | "status">) =>
+    `  <span class="ui-chip">${name}: <b>${esc(value)}</b><a href="${href(without, sorted)}" aria-label="Remove ${name}: ${esc(value)}">${svg("x")}</a></span>`;
+  const list = [...(v.q ? [chip("Search", v.q, { q: "", status: v.status })] : []), ...v.status.map((s) => chip("Status", s, { q: v.q, status: v.status.filter((x) => x !== s) }))];
+  if (!list.length) return "";
+  return `<div class="ui-dt-chips">\n${list.join("\n")}\n  <a href="${href({ q: "", status: [] }, sorted)}" class="ui-dt-clear">Clear filters</a>\n</div>`;
+}
 
 const bulk = () =>
-  `<form id="orders-bulk" method="post" action="/orders/bulk" class="ui-dt-bulk" data-ui-bulk>\n  <!-- Blade adds @csrf here -->\n  <span class="ui-dt-selected" data-ui-bulk-count>With the ticked orders:</span>\n  ${btnHtml({ label: "Mark as shipped", size: "sm", type: "submit", attrs: 'name="action" value="ship"', ...outline })}\n  ${btnHtml({ label: "Delete", size: "sm", type: "submit", variant: "soft", color: "danger", attrs: `name="action" value="delete" onclick="return confirm('Delete the ticked orders?')"` })}\n  ${btnHtml({ label: "Clear", size: "sm", variant: "ghost", color: "secondary", attrs: "data-ui-bulk-clear hidden" })}\n</form>`;
+  `<form id="orders-bulk" method="post" action="/orders/bulk" class="ui-dt-bulk" data-ui-bulk>\n  <!-- Blade adds @csrf here -->\n  <span class="ui-dt-selected" data-ui-bulk-count>With the ticked orders:</span>\n  ${btnHtml({ label: "Mark as shipped", type: "submit", size: "sm", attrs: 'name="action" value="ship"', ...outline })}\n  ${btnHtml({ label: "Delete", size: "sm", type: "submit", variant: "soft", color: "danger", attrs: `name="action" value="delete" onclick="return confirm('Delete the ticked orders?')"` })}\n  ${btnHtml({ label: "Clear", size: "sm", variant: "ghost", color: "secondary", attrs: "data-ui-bulk-clear hidden" })}\n</form>`;
 
 const check = (label: string, attrs: string) => `<label class="ui-check"><input type="checkbox" ${attrs}><span class="visually-hidden">${label}</span></label>`;
-const person = (o: Order) =>
+const person = (o: Pick<Order, "name" | "email">) =>
   `<div class="ui-person"><span class="ui-avatar ui-avatar-sm" aria-hidden="true">${initials(o.name)}</span><span class="ui-person-text"><b>${o.name}</b><small>${o.email}</small></span></div>`;
 const rowMenu = (o: Order) =>
   `<details class="ui-dt-menu ui-dt-menu-end" data-ui-menu>\n  <summary class="${btnClasses({ label: "", variant: "ghost", color: "secondary", size: "sm", iconOnly: true })}" aria-label="Actions for order #${o.n}" title="Actions for order #${o.n}">${svg("ellipsis")}</summary>\n  <div class="ui-dt-pop">\n    <a href="/orders/${o.n}" class="ui-dt-item">${svg("eye")}View</a>\n    <a href="/orders/${o.n}/edit" class="ui-dt-item">${svg("pencil")}Edit</a>\n    <a href="/orders/${o.n}/receipt" class="ui-dt-item">${svg("send")}Send receipt</a>\n    <hr>\n    <a href="/orders/${o.n}/cancel" class="ui-dt-item ui-dt-item-danger">${svg("trash-2")}Cancel order</a>\n  </div>\n</details>`;
 
-const sortLink = (key: string, label: string, state?: "asc" | "desc") =>
-  `<a href="/orders?${QS}&amp;sort=${key}&amp;direction=${state === "asc" ? "desc" : "asc"}" class="ui-table-sort">${label} ${svg(state === "asc" ? "arrow-up" : state === "desc" ? "arrow-down" : "chevrons-up-down")}</a>`;
+/** A column heading that sorts: its link, and the arrow for the sort in use. */
+export function sortLink(key: TableView["sort"], label: string, v: TableView = START): string {
+  const state = v.sort === key ? v.direction : undefined;
+  return `<a href="${href(v, [`sort=${key}`, `direction=${state === "asc" ? "desc" : "asc"}`])}" class="ui-table-sort">${label} ${svg(state === "asc" ? "arrow-up" : state === "desc" ? "arrow-down" : "chevrons-up-down")}</a>`;
+}
+export const SORTS: [TableView["sort"], string][] = [
+  ["number", "Order"],
+  ["date", "Date"],
+  ["total", "Total"],
+];
 
-const ordersTable = (rows: Order[]) => {
+export function rowHtml(o: Order): string {
+  return [
+    "<tr>",
+    `  <td class="ui-cell-check">${check(`Select order #${o.n}`, `name="ids[]" value="${o.n}" form="orders-bulk" data-ui-select`)}</td>`,
+    `  <td class="ui-cell-id">#${o.n}</td>`,
+    `  <td data-label="Customer">${person(o)}</td>`,
+    `  <td data-label="Date">${o.date}</td>`,
+    `  <td data-label="Status"><span class="ui-badge ui-badge-${o.colour} ui-badge-dot">${o.status}</span></td>`,
+    `  <td data-label="Payment" class="ui-cell-muted">${o.pay}</td>`,
+    `  <td data-label="Total" class="ui-num">${o.total}</td>`,
+    `  <td class="ui-cell-actions">\n${indent(rowMenu(o), 2)}\n  </td>`,
+    "</tr>",
+  ].join("\n");
+}
+
+/** How the table is laid out: the two options the example's controls change. */
+export interface TableLook {
+  mobile: "cards" | "scroll" | "columns";
+  compact: boolean;
+}
+export const LOOK: TableLook = { mobile: "cards", compact: false };
+
+const ordersTable = (rows: string[], v: TableView, look: TableLook) => {
+  const th = (key: TableView["sort"], attrs: string) => {
+    const label = SORTS.find(([k]) => k === key)![1];
+    const sorted = v.sort === key ? ` aria-sort="${v.direction === "asc" ? "ascending" : "descending"}"` : "";
+    return `<th scope="col" data-column="${key}"${attrs}${sorted}>${sortLink(key, label, v)}</th>`;
+  };
   const head = [
     `<th scope="col" class="ui-cell-check">${check("Select all orders on this page", "data-ui-select-all")}</th>`,
-    `<th scope="col" data-column="number">${sortLink("number", "Order")}</th>`,
+    th("number", ""),
     `<th scope="col" data-column="customer">Customer</th>`,
-    `<th scope="col" data-column="date" aria-sort="descending">${sortLink("date", "Date", "desc")}</th>`,
-    `<th scope="col" data-column="status">Status</th>`,
-    `<th scope="col" data-column="payment">Payment</th>`,
-    `<th scope="col" data-column="total" class="ui-num">${sortLink("total", "Total")}</th>`,
+    th("date", ' data-priority="2"'),
+    `<th scope="col" data-column="status" data-priority="2">Status</th>`,
+    `<th scope="col" data-column="payment" data-priority="3">Payment</th>`,
+    th("total", ' class="ui-num"'),
     `<th scope="col" class="ui-cell-actions"><span class="visually-hidden">Actions</span></th>`,
   ];
-  const body = rows.map((o) =>
-    [
-      "<tr>",
-      `  <td class="ui-cell-check">${check(`Select order #${o.n}`, `name="ids[]" value="${o.n}" form="orders-bulk" data-ui-select`)}</td>`,
-      `  <td>#${o.n}</td>`,
-      `  <td data-label="Customer">${person(o)}</td>`,
-      `  <td data-label="Date">${o.date}</td>`,
-      `  <td data-label="Status"><span class="ui-badge ui-badge-${o.colour}">${o.status}</span></td>`,
-      `  <td data-label="Payment">${o.pay}</td>`,
-      `  <td data-label="Total" class="ui-num">${o.total}</td>`,
-      `  <td class="ui-cell-actions">\n${indent(rowMenu(o), 2)}\n  </td>`,
-      "</tr>",
-    ].join("\n"),
-  );
-  return `<div data-ui-mobile="cards">\n  <div class="ui-table-wrap">\n    <table class="ui-table ui-table-hover">\n      <thead>\n        <tr>\n${head.map((h) => `          ${h}`).join("\n")}\n        </tr>\n      </thead>\n      <tbody>\n${body.map((b) => indent(b, 4)).join("\n")}\n      </tbody>\n    </table>\n  </div>\n</div>`;
+  return `<div data-ui-mobile="${look.mobile}">\n  <div class="ui-table-wrap">\n    <table class="ui-table ui-table-hover${look.compact ? " ui-table-compact" : ""}">\n      <thead>\n        <tr>\n${head.map((h) => `          ${h}`).join("\n")}\n        </tr>\n      </thead>\n      <tbody>\n${rows.map((r) => indent(r, 4)).join("\n")}\n      </tbody>\n    </table>\n  </div>\n</div>`;
 };
 
+/** The page numbers to show, like Laravel's: the ends, the pages around this one and "…" between. */
+export function pageNumbers(page: number, last: number): (number | "…")[] {
+  const near = page <= 2 ? [1, 2, 3] : page >= last - 1 ? [last - 2, last - 1, last] : [page - 1, page, page + 1];
+  const list = [...new Set([1, ...near, last])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+  return list.flatMap((n, i) => (i && n - list[i - 1] > 1 ? ["…" as const, n] : [n]));
+}
+
 /** The page numbers, like x-pt.pagination draws them (without its own "Showing" line). */
-const pages = () =>
-  `<nav aria-label="Pages">\n  <ul class="ui-pagination">\n    <li><span class="ui-page" aria-disabled="true">${svg("chevron-left")}<span class="ui-page-label">Previous</span></span></li>\n    <li class="ui-page-n"><span class="ui-page" aria-current="page">1</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="/orders?${QS}&amp;page=2">2</a></li>\n    <li class="ui-page-n"><a class="ui-page" href="/orders?${QS}&amp;page=3">3</a></li>\n    <li class="ui-page-n"><span class="ui-page ui-page-gap">…</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="/orders?${QS}&amp;page=24">24</a></li>\n    <li class="ui-page-count" style="display: none">Page 1 of 24</li>\n    <li><a class="ui-page" href="/orders?${QS}&amp;page=2" rel="next" aria-label="Next page"><span class="ui-page-label">Next</span>${svg("chevron-right")}</a></li>\n  </ul>\n</nav>`;
+export function pagesHtml(v: TableView = START): string {
+  const last = Math.max(1, Math.ceil(v.total / v.per));
+  const to = (n: number) => href(v, [`page=${n}`]);
+  const step = (n: number, rel: "prev" | "next") => {
+    const [label, icon] = rel === "prev" ? ["Previous", "chevron-left"] : ["Next", "chevron-right"];
+    const inner = rel === "prev" ? `${svg(icon)}<span class="ui-page-label">${label}</span>` : `<span class="ui-page-label">${label}</span>${svg(icon)}`;
+    return n < 1 || n > last ? `<li><span class="ui-page" aria-disabled="true">${inner}</span></li>` : `<li><a class="ui-page" href="${to(n)}" rel="${rel}" aria-label="${label} page">${inner}</a></li>`;
+  };
+  const numbers = pageNumbers(v.page, last).map((n) =>
+    n === "…"
+      ? `<span class="ui-page ui-page-gap">…</span>`
+      : n === v.page
+        ? `<span class="ui-page" aria-current="page">${n}</span>`
+        : `<a class="ui-page" href="${to(n)}">${n}</a>`,
+  );
+  const items = [step(v.page - 1, "prev"), ...numbers.map((n) => `<li class="ui-page-n">${n}</li>`), `<li class="ui-page-count" style="display: none">Page ${v.page} of ${last}</li>`, step(v.page + 1, "next")];
+  return `<nav aria-label="Pages">\n  <ul class="ui-pagination">\n${items.map((i) => `    ${i}`).join("\n")}\n  </ul>\n</nav>`;
+}
 
-const footer = () =>
-  `<div class="ui-dt-foot">\n  <p class="ui-dt-info">Showing 1–5 of 118 orders</p>\n  <label class="ui-dt-per">Rows per page\n    <select name="per_page" form="orders-find" class="ui-input ui-input-sm" data-ui-autosubmit>\n      <option selected>5</option>\n      <option>10</option>\n      <option>25</option>\n    </select>\n  </label>\n${indent(pages())}\n</div>`;
+export const infoText = (v: TableView = START) => (v.total ? `Showing ${(v.page - 1) * v.per + 1}–${Math.min(v.total, v.page * v.per)} of ${v.total} orders` : "0 orders");
 
-const FULL = `<div class="ui-dt" id="orders" data-ui-dt>\n${indent(toolbar())}\n${indent(chips())}\n${indent(bulk())}\n${indent(ordersTable(ORDERS))}\n${indent(footer())}\n</div>`;
+const footer = (v: TableView = START) =>
+  `<div class="ui-dt-foot">\n  <p class="ui-dt-info">${infoText(v)}</p>\n  <label class="ui-dt-per">Rows per page\n    <select name="per_page" form="orders-find" class="ui-input ui-input-sm" data-ui-autosubmit>\n${[5, 10, 25].map((n) => `      <option${n === v.per ? " selected" : ""}>${n}</option>`).join("\n")}\n    </select>\n  </label>${v.total > v.per ? `\n${indent(pagesHtml(v))}` : ""}\n</div>`;
+
+/** The whole data table, as HTML. */
+export const ordersHtml = (rows: string[] = ORDERS.map(rowHtml), v: TableView = START, look: TableLook = LOOK) =>
+  `<div class="ui-dt" id="orders" data-ui-dt>\n${[toolbar(v), chipsHtml(v),bulk(), ordersTable(rows, v, look), footer(v)]
+    .filter(Boolean)
+    .map((p) => indent(p))
+    .join("\n")}\n</div>`;
+
+const FULL = ordersHtml();
 
 /** A small table that sorts and searches in the browser (client). */
 const TEAM: [string, string, string, number][] = [
@@ -109,13 +185,13 @@ const TEAM: [string, string, string, number][] = [
   ["Priya Nair", "priya.nair@outlook.com", "Customer service", 87],
   ["Muhammad Hafiz", "hafiz@tokohafiz.com", "Packing", 296],
 ];
-const CLIENT = `<div class="ui-dt" id="team" data-ui-dt="client">\n  <form id="team-find" class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("team", "Search the team", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Name ${svg("chevrons-up-down")}</button></th>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Role ${svg("chevrons-up-down")}</button></th>\n            <th scope="col" class="ui-num"><button type="button" class="ui-table-sort" data-ui-sort="number">Orders packed ${svg("chevrons-up-down")}</button></th>\n          </tr>\n        </thead>\n        <tbody>\n${TEAM.map(([name, email, role, n]) => `          <tr>\n            <td>${person({ n: 0, name, email, date: "", status: "", colour: "", pay: "", total: "" })}</td>\n            <td data-label="Role">${role}</td>\n            <td data-label="Orders packed" class="ui-num">${n}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>`;
+const CLIENT = `<div class="ui-dt" id="team" data-ui-dt="client">\n  <form id="team-find" class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("team", "Search the team", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Name ${svg("chevrons-up-down")}</button></th>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Role ${svg("chevrons-up-down")}</button></th>\n            <th scope="col" class="ui-num"><button type="button" class="ui-table-sort" data-ui-sort="number">Orders packed ${svg("chevrons-up-down")}</button></th>\n          </tr>\n        </thead>\n        <tbody>\n${TEAM.map(([name, email, role, n]) => `          <tr>\n            <td>${person({ name, email })}</td>\n            <td data-label="Role">${role}</td>\n            <td data-label="Orders packed" class="ui-num">${n}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>`;
 
 const COLUMNS_BLADE = `:columns="[
         'number' => ['Order', 'sort' => true],
         'customer' => 'Customer',
         'date' => ['Date', 'sort' => true, 'priority' => 2, 'hideable' => true],
-        'status' => 'Status',
+        'status' => ['Status', 'priority' => 2],
         'payment' => ['Payment', 'priority' => 3, 'hideable' => true],
         'total' => ['Total', 'sort' => true, 'align' => 'end'],
         'actions' => '',
@@ -124,11 +200,11 @@ const COLUMNS_BLADE = `:columns="[
 const ROW_BLADE = `    @foreach ($orders as $order)
         <tr>
             <x-pt.row-check :value="$order->id" label="Select order {{ $order->number }}" />
-            <td>#{{ $order->number }}</td>
+            <td class="ui-cell-id">#{{ $order->number }}</td>
             <td><x-pt.person :name="$order->customer_name" :email="$order->customer_email" /></td>
             <td>{{ $order->created_at->format('j M Y') }}</td>
-            <td><x-pt.badge :color="$order->statusColor">{{ $order->status }}</x-pt.badge></td>
-            <td>{{ $order->payment }}</td>
+            <td><x-pt.badge :color="$order->statusColor" dot>{{ $order->status }}</x-pt.badge></td>
+            <td class="ui-cell-muted">{{ $order->payment }}</td>
             <td class="ui-num">RM {{ $order->total }}</td>
             <td class="ui-cell-actions">
                 <x-pt.row-actions label="Actions for order {{ $order->number }}">
@@ -205,6 +281,12 @@ public function bulk(Request $request)
 
 const ICON_PROPS = ["search", "filter", "columns-3", "x", "chevrons-up-down", "arrow-up", "arrow-down"];
 
+/** The Orders example's code for the layout its controls ask for. */
+export function ordersCode(look: TableLook): { html: string; blade: string } {
+  const extra = `${look.mobile === "cards" ? "" : ` mobile="${look.mobile}"`}${look.compact ? " compact" : ""}`;
+  return { html: ordersHtml(undefined, START, look), blade: FULL_BLADE.replace('bulk-action="/orders/bulk"', (m) => m + extra) };
+}
+
 export const DATA_TABLE: UiComponent = {
   id: "data-table",
   name: "Data table",
@@ -223,19 +305,20 @@ export const DATA_TABLE: UiComponent = {
     {
       id: "orders",
       title: "Orders",
-      text: "Search, filter by status, or tick a few rows to see the bulk bar.",
+      text: "Search, filter, sort and change pages. Tick a few rows to see the bulk bar. The buttons above the preview change the layout, and the code changes with them.",
       blade: FULL_BLADE,
       html: FULL,
+      demo: "table",
       column: true,
       minHeight: 640,
     },
     {
       id: "phone",
       title: "On a phone",
-      text: 'Each row becomes a card, with its tick box and ⋯ menu on top. Set <code>mobile="scroll"</code> or <code>"columns"</code> for another layout, as on the <a href="/components/table#cards">Table</a>.',
+      text: 'Each row becomes a card, with its tick box and ⋯ menu on top. Set <code>mobile="scroll"</code> or <code>"columns"</code> for another layout, as on the <a href="/components/table#cards">Table</a>. <b>On phones</b>, above the first example, shows all three.',
       blade: FULL_BLADE,
       html: FULL,
-      preview: `<div style="max-width: 24rem; margin: 0 auto">\n${FULL}\n</div>`,
+      demo: "table-phone",
       minHeight: 900,
     },
     {
@@ -265,6 +348,7 @@ export const DATA_TABLE: UiComponent = {
     ["selectable", "false", "Adds a tick box to each row, and the bulk bar."],
     ["bulk-action", "this page", "Where the bulk bar sends the ticked rows, as <code>ids[]</code> and the button's <code>action</code>."],
     ["mobile", "cards", "How it looks on phones: <code>cards</code>, <code>scroll</code> or <code>columns</code>."],
+    ["compact", "false", "Tighter rows, to fit more on a screen."],
     ["noun", "rows", "Names the rows in the footer: \"Showing 1–10 of 248 orders\"."],
     ["per-page", "[10, 25, 50]", "The rows-per-page choices. <code>[]</code> hides the menu."],
     ["empty", "Nothing here yet.", "The message when there are no rows. A search that finds nothing gets its own, with a way back."],
@@ -289,6 +373,7 @@ export const DATA_TABLE: UiComponent = {
     'selectable' => false,
     'bulkAction' => null,
     'mobile' => 'cards',
+    'compact' => false,
     'noun' => 'rows',
     'perPage' => [10, 25, 50],
     'empty' => 'Nothing here yet.',
@@ -316,7 +401,7 @@ export const DATA_TABLE: UiComponent = {
     @endif
     <div data-ui-mobile="{{ $mobile }}">
         <div class="ui-table-wrap">
-            <table class="ui-table ui-table-hover">
+            <table @class(['ui-table', 'ui-table-hover', 'ui-table-compact' => $compact])>
                 <thead>
                     <tr>
                         @if ($selectable)
@@ -504,7 +589,7 @@ export const FILTER_CHIPS: UiComponent = {
       title: "Filters in use",
       text: "It reads them from the page address, so you only pass the filter names. Removing one keeps the others, the sort and rows per page, and goes back to page 1. Nothing shows when no filter is in use.",
       blade: `<x-pt.filter-chips :filters="['status' => ['Paid', 'Pending', 'Shipped', 'Refunded', 'Cancelled']]" />`,
-      html: chips(),
+      html: chipsHtml(),
     },
   ],
   options: [["filters", "[]", "The same filters as the toolbar: <code>'status' => [...]</code>. The search gets a chip too."]],

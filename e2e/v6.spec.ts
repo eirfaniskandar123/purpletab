@@ -136,14 +136,14 @@ test("the Data table page and the Table parts group", async ({ page }) => {
 
 test("with tick boxes, fewer columns puts its button in the first real cell, and scroll keeps the tick box and the number in place", async ({ page }) => {
   await page.setViewportSize(PHONE);
-  const columns = ORDERS.replace('data-ui-mobile="cards"', 'data-ui-mobile="columns"').replace('data-column="date"', 'data-column="date" data-priority="2"').replace('data-column="payment"', 'data-column="payment" data-priority="3"');
-  await realPage(page, columns);
+  // The copied HTML already says which columns matter less (data-priority).
+  await realPage(page, ORDERS.replace('data-ui-mobile="cards"', 'data-ui-mobile="columns"'));
   const row = page.locator("tbody tr").first();
   const more = row.getByRole("button", { name: "Show more: #1052" });
   await expect(more).toBeVisible();
   expect(await more.evaluate((el) => (el.parentElement as HTMLTableCellElement).cellIndex)).toBe(1);
   await more.click();
-  await expect(page.locator("tr.ui-table-details dt")).toHaveText(["Date", "Payment"]);
+  await expect(page.locator("tr.ui-table-details dt")).toHaveText(["Date", "Status", "Payment"]);
 
   await realPage(page, ORDERS.replace('data-ui-mobile="cards"', 'data-ui-mobile="scroll"'));
   const wrap = page.locator(".ui-table-wrap");

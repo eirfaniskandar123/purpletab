@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 6;
+export const UI_VERSION = 7;
 /** The version people see. */
-export const UI_RELEASE = "2.5.0";
+export const UI_RELEASE = "2.6.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,21 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 7,
+    version: "2.6.0",
+    date: "December 2026",
+    title: "A quieter data table",
+    adds: "the data table's new styles",
+    items: [
+      { text: "The data table is easier to scan. Its search box, buttons and text are smaller, and its rows are tighter.", href: "/components/data-table" },
+      { text: "Its pages are small square buttons, with arrows for Previous and Next." },
+      { text: "A compact option on the data table, for even tighter rows. Copy the new x-pt.data-table to use it.", href: "/components/data-table", isNew: true },
+      { text: "Two cell classes: ui-cell-id for order numbers and codes, and ui-cell-muted for a less important column.", isNew: true },
+      { text: "The Orders example on the docs works now. You can search, sort, change pages and try each phone layout.", href: "/components/data-table" },
+    ],
+    highlights: [["Data table", "Quieter look, compact rows", "/components/data-table"]],
+  },
   {
     level: 6,
     version: "2.5.0",

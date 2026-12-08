@@ -20,6 +20,7 @@ export function LazyFrame({
   minHeight = 96,
   stylesheets,
   replay,
+  wire,
 }: {
   title: string;
   html: string;
@@ -28,6 +29,8 @@ export function LazyFrame({
   stylesheets?: string[];
   /** Change it to draw the preview again (the Reload button). */
   replay?: number;
+  /** Makes the example work by itself (see BootstrapFrame). */
+  wire?: (d: Document) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
@@ -40,7 +43,7 @@ export function LazyFrame({
   }, [show]);
   return (
     <div ref={ref} style={{ minHeight }}>
-      {show && <BootstrapFrame title={title} body={previewBody(html)} themeCss={theme.css} mode={theme.mode} font={theme.font} fit minHeight={minHeight} stylesheets={stylesheets} replay={replay} />}
+      {show && <BootstrapFrame title={title} body={previewBody(html)} themeCss={theme.css} mode={theme.mode} font={theme.font} fit minHeight={minHeight} stylesheets={stylesheets} replay={replay} wire={wire} />}
     </div>
   );
 }
