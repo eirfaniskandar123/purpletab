@@ -3,10 +3,13 @@
 import { Link2, Monitor, RotateCw, Smartphone, Tablet } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { UiComponent, UiExample } from "@/lib/ui-theme/components";
+import { LOOK, ordersCode, type TableLook } from "@/lib/ui-theme/components/data-table";
+import { demoHtml, type Show } from "@/lib/ui-theme/data-table-demo";
 import { exampleCode } from "@/lib/ui-theme/example-code";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { cn } from "@/lib/utils";
 import { CopyButton, highlight } from "./Code";
+import { wireDataTable } from "./dataTableDemo";
 import { DEVICE_WIDTHS, DeviceFrame } from "./DeviceFrame";
 import { LazyFrame } from "./LazyFrame";
 import type { Library } from "./useLibrary";
@@ -22,6 +25,22 @@ const tab = (on: boolean) => cn("h-7 rounded-md px-2.5 text-xs font-medium trans
 const iconBtn = (on: boolean) =>
   cn("grid size-8 place-items-center rounded-md border transition", on ? "border-border bg-muted text-foreground" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground");
 
+/** One of the data table's controls: a label and its choices. */
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-lg border border-border bg-surface p-0.5">
+        {options.map(([v, text]) => (
+          <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={tab(value === v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
  * An example's preview and code, in one box. The toolbar has Preview and Code on the left; on the
  * right, the preview's width (desktop, tablet, phone) and Reload, or the code's language and Copy.
@@ -31,9 +50,17 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
   const [view, setView] = useState<"preview" | "code">("preview");
   const [width, setWidth] = useState<Width>("desktop");
   const [replay, setReplay] = useState(0);
-  const code = useMemo(() => exampleCode(e, lib.lang), [e, lib.lang]);
+  const [look, setLook] = useState<TableLook>(LOOK);
+  const [show, setShow] = useState<Show>("rows");
+  const table = e.demo === "table";
+  const code = useMemo(() => exampleCode(table ? { ...e, ...ordersCode(look) } : e, lib.lang), [e, table, look, lib.lang]);
+  const html = useMemo(() => {
+    if (e.demo === "table") return demoHtml(look, show);
+    if (e.demo === "table-phone") return `<div style="max-width: 24rem; margin: 0 auto">${demoHtml()}</div>`;
+    return e.preview ?? e.html;
+  }, [e, look, show]);
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
-  const frame = <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={e.preview ?? e.html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} replay={replay} />;
+  const frame = <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} replay={replay} wire={e.demo ? wireDataTable : undefined} />;
   return (
     <article aria-label={`${c.name}: ${e.title}`} className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1.5">
@@ -72,6 +99,46 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
           </div>
         )}
       </div>
+      {table && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border px-3 py-2">
+          <Choice
+            label="On phones"
+            value={look.mobile}
+            options={[
+              ["cards", "Cards"],
+              ["scroll", "Scroll"],
+              ["columns", "Fewer columns"],
+            ]}
+            onChange={(mobile) => {
+              setLook({ ...look, mobile });
+              // The three look the same on a wide screen: show the choice at phone width.
+              // A small screen is already that narrow, and has no width buttons to switch back.
+              if (window.matchMedia("(min-width: 640px)").matches) setWidth("phone");
+            }}
+          />
+          <Choice
+            label="Rows"
+            value={look.compact ? "compact" : "roomy"}
+            options={[
+              ["roomy", "Roomy"],
+              ["compact", "Compact"],
+            ]}
+            onChange={(v) => setLook({ ...look, compact: v === "compact" })}
+          />
+          {view === "preview" && (
+            <Choice
+              label="Show"
+              value={show}
+              options={[
+                ["rows", "Rows"],
+                ["loading", "Loading"],
+                ["empty", "No orders"],
+              ]}
+              onChange={setShow}
+            />
+          )}
+        </div>
+      )}
       <div hidden={view !== "preview"} className={cn(width !== "desktop" && "bg-surface p-3 sm:p-5")}>
         <DeviceFrame width={width === "desktop" ? undefined : DEVICE_WIDTHS[width]} className={width === "desktop" ? "" : undefined}>
           {frame}

@@ -184,5 +184,5 @@ test("Theme Builder: choose the utilities, see what each adds, and an old ui.css
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Start$/ }).click();
   await page.getByRole("button", { name: /^Update my ui\.css/ }).click();
   await page.getByLabel("Open a ui.css or purpletab-theme.json").setInputFiles({ name: "ui.css", mimeType: "text/css", buffer: Buffer.from(old) });
-  await expect(page.getByText(/Version 2\.5\.0 is out/)).toBeVisible();
+  await expect(page.getByText(/Version 2\.6\.0 is out/)).toBeVisible();
 });

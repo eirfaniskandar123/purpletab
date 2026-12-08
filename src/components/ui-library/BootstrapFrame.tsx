@@ -14,6 +14,18 @@ export interface PreviewFont {
 /** The tallest a fitted frame gets; past it, the frame scrolls inside. */
 const MAX_FIT = 2400;
 
+/** Puts the page in, then starts its scripts: ui.js (the same one people paste; the frame runs no scripts). */
+function fill(d: Document, html: string, wire?: (d: Document) => void) {
+  d.body.innerHTML = html;
+  // The frame can't send a form or run an inline handler, and trying logs an error.
+  for (const el of d.body.querySelectorAll("[data-ui-autosubmit], [onclick]")) {
+    el.removeAttribute("data-ui-autosubmit");
+    el.removeAttribute("onclick");
+  }
+  uiEnhance(d);
+  wire?.(d);
+}
+
 /**
  * A real Bootstrap 5.3 page (or the user's template CSS) with the theme on top, in a sandboxed frame.
  * The frame runs no scripts; its CSS is updated from here as settings change.
@@ -30,6 +42,7 @@ export function BootstrapFrame({
   minHeight = 160,
   replay = 0,
   stylesheets = [],
+  wire,
 }: {
   title: string;
   body: string;
@@ -46,12 +59,16 @@ export function BootstrapFrame({
   replay?: number;
   /** More CSS files from this site, after Bootstrap (DataTables' own CSS on its page). */
   stylesheets?: string[];
+  /** Makes an example work by itself, like the data table's pages. Runs each time the body is put in. */
+  wire?: (d: Document) => void;
 }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(0);
   const [height, setHeight] = useState(minHeight);
   const bodyRef = useRef(body);
   bodyRef.current = body;
+  const wireRef = useRef(wire);
+  wireRef.current = wire;
 
   // The document only changes when the base CSS changes; everything else is updated in place.
   const base = templateCss
@@ -68,13 +85,17 @@ export function BootstrapFrame({
     // Our document has the #pt style; the frame's first blank document doesn't.
     if (!d?.body || !d.getElementById("pt") || setup.current.has(d)) return;
     setup.current.add(d);
-    d.body.innerHTML = bodyRef.current;
-    uiEnhance(d);
-    // Nothing in the preview should navigate or submit.
+    // Nothing in the preview should navigate or submit. Everything else (menus, tick boxes) must keep working.
     d.addEventListener("click", (e) => {
-      if ((e.target as Element).closest?.("a,button,form")) e.preventDefault();
+      if ((e.target as Element).closest?.("a,button,input[type=submit],input[type=image]")) e.preventDefault();
+    });
+    // Enter in a field would try to submit, which the sandbox refuses with a console error.
+    d.addEventListener("keydown", (e) => {
+      const field = (e.target as Element).closest?.("input:not([type=submit]):not([type=image]):not([type=button]), select");
+      if (e.key === "Enter" && field?.closest("form")) e.preventDefault();
     });
     d.addEventListener("submit", (e) => e.preventDefault());
+    fill(d, bodyRef.current, wireRef.current);
     wireBootstrap(d);
     setReady((n) => n + 1);
   };
@@ -88,17 +109,14 @@ export function BootstrapFrame({
   useEffect(() => {
     const d = ref.current?.contentDocument;
     if (!ready || !d?.body) return;
-    d.body.innerHTML = body;
-    // The select menu and colour field, with the same script people paste (it runs from here: the frame runs no scripts).
-    uiEnhance(d);
+    fill(d, body, wireRef.current);
   }, [body, ready]);
 
   useEffect(() => {
     const d = ref.current?.contentDocument;
     if (!replay || !ready || !d?.body) return;
     // Putting the page back makes its alerts arrive again; then the toast shows.
-    d.body.innerHTML = bodyRef.current;
-    uiEnhance(d);
+    fill(d, bodyRef.current, wireRef.current);
     showToast(d, d.querySelector("[data-pt-replay]"));
   }, [replay, ready]);
 

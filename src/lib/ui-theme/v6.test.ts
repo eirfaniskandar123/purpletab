@@ -21,8 +21,8 @@ const rules = (css: string) => {
 
 describe("data table (version 6)", () => {
   it("is version 6, and every new component says so", () => {
-    expect(UI_VERSION).toBe(6);
-    expect(RELEASES[0]).toMatchObject({ level: 6, version: "2.5.0", title: "Data table" });
+    expect(UI_VERSION).toBeGreaterThanOrEqual(6);
+    expect(RELEASES.find((r) => r.level === 6)).toMatchObject({ version: "2.5.0", title: "Data table" });
     for (const c of ALL) expect(c.since, c.id).toBe(6);
     expect(GROUPS.find((g) => g.id === "tables")?.label).toBe("Table parts");
     expect(UI_COMPONENTS.filter((c) => c.group === "tables").map((c) => c.id)).toEqual(TABLE_PARTS.map((c) => c.id));
