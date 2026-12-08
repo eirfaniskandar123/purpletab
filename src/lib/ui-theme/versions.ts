@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 7;
+export const UI_VERSION = 8;
 /** The version people see. */
-export const UI_RELEASE = "2.6.0";
+export const UI_RELEASE = "2.7.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,19 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 8,
+    version: "2.7.0",
+    date: "December 2026",
+    title: "A tooltip you can shape",
+    adds: "the tooltip's arrow, positions, sizes and colours",
+    items: [
+      { text: "Every tooltip now has an arrow and slides into place. A long hint wraps onto more lines.", href: "/components/tooltip" },
+      { text: "Put the hint on any side with the placement option, and line it up with align.", href: "/components/tooltip", isNew: true },
+      { text: "Three text sizes, any theme colour or your own, and a choice of transition. Copy the new x-pt.tooltip to use them.", href: "/components/tooltip", isNew: true },
+    ],
+    highlights: [["Tooltip", "Arrow, colours and sizes", "/components/tooltip"]],
+  },
   {
     level: 7,
     version: "2.6.0",

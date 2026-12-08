@@ -15,7 +15,7 @@ const selectors = (css: string) => {
 };
 
 describe("ui.css versions", () => {
-  it("every ui.css says its version (2.6.0) in the first line, and its feature number in --ui-version", () => {
+  it("every ui.css says its version in the first line, and its feature number in --ui-version", () => {
     const css = uiCss(DEFAULT_UI);
     expect(css.split("\n")[0]).toContain(`· version ${UI_RELEASE} ·`);
     expect(css).toContain(`--ui-version: ${UI_VERSION};`);
