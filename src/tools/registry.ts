@@ -691,7 +691,7 @@ const ALL_TOOLS: ToolDef[] = [
     faq: [
       { q: "Can I use the icons in my own projects?", a: "Yes. Lucide's icons are free under the ISC licence, for personal and commercial projects. Keeping the licence notice in your project's credits is enough." },
       { q: "Why isn't the icon the size I chose?", a: "With ui.css, icons are 1.25 times the text size unless you give them a size. Any number of pixels works." },
-      { q: "Why doesn't my icon show?", a: "Check that its name is in your ui-icons.min.svg. The file also has to be on the same site as your pages." },
+      { q: "Why doesn't my icon show?", a: "Check that its name is in your ui-icons.min.svg. The file also has to be on the same site as your pages. In plain HTML, your browser may keep the old file for a while, so reload without the cache after you replace it." },
       { q: "An example uses an icon name I can't find.", a: "Lucide renamed some icons. Search for the old name: the page finds the icon and shows its other names." },
       PRIVACY_FAQ,
     ],
