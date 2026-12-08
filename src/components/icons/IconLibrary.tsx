@@ -96,6 +96,7 @@ export function IconLibrary({
   setPicks,
   builtIn,
   getFile,
+  picking,
 }: {
   icons: Icon[];
   prefs: LibraryPrefs;
@@ -110,6 +111,8 @@ export function IconLibrary({
   /** The icons the components draw by themselves. */
   builtIn: string[];
   getFile: () => void;
+  /** Ticking icons for your file. Without it, this is the plain library. */
+  picking: boolean;
 }) {
   const ticked = useMemo(() => new Set(picks.names), [picks.names]);
   const { size: fileSize, count } = useFile(picks, icons);
@@ -220,10 +223,12 @@ export function IconLibrary({
       <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
         <h2 className="min-w-0 truncate font-mono text-[15px] font-semibold">{selected.name}</h2>
         <div className="flex items-center gap-1.5">
-          <button type="button" aria-pressed={isTicked(ticked, selected)} onClick={() => setPicks(toggle(picks, selected))} className={cn(plainButton, "h-7 px-2 text-xs aria-pressed:border-primary aria-pressed:bg-accent")}>
-            {isTicked(ticked, selected) && <Check className="size-3.5" aria-hidden="true" />}
-            {isTicked(ticked, selected) ? "Ticked" : "Tick it"}
-          </button>
+          {picking && (
+            <button type="button" aria-pressed={isTicked(ticked, selected)} onClick={() => setPicks(toggle(picks, selected))} className={cn(plainButton, "h-7 px-2 text-xs aria-pressed:border-primary aria-pressed:bg-accent")}>
+              {isTicked(ticked, selected) && <Check className="size-3.5" aria-hidden="true" />}
+              {isTicked(ticked, selected) ? "Ticked" : "Tick it"}
+            </button>
+          )}
           <CopyButton text={selected.name} label={`Copy the name ${selected.name}`} />
           <button
             ref={closeRef}
@@ -292,7 +297,7 @@ export function IconLibrary({
         <p className="text-xs text-muted-foreground">
           {prefs.format === "blade" ? (
             <>
-              Draws from your {SPRITE_FILE}, so tick this icon. Hidden from screen readers by default. If the icon is the only thing that says what it means, add{" "}
+              Draws from your {SPRITE_FILE}, which needs this icon. Export icons makes the file. Hidden from screen readers by default. If the icon is the only thing that says what it means, add{" "}
               <code className="font-mono text-foreground">label=&quot;…&quot;</code>.
             </>
           ) : prefs.format === "svg" ? (
@@ -300,7 +305,7 @@ export function IconLibrary({
           ) : (
             <>
               Decorative icons keep <code className="font-mono text-foreground">aria-hidden=&quot;true&quot;</code>. If the icon stands alone, give its button an{" "}
-              <code className="font-mono text-foreground">aria-label</code>.{prefs.format === "html" && ` Needs ui.css, and this icon ticked in your ${SPRITE_FILE}.`}
+              <code className="font-mono text-foreground">aria-label</code>.{prefs.format === "html" && ` Needs ui.css, and this icon in your ${SPRITE_FILE}.`}
             </>
           )}
         </p>
@@ -421,7 +426,7 @@ export function IconLibrary({
             <p className="text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
               {found.length === icons.length ? `${icons.length.toLocaleString()} icons` : `${found.length.toLocaleString()} of ${icons.length.toLocaleString()} icons`}
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className={cn("flex flex-wrap gap-1.5", !picking && "hidden")}>
               <button type="button" onClick={() => setPicks(add(picks, builtIn))} className={plainButton}>
                 Tick the icons components use
               </button>
@@ -452,7 +457,7 @@ export function IconLibrary({
               </button>
             </div>
           </div>
-          {message && (
+          {picking && message && (
             <p role={message.bad ? "alert" : "status"} className={cn("mb-2.5 text-[13px]", message.bad ? "text-amber-300" : "text-emerald-400")}>
               {message.text}
             </p>
@@ -483,7 +488,7 @@ export function IconLibrary({
           ) : (
             <ul style={own ? { color: own } : undefined} className={cn("grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5 max-sm:grid-cols-[repeat(auto-fill,minmax(80px,1fr))]", !own && COLOR_CLASS[prefs.color as (typeof COLORS)[number]])}>
               {shown.map((icon) => {
-                const on = isTicked(ticked, icon);
+                const on = picking && isTicked(ticked, icon);
                 return (
                   <li key={icon.name} className="relative [contain-intrinsic-size:96px_92px] [content-visibility:auto]">
                     <button
@@ -499,15 +504,17 @@ export function IconLibrary({
                       <IconSvg icon={icon} size={Math.min(prefs.size, 48)} stroke={prefs.stroke} className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
                       <span className="max-w-full truncate text-[11px] text-muted-foreground">{icon.name}</span>
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Tick ${icon.name}`}
-                      aria-pressed={on}
-                      onClick={() => setPicks(toggle(picks, icon))}
-                      className={cn("absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-zinc-600 text-transparent hover:border-primary")}
-                    >
-                      <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-                    </button>
+                    {picking && (
+                      <button
+                        type="button"
+                        aria-label={`Tick ${icon.name}`}
+                        aria-pressed={on}
+                        onClick={() => setPicks(toggle(picks, icon))}
+                        className={cn("absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-zinc-600 text-transparent hover:border-primary")}
+                      >
+                        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -550,15 +557,17 @@ export function IconLibrary({
         )}
       </div>
 
+      {picking && (
       <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/45 bg-card px-4 py-3 shadow-[0_10px_40px_-10px_rgb(0_0_0/.8)]">
         <p role="status" aria-label="Your icons" className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
           <b className="font-semibold tabular-nums">{countText(count)}</b>
           <span className="text-[13px] text-muted-foreground tabular-nums">File size {fileSize}</span>
         </p>
-        <button type="button" onClick={getFile} className={primaryButton}>
+        <button type="button" onClick={getFile} disabled={!count && !picks.others.length} className={primaryButton}>
           Get these icons
         </button>
       </div>
+      )}
     </section>
   );
 }

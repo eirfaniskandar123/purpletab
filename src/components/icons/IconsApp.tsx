@@ -1,6 +1,6 @@
 "use client";
 
-import { Grid3x3, WandSparkles } from "lucide-react";
+import { Download, Grid3x3, WandSparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useLibrary } from "@/components/ui-library/useLibrary";
 import { COLORS, DEFAULT_STYLE, type IconColor, type IconFormat } from "@/lib/icons/library";
@@ -10,7 +10,7 @@ import { add, cleanPicks, startPicks, findIcon, type Picks } from "@/lib/icons/p
 import { cn } from "@/lib/utils";
 import { IconLibrary, type LibraryPrefs } from "./IconLibrary";
 import { IconMaker } from "./IconMaker";
-import { GetFile, Steps, UseIt, type Step } from "./IconSet";
+import { ExportDialog, GetFile, Steps, UseIt, plainButton, primaryButton, type Step } from "./IconSet";
 import { useIcons, useStored } from "./shared";
 
 type Tab = "library" | "maker";
@@ -53,9 +53,10 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const [seed, setSeed] = useState<{ q: string } | null>(null);
   const [prefs, setPrefs] = useStored<LibraryPrefs>("purpletab:icons", { ...DEFAULT_STYLE, format: "blade" }, cleanPrefs);
   const [maker, setMaker] = useStored<MakerPrefs>("purpletab:icon-maker", { ...DEFAULT_MAKER, size: 512 }, cleanMaker);
-  // A first visit starts with the icons the components draw, so a downloaded file has no gaps.
-  const [picks, savePicks] = useStored<Picks>("purpletab:icon-picks", startPicks(builtIn), cleanPicks);
-  const [step, setStep] = useState<Step>("pick");
+  const [picks, savePicks] = useStored<Picks>("purpletab:icon-picks", startPicks([]), cleanPicks);
+  /** Null is the plain library. A step means you are exporting. */
+  const [step, setStep] = useState<Step | null>(null);
+  const [asking, setAsking] = useState(false);
 
   // Icons named in the address. This waits for the icons, so the saved ticks are already in place.
   useEffect(() => {
@@ -64,6 +65,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
     const names = (query.get("add") ?? "").split(",").filter((n) => findIcon(icons, n));
     if (!query.has("add")) return;
     savePicks(add(picks, names));
+    setStep("pick");
     query.delete("add");
     history.replaceState(null, "", `${location.pathname}${query.size ? `?${query}` : ""}${location.hash}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,7 +73,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
 
   const fromHash = useCallback(() => {
     const h = decodeURIComponent(location.hash.slice(1));
-    if (h.startsWith("search=") || NAME.test(h)) setStep("pick");
+    if (h.startsWith("search=") || NAME.test(h)) setStep((s) => (s === null ? null : "pick"));
     if (h === "maker") setTabState("maker");
     else if (h === "library") setTabState("library");
     else if (h.startsWith("search=")) {
@@ -97,7 +99,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
     history.replaceState(null, "", `#${name}`);
   };
 
-  const goTo = (s: Step) => {
+  const goTo = (s: Step | null) => {
     setStep(s);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -119,6 +121,12 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
             </span>
           ))}
         </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+        {tab === "library" && step === null && icons && (
+          <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)} className={primaryButton}>
+            <Download className="size-4" aria-hidden="true" /> Export icons
+          </button>
+        )}
         <div role="group" aria-label="Icons or icon maker" className="inline-flex gap-0.5 rounded-xl border border-border bg-surface p-1">
           {(
             [
@@ -141,9 +149,32 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
             </button>
           ))}
         </div>
+        </div>
       </div>
 
-      {tab === "library" && <Steps step={step} onChange={goTo} />}
+      {tab === "library" && step !== null && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Steps step={step} onChange={goTo} />
+          <button type="button" onClick={() => goTo(null)} className={plainButton}>
+            Back to the library
+          </button>
+        </div>
+      )}
+      {asking && icons && (
+        <ExportDialog
+          icons={icons}
+          builtIn={builtIn}
+          close={() => setAsking(false)}
+          choose={() => {
+            setAsking(false);
+            setStep("pick");
+          }}
+          howTo={() => {
+            setAsking(false);
+            goTo("use");
+          }}
+        />
+      )}
 
       {error ? (
         <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
@@ -156,7 +187,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
           ))}
         </div>
       ) : tab === "library" && step === "get" ? (
-        <GetFile picks={picks} icons={icons} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
+        <GetFile picks={picks} icons={icons} builtIn={builtIn} add={(names) => savePicks(add(picks, names))} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
       ) : tab === "library" && step === "use" ? (
         <UseIt />
       ) : tab === "library" ? (
@@ -164,6 +195,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
           picks={picks}
           setPicks={savePicks}
           builtIn={builtIn}
+          picking={step === "pick"}
           getFile={() => goTo("get")}
           seed={seed}
           icons={icons}

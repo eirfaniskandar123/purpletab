@@ -35,6 +35,9 @@ export function toggle(p: Picks, icon: Icon): Picks {
 
 export const add = (p: Picks, names: string[]): Picks => ({ ...p, names: [...new Set([...p.names, ...names])] });
 
+/** The whole library, plus any older names to keep (the components call some icons by those). */
+export const allPicks = (icons: Icon[], extra: string[]): Picks => add(startPicks(icons.map((i) => i.name)), extra);
+
 /** The ticks become what the file holds. Null if it isn't an icon file. */
 export function openFile(text: string): Picks | null {
   const read = readSprite(text);
