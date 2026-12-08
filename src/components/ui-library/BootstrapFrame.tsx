@@ -16,12 +16,9 @@ const MAX_FIT = 2400;
 
 /** Puts the page in, then starts its scripts: ui.js (the same one people paste; the frame runs no scripts). */
 function fill(d: Document, html: string, wire?: (d: Document) => void) {
-  d.body.innerHTML = html;
-  // The frame can't send a form or run an inline handler, and trying logs an error.
-  for (const el of d.body.querySelectorAll("[data-ui-autosubmit], [onclick]")) {
-    el.removeAttribute("data-ui-autosubmit");
-    el.removeAttribute("onclick");
-  }
+  // The frame can't send a form or run an inline handler. These go before the page does: the browser
+  // logs an error for a handler the moment it's inserted.
+  d.body.innerHTML = html.replace(/ (?:onclick="[^"]*"|data-ui-autosubmit)/g, "");
   uiEnhance(d);
   wire?.(d);
 }
