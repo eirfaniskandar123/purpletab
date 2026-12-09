@@ -55,17 +55,6 @@ export function uiCharts(root) {
     return { step, lo: Math.floor(lo / step + 1e-9) * step, hi: Math.ceil(hi / step - 1e-9) * step };
   }
 
-  // White or near-black, whichever reads better on the colour a shape is filled with.
-  function inkOn(shape) {
-    const fill = win.getComputedStyle(shape).fill;
-    const unit = fill.startsWith("color(") ? 1 : 255;
-    const [r, g, b] = (fill.match(/[\d.]+/g) || []).slice(0, 3).map((v) => {
-      const c = v / unit;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.22 ? "#0b0b0b" : "#fff";
-  }
-
   // A bar with its data end rounded and the baseline end square.
   function bar(x, y, w, h, r, end) {
     [x, y, w, h] = [round(x), round(y), round(w), round(h)];
@@ -242,14 +231,14 @@ export function uiCharts(root) {
       }
 
       if (type === "pie") {
-        // Slices go clockwise from the top. Each shows its share when it's wide enough.
+        // Slices go clockwise from the top. Each one wide enough has its share written just outside it.
         const s = d.series[0];
         const vals = s.values.map((v) => Math.max(0, v || 0));
         const total = vals.reduce((a, v) => a + v, 0);
         const m = d.labels.length;
         const cx = W / 2;
         const cy = H / 2;
-        const r = Math.max(10, Math.min(W, H) / 2 - 4);
+        const r = Math.max(10, Math.min(W / 2 - 42, H / 2 - 24));
         if (!total) {
           svg("circle", { cx, cy, r, style: "fill:none;stroke:var(--ui-chart-grid);stroke-width:1" }, root);
           text(root, cx, cy + 4, "No data", small, "middle");
@@ -271,9 +260,14 @@ export function uiCharts(root) {
           return svg("path", { d: path, "data-slice": j, style: `fill:${slice(j)};stroke:var(--ui-bg);stroke-width:2;stroke-linejoin:round;transition:opacity .12s` }, root);
         });
         const share = (j) => `${Math.round((vals[j] / total) * 100)}%`;
+        let before = 0;
         vals.forEach((v, j) => {
-          if (v / total < 0.07 || r < 60) return;
-          text(root, mids[j][0], mids[j][1] + 4.5, share(j), `fill:${inkOn(slices[j])};font-size:12.5px;font-weight:600;pointer-events:none`, "middle");
+          const turn = (before + v / 2) / total;
+          before += v;
+          if (v / total < 0.05) return;
+          const [x, y] = point(turn, r + 10);
+          const side = Math.sin(turn * 2 * Math.PI);
+          text(root, x, y + 4.5 - Math.cos(turn * 2 * Math.PI) * 4, share(j), "fill:var(--ui-text);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums", side > 0.25 ? "start" : side < -0.25 ? "end" : "middle");
         });
         const show = (j, spoken) => {
           at = j;

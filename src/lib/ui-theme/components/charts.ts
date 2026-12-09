@@ -416,7 +416,7 @@ export const PIE_CHART: UiComponent = {
     example(
       "parts",
       "Parts of a whole",
-      "Give <code>data</code> as a name and a number per slice. The largest comes first, clockwise from the top. Each wide slice shows its share, and the tooltip gives the amount.",
+      "Give <code>data</code> as a name and a number per slice. The largest comes first, clockwise from the top. Each wide slice has its share beside it, and the tooltip gives the amount.",
       pie("Orders by payment method", { note: "November" }, [["FPX", 540], ["Card", 372], ["E-wallet", 258], ["Cash", 114]], "Orders", "Method"),
     ),
     example(
