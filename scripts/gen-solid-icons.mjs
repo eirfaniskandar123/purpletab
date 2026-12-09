@@ -128,6 +128,8 @@ const args = process.argv.slice(2);
 if (args[0] === "--stats") {
   console.log(`${Object.keys(candidates).length} candidates from ${library.icons.length} icons. Left out: ${[...skipped].map(([k, v]) => `${v} ${k}`).join(", ")}.`);
   console.log(`checked by eye: ${curated.checked.length}, skipped by eye: ${curated.skip.length}`);
+} else if (args[0] === "--names") {
+  console.log(JSON.stringify(Object.keys(candidates)));
 } else if (args[0] === "--sheets") {
   const dir = args[1];
   mkdirSync(dir, { recursive: true });
