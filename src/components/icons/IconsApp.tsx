@@ -132,6 +132,12 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const base = parsePhosphorName(selected)?.base ?? "shopping-cart";
   const current = grid.find((i) => i.base === base) ?? grid.find((i) => i.legacy?.includes(base)) ?? grid.find((i) => i.base === "shopping-cart");
   // An address that names an icon follows the weight you choose. Otherwise a reload would go back to the old one.
+  // The address takes the new weight at once, without waiting for that weight's icons to load. A reload in between would read the old weight from it.
+  useEffect(() => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const named = tab === "library" && h !== "library" && h !== "maker" && NAME.test(h) ? parsePhosphorName(h) : null;
+    if (named && named.weight !== prefs.weight) history.replaceState(null, "", `#${phosphorName(named.base, prefs.weight)}`);
+  }, [prefs.weight, tab]);
   useEffect(() => {
     const h = decodeURIComponent(location.hash.slice(1));
     if (tab === "library" && current && NAME.test(h) && h !== "library" && h !== "maker" && h !== current.name && !current.aliases.includes(h)) history.replaceState(null, "", `#${current.name}`);

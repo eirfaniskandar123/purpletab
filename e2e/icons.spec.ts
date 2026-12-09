@@ -338,6 +338,22 @@ test.describe("Phosphor icons", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the address takes a new weight at once, so a reload while it loads keeps it", async ({ page }) => {
+    // The weight's icons are slow. A reload before they arrive must not go back to the old weight.
+    await page.route("**/phosphor-2.1.1-fill.json", async (route) => {
+      await new Promise((r) => setTimeout(r, 2500));
+      await route.continue().catch(() => {});
+    });
+    await page.goto("/icons#floppy-disk");
+    const weights = page.getByRole("group", { name: "Icon weight" });
+    await expect(page.getByRole("complementary", { name: "Icon: floppy-disk" })).toBeVisible();
+    await weights.getByRole("button", { name: "Fill" }).click();
+    await expect.poll(() => page.evaluate(() => location.hash), { timeout: 1500 }).toBe("#floppy-disk-fill");
+    await page.reload();
+    await expect(weights.getByRole("button", { name: "Fill" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("complementary", { name: "Icon: floppy-disk-fill" })).toBeVisible();
+  });
+
   test("an older Lucide name still finds its icon", async ({ page }) => {
     await page.goto("/icons#trash-2");
     await expect(page.getByRole("complementary", { name: "Icon: trash" })).toBeVisible();
