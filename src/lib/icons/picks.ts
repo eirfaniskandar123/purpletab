@@ -57,7 +57,7 @@ export function pickedIcons(p: Picks, icons: Icon[]): SpriteIcon[] {
   return p.names.flatMap((name) => {
     if (Object.hasOwn(p.kept, name)) return [{ name, symbol: p.kept[name] }];
     const icon = findIcon(icons, name);
-    return icon ? [symbolFor(name, icon.inner, icon.fill)] : [];
+    return icon ? [symbolFor(name, icon.inner, true)] : [];
   });
 }
 

@@ -22,7 +22,6 @@ const oneOf = <T,>(v: unknown, list: readonly T[], d: T): T => (list.includes(v 
 const positive = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);
 const cleanPrefs = (p: Partial<LibraryPrefs>): LibraryPrefs => ({
   size: positive(p.size, DEFAULT_STYLE.size),
-  stroke: positive(p.stroke, DEFAULT_STYLE.stroke),
   color: typeof p.color === "string" && HEX.test(p.color) ? (p.color as IconColor) : oneOf<IconColor>(p.color, COLORS, DEFAULT_STYLE.color),
   format: oneOf<IconFormat>(p.format, ["html", "blade", "svg"], "blade"),
   weight: oneOf<PhosphorWeight>(p.weight, PHOSPHOR_WEIGHTS, "regular"),
@@ -133,6 +132,12 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const base = parsePhosphorName(selected)?.base ?? "shopping-cart";
   const current = grid.find((i) => i.base === base) ?? grid.find((i) => i.legacy?.includes(base)) ?? grid.find((i) => i.base === "shopping-cart");
   // An address that names an icon follows the weight you choose. Otherwise a reload would go back to the old one.
+  // The address takes the new weight at once, without waiting for that weight's icons to load. A reload in between would read the old weight from it.
+  useEffect(() => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const named = tab === "library" && h !== "library" && h !== "maker" && NAME.test(h) ? parsePhosphorName(h) : null;
+    if (named && named.weight !== prefs.weight) history.replaceState(null, "", `#${phosphorName(named.base, prefs.weight)}`);
+  }, [prefs.weight, tab]);
   useEffect(() => {
     const h = decodeURIComponent(location.hash.slice(1));
     if (tab === "library" && current && NAME.test(h) && h !== "library" && h !== "maker" && h !== current.name && !current.aliases.includes(h)) history.replaceState(null, "", `#${current.name}`);

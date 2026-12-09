@@ -51,7 +51,6 @@ export function readPhosphor(names: PhosphorNames, file: PhosphorWeightFile): Ic
       name: phosphorName(base, file.weight),
       base,
       inner: file.icons[i],
-      fill: true,
       tags: tags ? tags.split(" ") : [],
       categories: cats.map((c) => names.categories[c]).filter(Boolean),
       aliases: file.weight === "regular" ? legacy : [],

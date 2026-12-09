@@ -71,7 +71,6 @@ describe("older Lucide names", () => {
     for (const name of Object.keys(ICON_DATA)) {
       const icon = findIcon(regular, name);
       expect(icon, name).toBeTruthy();
-      expect(icon!.fill).toBe(true);
       expect(icon!.name).toBe(name);
       expect(icon!.inner).toBe(ICON_DATA[name]);
     }
@@ -128,10 +127,10 @@ describe("Phosphor search", () => {
 });
 
 describe("Phosphor code", () => {
-  const style = { size: 24, stroke: 2.5, color: "primary" } as const;
+  const style = { size: 24, color: "primary" } as const;
   const save = find(byWeight.bold, "floppy-disk-bold");
 
-  it("leaves the stroke out: Phosphor has none", () => {
+  it("writes no stroke or fill on the <svg>: the icon file's symbol has its own", () => {
     expect(iconCode(save, "blade", style)).toBe('<x-pt.icon name="floppy-disk-bold" size="24" color="primary" />');
     const html = iconCode(save, "html", style);
     expect(html).toContain("#ui-i-floppy-disk-bold");
@@ -140,7 +139,7 @@ describe("Phosphor code", () => {
   });
 
   it("writes an SVG file on the 256 grid, filled with the colour", () => {
-    const svg = iconCode(save, "svg", { size: 32, stroke: 2, color: "#7c3aed" });
+    const svg = iconCode(save, "svg", { size: 32, color: "#7c3aed" });
     expect(svg).toContain('viewBox="0 0 256 256" fill="#7c3aed"');
     expect(svg).not.toContain("stroke");
     expect(svg.split("\n").length).toBeGreaterThan(3);

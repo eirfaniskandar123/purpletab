@@ -26,7 +26,7 @@ describe("ticked icons", () => {
     expect(pickedFile(more, ICONS)).toContain(mine);
     expect(pickedFile(more, ICONS)).toContain(logo);
     // Only the new one needs pasting.
-    expect(newLines(more, ICONS)).toBe('<symbol id="ui-i-trash" viewBox="0 0 24 24"><path d="M5 0h1"/></symbol>');
+    expect(newLines(more, ICONS)).toBe('<symbol id="ui-i-trash" viewBox="0 0 256 256" fill="currentColor" stroke="none"><path d="M5 0h1"/></symbol>');
     expect(openFile("body { color: red }")).toBeNull();
   });
 

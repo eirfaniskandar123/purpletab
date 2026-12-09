@@ -57,24 +57,9 @@ export function usePhosphorIcons(weights: PhosphorWeight[]): { icons: Icon[]; lo
  * One icon. `inner` comes from the icon data, which the build checks holds only plain shapes
  * (icons.test.ts), so it's safe to put into the page.
  */
-export function IconSvg({ icon, size = 24, stroke = 2, className }: { icon: Icon; size?: number | string; stroke?: number; className?: string }) {
+export function IconSvg({ icon, size = 24, className }: { icon: Icon; size?: number | string; className?: string }) {
   // Phosphor: filled shapes on a 256 grid, no stroke.
-  if (icon.fill) return <svg className={className} width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon.inner }} />;
-  return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={stroke}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: icon.inner }}
-    />
-  );
+  return <svg className={className} width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon.inner }} />;
 }
 
 /** A saved choice that survives reloads, when the browser allows it. */

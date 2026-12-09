@@ -10,39 +10,37 @@ describe("the site's app icons", () => {
   });
 });
 
-/** An icon drawn on a 24 grid with a stroke, the way icon files of your own can be. */
-const lined: Icon = { name: "shopping-cart", inner: '<path d="M2 2h3l2 12h12" />', tags: [], categories: [], aliases: [] };
+const cart: Icon = { name: "shopping-cart", inner: '<path d="M40,40H72L96,176H208" />', tags: [], categories: [], aliases: [] };
 
 describe("code to copy", () => {
-  const cart = lined;
   it("HTML points at the icon file, with a size other than 20px in a style that beats the class", () => {
-    const html = iconCode(cart, "html", { size: 20, stroke: 2, color: "text" });
-    expect(html).toMatch(/^<svg class="ui-icon" fill="none" stroke="currentColor" stroke-width="2"/);
+    const html = iconCode(cart, "html", { size: 20, color: "text" });
+    expect(html).toMatch(/^<svg class="ui-icon" aria-hidden="true">/);
     expect(html).toContain('<use href="/ui-icons.min.svg#ui-i-shopping-cart"></use>');
-    expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("style=");
-    const big = iconCode(cart, "html", { size: 37, stroke: 1.75, color: "primary" });
-    expect(big).toContain('class="ui-icon ui-text-primary" style="width: 37px; height: 37px"');
-    expect(big).toContain('stroke-width="1.75"');
-    expect(iconCode(cart, "html", { size: 20, stroke: 2, color: "#6d28d9" })).toContain('class="ui-icon" style="color: #6d28d9"');
+    expect(html).not.toMatch(/stroke|fill=/);
+    expect(iconCode(cart, "html", { size: 37, color: "primary" })).toContain('class="ui-icon ui-text-primary" style="width: 37px; height: 37px"');
+    expect(iconCode(cart, "html", { size: 20, color: "#6d28d9" })).toContain('class="ui-icon" style="color: #6d28d9"');
   });
 
   it("Blade only says what differs from the default, all as props", () => {
-    expect(iconCode(cart, "blade", { size: 20, stroke: 2, color: "text" })).toBe('<x-pt.icon name="shopping-cart" />');
-    expect(iconCode(cart, "blade", { size: 24, stroke: 2.5, color: "primary" })).toBe('<x-pt.icon name="shopping-cart" size="24" stroke="2.5" color="primary" />');
-    expect(iconCode(cart, "blade", { size: 37, stroke: 2, color: "#6d28d9" })).toBe('<x-pt.icon name="shopping-cart" size="37" color="#6d28d9" />');
+    expect(iconCode(cart, "blade", { size: 20, color: "text" })).toBe('<x-pt.icon name="shopping-cart" />');
+    expect(iconCode(cart, "blade", { size: 24, color: "primary" })).toBe('<x-pt.icon name="shopping-cart" size="24" color="primary" />');
+    expect(iconCode(cart, "blade", { size: 37, color: "#6d28d9" })).toBe('<x-pt.icon name="shopping-cart" size="37" color="#6d28d9" />');
   });
 
-  it("the SVG file holds the drawing itself", () => {
-    const svg = iconCode(cart, "svg", { size: 24, stroke: 2, color: "text" });
-    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="24" height="24" viewBox="0 0 24 24"/);
+  it("the SVG file holds the drawing itself, on the 256 grid, filled with the colour", () => {
+    const svg = iconCode(cart, "svg", { size: 24, color: "text" });
+    expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor">')).toBe(true);
     expect(svg).not.toContain("<use");
-    expect(iconCode(cart, "svg", { size: 24, stroke: 2, color: "#6d28d9" })).toContain('stroke="#6d28d9"');
+    expect(svg).not.toContain("stroke");
+    expect(iconCode(cart, "svg", { size: 24, color: "#6d28d9" })).toContain('fill="#6d28d9"');
   });
 
   it("buttons: Blade uses x-pt.button, HTML the ui- classes", () => {
     expect(buttonCode(cart, "blade")).toContain('<x-pt.button icon="shopping-cart" label="Open cart" />');
     expect(buttonCode(cart, "html")).toContain('class="ui-btn ui-btn-icon" aria-label="Open cart"');
+    expect(buttonCode(cart, "html")).not.toMatch(/stroke|fill=/);
   });
 });
 

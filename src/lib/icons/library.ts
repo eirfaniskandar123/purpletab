@@ -16,8 +16,6 @@ export interface Icon {
   base?: string;
   /** Phosphor only: the Lucide names this icon answers to, in every weight, because pages built before Phosphor use them. Search finds them. Only the regular weight writes them to the icon file (as aliases). */
   legacy?: string[];
-  /** Phosphor only: filled shapes on a 256 grid, not 2px lines on a 24 grid. */
-  fill?: boolean;
 }
 
 /** Everyday words that aren't in an icon's name or Phosphor's tags (save finds floppy-disk). */
@@ -128,13 +126,11 @@ export type IconColor = "text" | "primary" | "success" | "danger" | "muted" | `#
 export interface IconStyle {
   /** px, any positive number */
   size: number;
-  stroke: number;
   color: IconColor;
 }
-export const DEFAULT_STYLE: IconStyle = { size: 20, stroke: 2, color: "text" };
+export const DEFAULT_STYLE: IconStyle = { size: 20, color: "text" };
 /** The shortcuts. Any other number can be typed. */
 export const SIZES = [16, 20, 24, 32, 48] as const;
-export const STROKES = [1, 1.5, 2, 2.5] as const;
 export const COLORS = ["text", "primary", "success", "danger", "muted"] as const;
 
 const own = (color: IconColor) => (color.startsWith("#") ? color : "");
@@ -147,7 +143,6 @@ const lines = (inner: string, indent = "  ") =>
     .split("\n")
     .map((l) => indent + l)
     .join("\n");
-const paint = (stroke: number, color = "currentColor") => `fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"`;
 const symbolUse = (name: string) => `<use href="/${SPRITE_FILE}#${SYMBOL_PREFIX}${name}"></use>`;
 
 /** The ui.css icon is 1.25em (20px next to 16px text); other sizes and your own colour go in a style. */
@@ -156,19 +151,22 @@ function uiStyle(s: IconStyle): string {
   return style ? ` style="${style}"` : "";
 }
 
-/** A Phosphor icon is filled shapes and carries its own fill in the icon file, so the stroke settings are left out. */
-const strokeAttrs = (icon: Icon, stroke: number) => (icon.fill ? "" : ` ${paint(stroke)}`);
-
 export function iconCode(icon: Icon, format: IconFormat, s: IconStyle): string {
   switch (format) {
     case "html": {
+      // The icon file's symbol has its own fill, so the <svg> needs no paint.
       const cls = ["ui-icon", themeClass(s.color)].filter(Boolean).join(" ");
-      return `<svg class="${cls}"${uiStyle(s)}${strokeAttrs(icon, s.stroke)} aria-hidden="true">\n  ${symbolUse(icon.name)}\n</svg>`;
+      return `<svg class="${cls}"${uiStyle(s)} aria-hidden="true">
+  ${symbolUse(icon.name)}
+</svg>`;
     }
     case "svg":
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.size}" height="${s.size}" ${icon.fill ? `viewBox="0 0 256 256" fill="${own(s.color) || "currentColor"}"` : `viewBox="0 0 24 24" ${paint(s.stroke, own(s.color) || "currentColor")}`}>\n${lines(icon.inner)}\n</svg>\n`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.size}" height="${s.size}" viewBox="0 0 256 256" fill="${own(s.color) || "currentColor"}">
+${lines(icon.inner)}
+</svg>
+`;
     case "blade": {
-      const extra = [s.size !== 20 && `size="${s.size}"`, !icon.fill && s.stroke !== 2 && `stroke="${s.stroke}"`, s.color !== "text" && `color="${s.color}"`].filter(Boolean);
+      const extra = [s.size !== 20 && `size="${s.size}"`, s.color !== "text" && `color="${s.color}"`].filter(Boolean);
       return `<x-pt.icon name="${icon.name}"${extra.length ? ` ${extra.join(" ")}` : ""} />`;
     }
   }
@@ -178,7 +176,7 @@ export function iconCode(icon: Icon, format: IconFormat, s: IconStyle): string {
 export const svgFile = (icon: Icon, s: IconStyle) => iconCode(icon, "svg", s);
 
 /** The icon in three ui.css buttons: before the text, after it, and on its own with a label. */
-export function buttonCode(icon: Icon, format: Exclude<IconFormat, "svg">, stroke = 2): string {
+export function buttonCode(icon: Icon, format: Exclude<IconFormat, "svg">): string {
   const n = icon.name;
   if (format === "blade") {
     return [
@@ -187,7 +185,7 @@ export function buttonCode(icon: Icon, format: Exclude<IconFormat, "svg">, strok
       `<x-pt.button icon="${n}" label="Open cart" />`,
     ].join("\n");
   }
-  const i = `<svg class="ui-icon"${strokeAttrs(icon, stroke)} aria-hidden="true">${symbolUse(n)}</svg>`;
+  const i = `<svg class="ui-icon" aria-hidden="true">${symbolUse(n)}</svg>`;
   return [
     `<button type="button" class="ui-btn">${i}Add to cart</button>`,
     `<button type="button" class="ui-btn ui-btn-outline">Checkout${i}</button>`,
