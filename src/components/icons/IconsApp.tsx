@@ -133,6 +133,11 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const wanted = phosphorOn ? phosphorName(parsed?.base ?? "shopping-cart", prefs.weight) : parsed ? "shopping-cart" : selected;
   const fallback = phosphorOn ? phosphorName("shopping-cart", prefs.weight) : "shopping-cart";
   const current = grid?.find((i) => i.name === wanted) ?? grid?.find((i) => i.aliases.includes(wanted)) ?? grid?.find((i) => i.name === fallback);
+  // An address that names an icon follows the weight and set you choose. Otherwise a reload would go back to the old one.
+  useEffect(() => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (tab === "library" && current && NAME.test(h) && h !== "library" && h !== "maker" && h !== current.name && !current.aliases.includes(h)) history.replaceState(null, "", `#${current.name}`);
+  }, [current, tab]);
 
   return (
     <div className="flex flex-col gap-4">

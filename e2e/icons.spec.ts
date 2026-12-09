@@ -267,6 +267,90 @@ test.describe("a page of your own", () => {
   });
 });
 
+test.describe("Phosphor icons", () => {
+  test("Lucide visitors download none of it, and Phosphor takes Weight in place of Stroke", async ({ page }) => {
+    const errors = watchErrors(page);
+    const phosphorRequests: string[] = [];
+    page.on("request", (r) => r.url().includes("/phosphor/") && phosphorRequests.push(r.url()));
+    await page.goto("/icons");
+    await expect(page.getByRole("group", { name: "Stroke width" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Icon weight" })).toHaveCount(0);
+    expect(phosphorRequests).toEqual([]);
+
+    await page.getByRole("group", { name: "Icon set" }).getByRole("button", { name: "Phosphor" }).click();
+    await expect(page.getByRole("group", { name: "Stroke width" })).toHaveCount(0);
+    const weights = page.getByRole("group", { name: "Icon weight" });
+    await expect(weights.getByRole("button")).toHaveText(["Thin", "Light", "Regular", "Bold", "Fill", "Duotone"]);
+    await expect(page.getByText(/^1,512 icons$/).last()).toBeVisible();
+    // Only the names and the one weight were fetched.
+    expect(phosphorRequests.map((u) => u.split("/").pop()).sort()).toEqual(["phosphor-2.1.1-regular.json", "phosphor-2.1.1.json"]);
+
+    // The everyday word finds the icon, and the weight is part of its name.
+    await page.getByLabel("Search icons").fill("save");
+    await page.locator('button[title="ph-floppy-disk"]').click();
+    const panel = page.getByRole("complementary", { name: "Icon: ph-floppy-disk" });
+    const code = panel.locator("pre code").first();
+    await expect(code).toHaveText('<x-pt.icon name="ph-floppy-disk" />');
+    await weights.getByRole("button", { name: "Fill" }).click();
+    await expect(page.getByRole("complementary", { name: "Icon: ph-floppy-disk-fill" }).locator("pre code").first()).toHaveText('<x-pt.icon name="ph-floppy-disk-fill" />');
+    await expect(page.getByText("20px · fill weight")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open in Icon maker" })).toHaveCount(0);
+
+    // Remembered, and Lucide comes back with its stroke.
+    await page.reload();
+    await expect(weights.getByRole("button", { name: "Fill" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("group", { name: "Icon set" }).getByRole("button", { name: "Lucide" }).click();
+    await expect(page.getByRole("group", { name: "Stroke width" })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Icon: shopping-cart" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("a link to a Phosphor icon opens it in its weight", async ({ page }) => {
+    await page.goto("/icons#ph-heart-bold");
+    await expect(page.getByRole("complementary", { name: "Icon: ph-heart-bold" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Icon weight" }).getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test.describe("a page of your own", () => {
+    test.use({ serviceWorkers: "block" });
+
+    test("a ticked Phosphor icon is in the downloaded file, and draws filled with no stroke", async ({ page }) => {
+      await page.goto("/icons#ph-heart-fill");
+      await choose(page);
+      await page.getByRole("button", { name: "Tick it" }).click();
+      await page.getByRole("button", { name: "Get these icons" }).click();
+      const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui-icons.min.svg" }).click()]);
+      const sprite = readFileSync((await file.path())!, "utf8");
+      expect(sprite).toContain('id="ui-i-ph-heart-fill" viewBox="0 0 256 256" fill="currentColor" stroke="none"');
+      expect(sprite).toContain("Phosphor");
+
+      // x-pt.icon's outer <svg> carries a stroke. The symbol's own fill and no-stroke win.
+      const icon = (stroke: number) =>
+        `<svg id="s${stroke}" width="64" height="64" fill="none" stroke="#000" stroke-width="${stroke}" style="display:block"><use href="/probe-icons.svg#ui-i-ph-heart-fill"></use></svg>`;
+      await page.route("**/probe-icons.svg", (r) => r.fulfill({ contentType: "image/svg+xml", body: sprite }));
+      await page.route("**/probe.html", (r) => r.fulfill({ contentType: "text/html", body: `<body style="background:#fff">${icon(1)}${icon(6)}</body>` }));
+      await page.goto("/probe.html");
+      const ink = async (stroke: number) => {
+        const shot = (await page.locator(`#s${stroke}`).screenshot()).toString("base64");
+        return page.evaluate(async (data) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${data}`;
+          await img.decode();
+          const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }).getContext("2d")!;
+          c.drawImage(img, 0, 0);
+          const px = c.getImageData(0, 0, img.width, img.height).data;
+          let dark = 0;
+          for (let i = 0; i < px.length; i += 4) if (px[i] < 128) dark++;
+          return dark;
+        }, shot);
+      };
+      // A filled heart covers well over a third of its box, and the stroke setting changes nothing.
+      await expect.poll(() => ink(1)).toBeGreaterThan(64 * 64 * 0.3);
+      expect(await ink(6)).toBe(await ink(1));
+    });
+  });
+});
+
 test("your own colour comes from the site's colour picker", async ({ page }) => {
   await page.goto("/icons#anchor");
   await page.getByRole("button", { name: "Your own colour" }).click();
