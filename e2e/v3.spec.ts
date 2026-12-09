@@ -214,3 +214,36 @@ test("a pie chart: slices with shares, the tooltip, the keyboard and Show as tab
   await expect(fig.locator(".ui-chart-plot")).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test("component files: each file previews what it draws, and the chart example shows its result", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/components/pie-chart");
+  const files = page.locator("#files");
+  await files.scrollIntoViewIfNeeded();
+  await slow(files.frameLocator('iframe[title="File preview: pie-chart.blade.php"]').locator("path[data-slice]")).toHaveCount(4);
+
+  await files.getByRole("button", { name: "Route with dummy data" }).click();
+  await slow(files.frameLocator('iframe[title="File preview: Route with dummy data"]').locator("path[data-slice]")).toHaveCount(3);
+  await files.getByRole("button", { name: "Code", exact: true }).click();
+  await expect(files.locator("pre")).toContainText("Route::get('/pie-chart-demo'");
+  await expect(files.locator("pre")).toContainText("['channel' => 'In store', 'total' => 96.5],");
+  // The choice of Code stays while you look through the files.
+  await files.getByRole("button", { name: "pie-chart.blade.php" }).click();
+  await expect(files.locator("pre")).toContainText('data-ui-chart="pie"');
+  expect(errors).toEqual([]);
+});
+
+test("component files: parts and icon lines preview too, and a lone file has the switch", async ({ page }) => {
+  await page.goto("/components/button");
+  const files = page.locator("#files");
+  await files.scrollIntoViewIfNeeded();
+  await files.getByRole("button", { name: "ui-icons.min.svg" }).click();
+  await slow(files.frameLocator('iframe[title="File preview: ui-icons.min.svg"]').locator("svg.ui-icon").first()).toBeVisible();
+
+  await page.goto("/components/card");
+  await files.scrollIntoViewIfNeeded();
+  await expect(files.getByRole("navigation")).toHaveCount(0);
+  await slow(files.frameLocator('iframe[title="File preview: card.blade.php"]').locator(".ui-card").first()).toBeVisible();
+  await files.getByRole("button", { name: "Code", exact: true }).click();
+  await expect(files.locator("pre")).toContainText("ui-card");
+});

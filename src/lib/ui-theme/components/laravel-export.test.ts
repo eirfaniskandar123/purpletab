@@ -61,6 +61,20 @@ it.skipIf(!target)("exports the components to a Laravel app", () => {
   mkdirSync(at("public/js"), { recursive: true });
   writeFileSync(at("public/js/ui.js"), UI_JS);
 
+  // The chart examples with dummy rows, runnable at /{id}-demo. Add this line to the app's
+  // routes/web.php once: require __DIR__.'/pt-demos.php';
+  const routes: string[] = [];
+  for (const c of UI_COMPONENTS) {
+    const [route, view] = c.usage?.split(/\n\{\{-- resources\/views\/[^\n]*--\}\}\n/) ?? [];
+    if (!view) continue;
+    routes.push(route.replace("// routes/web.php\n", ""));
+    writeFileSync(at(`resources/views/${c.id}-demo.blade.php`), page(BS_HEAD, view));
+    // What the docs preview shows, to compare with what the app draws.
+    writeFileSync(at(`public/pt-preview-${c.id}.html`), c.usagePreview?.html ?? "");
+  }
+  mkdirSync(at("routes"), { recursive: true });
+  writeFileSync(at("routes/pt-demos.php"), `<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\n${routes.join("\n")}`);
+
   rmSync(at("resources/views/pt-cmp"), { recursive: true, force: true });
   mkdirSync(at("resources/views/pt-cmp"), { recursive: true });
   const html = all((c, e) => (isPage(c) ? null : section(`${c.id}--${e.id}`, `@verbatim\n${e.html}\n@endverbatim`)));
