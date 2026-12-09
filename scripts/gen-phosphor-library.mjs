@@ -13,9 +13,7 @@
  */
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createRequire } from "node:module";
 
-const require = createRequire(import.meta.url);
 const pkgDir = join(process.cwd(), "node_modules", "@phosphor-icons", "core");
 const version = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8")).version;
 const { icons: list } = await import("@phosphor-icons/core");

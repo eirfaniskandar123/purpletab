@@ -17,13 +17,22 @@ export interface SpriteIcon {
   symbol: string;
 }
 
-export function symbolFor(name: string, inner: string): SpriteIcon {
-  return { name, symbol: `<symbol id="${SYMBOL_PREFIX}${name}" viewBox="0 0 24 24">${inner.replace(/ \/>/g, "/>")}</symbol>` };
+/**
+ * `fill` is a Phosphor icon: filled shapes on a 256 grid. The symbol sets its own fill and no
+ * stroke, so the stroke the outer <svg> carries (x-pt.icon sets one) doesn't draw an outline round it.
+ */
+export function symbolFor(name: string, inner: string, fill = false): SpriteIcon {
+  const head = fill ? 'viewBox="0 0 256 256" fill="currentColor" stroke="none"' : 'viewBox="0 0 24 24"';
+  return { name, symbol: `<symbol id="${SYMBOL_PREFIX}${name}" ${head}>${inner.replace(/ \/>/g, "/>")}</symbol>` };
 }
+
+const PHOSPHOR_NOTICE = "<!-- Icons named ph- are by Phosphor (MIT licence, © Phosphor Icons). https://purple-tab.vercel.app/phosphor/LICENSE.txt -->";
 
 /** The file. `others` are symbols of your own that came in with an opened file: they stay as they are. */
 export function spriteFile(icons: SpriteIcon[], others: string[] = []): string {
-  return `${['<svg xmlns="http://www.w3.org/2000/svg">', NOTICE, ...others, ...icons.map((i) => i.symbol), "</svg>"].join("\n")}\n`;
+  // A file with Phosphor icons in it carries Phosphor's notice too.
+  const phosphor = icons.some((i) => i.name.startsWith("ph-"));
+  return `${['<svg xmlns="http://www.w3.org/2000/svg">', NOTICE, ...(phosphor ? [PHOSPHOR_NOTICE] : []), ...others, ...icons.map((i) => i.symbol), "</svg>"].join("\n")}\n`;
 }
 
 /** What's in an icon file, or null if it isn't one. A name that appears twice keeps its last drawing, as pasting a new line would mean. */
