@@ -91,7 +91,7 @@ export function SiteSearch() {
     const ranked = f ? found.map((c, i) => [rank(c), i, c] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , c]) => c) : found;
     const comps: Entry[] = ranked.map((c) => ({ label: c.label, sub: c.sub, href: c.href, kind: "Components" }));
     const tools = TOOL_ENTRIES.filter((t) => !f || match(t));
-    const icons: Entry[] = f ? [{ label: `Search icons for “${q.trim()}”`, sub: "2,100+ icons", href: `/icons#search=${encodeURIComponent(q.trim())}`, kind: "Icons" }] : [];
+    const icons: Entry[] = f ? [{ label: `Search icons for “${q.trim()}”`, sub: "3,600+ icons", href: `/icons#search=${encodeURIComponent(q.trim())}`, kind: "Icons" }] : [];
     return [...tools.slice(0, f ? 8 : 6), ...comps.slice(0, f ? 8 : 6), ...icons];
   }, [q, components]);
 

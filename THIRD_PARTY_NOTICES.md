@@ -9,6 +9,7 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 | [class-variance-authority](https://github.com/joe-bell/cva) | Apache-2.0 | Component variants |
 | [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) | MIT | Class names |
 | [lucide-react](https://github.com/lucide-icons/lucide) | ISC | Icons |
+| [@phosphor-icons/core](https://github.com/phosphor-icons/core) | MIT | The Phosphor icons on the Icons page (build time only: `scripts/gen-phosphor-library.mjs` copies them into `public/phosphor`) |
 | [jszip](https://github.com/Stuk/jszip) | MIT or GPL-3.0-or-later (dual) | ZIP downloads. **Used under the MIT option.** |
 | [upng-js](https://github.com/photopea/UPNG.js) + [pako](https://github.com/nodeca/pako) | MIT (pako: MIT and Zlib) | PNG compression with a colour palette |
 | [culori](https://github.com/Evercoder/culori) | MIT | Colour maths (OKLCH, contrast) in Theme Builder and ui.css |
@@ -21,7 +22,7 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 
 Fonts: [Geist and Geist Mono](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), self-hosted through `next/font`.
 
-Preview files in `public/vendor` (copied from npm by `npm run vendor`, each with its licence file next to it): [Bootstrap 5.3](https://github.com/twbs/bootstrap) CSS (MIT), [DataTables 2](https://datatables.net) and its Responsive extension's Bootstrap 5 CSS (MIT, for the previews on `/components/datatables`), and the Figtree, Nunito, Inter, Geist, DM Sans, Plus Jakarta Sans and IBM Plex Sans fonts (SIL Open Font License 1.1, via Fontsource). The icons in the component library and on the Icons page are from [Lucide](https://lucide.dev) (ISC); the Icons page's data is in `public/lucide`, with Lucide's licence next to it. The ui.css files Theme Builder makes don't include Bootstrap; the page layout components load it from jsDelivr.
+Preview files in `public/vendor` (copied from npm by `npm run vendor`, each with its licence file next to it): [Bootstrap 5.3](https://github.com/twbs/bootstrap) CSS (MIT), [DataTables 2](https://datatables.net) and its Responsive extension's Bootstrap 5 CSS (MIT, for the previews on `/components/datatables`), and the Figtree, Nunito, Inter, Geist, DM Sans, Plus Jakarta Sans and IBM Plex Sans fonts (SIL Open Font License 1.1, via Fontsource). The icons in the component library and on the Icons page are from [Lucide](https://lucide.dev) (ISC); the Icons page's data is in `public/lucide`, with Lucide's licence next to it. The Icons page also has the [Phosphor](https://phosphoricons.com) icons (MIT), in `public/phosphor` with Phosphor's licence next to it. The ui.css files Theme Builder makes don't include Bootstrap; the page layout components load it from jsDelivr.
 
 Third-party services loaded at runtime (not bundled): **Google AdSense** (advertising, under the [AdSense Terms](https://www.google.com/adsense/terms)) and **Vercel Web Analytics**. Both are disclosed in the Privacy Policy.
 

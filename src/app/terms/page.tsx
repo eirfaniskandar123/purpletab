@@ -52,8 +52,8 @@ export default function Terms() {
         <h2>4. Code you copy</h2>
         <p>
           You may use the components, theme files (ui.css), icon code and other code you copy or download from the Service in
-          your own projects, personal or commercial, with or without changes, and without credit. The icons come from Lucide and
-          stay under Lucide&apos;s ISC licence. The website itself, including its design, text and source code, is not open source.
+          your own projects, personal or commercial, with or without changes, and without credit. The icons come from Lucide and Phosphor
+          and stay under their licences (ISC and MIT). The website itself, including its design, text and source code, is not open source.
         </p>
       </section>
 
