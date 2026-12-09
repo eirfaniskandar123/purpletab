@@ -60,16 +60,6 @@ export interface UiComponent {
   basic?: { text: string; code: string };
   /** A real page example with data from a controller (shown, never run). */
   usage?: string;
-  /** The "Real data implementation" section: a page to try, with dummy rows in a PHP file. */
-  realData?: {
-    /** What the PHP does with the rows. May contain <code>. */
-    text: string;
-    files: { path: string; code: string }[];
-    /** What those files draw, as an example preview. */
-    preview: UiExample;
-    /** How to move from dummy rows to real ones. May contain <code>. */
-    next: string;
-  };
   /** The feature number of the ui.css that added it (see versions.ts); none means 1 (2.0). */
   since?: number;
   /** Needs ui.js, the script for ui.css (select menu, colour field, charts). */

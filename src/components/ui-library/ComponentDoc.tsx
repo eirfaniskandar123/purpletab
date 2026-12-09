@@ -169,7 +169,6 @@ export function ComponentDoc({ id }: { id: string }) {
     ...(c.basic ? ([["usage", "Usage"]] as [string, string][]) : []),
     ...(c.id === "button" ? ([["playground", "Playground"]] as [string, string][]) : []),
     ...(rest.length ? ([["examples", "Examples"], ...rest.map((e) => [e.id, e.title, "sub"] as [string, string, "sub"])] as ([string, string] | [string, string, "sub"])[]) : []),
-    ...(c.realData ? ([["real-data", "Real data implementation"]] as [string, string][]) : []),
     ["options", "Options"],
     ["accessibility", "Accessibility"],
     ["files", "Component files"],
@@ -226,19 +225,6 @@ export function ComponentDoc({ id }: { id: string }) {
               <DocExample key={e.id} c={c} e={e} lib={lib} />
             ))}
           </section>
-        )}
-
-        {c.realData && (
-          <Section id="real-data" title="Real data implementation">
-            <p className={`mb-5 max-w-[66ch] text-muted-foreground ${proseCode}`} dangerouslySetInnerHTML={{ __html: c.realData.text }} />
-            <div className="flex flex-col gap-4">
-              {c.realData.files.map((f) => (
-                <CodeBox key={f.path} title={f.path} code={f.code} copyLabel={`Copy ${f.path}`} />
-              ))}
-              <ExampleBox c={c} e={c.realData.preview} lib={lib} />
-            </div>
-            <p className={`mt-4 max-w-[66ch] text-sm text-muted-foreground ${proseCode}`} dangerouslySetInnerHTML={{ __html: c.realData.next }} />
-          </Section>
         )}
 
         <Section id="options" title="Options">

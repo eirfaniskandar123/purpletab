@@ -214,16 +214,3 @@ test("a pie chart: slices with shares, the tooltip, the keyboard and Show as tab
   await expect(fig.locator(".ui-chart-plot")).toBeHidden();
   expect(errors).toEqual([]);
 });
-
-test("the pie chart page: a Real data implementation section with both files and their result", async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto("/components/pie-chart");
-  const section = page.locator("#real-data");
-  await expect(section.getByRole("heading", { name: "Real data implementation" })).toBeVisible();
-  await expect(section.getByText("routes/web.php", { exact: true })).toBeVisible();
-  await expect(section.getByText("resources/views/pie-chart-demo.blade.php", { exact: true })).toBeVisible();
-  const result = section.getByRole("article", { name: "Pie chart: Result", exact: true });
-  await result.scrollIntoViewIfNeeded();
-  await slow(result.frameLocator("iframe").locator("path[data-slice]")).toHaveCount(3);
-  expect(errors).toEqual([]);
-});
