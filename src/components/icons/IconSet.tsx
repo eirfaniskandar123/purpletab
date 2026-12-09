@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CopyButton, highlight } from "@/components/ui-library/Code";
 import { downloadBlob } from "@/lib/image/process";
 import type { Icon } from "@/lib/icons/library";
+import { LEGACY_NAMES } from "@/lib/icons/legacy-names";
 import { allPicks, findIcon, newLines, pickedFile, pickedIcons, type Picks } from "@/lib/icons/picks";
 import { SPRITE_FILE } from "@/lib/icons/sprite";
 import { ICON_COMPONENT_SOURCE } from "@/lib/ui-theme/components/icon-source";
@@ -80,7 +81,7 @@ const choiceButton = "flex w-full items-start gap-3 rounded-xl border border-bor
 export function ExportDialog({ icons, builtIn, choose, howTo, close }: { icons: Icon[]; builtIn: string[]; choose: () => void; howTo: () => void; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [done, setDone] = useState(false);
-  const all = useFile(useMemo(() => allPicks(icons, builtIn), [icons, builtIn]), icons);
+  const all = useFile(useMemo(() => allPicks(icons, [...builtIn, ...Object.keys(LEGACY_NAMES)]), [icons, builtIn]), icons);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);

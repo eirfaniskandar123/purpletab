@@ -9,14 +9,14 @@ export const NAVBAR: UiComponent = {
   tag: "x-pt.navbar",
   lede: "The bar across the top of the app, with your app's name and links.",
   uses: ["button", "nav-link"],
-  icons: ["menu"],
+  icons: ["list"],
   examples: [
     {
       id: "basic",
       title: "With links and a button",
       text: "Links go in the slot, and buttons in <code>actions</code>. From the <code>expand</code> width up they sit in a row; below it they fold into a menu button, using Bootstrap's JavaScript.",
       blade: `<x-pt.navbar brand="Order desk">\n    <x-pt.nav-link href="/orders" active>Orders</x-pt.nav-link>\n    <x-pt.nav-link href="/customers">Customers</x-pt.nav-link>\n    <x-pt.nav-link href="/reports">Reports</x-pt.nav-link>\n    <x-slot:actions>\n        <x-pt.button size="sm" icon="plus">New order</x-pt.button>\n    </x-slot:actions>\n</x-pt.navbar>`,
-      html: `<nav class="navbar navbar-expand-md ui-navbar">\n  <div class="container">\n    <a class="navbar-brand" href="/">Order desk</a>\n    ${btnHtml({ label: "Open the menu", icon: "menu", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"' }).replace('class="ui-btn', 'class="d-md-none ui-btn')}\n    <div class="collapse navbar-collapse" id="main-nav">\n      <div class="navbar-nav me-auto gap-1 py-2 py-md-0">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n        <a href="/reports" class="ui-nav-link">Reports</a>\n      </div>\n      <div class="d-flex align-items-center gap-2 pb-2 pb-md-0">\n        ${btnHtml({ label: "New order", size: "sm", icon: "plus" })}\n      </div>\n    </div>\n  </div>\n</nav>`,
+      html: `<nav class="navbar navbar-expand-md ui-navbar">\n  <div class="container">\n    <a class="navbar-brand" href="/">Order desk</a>\n    ${btnHtml({ label: "Open the menu", icon: "list", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"' }).replace('class="ui-btn', 'class="d-md-none ui-btn')}\n    <div class="collapse navbar-collapse" id="main-nav">\n      <div class="navbar-nav me-auto gap-1 py-2 py-md-0">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n        <a href="/reports" class="ui-nav-link">Reports</a>\n      </div>\n      <div class="d-flex align-items-center gap-2 pb-2 pb-md-0">\n        ${btnHtml({ label: "New order", size: "sm", icon: "plus" })}\n      </div>\n    </div>\n  </div>\n</nav>`,
     },
   ],
   options: [
@@ -34,7 +34,7 @@ export const NAVBAR: UiComponent = {
 <nav {{ $attributes->except('id')->class(['navbar navbar-expand-' . $expand . ' ui-navbar']) }}>
     <div class="container">
         <a class="navbar-brand" href="{{ $href }}">{{ $brand }}</a>
-        <x-pt.button variant="ghost" icon="menu" label="Open the menu" class="d-{{ $expand }}-none"
+        <x-pt.button variant="ghost" icon="list" label="Open the menu" class="d-{{ $expand }}-none"
             data-bs-toggle="collapse" data-bs-target="#{{ $id }}" aria-controls="{{ $id }}" aria-expanded="false" />
         <div class="collapse navbar-collapse" id="{{ $id }}">
             <div class="navbar-nav me-auto gap-1 py-2 py-{{ $expand }}-0">{{ $slot }}</div>
@@ -59,8 +59,8 @@ export const NAV_LINK: UiComponent = {
       id: "basic",
       title: "With icons",
       text: "It's marked as current when its address matches the page. Force it with <code>:active=\"true\"</code>.",
-      blade: `<div class="d-grid gap-1" style="max-width: 16rem">\n    <x-pt.nav-link href="/dashboard" icon="layout-dashboard" active>Dashboard</x-pt.nav-link>\n    <x-pt.nav-link href="/orders" icon="package">Orders</x-pt.nav-link>\n    <x-pt.nav-link href="/customers" icon="users">Customers</x-pt.nav-link>\n</div>`,
-      html: `<div class="d-grid gap-1" style="max-width: 16rem">\n  <a href="/dashboard" class="ui-nav-link" aria-current="page">${svg("layout-dashboard")}Dashboard</a>\n  <a href="/orders" class="ui-nav-link">${svg("package")}Orders</a>\n  <a href="/customers" class="ui-nav-link">${svg("users")}Customers</a>\n</div>`,
+      blade: `<div class="d-grid gap-1" style="max-width: 16rem">\n    <x-pt.nav-link href="/dashboard" icon="squares-four" active>Dashboard</x-pt.nav-link>\n    <x-pt.nav-link href="/orders" icon="package">Orders</x-pt.nav-link>\n    <x-pt.nav-link href="/customers" icon="users">Customers</x-pt.nav-link>\n</div>`,
+      html: `<div class="d-grid gap-1" style="max-width: 16rem">\n  <a href="/dashboard" class="ui-nav-link" aria-current="page">${svg("squares-four")}Dashboard</a>\n  <a href="/orders" class="ui-nav-link">${svg("package")}Orders</a>\n  <a href="/customers" class="ui-nav-link">${svg("users")}Customers</a>\n</div>`,
     },
   ],
   options: [
@@ -93,8 +93,8 @@ export const SIDEBAR: UiComponent = {
       id: "basic",
       title: "Next to the page",
       text: "Put it in the first column of a Bootstrap row, beside the content. A <code>title</code> adds a small heading.",
-      blade: `<div class="row g-3">\n    <div class="col-md-4 col-lg-3">\n        <x-pt.sidebar title="Shop">\n            <x-pt.nav-link href="/orders" icon="package" active>Orders</x-pt.nav-link>\n            <x-pt.nav-link href="/products" icon="shopping-cart">Products</x-pt.nav-link>\n            <x-pt.nav-link href="/settings" icon="settings">Settings</x-pt.nav-link>\n        </x-pt.sidebar>\n    </div>\n    <div class="col-md-8 col-lg-9">…</div>\n</div>`,
-      html: `<div class="row g-3">\n  <div class="col-md-4 col-lg-3">\n    <nav class="ui-sidebar" aria-label="Sidebar">\n      <p class="ui-sidebar-title">Shop</p>\n      <a href="/orders" class="ui-nav-link" aria-current="page">${svg("package")}Orders</a>\n      <a href="/products" class="ui-nav-link">${svg("shopping-cart")}Products</a>\n      <a href="/settings" class="ui-nav-link">${svg("settings")}Settings</a>\n    </nav>\n  </div>\n  <div class="col-md-8 col-lg-9"><div class="ui-card h-100"><p class="ui-card-text">Page content</p></div></div>\n</div>`,
+      blade: `<div class="row g-3">\n    <div class="col-md-4 col-lg-3">\n        <x-pt.sidebar title="Shop">\n            <x-pt.nav-link href="/orders" icon="package" active>Orders</x-pt.nav-link>\n            <x-pt.nav-link href="/products" icon="shopping-cart">Products</x-pt.nav-link>\n            <x-pt.nav-link href="/settings" icon="gear">Settings</x-pt.nav-link>\n        </x-pt.sidebar>\n    </div>\n    <div class="col-md-8 col-lg-9">…</div>\n</div>`,
+      html: `<div class="row g-3">\n  <div class="col-md-4 col-lg-3">\n    <nav class="ui-sidebar" aria-label="Sidebar">\n      <p class="ui-sidebar-title">Shop</p>\n      <a href="/orders" class="ui-nav-link" aria-current="page">${svg("package")}Orders</a>\n      <a href="/products" class="ui-nav-link">${svg("shopping-cart")}Products</a>\n      <a href="/settings" class="ui-nav-link">${svg("gear")}Settings</a>\n    </nav>\n  </div>\n  <div class="col-md-8 col-lg-9"><div class="ui-card h-100"><p class="ui-card-text">Page content</p></div></div>\n</div>`,
     },
   ],
   options: [
@@ -196,14 +196,14 @@ export const PAGINATION: UiComponent = {
   tag: "x-pt.pagination",
   lede: "Page numbers under a list, in your theme.",
   uses: ["icon"],
-  icons: ["chevron-left", "chevron-right"],
+  icons: ["caret-left", "caret-right"],
   examples: [
     {
       id: "basic",
       title: "Under a list",
       text: "Give it what <code>->paginate()</code> or <code>->simplePaginate()</code> returned. On phones, Previous and Next shrink to arrows, and the numbers become Page 2 of 10. That needs ui.css 2.4 or later.",
       blade: `<x-pt.pagination :paginator="$orders" />`,
-      html: `<nav aria-label="Pages" class="d-flex flex-wrap align-items-center justify-content-between gap-2">\n  <p class="ui-help mb-0">Showing 11 to 20 of 95</p>\n  <ul class="ui-pagination">\n    <li><a class="ui-page" href="?page=1" rel="prev" aria-label="Previous page">${svg("chevron-left")}<span class="d-none d-sm-inline">Previous</span></a></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=1">1</a></li>\n    <li class="ui-page-n"><span class="ui-page" aria-current="page">2</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=3">3</a></li>\n    <li class="ui-page-n"><span class="ui-page ui-page-gap">…</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=10">10</a></li>\n    <li class="ui-page-count" style="display: none">Page 2 of 10</li>\n    <li><a class="ui-page" href="?page=3" rel="next" aria-label="Next page"><span class="d-none d-sm-inline">Next</span>${svg("chevron-right")}</a></li>\n  </ul>\n</nav>`,
+      html: `<nav aria-label="Pages" class="d-flex flex-wrap align-items-center justify-content-between gap-2">\n  <p class="ui-help mb-0">Showing 11 to 20 of 95</p>\n  <ul class="ui-pagination">\n    <li><a class="ui-page" href="?page=1" rel="prev" aria-label="Previous page">${svg("caret-left")}<span class="d-none d-sm-inline">Previous</span></a></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=1">1</a></li>\n    <li class="ui-page-n"><span class="ui-page" aria-current="page">2</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=3">3</a></li>\n    <li class="ui-page-n"><span class="ui-page ui-page-gap">…</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=10">10</a></li>\n    <li class="ui-page-count" style="display: none">Page 2 of 10</li>\n    <li><a class="ui-page" href="?page=3" rel="next" aria-label="Next page"><span class="d-none d-sm-inline">Next</span>${svg("caret-right")}</a></li>\n  </ul>\n</nav>`,
     },
   ],
   options: [
@@ -224,9 +224,9 @@ export const PAGINATION: UiComponent = {
         <ul class="ui-pagination">
             <li>
                 @if ($paginator->onFirstPage())
-                    <span class="ui-page" aria-disabled="true"><x-pt.icon name="chevron-left" /><span class="ui-page-label">Previous</span></span>
+                    <span class="ui-page" aria-disabled="true"><x-pt.icon name="caret-left" /><span class="ui-page-label">Previous</span></span>
                 @else
-                    <a class="ui-page" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous page"><x-pt.icon name="chevron-left" /><span class="ui-page-label">Previous</span></a>
+                    <a class="ui-page" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous page"><x-pt.icon name="caret-left" /><span class="ui-page-label">Previous</span></a>
                 @endif
             </li>
             @if ($full)
@@ -245,9 +245,9 @@ export const PAGINATION: UiComponent = {
             @endif
             <li>
                 @if ($paginator->hasMorePages())
-                    <a class="ui-page" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next page"><span class="ui-page-label">Next</span><x-pt.icon name="chevron-right" /></a>
+                    <a class="ui-page" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next page"><span class="ui-page-label">Next</span><x-pt.icon name="caret-right" /></a>
                 @else
-                    <span class="ui-page" aria-disabled="true"><span class="ui-page-label">Next</span><x-pt.icon name="chevron-right" /></span>
+                    <span class="ui-page" aria-disabled="true"><span class="ui-page-label">Next</span><x-pt.icon name="caret-right" /></span>
                 @endif
             </li>
         </ul>

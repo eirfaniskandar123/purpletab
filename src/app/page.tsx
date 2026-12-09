@@ -99,7 +99,7 @@ export default function Home() {
             <div>
               <h2 id="icons-heading">{ICONS} icons</h2>
               <p>
-                Lucide icons to copy as <b>SVG</b>, <b>HTML</b> or <b>Blade</b>. Click one to copy it.
+                Phosphor icons to copy as <b>SVG</b>, <b>HTML</b> or <b>Blade</b>. Click one to copy it.
               </p>
             </div>
             <Link href="/icons" className="pill sm">

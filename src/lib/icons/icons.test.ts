@@ -1,11 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ICON_DATA } from "@/lib/ui-theme/icon-data";
-import { builtInIcons } from "../ui-theme/component-files";
 import { buttonCode, iconCode, readIconFile, searchIcons, type IconFile } from "./library";
-import { allPicks, pickedFile } from "./picks";
-import { SPRITE_LIMIT } from "./sprite";
 import { DEFAULT_MAKER, PRESETS, applyPreset, makerSvg, presetOf, squirclePath } from "./maker";
 import { ICON_LIBRARY } from "./meta";
 
@@ -39,13 +35,6 @@ describe("icon data", () => {
     expect(ICON_LIBRARY.version).toBe(pkg.version);
   });
 
-  it("has every icon the component library uses, by name or older name, with the same drawing", () => {
-    for (const [name, inner] of Object.entries(ICON_DATA)) {
-      const icon = icons.find((i) => i.name === name || i.aliases.includes(name));
-      expect(icon, name).toBeTruthy();
-      expect(icon!.inner, name).toBe(inner);
-    }
-  });
 });
 
 describe("search", () => {
@@ -153,12 +142,4 @@ class DOMParserLike {
     this.ok = ok && stack.length === 0;
   }
 }
-
-describe("the whole library as one file", () => {
-  it("has every icon, and every name the components draw", () => {
-    const names = builtInIcons();
-    const text = pickedFile(allPicks(icons, names), icons);
-    for (const name of [...icons.map((i) => i.name), ...names]) expect(text.includes(`id="ui-i-${name}"`), name).toBe(true);
-    expect(text.length).toBeLessThan(SPRITE_LIMIT);
-  });
-});
+

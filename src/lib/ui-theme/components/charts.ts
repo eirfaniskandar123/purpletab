@@ -544,7 +544,7 @@ const VISITS = [120, 132, 128, 150, 147, 160, 171, 165, 182, 190, 186, 204];
 export const SPARKLINE: UiComponent = {
   id: "sparkline",
   // One example puts it in a stat with a rise.
-  icons: ["trending-up"],
+  icons: ["trend-up"],
   name: "Sparkline",
   group: "charts",
   tag: "x-pt.sparkline",
@@ -592,7 +592,7 @@ export const SPARKLINE: UiComponent = {
       ]
         .map(([l, v, ch, t]) => {
           const vals = t as number[];
-          return `  <div class="col-sm-6">\n    <div class="ui-card ui-fill">\n      <p class="ui-stat-label">${l}</p>\n      <p class="ui-stat-value">${v}</p>\n      <p class="ui-help"><span class="ui-stat-change">${svg("trending-up")}${ch}</span> vs yesterday</p>\n      <span class="ui-sparkline ui-sparkline-wide" data-ui-sparkline="${vals.join(",")}" role="img" aria-label="${sparkLabel(vals, "Last 12 days")}"></span>\n    </div>\n  </div>`;
+          return `  <div class="col-sm-6">\n    <div class="ui-card ui-fill">\n      <p class="ui-stat-label">${l}</p>\n      <p class="ui-stat-value">${v}</p>\n      <p class="ui-help"><span class="ui-stat-change">${svg("trend-up")}${ch}</span> vs yesterday</p>\n      <span class="ui-sparkline ui-sparkline-wide" data-ui-sparkline="${vals.join(",")}" role="img" aria-label="${sparkLabel(vals, "Last 12 days")}"></span>\n    </div>\n  </div>`;
         })
         .join("\n")}\n</div>`,
       blade: `<div class="row g-3">\n    <div class="col-sm-6"><x-pt.stat label="Sales today" value="RM 4,812" change="+12%" hint="vs yesterday" :trend="$salesByDay" /></div>\n    <div class="col-sm-6"><x-pt.stat label="Visits" value="204" change="+18" hint="vs yesterday" :trend="$visitsByDay" /></div>\n</div>`,

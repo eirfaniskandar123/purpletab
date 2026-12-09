@@ -83,20 +83,20 @@ export const ICON: UiComponent = {
   name: "Icon",
   group: "display",
   tag: "x-pt.icon",
-  lede: "A Lucide icon by name, in the text's colour and size.",
+  lede: "A Phosphor icon by name, in the text's colour and size.",
   examples: [
     {
       id: "basic",
       title: "Icons in text",
       text: "Icons are 1.25em, so they grow with the text, and they take the text colour. The drawings come from one file, <code>public/ui-icons.min.svg</code>. Get it from the Icons page with Export icons.",
-      blade: `<p><x-pt.icon name="package" /> 3 items in this order</p>\n<p class="ui-text-success"><x-pt.icon name="circle-check" /> Paid</p>\n<p class="ui-text-danger"><x-pt.icon name="circle-alert" label="Problem" /> Payment failed</p>`,
-      html: `<p>${svg("package")} 3 items in this order</p>\n<p class="ui-text-success">${svg("circle-check")} Paid</p>\n<p class="ui-text-danger"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Problem">${svg("circle-alert").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg> Payment failed</p>`,
+      blade: `<p><x-pt.icon name="package" /> 3 items in this order</p>\n<p class="ui-text-success"><x-pt.icon name="check-circle" /> Paid</p>\n<p class="ui-text-danger"><x-pt.icon name="warning-circle" label="Problem" /> Payment failed</p>`,
+      html: `<p>${svg("package")} 3 items in this order</p>\n<p class="ui-text-success">${svg("check-circle")} Paid</p>\n<p class="ui-text-danger"><svg class="ui-icon" viewBox="0 0 256 256" fill="currentColor" role="img" aria-label="Problem">${svg("warning-circle").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg> Payment failed</p>`,
     },
   ],
   options: [
-    ["name", "required", "The icon's name, like <code>check</code> or <code>trash</code>. It must be in your <code>ui-icons.min.svg</code>."],
+    ["name", "required", "The icon's name, like <code>check</code> or <code>trash</code>. For another weight, add it to the name, like <code>trash-bold</code> or <code>trash-fill</code>. The icon must be in your <code>ui-icons.min.svg</code>."],
     ["size", "1.25em", "Any number of pixels, like <code>16</code> or <code>40</code>, or a CSS size like <code>2em</code>. Without it, the icon follows the text size."],
-    ["stroke", "2", "Any number, like <code>1.5</code> or <code>2.5</code>. It grows with the size."],
+    ["stroke", "2", "Only for icon files you saved yourself. The Icons page draws filled shapes, so pick a weight there instead."],
     ["color", "text colour", "A theme colour, like <code>primary</code> or <code>danger</code>, or your own, like <code>#6d28d9</code>."],
     ["label", "none", "What the icon means, when no text beside it says so. Without a label, screen readers skip the icon."],
   ],
@@ -153,14 +153,14 @@ export const BUTTON: UiComponent = {
     ]),
     btnExample("icons", "With an icon", 'Give it an <code>icon</code> name. It goes before the text, or after it with <code>icon-position="end"</code>.', [
       { label: "New order", icon: "plus" },
-      { label: "Send", icon: "send", variant: "soft" },
+      { label: "Send", icon: "paper-plane-tilt", variant: "soft" },
       { label: "Next step", icon: "arrow-right", iconEnd: true, variant: "outline" },
       { label: "Download", icon: "download", variant: "ghost" },
     ]),
     btnExample("icon-only", "Icon only", "For small actions in tables and toolbars. Give it a <code>label</code>: screen readers read it, and it shows as a tooltip.", [
       { label: "Edit", icon: "pencil", iconOnly: true, variant: "ghost" },
-      { label: "Delete", icon: "trash-2", iconOnly: true, variant: "soft", color: "danger" },
-      { label: "More", icon: "ellipsis", iconOnly: true, variant: "outline", size: "sm" },
+      { label: "Delete", icon: "trash", iconOnly: true, variant: "soft", color: "danger" },
+      { label: "More", icon: "dots-three", iconOnly: true, variant: "outline", size: "sm" },
       { label: "Add", icon: "plus", iconOnly: true },
     ]),
     btnExample("loading", "Loading and disabled", "<code>loading</code> shows a spinner and stops double clicks while a form sends. Use <code>disabled</code> when the action isn't available yet.", [
@@ -252,6 +252,6 @@ export const BUTTON: UiComponent = {
 
 <form method="POST" action="{{ route('orders.destroy', $order) }}">
     @csrf @method('DELETE')
-    <x-pt.button type="submit" variant="soft" color="danger" icon="trash-2" label="Delete order {{ $order->number }}" />
+    <x-pt.button type="submit" variant="soft" color="danger" icon="trash" label="Delete order {{ $order->number }}" />
 </form>`,
 };

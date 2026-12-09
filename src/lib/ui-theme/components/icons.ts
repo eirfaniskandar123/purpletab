@@ -1,10 +1,10 @@
 import { ICON_DATA } from "../icon-data";
 
-/** An inline Lucide icon for HTML examples. Decorative: hidden from screen readers. */
+/** An inline Phosphor icon (regular weight, on a 256 grid) for HTML examples. Decorative: hidden from screen readers. */
 export function svg(name: string, cls = "ui-icon"): string {
   const d = ICON_DATA[name];
   if (!d) throw new Error(`Unknown icon: ${name}`);
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${d}</svg>`;
 }
 
 /** Every icon name Blade code asks for (icon="…" and <x-pt.icon name="…">). Comments don't count. */

@@ -65,7 +65,7 @@ export function componentFiles(c: UiComponent): ComponentFile[] {
   });
   const icons = [...new Set([...c.examples.flatMap((e) => iconsIn(e.blade)), ...parts.flatMap((p) => [...iconsIn(p.source), ...(p.icons ?? [])])])].sort();
   if (icons.length) {
-    const code = `${icons.map((n) => symbolFor(n, ICON_DATA[n]).symbol).join("\n")}\n`;
+    const code = `${icons.map((n) => symbolFor(n, ICON_DATA[n], true).symbol).join("\n")}\n`;
     out.push({ path: `public/${SPRITE_FILE}`, label: SPRITE_FILE, code, section: "Icons", inZip: false, icons, preview: { html: iconGrid(icons) } });
   }
   if (c.usage) {

@@ -4,10 +4,11 @@ import { describe, expect, it } from "vitest";
 import { ICON_DATA } from "@/lib/ui-theme/icon-data";
 import { LEGACY_NAMES } from "./legacy-names";
 import { buttonCode, iconCode, searchIcons } from "./library";
-import { findIcon, pickedFile, startPicks } from "./picks";
+import { builtInIcons } from "../ui-theme/component-files";
+import { allPicks, findIcon, pickedFile, startPicks } from "./picks";
 import { parsePhosphorName, phosphorName, readPhosphor, type PhosphorNames, type PhosphorWeightFile } from "./phosphor";
 import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS } from "./phosphor-meta";
-import { symbolFor } from "./sprite";
+import { SPRITE_LIMIT, symbolFor } from "./sprite";
 
 const read = <T>(url: string) => JSON.parse(readFileSync(join(process.cwd(), "public", url), "utf8")) as T;
 const meta = read<PhosphorNames>(PHOSPHOR_LIBRARY.file);
@@ -71,7 +72,16 @@ describe("older Lucide names", () => {
       const icon = findIcon(regular, name);
       expect(icon, name).toBeTruthy();
       expect(icon!.fill).toBe(true);
+      expect(icon!.name).toBe(name);
+      expect(icon!.inner).toBe(ICON_DATA[name]);
     }
+  });
+
+  it("make one file of every icon, and every name the components draw", () => {
+    const names = builtInIcons();
+    const text = pickedFile(allPicks(regular, names), regular);
+    for (const name of [...regular.map((i) => i.name), ...names]) expect(text.includes(`id="ui-i-${name}"`), name).toBe(true);
+    expect(text.length).toBeLessThan(SPRITE_LIMIT);
   });
 
   it("are found by search in every weight, and written to the icon file only for regular", () => {

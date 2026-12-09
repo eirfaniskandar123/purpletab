@@ -68,22 +68,22 @@ export const DROPDOWN: UiComponent = {
   tag: "x-pt.dropdown",
   lede: "A button that opens a small menu of actions, using Bootstrap's JavaScript.",
   uses: ["button", "dropdown-item"],
-  icons: ["chevron-down"],
+  icons: ["caret-down"],
   examples: [
     {
       id: "basic",
       title: "Row actions",
       text: "The preview draws the menu open. On a page it opens on click, and the arrow keys move through it.",
-      blade: `<x-pt.dropdown label="Actions" size="sm">\n    <x-pt.dropdown-item href="#" icon="pencil">Edit</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="#" icon="copy">Duplicate</x-pt.dropdown-item>\n    <li><hr class="dropdown-divider"></li>\n    <x-pt.dropdown-item href="#" icon="trash-2" method="DELETE" danger>Delete</x-pt.dropdown-item>\n</x-pt.dropdown>`,
-      html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "Actions", variant: "outline", color: "secondary", size: "sm", icon: "chevron-down", iconEnd: true, attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu ui-menu">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash-2", true]])}\n  </ul>\n</div>`,
-      preview: `<div class="dropdown d-inline-block" style="padding-bottom: 11rem">\n  ${btnHtml({ label: "Actions", variant: "outline", color: "secondary", size: "sm", icon: "chevron-down", iconEnd: true, attrs: 'data-bs-toggle="dropdown" aria-expanded="true"' })}\n  <ul class="dropdown-menu ui-menu show" style="position: absolute; inset: 0 auto auto 0; transform: translateY(2.4rem)">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash-2", true]])}\n  </ul>\n</div>`,
+      blade: `<x-pt.dropdown label="Actions" size="sm">\n    <x-pt.dropdown-item href="#" icon="pencil">Edit</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="#" icon="copy">Duplicate</x-pt.dropdown-item>\n    <li><hr class="dropdown-divider"></li>\n    <x-pt.dropdown-item href="#" icon="trash" method="DELETE" danger>Delete</x-pt.dropdown-item>\n</x-pt.dropdown>`,
+      html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "Actions", variant: "outline", color: "secondary", size: "sm", icon: "caret-down", iconEnd: true, attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu ui-menu">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
+      preview: `<div class="dropdown d-inline-block" style="padding-bottom: 11rem">\n  ${btnHtml({ label: "Actions", variant: "outline", color: "secondary", size: "sm", icon: "caret-down", iconEnd: true, attrs: 'data-bs-toggle="dropdown" aria-expanded="true"' })}\n  <ul class="dropdown-menu ui-menu show" style="position: absolute; inset: 0 auto auto 0; transform: translateY(2.4rem)">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
     },
     {
       id: "icon",
       title: "Icon button, menu on the right",
       text: '<code>icon-only</code> makes a small ⋯ button, and <code>align="end"</code> lines the menu up with its right edge.',
-      blade: `<x-pt.dropdown label="More actions" icon="ellipsis" icon-only variant="ghost" align="end">\n    <x-pt.dropdown-item href="#">Print</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="#">Export as CSV</x-pt.dropdown-item>\n</x-pt.dropdown>`,
-      html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "More actions", icon: "ellipsis", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu dropdown-menu-end ui-menu">\n    <li><a class="dropdown-item" href="#">Print</a></li>\n    <li><a class="dropdown-item" href="#">Export as CSV</a></li>\n  </ul>\n</div>`,
+      blade: `<x-pt.dropdown label="More actions" icon="dots-three" icon-only variant="ghost" align="end">\n    <x-pt.dropdown-item href="#">Print</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="#">Export as CSV</x-pt.dropdown-item>\n</x-pt.dropdown>`,
+      html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "More actions", icon: "dots-three", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu dropdown-menu-end ui-menu">\n    <li><a class="dropdown-item" href="#">Print</a></li>\n    <li><a class="dropdown-item" href="#">Export as CSV</a></li>\n  </ul>\n</div>`,
     },
   ],
   options: [
@@ -91,7 +91,7 @@ export const DROPDOWN: UiComponent = {
     ["variant", "outline", "Any button style."],
     ["color", "secondary", "Any button colour."],
     ["size", "normal", "<code>sm</code> or <code>lg</code>."],
-    ["icon", "chevron-down", "The button's icon."],
+    ["icon", "caret-down", "The button's icon."],
     ["icon-only", "false", "Shows only the icon. Screen readers read the label."],
     ["align", "start", "<code>end</code> lines the menu up with the button's right edge."],
   ],
@@ -101,10 +101,10 @@ export const DROPDOWN: UiComponent = {
 
 <div {{ $attributes->class(['dropdown', 'd-inline-block']) }}>
     @if ($iconOnly)
-        <x-pt.button :variant="$variant" :color="$color" :size="$size" :icon="$icon ?? 'ellipsis'" :label="$label"
+        <x-pt.button :variant="$variant" :color="$color" :size="$size" :icon="$icon ?? 'dots-three'" :label="$label"
             data-bs-toggle="dropdown" aria-expanded="false" />
     @else
-        <x-pt.button :variant="$variant" :color="$color" :size="$size" :icon="$icon ?? 'chevron-down'" icon-position="end"
+        <x-pt.button :variant="$variant" :color="$color" :size="$size" :icon="$icon ?? 'caret-down'" icon-position="end"
             data-bs-toggle="dropdown" aria-expanded="false">{{ $label }}</x-pt.button>
     @endif
     <ul @class(['dropdown-menu ui-menu', 'dropdown-menu-end' => $align === 'end'])>
@@ -117,7 +117,7 @@ export const DROPDOWN: UiComponent = {
 export const DROPDOWN_ITEM: UiComponent = {
   id: "dropdown-item",
   // Its example sits in a dropdown, which draws this arrow.
-  icons: ["chevron-down"],
+  icons: ["caret-down"],
   name: "Dropdown item",
   group: "actions",
   tag: "x-pt.dropdown-item",
@@ -128,9 +128,9 @@ export const DROPDOWN_ITEM: UiComponent = {
       id: "basic",
       title: "Links and forms",
       text: "It's a link by default. Any other <code>method</code> sends a form, with <code>@csrf</code> and <code>@method</code> already in it, so Log out and Delete work from the menu.",
-      blade: `<x-pt.dropdown label="Account">\n    <x-pt.dropdown-item href="/profile" icon="user" active>Profile</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="/settings" icon="settings">Settings</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="/logout" method="POST" icon="log-out">Log out</x-pt.dropdown-item>\n</x-pt.dropdown>`,
-      html: `<ul class="dropdown-menu ui-menu">\n  <li><a class="dropdown-item active" href="/profile" aria-current="true">${svg("user")}Profile</a></li>\n  <li><a class="dropdown-item" href="/settings">${svg("settings")}Settings</a></li>\n  <li>\n    <form method="POST" action="/logout" class="m-0">\n      <input type="hidden" name="_token" value="…">\n      <button type="submit" class="dropdown-item">${svg("log-out")}Log out</button>\n    </form>\n  </li>\n</ul>`,
-      preview: `<ul class="dropdown-menu ui-menu show position-static">\n  <li><a class="dropdown-item active" href="#" aria-current="true">${svg("user")}Profile</a></li>\n  <li><a class="dropdown-item" href="#">${svg("settings")}Settings</a></li>\n  <li><button type="button" class="dropdown-item">${svg("log-out")}Log out</button></li>\n</ul>`,
+      blade: `<x-pt.dropdown label="Account">\n    <x-pt.dropdown-item href="/profile" icon="user" active>Profile</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="/settings" icon="gear">Settings</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="/logout" method="POST" icon="sign-out">Log out</x-pt.dropdown-item>\n</x-pt.dropdown>`,
+      html: `<ul class="dropdown-menu ui-menu">\n  <li><a class="dropdown-item active" href="/profile" aria-current="true">${svg("user")}Profile</a></li>\n  <li><a class="dropdown-item" href="/settings">${svg("gear")}Settings</a></li>\n  <li>\n    <form method="POST" action="/logout" class="m-0">\n      <input type="hidden" name="_token" value="…">\n      <button type="submit" class="dropdown-item">${svg("sign-out")}Log out</button>\n    </form>\n  </li>\n</ul>`,
+      preview: `<ul class="dropdown-menu ui-menu show position-static">\n  <li><a class="dropdown-item active" href="#" aria-current="true">${svg("user")}Profile</a></li>\n  <li><a class="dropdown-item" href="#">${svg("gear")}Settings</a></li>\n  <li><button type="button" class="dropdown-item">${svg("sign-out")}Log out</button></li>\n</ul>`,
     },
   ],
   options: [
@@ -229,14 +229,14 @@ export const CONFIRM_DELETE: UiComponent = {
   tag: "x-pt.confirm-delete",
   lede: "A Delete button that asks first, in a pop-up.",
   uses: ["button", "modal"],
-  icons: ["trash-2", "x"],
+  icons: ["trash", "x"],
   examples: [
     {
       id: "basic",
       title: "In a table row",
       text: "Give it the <code>action</code> to send the delete to, and say what will be deleted in the slot. Only the button in the pop-up sends the form, with <code>@csrf</code> and <code>@method('DELETE')</code> already in it.",
       blade: `<x-pt.confirm-delete action="/orders/1042" title="Delete order #1042?" size="sm">\n    ${DELETE_BODY}\n</x-pt.confirm-delete>`,
-      html: `${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: "sm", icon: "trash-2", attrs: 'data-bs-toggle="modal" data-bs-target="#confirm-delete-1042"' })}\n\n<div class="modal fade ui-modal" id="confirm-delete-1042" tabindex="-1" aria-labelledby="confirm-delete-1042-title" aria-hidden="true">\n  <div class="modal-dialog modal-dialog-centered">\n${modalContent("confirm-delete-1042", "Delete order #1042?", DELETE_BODY, `${btnHtml({ label: "Keep it", variant: "ghost", attrs: 'data-bs-dismiss="modal"' })}\n        <form method="POST" action="/orders/1042" class="m-0">\n          <input type="hidden" name="_token" value="…">\n          <input type="hidden" name="_method" value="DELETE">\n          ${btnHtml({ label: "Delete", color: "danger", type: "submit" })}\n        </form>`)}\n  </div>\n</div>`,
+      html: `${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: "sm", icon: "trash", attrs: 'data-bs-toggle="modal" data-bs-target="#confirm-delete-1042"' })}\n\n<div class="modal fade ui-modal" id="confirm-delete-1042" tabindex="-1" aria-labelledby="confirm-delete-1042-title" aria-hidden="true">\n  <div class="modal-dialog modal-dialog-centered">\n${modalContent("confirm-delete-1042", "Delete order #1042?", DELETE_BODY, `${btnHtml({ label: "Keep it", variant: "ghost", attrs: 'data-bs-dismiss="modal"' })}\n        <form method="POST" action="/orders/1042" class="m-0">\n          <input type="hidden" name="_token" value="…">\n          <input type="hidden" name="_method" value="DELETE">\n          ${btnHtml({ label: "Delete", color: "danger", type: "submit" })}\n        </form>`)}\n  </div>\n</div>`,
       preview: openModal(modalContent("confirm-delete-1042", "Delete order #1042?", DELETE_BODY, `${btnHtml({ label: "Keep it", variant: "ghost" })}\n        ${btnHtml({ label: "Delete", color: "danger" })}`)),
     },
   ],
@@ -264,10 +264,10 @@ export const CONFIRM_DELETE: UiComponent = {
 @php $id = $attributes->get('id', 'confirm-delete-' . substr(md5($action), 0, 8)); @endphp
 
 @if ($iconOnly)
-    <x-pt.button variant="soft" color="danger" :size="$size" icon="trash-2" :label="$label"
+    <x-pt.button variant="soft" color="danger" :size="$size" icon="trash" :label="$label"
         data-bs-toggle="modal" data-bs-target="#{{ $id }}" />
 @else
-    <x-pt.button variant="soft" color="danger" :size="$size" icon="trash-2"
+    <x-pt.button variant="soft" color="danger" :size="$size" icon="trash"
         data-bs-toggle="modal" data-bs-target="#{{ $id }}">{{ $label }}</x-pt.button>
 @endif
 

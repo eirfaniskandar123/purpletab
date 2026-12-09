@@ -122,7 +122,7 @@ export const SEARCH: UiComponent = {
   tag: "x-pt.search",
   lede: "A search field and button for list pages.",
   uses: ["button", "icon"],
-  icons: ["search"],
+  icons: ["magnifying-glass"],
   examples: [
     {
       id: "basic",
@@ -130,7 +130,7 @@ export const SEARCH: UiComponent = {
       text: "It sends <code>?q=</code> to the same page, and your controller reads <code>$request->q</code>. Other filters in the address, like <code>?status=paid</code>, stay. The page number goes back to 1.",
       column: true,
       blade: `<x-pt.search placeholder="Search orders" />`,
-      html: `<form method="GET" action="/orders" role="search" class="ui-search">\n  <label for="q" class="visually-hidden">Search orders</label>\n  <div class="ui-search-field">\n    ${svg("search")}\n    <input type="search" id="q" name="q" value="" placeholder="Search orders" class="ui-input">\n  </div>\n  ${btnHtml({ label: "Search", variant: "outline", color: "secondary", type: "submit" })}\n</form>`,
+      html: `<form method="GET" action="/orders" role="search" class="ui-search">\n  <label for="q" class="visually-hidden">Search orders</label>\n  <div class="ui-search-field">\n    ${svg("magnifying-glass")}\n    <input type="search" id="q" name="q" value="" placeholder="Search orders" class="ui-input">\n  </div>\n  ${btnHtml({ label: "Search", variant: "outline", color: "secondary", type: "submit" })}\n</form>`,
     },
   ],
   options: [
@@ -151,7 +151,7 @@ export const SEARCH: UiComponent = {
     @endforeach
     <label for="{{ $name }}" class="ui-sr-only">{{ $placeholder }}</label>
     <div class="ui-search-field">
-        <x-pt.icon name="search" />
+        <x-pt.icon name="magnifying-glass" />
         <input type="search" id="{{ $name }}" name="{{ $name }}" value="{{ request($name) }}" placeholder="{{ $placeholder }}" class="ui-input">
     </div>
     <x-pt.button type="submit" variant="outline" color="secondary">Search</x-pt.button>

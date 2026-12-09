@@ -5,6 +5,7 @@
 import { importTheme } from "@/lib/theme-studio/palette";
 import { parseTemplate, toPx, type TemplateInfo } from "@/lib/theme-studio/kit/template";
 import type { SavedTheme } from "@/lib/theme-studio/storage";
+import { svg } from "./components/icons";
 import { readSettings, themeSurfaces, uiCss } from "./css";
 import { RELEASES, UI_VERSION, readVersion, versionName } from "./versions";
 import { fromStudioTheme } from "./library";
@@ -128,16 +129,7 @@ export function darkerShade(hex: string): string {
 
 /* ---------- The preview page ---------- */
 
-const ICONS = {
-  plus: '<path d="M5 12h14" /><path d="M12 5v14" />',
-  check: '<path d="M20 6 9 17l-5-5" />',
-  alert: '<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />',
-  trash: '<path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />',
-  dots: '<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />',
-  package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />',
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
-};
-const icon = (k: keyof typeof ICONS) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const icon = (name: string) => svg(name);
 
 /** A small app page in the theme. The grid and md:/lg: classes respond to the frame's real width. */
 export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
@@ -166,7 +158,7 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
           <div><h1 class="ui-page-title">Orders</h1><p class="ui-page-text">12 waiting · updated 2 min ago</p></div>
           <button type="button" class="ui-btn ui-btn-sm md:ui-btn-lg">${icon("plus")}New order</button>
         </div>
-        <div class="ui-alert ui-alert-danger" role="alert">${icon("alert")}<div class="ui-alert-body"><p class="ui-alert-title">Payment failed for #1039</p>The card was declined. <a href="#" class="ui-btn ui-btn-link ui-btn-danger">Try again</a></div></div>
+        <div class="ui-alert ui-alert-danger" role="alert">${icon("warning-circle")}<div class="ui-alert-body"><p class="ui-alert-title">Payment failed for #1039</p>The card was declined. <a href="#" class="ui-btn ui-btn-link ui-btn-danger">Try again</a></div></div>
         <div class="row g-3">
           <div class="col-md-6">
             <div class="ui-card h-100">
@@ -202,7 +194,7 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
                 <button type="button" class="ui-btn ui-btn-outline">Outline</button>
                 <button type="button" class="ui-btn ui-btn-ghost">Ghost</button>
                 <button type="button" class="ui-btn ui-btn-danger">${icon("trash")}Delete</button>
-                <button type="button" class="ui-btn ui-btn-outline ui-btn-secondary ui-btn-icon" aria-label="More">${icon("dots")}</button>
+                <button type="button" class="ui-btn ui-btn-outline ui-btn-secondary ui-btn-icon" aria-label="More">${icon("dots-three")}</button>
               </div>
             </div>
           </div>

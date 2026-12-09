@@ -16,7 +16,7 @@ export const TABLE: UiComponent = {
   tag: "x-pt.table",
   lede: "A table that stays readable on phones, with sort links and an empty message.",
   uses: ["icon"],
-  icons: ["arrow-up", "arrow-down", "chevrons-up-down"],
+  icons: ["arrow-up", "arrow-down", "caret-up-down"],
   examples: [
     {
       id: "basic",
@@ -73,7 +73,7 @@ export const TABLE: UiComponent = {
                             <th scope="col" @if ($sorted) aria-sort="{{ $asc ? 'ascending' : 'descending' }}" @endif @isset($priority[$header]) data-priority="{{ $priority[$header] }}" @endisset>
                                 <a href="{{ request()->fullUrlWithQuery(['sort' => $key, 'direction' => $sorted && $asc ? 'desc' : 'asc', 'page' => null]) }}" class="ui-table-sort">
                                     {{ $header }}
-                                    <x-pt.icon :name="$sorted ? ($asc ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down'" />
+                                    <x-pt.icon :name="$sorted ? ($asc ? 'arrow-up' : 'arrow-down') : 'caret-up-down'" />
                                 </a>
                             </th>
                         @elseif ($header === '')
@@ -107,7 +107,7 @@ export const STAT: UiComponent = {
   tag: "x-pt.stat",
   lede: "A number for a dashboard, with its change and an optional trend line.",
   uses: ["icon", "sparkline"],
-  icons: ["trending-up", "trending-down"],
+  icons: ["trend-up", "trend-down"],
   examples: [
     {
       id: "row",
@@ -121,7 +121,7 @@ export const STAT: UiComponent = {
       ]
         .map(([l, v, ch, hint]) => {
           const down = ch.startsWith("-");
-          return `  <div class="col-sm-4">\n    <div class="ui-card h-100">\n      <p class="ui-stat-label">${l}</p>\n      <p class="ui-stat-value">${v}</p>\n      <p class="ui-help mb-0"><span class="ui-stat-change${down ? " ui-stat-down" : ""}">${svg(down ? "trending-down" : "trending-up")}${ch}</span>${hint ? ` ${hint}` : ""}</p>\n    </div>\n  </div>`;
+          return `  <div class="col-sm-4">\n    <div class="ui-card h-100">\n      <p class="ui-stat-label">${l}</p>\n      <p class="ui-stat-value">${v}</p>\n      <p class="ui-help mb-0"><span class="ui-stat-change${down ? " ui-stat-down" : ""}">${svg(down ? "trend-down" : "trend-up")}${ch}</span>${hint ? ` ${hint}` : ""}</p>\n    </div>\n  </div>`;
         })
         .join("\n")}\n</div>`,
     },
@@ -149,7 +149,7 @@ export const STAT: UiComponent = {
     @if ($change !== null || $hint)
         <p class="ui-help">
             @if ($change !== null)
-                <span @class(['ui-stat-change', 'ui-stat-down' => $down])><x-pt.icon :name="$down ? 'trending-down' : 'trending-up'" />{{ $change }}</span>
+                <span @class(['ui-stat-change', 'ui-stat-down' => $down])><x-pt.icon :name="$down ? 'trend-down' : 'trend-up'" />{{ $change }}</span>
             @endif
             {{ $hint }}
         </p>
@@ -295,7 +295,7 @@ export const LIST_GROUP: UiComponent = {
 };
 
 const accItem = (id: string, title: string, body: string, open: boolean) =>
-  `  <div class="ui-accordion-item">\n    <h3 class="ui-accordion-heading">\n      <button type="button" class="ui-accordion-button" data-bs-toggle="collapse" data-bs-target="#${id}" aria-expanded="${open}" aria-controls="${id}">${title}${svg("chevron-down")}</button>\n    </h3>\n    <div id="${id}" class="collapse${open ? " show" : ""}">\n      <div class="ui-accordion-body">${body}</div>\n    </div>\n  </div>`;
+  `  <div class="ui-accordion-item">\n    <h3 class="ui-accordion-heading">\n      <button type="button" class="ui-accordion-button" data-bs-toggle="collapse" data-bs-target="#${id}" aria-expanded="${open}" aria-controls="${id}">${title}${svg("caret-down")}</button>\n    </h3>\n    <div id="${id}" class="collapse${open ? " show" : ""}">\n      <div class="ui-accordion-body">${body}</div>\n    </div>\n  </div>`;
 
 const FAQ: [string, string][] = [
   ["When will my order ship?", "Orders placed before 3 pm ship the same day. Later orders ship the next working day."],
@@ -337,7 +337,7 @@ export const ACCORDION_ITEM: UiComponent = {
   tag: "x-pt.accordion-item",
   lede: "One section of an accordion, holding anything, even a form.",
   uses: ["icon"],
-  icons: ["chevron-down"],
+  icons: ["caret-down"],
   examples: [
     {
       id: "form",
@@ -362,7 +362,7 @@ export const ACCORDION_ITEM: UiComponent = {
         <button type="button" class="ui-accordion-button" data-bs-toggle="collapse" data-bs-target="#{{ $id }}"
             aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="{{ $id }}">
             {{ $title }}
-            <x-pt.icon name="chevron-down" />
+            <x-pt.icon name="caret-down" />
         </button>
     </{{ $heading }}>
     <div id="{{ $id }}" @class(['collapse', 'show' => $open])>
@@ -432,18 +432,18 @@ export const EMPTY: UiComponent = {
       id: "basic",
       title: "No orders yet",
       text: "Give it a <code>title</code>, a sentence in the slot, and a button in the <code>action</code> slot.",
-      blade: `<x-pt.empty title="No orders yet" icon="inbox">\n    Orders show here when customers buy. Share your shop link to get the first one.\n    <x-slot:action>\n        <x-pt.button icon="copy">Copy shop link</x-pt.button>\n    </x-slot:action>\n</x-pt.empty>`,
-      html: `<div class="ui-empty">\n  <div class="ui-empty-icon">${svg("inbox")}</div>\n  <h3 class="ui-empty-title">No orders yet</h3>\n  <p class="ui-empty-text">Orders show here when customers buy. Share your shop link to get the first one.</p>\n  ${btnHtml({ label: "Copy shop link", icon: "copy" })}\n</div>`,
+      blade: `<x-pt.empty title="No orders yet" icon="tray">\n    Orders show here when customers buy. Share your shop link to get the first one.\n    <x-slot:action>\n        <x-pt.button icon="copy">Copy shop link</x-pt.button>\n    </x-slot:action>\n</x-pt.empty>`,
+      html: `<div class="ui-empty">\n  <div class="ui-empty-icon">${svg("tray")}</div>\n  <h3 class="ui-empty-title">No orders yet</h3>\n  <p class="ui-empty-text">Orders show here when customers buy. Share your shop link to get the first one.</p>\n  ${btnHtml({ label: "Copy shop link", icon: "copy" })}\n</div>`,
     },
   ],
   options: [
     ["title", "required", "A short heading."],
-    ["icon", "inbox", "Any icon name."],
+    ["icon", "tray", "Any icon name."],
     ["action (slot)", "none", "A button for the first step."],
   ],
   a11y: ["<b>Icon.</b> It's decorative. The title says what's going on."],
   source: `{{-- Nothing here yet: <x-pt.empty title="No orders yet">…</x-pt.empty>. Docs: /components/empty --}}
-@props(['title', 'icon' => 'inbox', 'action' => null])
+@props(['title', 'icon' => 'tray', 'action' => null])
 
 <div {{ $attributes->class(['ui-empty']) }}>
     <div class="ui-empty-icon"><x-pt.icon :name="$icon" /></div>
@@ -454,5 +454,5 @@ export const EMPTY: UiComponent = {
     {{ $action }}
 </div>
 `,
-  icons: ["inbox"],
+  icons: ["tray"],
 };

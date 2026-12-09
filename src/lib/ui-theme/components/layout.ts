@@ -61,7 +61,7 @@ export const LAYOUT: UiComponent = {
   tag: "x-pt.layout",
   lede: "The outside of every page: top bar, flash messages and a light/dark switch.",
   uses: ["navbar", "button", "flash"],
-  icons: ["menu", "moon"],
+  icons: ["list", "moon"],
   examples: [
     {
       id: "basic",

@@ -70,7 +70,7 @@ export interface UiComponent {
   script?: boolean;
 }
 
-/** "primary" → "Primary", "trash-2" → "Trash 2" */
+/** "primary" → "Primary", "trash" → "Trash 2" */
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
 
 /** Escape text for HTML attributes and content in examples. */

@@ -11,7 +11,7 @@ export const ICON_COMPONENT_SOURCE = `{{-- Icon: <x-pt.icon name="check" />. The
 @props([
     'name',
     'size' => null,   // any number of pixels; without it the icon follows the text
-    'stroke' => 2,    // any number: 1, 1.5, 2, 2.5 …
+    'stroke' => 2,    // only for icon files you saved yourself; the drawings in ui-icons.min.svg have no stroke
     'color' => null,  // a theme colour (primary, success …) or your own, such as #6d28d9
     'label' => null,  // read out by screen readers; without it the icon is hidden from them
 ])

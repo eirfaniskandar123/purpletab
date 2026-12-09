@@ -68,7 +68,7 @@ The docs pages (December 2026 redesign, text written to [WRITING.md](WRITING.md)
 
 - Every `ui-` class used in an example or a Blade file must exist in `ui.css` (unit test).
 - Components that need Bootstrap's JavaScript (menus, pop-ups, side panels, accordion, top bar) keep Bootstrap's structural classes and get a skin class: `.dropdown-menu.ui-menu`, `.modal.ui-modal`, `.offcanvas.ui-panel`, `.navbar.ui-navbar`. Only these rules may set `--bs-*` variables.
-- Icons in examples come from Lucide via `scripts/gen-ui-icons.mjs` (writes `src/lib/ui-theme/icon-data.ts`).
+- Icons in examples come from Phosphor (regular weight) via `scripts/gen-ui-icons.mjs` (writes `src/lib/ui-theme/icon-data.ts`).
 - Try the Blade files in a real Laravel app: `PT_LARAVEL=/path/to/app npx vitest run laravel-export` writes the components, the icon file and one view per example there, plus two comparison pages in `resources/views/pt-cmp/` (`bs-html` and `bs-blade`), each example in a `<section data-ex>`, so a script can compare the HTML and the Blade components element by element. `?mode=dark` gives them `data-bs-theme="dark"`. `PT_SETTINGS='{"look":"bold","base":15}'` exports another theme.
 
 More classes from phase B: `ui-btn-group`, `ui-menu`, `ui-modal`, `ui-panel`, `ui-toast(s)`, `ui-tooltip`, `ui-accordion`, `ui-table(-wrap)`, `ui-pagination` / `ui-page`, `ui-breadcrumb`, `ui-tabs` / `ui-tab`, `ui-navbar`, `ui-nav-link`, `ui-sidebar`, `ui-steps`, `ui-page-header`, `ui-stat-*`, `ui-details`, `ui-list`, `ui-timeline`, `ui-empty`, `ui-avatar`, `ui-skeleton`, `ui-search`, `ui-range`, `ui-divider`, `ui-shell`, `ui-auth`, `ui-input-group`.
