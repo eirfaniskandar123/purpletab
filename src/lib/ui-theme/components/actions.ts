@@ -116,6 +116,8 @@ export const DROPDOWN: UiComponent = {
 
 export const DROPDOWN_ITEM: UiComponent = {
   id: "dropdown-item",
+  // Its example sits in a dropdown, which draws this arrow.
+  icons: ["chevron-down"],
   name: "Dropdown item",
   group: "actions",
   tag: "x-pt.dropdown-item",

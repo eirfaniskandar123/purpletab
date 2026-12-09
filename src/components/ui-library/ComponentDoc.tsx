@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, CircleAlert, Download, Info } from "lucide-react";
 import Link from "next/link";
+import { componentFiles } from "@/lib/ui-theme/component-files";
 import { GROUPS, UI_COMPONENTS, filesFor, type UiComponent } from "@/lib/ui-theme/components";
 import { UI_RELEASE, UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { CodeBox, CopyButton } from "./Code";
@@ -91,6 +92,7 @@ const dl = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border
 /** What to add once, and which files to save. Components that need ui.js say so first. */
 function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
   const files = filesFor(c).length;
+  const icons = componentFiles(c).find((f) => f.section === "Icons")?.icons;
   return (
     <Section id="setup" title="Before you start">
       {c.script && (
@@ -138,6 +140,16 @@ function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
             {files === 1 ? "It's" : "They're"} in <a href="#files">Component files</a> below. Plain HTML needs no files.
           </p>
         </Step>
+        {icons && (
+          <Step n={3}>
+            <p className={`text-muted-foreground ${proseCode}`}>
+              <span className="text-foreground">
+                For Blade, add its icons to <code>public/ui-icons.min.svg</code>. Without them, the icons show blank.
+              </span>{" "}
+              Copy the lines from <a href="#files">Component files</a>, or <Link href={`/icons?add=${icons.join(",")}`}>export the file from Icons</Link>.
+            </p>
+          </Step>
+        )}
       </ol>
     </Section>
   );

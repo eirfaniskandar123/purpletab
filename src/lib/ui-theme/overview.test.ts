@@ -65,3 +65,15 @@ describe("component files", () => {
     expect(divider.filter((f) => f.inZip)).toHaveLength(1);
   });
 });
+
+describe("the icons a component page lists", () => {
+  const listed = (id: string) => componentFiles(UI_COMPONENTS.find((c) => c.id === id)!).find((f) => f.section === "Icons")?.icons ?? [];
+  it("leaves out names that are only in a comment", () => {
+    expect(listed("button")).not.toContain("check");
+    expect(listed("steps")).toContain("check");
+  });
+  it("includes what an example draws through another component", () => {
+    expect(listed("dropdown-item")).toContain("chevron-down");
+    expect(listed("sparkline")).toContain("trending-up");
+  });
+});
