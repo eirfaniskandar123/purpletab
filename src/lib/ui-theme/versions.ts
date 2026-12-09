@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 8;
+export const UI_VERSION = 9;
 /** The version people see. */
-export const UI_RELEASE = "2.7.1";
+export const UI_RELEASE = "2.8.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,15 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 9,
+    version: "2.8.0",
+    date: "December 2026",
+    title: "Pie chart",
+    adds: "the pie chart, which also needs the new ui.js",
+    items: [{ text: "A new pie chart splits one whole into slices. Download ui.js again to use it.", href: "/components/pie-chart" }],
+    highlights: [["Pie chart", "One whole in slices", "/components/pie-chart"]],
+  },
   {
     level: 8,
     version: "2.7.1",

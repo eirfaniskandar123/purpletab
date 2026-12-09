@@ -6,7 +6,8 @@
  */
 import { SPRITE_FILE, symbolFor } from "../icons/sprite";
 import { UI_COMPONENTS, filesFor, type UiComponent } from "./components";
-import { iconsIn } from "./components/icons";
+import { iconsIn, svg } from "./components/icons";
+import { TOOLTIP_LOOK, tooltipPreview } from "./components/tooltip";
 import { ICON_DATA } from "./icon-data";
 
 /** The icons these components draw by themselves: with them in your file, no component has a gap. */
@@ -30,7 +31,17 @@ export interface ComponentFile {
   inZip: boolean;
   /** For the icon lines: the names in them. */
   icons?: string[];
+  /** HTML that shows what the file draws. A file without it is shown as code only. */
+  preview?: { html: string; minHeight?: number };
 }
+
+/** A component's file draws what its first example shows. */
+function drawn(c: UiComponent): ComponentFile["preview"] {
+  const e = c.examples[0];
+  return { html: e.demo === "tooltip" ? tooltipPreview(TOOLTIP_LOOK, true) : (e.preview ?? e.html), minHeight: e.minHeight };
+}
+
+const iconGrid = (names: string[]) => `<div class="d-flex flex-wrap gap-4">${names.map((n) => `<div class="text-center small">${svg(n)}<div class="mt-1">${n}</div></div>`).join("")}</div>`;
 
 /** Components that use a file but aren't part of this component (so a reader may have it already). */
 function usersOutside(fileId: string, mine: Set<string>): number {
@@ -49,13 +60,17 @@ export function componentFiles(c: UiComponent): ComponentFile[] {
       section: p.id === c.id ? "This component" : others > 0 ? "Shared" : "Its parts",
       ...(others > 0 ? { others } : {}),
       inZip: true,
+      preview: drawn(p),
     };
   });
   const icons = [...new Set([...c.examples.flatMap((e) => iconsIn(e.blade)), ...parts.flatMap((p) => [...iconsIn(p.source), ...(p.icons ?? [])])])].sort();
   if (icons.length) {
     const code = `${icons.map((n) => symbolFor(n, ICON_DATA[n]).symbol).join("\n")}\n`;
-    out.push({ path: `public/${SPRITE_FILE}`, label: SPRITE_FILE, code, section: "Icons", inZip: false, icons });
+    out.push({ path: `public/${SPRITE_FILE}`, label: SPRITE_FILE, code, section: "Icons", inZip: false, icons, preview: { html: iconGrid(icons) } });
   }
-  if (c.usage) out.push({ path: "Example: controller and routes", label: "Controller and routes", code: c.usage, section: "Example", inZip: false });
+  if (c.usage) {
+    const label = c.usageLabel ?? "Controller and routes";
+    out.push({ path: `Example: ${label.toLowerCase()}`, label, code: c.usage, section: "Example", inZip: false, preview: c.usagePreview });
+  }
   return out.sort((a, b) => FILE_SECTIONS.indexOf(a.section) - FILE_SECTIONS.indexOf(b.section));
 }

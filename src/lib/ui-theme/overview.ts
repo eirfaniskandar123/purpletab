@@ -52,6 +52,7 @@ export const SUMMARIES: Record<string, string> = {
   "line-chart": "Values over time, from a table.",
   "column-chart": "Compare values side by side.",
   "bar-chart": "Compare values with long labels.",
+  "pie-chart": "One whole split into slices.",
   "segmented-bar": "Parts of a whole, in one bar.",
   "meter-list": "Ranked values with bars.",
   sparkline: "A tiny trend line.",
@@ -201,6 +202,7 @@ export const DRAWINGS: Record<string, string> = {
         return T(10, y + 6, 12) + (i === 0 ? HI(R(30, y, w, 12, 3, "as")) : R(30, y, w, 12, 3));
       })
       .join(""),
+  "pie-chart": C(80, 50, 34) + L(80, 50, 50.6, 67) + HI(P("M80 50V16a34 34 0 0 1 29.4 51Z", "as")),
   "segmented-bar": HI(R(16, 40, 60, 18, 0, "as")) + R(76, 40, 38, 18, 0) + R(114, 40, 30, 18, 0, "l") + T(16, 74, 24) + T(76, 74, 20) + T(114, 74, 18),
   "meter-list": [24, 50, 76].map((y: number, i: number) => T(28, y - 7, 36) + R(28, y, 104, 7, 3.5) + (i === 0 ? HI(R(28, y, 86, 7, 3.5, "as")) : R(28, y, [0, 60, 34][i], 7, 3.5, "l"))).join(""),
   sparkline: T(26, 40, 42) + L(26, 54, 60, 54, "t") + HI(P("M76 64l10-8 9 4 10-12 9 3 12-16", "a") + C(126, 35, 2.6, "as")),

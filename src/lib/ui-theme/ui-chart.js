@@ -1,4 +1,4 @@
-// Charts: <table data-ui-chart="line|column|bar"> is drawn as a chart above it, and
+// Charts: <table data-ui-chart="line|column|bar|pie"> is drawn as a chart above it, and
 // <span data-ui-sparkline="3,5,4,8"> as a tiny trend line. The table stays in the page: screen
 // readers read it, "Show as table" shows it, and without the script it's what people see. When the
 // table's numbers change (Livewire, your own code), the chart redraws itself.
@@ -78,12 +78,17 @@ export function uiCharts(root) {
         values: rows.map((r) => (r.cells[i] ? parse(r.cells[i].textContent) : null)),
       });
     }
-    return { labels: rows.map((r) => (r.cells[0] ? r.cells[0].textContent.trim() : "")), series };
+    return {
+      labels: rows.map((r) => (r.cells[0] ? r.cells[0].textContent.trim() : "")),
+      // A pie colours its rows, not its columns.
+      rowColours: rows.map((r) => (r.cells[0] ? colourOf(r.cells[0].getAttribute("data-color")) : "")),
+      series,
+    };
   }
 
   function chart(table) {
     table.setAttribute("data-ui-ready", "");
-    const type = ["line", "column", "bar"].includes(table.getAttribute("data-ui-chart")) ? table.getAttribute("data-ui-chart") : "line";
+    const type = ["line", "column", "bar", "pie"].includes(table.getAttribute("data-ui-chart")) ? table.getAttribute("data-ui-chart") : "line";
     const stacked = table.hasAttribute("data-stacked");
     const prefix = table.getAttribute("data-prefix") || "";
     const suffix = table.getAttribute("data-suffix") || "";
@@ -131,13 +136,15 @@ export function uiCharts(root) {
       const n = d.series.length;
       const colour = (i) => d.series[i].colour || (n === 1 ? "var(--ui-primary)" : `var(--ui-chart-${(i % 8) + 1})`);
       legend.replaceChildren();
-      d.series.forEach((s, i) => {
+      const slice = (j) => d.rowColours[j] || `var(--ui-chart-${(j % 8) + 1})`;
+      const named = type === "pie" ? d.labels.map((label, j) => [label, slice(j)]) : d.series.map((s, i) => [s.name, colour(i)]);
+      for (const [label, c] of named) {
         const li = el("li", "", legend);
         const key = el("span", `ui-chart-key${type === "line" ? " ui-chart-key-line" : ""}`, li);
-        key.style.setProperty("--c", colour(i));
-        el("span", "", li).textContent = s.name;
-      });
-      legend.hidden = n < 2;
+        key.style.setProperty("--c", c);
+        el("span", "", li).textContent = label;
+      }
+      legend.hidden = named.length < 2;
       plot.replaceChildren();
       if (!n || !d.labels.length) return;
       const font = win.getComputedStyle(plot).fontFamily;
@@ -219,6 +226,65 @@ export function uiCharts(root) {
         };
         hit.addEventListener("pointermove", (e) => show(Math.max(0, Math.min(m - 1, Math.floor((e.clientY - root.getBoundingClientRect().top - 4) / rowH)))));
         hit.addEventListener("pointerleave", hide);
+        keys(m, show, hide);
+        return;
+      }
+
+      if (type === "pie") {
+        // Slices go clockwise from the top. Each one wide enough has its share written just outside it.
+        const s = d.series[0];
+        const vals = s.values.map((v) => Math.max(0, v || 0));
+        const total = vals.reduce((a, v) => a + v, 0);
+        const m = d.labels.length;
+        const cx = W / 2;
+        const cy = H / 2;
+        const r = Math.max(10, Math.min(W / 2 - 42, H / 2 - 24));
+        if (!total) {
+          svg("circle", { cx, cy, r, style: "fill:none;stroke:var(--ui-chart-grid);stroke-width:1" }, root);
+          text(root, cx, cy + 4, "No data", small, "middle");
+          return;
+        }
+        const point = (turn, far) => [round(cx + far * Math.sin(turn * 2 * Math.PI)), round(cy - far * Math.cos(turn * 2 * Math.PI))];
+        const mids = [];
+        let from = 0;
+        const slices = vals.map((v, j) => {
+          const part = v / total;
+          const to = from + part;
+          mids.push(point(from + part / 2, r * 0.65));
+          const path = !part
+            ? ""
+            : part > 0.9999
+              ? `M${cx},${cy - r}A${r},${r} 0 1 1 ${cx},${cy + r}A${r},${r} 0 1 1 ${cx},${cy - r}Z`
+              : `M${cx},${cy}L${point(from, r)}A${r},${r} 0 ${part > 0.5 ? 1 : 0} 1 ${point(to, r)}Z`;
+          from = to;
+          return svg("path", { d: path, "data-slice": j, style: `fill:${slice(j)};stroke:var(--ui-bg);stroke-width:2;stroke-linejoin:round;transition:opacity .12s` }, root);
+        });
+        const share = (j) => `${Math.round((vals[j] / total) * 100)}%`;
+        let before = 0;
+        vals.forEach((v, j) => {
+          const turn = (before + v / 2) / total;
+          before += v;
+          if (v / total < 0.05) return;
+          const [x, y] = point(turn, r + 10);
+          const side = Math.sin(turn * 2 * Math.PI);
+          text(root, x, y + 4.5 - Math.cos(turn * 2 * Math.PI) * 4, share(j), "fill:var(--ui-text);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums", side > 0.25 ? "start" : side < -0.25 ? "end" : "middle");
+        });
+        const show = (j, spoken) => {
+          at = j;
+          slices.forEach((p, i) => (p.style.opacity = i === j ? "1" : ".5"));
+          const rows = [
+            { colour: slice(j), value: full(s.values[j]), name: s.name },
+            { colour: "transparent", value: share(j), name: "of the total" },
+          ];
+          showTip(d.labels[j], rows, mids[j][0], mids[j][1] - 20, spoken);
+        };
+        const hide = () => {
+          at = -1;
+          slices.forEach((p) => (p.style.opacity = "1"));
+          tip.hidden = true;
+        };
+        slices.forEach((p, j) => p.addEventListener("pointermove", () => show(j)));
+        root.addEventListener("pointerleave", hide);
         keys(m, show, hide);
         return;
       }

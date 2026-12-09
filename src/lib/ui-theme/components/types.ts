@@ -58,8 +58,12 @@ export interface UiComponent {
   icons?: string[];
   /** The shortest way to use it, for the Usage section: a sentence and Blade code. */
   basic?: { text: string; code: string };
-  /** A real page example with data from a controller (shown, never run). */
+  /** A real page example with data from a controller or a route (shown, never run). */
   usage?: string;
+  /** The example's name in the file list; "Controller and routes" when not given. */
+  usageLabel?: string;
+  /** HTML that shows what the example draws. */
+  usagePreview?: { html: string; minHeight?: number };
   /** The feature number of the ui.css that added it (see versions.ts); none means 1 (2.0). */
   since?: number;
   /** Needs ui.js, the script for ui.css (select menu, colour field, charts). */

@@ -11,7 +11,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const nf = new Intl.NumberFormat("en-US");
 
 interface ChartData {
-  type: "line" | "column" | "bar";
+  type: "line" | "column" | "bar" | "pie";
+  /** A pie's own slice colours, by label. */
+  colors?: Record<string, string>;
   title: string;
   note?: string;
   /** What the labels are, for the table's first column ("Month"). */
@@ -38,7 +40,7 @@ export function chartHtml(c: ChartData): string {
     `      <tr><th scope="col">${esc(c.head)}</th>${names.map((n) => `<th scope="col">${esc(n)}</th>`).join("")}</tr>`,
     `    </thead>`,
     `    <tbody>`,
-    ...c.labels.map((l, j) => `      <tr><th scope="row">${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
+    ...c.labels.map((l, j) => `      <tr><th scope="row"${attr("data-color", c.colors?.[l])}>${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
     `    </tbody>`,
     `  </table>`,
     `</figure>`,
@@ -54,7 +56,10 @@ function chartBlade(c: ChartData): string {
   const tag = `x-pt.${c.type}-chart`;
   const names = Object.keys(c.series);
   const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
-  if (c.type === "bar") return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]" />`;
+  if (c.type === "bar" || c.type === "pie") {
+    const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
+    return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]"${colors} />`;
+  }
   const series = names.length === 1 ? `    :series="['${names[0]}' => ${php(c.series[names[0]])}]"` : `    :series="[\n${names.map((n) => `        '${n}' => ${php(c.series[n])},`).join("\n")}\n    ]"`;
   return `${top}\n    :labels="${php(c.labels)}"\n${series} />`;
 }
@@ -183,21 +188,6 @@ export const LINE_CHART: UiComponent = {
   options: CHART_OPTIONS("line"),
   a11y: CHART_A11Y,
   source: chartSource("line"),
-  usage: `{{-- In your controller: one total per month this year --}}
-$rows = Order::query()
-    ->selectRaw('MONTH(created_at) as month, SUM(total) as total')
-    ->whereYear('created_at', now()->year)
-    ->groupBy('month')
-    ->orderBy('month')
-    ->get();
-
-return view('dashboard', [
-    'months' => $rows->map(fn ($row) => date('M', mktime(0, 0, 0, $row->month, 1))),
-    'sales' => $rows->pluck('total'),
-]);
-
-{{-- In the view --}}
-<x-pt.line-chart title="Sales" note="RM, this year" prefix="RM " head="Month" :labels="$months" :series="['Sales' => $sales]" />`,
 };
 
 export const COLUMN_CHART: UiComponent = {
@@ -281,6 +271,93 @@ export const BAR_CHART: UiComponent = {
   source: chartSource("bar"),
 };
 
+/* ---------- Pie chart (ui.js) ---------- */
+
+const pie = (title: string, rest: Partial<ChartData>, parts: [string, number][], name: string, head: string): ChartData => ({
+  type: "pie",
+  title,
+  head,
+  labels: parts.map(([l]) => l),
+  series: { [name]: parts.map(([, v]) => v) },
+  ...rest,
+});
+
+const PIE_SOURCE = `{{-- Pie chart: <x-pt.pie-chart title="Orders" :data="['Online' => 590, 'In store' => 398]" />. Needs ui.js once per page. Docs: /components/pie-chart --}}
+@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null])
+
+@php
+    $data = collect($data);
+    if ($sort) {
+        $data = $data->sortDesc();
+    }
+@endphp
+
+<figure {{ $attributes->class('ui-chart') }}>
+    @if ($title)
+        <figcaption class="ui-chart-title">
+            {{ $title }}
+            @if ($note)
+                <small>{{ $note }}</small>
+            @endif
+        </figcaption>
+    @endif
+    <table class="ui-table" data-ui-chart="pie"
+        @if ($prefix) data-prefix="{{ $prefix }}" @endif @if ($suffix) data-suffix="{{ $suffix }}" @endif @if ($height) data-height="{{ $height }}" @endif>
+        <thead>
+            <tr>
+                <th scope="col">{{ $head }}</th>
+                <th scope="col">{{ $name }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($data as $label => $value)
+                <tr>
+                    <th scope="row" @isset($colors[$label]) data-color="{{ $colors[$label] }}" @endisset>{{ $label }}</th>
+                    <td>{{ $value }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</figure>
+`;
+
+export const PIE_CHART: UiComponent = {
+  id: "pie-chart",
+  name: "Pie chart",
+  group: "charts",
+  tag: "x-pt.pie-chart",
+  since: 9,
+  script: true,
+  lede: "One whole split into a few parts, like orders by payment method.",
+  examples: [
+    example(
+      "parts",
+      "Parts of a whole",
+      "Give <code>data</code> as a name and a number per slice. The largest comes first, clockwise from the top. Each wide slice has its share beside it, and the tooltip gives the amount.",
+      pie("Orders by payment method", { note: "November" }, [["FPX", 540], ["Card", 372], ["E-wallet", 258], ["Cash", 114]], "Orders", "Method"),
+    ),
+    example(
+      "colours",
+      "Your own colours",
+      "<code>colors</code> sets a colour for a slice, so a status keeps the same colour everywhere.",
+      pie("Invoices", { note: "This month", colors: { Paid: "success", Pending: "warning", Overdue: "danger" } }, [["Paid", 182], ["Pending", 61], ["Overdue", 28]], "Invoices", "Status"),
+    ),
+  ],
+  options: [
+    ["title", "none", "The chart's name. It shows above the chart, and screen readers read it first."],
+    ["note", "none", "Small text under the title, like the period."],
+    ["data", "required", "A name and a number per slice: <code>['Online' => 590, 'In store' => 398]</code>. Keep it to six, and put the rest in <code>Other</code>."],
+    ["sort", "true", 'Puts the largest first. <code>:sort="false"</code> keeps your order.'],
+    ["name", "Value", "What the numbers are, for the tooltip and the table, like <code>Orders</code>."],
+    ["colors", "chart colours", "Another colour for a slice: <code>['Paid' => 'success']</code>, a theme colour or a hex code."],
+    ["prefix / suffix", "none", "Text around the numbers, like <code>RM </code> or <code> sold</code>."],
+    ["head", "empty", "The heading of the name column in the table, like <code>Method</code>."],
+    ["height", "260", "Height of the drawing, in pixels."],
+  ],
+  a11y: [...CHART_A11Y.slice(0, 3), "<b>Not only colour.</b> The legend names every slice, and the table lists every number."],
+  source: PIE_SOURCE,
+};
+
 /* ---------- Segmented bar (CSS only) ---------- */
 
 interface SegData {
@@ -324,9 +401,9 @@ export const SEGMENTED_BAR: UiComponent = {
   group: "charts",
   tag: "x-pt.segmented-bar",
   since: 3,
-  lede: "One whole split into up to six parts, in place of a pie chart.",
+  lede: "One whole split into up to six parts, in a single bar.",
   examples: [
-    { id: "tall", title: "With shares", text: "Lengths are easier to compare than a pie's angles. Each part shows its share when it fits; a part too narrow leaves it out, but it's still in the tooltip and read out. The legend names the parts. CSS only, no script.", column: true, html: segHtml(ORDERS_FROM), blade: segBlade(ORDERS_FROM) },
+    { id: "tall", title: "With shares", text: "Use it instead of a pie chart when parts are close in size, because lengths are easier to compare than angles. Each part shows its share when it fits; a part too narrow leaves it out, but it's still in the tooltip and read out. The legend names the parts. CSS only, no script.", column: true, html: segHtml(ORDERS_FROM), blade: segBlade(ORDERS_FROM) },
     { id: "thin", title: "Thin, above a list", text: "<code>thin</code> draws a slim bar with no text, above a list of each part's amount and share.", column: true, html: segHtml(STORAGE), blade: segBlade(STORAGE) },
   ],
   options: [
@@ -537,3 +614,179 @@ export const SPARKLINE: UiComponent = {
     role="img" aria-label="{{ $label ?? 'Trend from ' . $values->first() . ' to ' . $values->last() }}"></span>
 `,
 };
+
+/* ---------- Example files: dummy rows, from the route to the chart ---------- */
+
+type Row = Record<string, string | number | number[]>;
+
+const phpValue = (v: Row[string]) => (Array.isArray(v) ? `[${v.join(", ")}]` : typeof v === "number" ? String(v) : `'${v}'`);
+const phpRows = (rows: Row[]) => rows.map((r) => `        [${Object.entries(r).map(([k, v]) => `'${k}' => ${phpValue(v)}`).join(", ")}],`).join("\n");
+
+/** Rows added up by one column, in the order each name first appears. */
+const sumBy = (rows: Row[], key: string, value?: string): [string, number][] =>
+  Object.entries(rows.reduce<Record<string, number>>((all, r) => ({ ...all, [String(r[key])]: Math.round(((all[String(r[key])] ?? 0) + (value ? Number(r[value]) : 1)) * 100) / 100 }), {}));
+const largestFirst = (parts: [string, number][]) => [...parts].sort((a, b) => b[1] - a[1]);
+
+/**
+ * A chart's example file: a route holding dummy rows, then the view that draws them. The preview is
+ * built from the same rows, so it shows what the PHP draws.
+ */
+function dummyExample(c: UiComponent, d: { name: string; rows: Row[]; shape?: string; pass: string; view: string; html: string; minHeight?: number }) {
+  c.usageLabel = "Route with dummy data";
+  c.usage = `// routes/web.php
+Route::get('/${c.id}-demo', function () {
+    // Dummy rows. When it works, get them from your database instead.
+    $${d.name} = [
+${phpRows(d.rows)}
+    ];
+${d.shape ? `\n${d.shape}\n` : ""}
+    return view('${c.id}-demo', ${d.pass});
+});
+
+{{-- resources/views/${c.id}-demo.blade.php, inside your layout --}}
+${d.view}`;
+  c.usagePreview = { html: d.html, minHeight: d.minHeight ?? 340 };
+}
+
+const column = (rows: Row[], key: string) => rows.map((r) => r[key] as number);
+const names = (rows: Row[], key: string) => rows.map((r) => String(r[key]));
+
+const monthly: Row[] = [8200, 8500, 9400, 9700, 10700, 11500].map((total, i) => ({ month: MONTHS[i], total }));
+dummyExample(LINE_CHART, {
+  name: "sales",
+  rows: monthly,
+  pass: `[
+        'months' => collect($sales)->pluck('month'),
+        'totals' => collect($sales)->pluck('total'),
+    ]`,
+  view: `<x-pt.line-chart title="Sales" note="RM, first half of the year" prefix="RM " head="Month"
+    :labels="$months" :series="['Sales' => $totals]" />`,
+  html: chartHtml({ type: "line", title: "Sales", note: "RM, first half of the year", prefix: "RM ", head: "Month", labels: names(monthly, "month"), series: { Sales: column(monthly, "total") } }),
+});
+
+const daily: Row[] = [
+  { day: "Mon", this_week: 42, last_week: 39 },
+  { day: "Tue", this_week: 38, last_week: 41 },
+  { day: "Wed", this_week: 45, last_week: 40 },
+  { day: "Thu", this_week: 51, last_week: 47 },
+  { day: "Fri", this_week: 63, last_week: 58 },
+];
+dummyExample(COLUMN_CHART, {
+  name: "days",
+  rows: daily,
+  pass: `[
+        'labels' => collect($days)->pluck('day'),
+        'thisWeek' => collect($days)->pluck('this_week'),
+        'lastWeek' => collect($days)->pluck('last_week'),
+    ]`,
+  view: `<x-pt.column-chart title="Orders by day" head="Day" :labels="$labels"
+    :series="['This week' => $thisWeek, 'Last week' => $lastWeek]" />`,
+  html: chartHtml({ type: "column", title: "Orders by day", head: "Day", labels: names(daily, "day"), series: { "This week": column(daily, "this_week"), "Last week": column(daily, "last_week") } }),
+});
+
+const items: Row[] = [
+  { product: "Batik shirt", quantity: 4 },
+  { product: "Songket scarf", quantity: 2 },
+  { product: "Rattan basket", quantity: 1 },
+  { product: "Batik shirt", quantity: 3 },
+  { product: "Pewter mug", quantity: 2 },
+  { product: "Songket scarf", quantity: 3 },
+  { product: "Batik shirt", quantity: 1 },
+];
+const sold = largestFirst(sumBy(items, "product", "quantity"));
+dummyExample(BAR_CHART, {
+  name: "items",
+  rows: items,
+  shape: `    // One number per product: ['Batik shirt' => 8, 'Songket scarf' => 5, ...]
+    $sold = collect($items)
+        ->groupBy('product')
+        ->map(fn ($rows) => $rows->sum('quantity'));`,
+  pass: `['sold' => $sold]`,
+  view: `<x-pt.bar-chart title="Best sellers" suffix=" sold" head="Product" name="Sold" :data="$sold" />`,
+  html: chartHtml({ type: "bar", title: "Best sellers", suffix: " sold", head: "Product", labels: sold.map(([n]) => n), series: { Sold: sold.map(([, v]) => v) } }),
+  minHeight: 260,
+});
+
+const orders: Row[] = [
+  { channel: "Online", total: 248 },
+  { channel: "In store", total: 96.5 },
+  { channel: "Online", total: 412.9 },
+  { channel: "Marketplace", total: 158 },
+  { channel: "Online", total: 129 },
+  { channel: "In store", total: 164.5 },
+];
+const byChannel = largestFirst(sumBy(orders, "channel", "total"));
+dummyExample(PIE_CHART, {
+  name: "orders",
+  rows: orders,
+  shape: `    // One number per channel: ['Online' => 789.9, 'In store' => 261, ...]
+    $sales = collect($orders)
+        ->groupBy('channel')
+        ->map(fn ($rows) => round($rows->sum('total'), 2));`,
+  pass: `['sales' => $sales]`,
+  view: `<x-pt.pie-chart title="Sales by channel" prefix="RM " head="Channel" name="Sales" :data="$sales" />`,
+  html: chartHtml(pie("Sales by channel", { prefix: "RM " }, byChannel, "Sales", "Channel")),
+});
+
+const sources: Row[] = ["Online", "In store", "Online", "Marketplace", "Online", "In store", "Online", "Other", "Marketplace", "Online"].map((source, i) => ({ id: 1001 + i, source }));
+dummyExample(SEGMENTED_BAR, {
+  name: "orders",
+  rows: sources,
+  shape: `    // How many from each: ['Online' => 5, 'In store' => 2, ...]
+    $parts = collect($orders)->countBy('source');`,
+  pass: `['parts' => $parts]`,
+  view: `<x-pt.segmented-bar title="Where orders came from" note="Last 10 orders" :parts="$parts" />`,
+  html: segHtml({ title: "Where orders came from", note: "Last 10 orders", parts: sumBy(sources, "source") }),
+  minHeight: 140,
+});
+
+const branches: Row[] = [
+  { branch: "Kuala Lumpur", sales: 42000, target: 50000 },
+  { branch: "Johor Bahru", sales: 31850, target: 35000 },
+  { branch: "Penang", sales: 26800, target: 40000 },
+];
+dummyExample(METER_LIST, {
+  name: "branches",
+  rows: branches,
+  shape: `    $rows = collect($branches)->map(fn ($branch) => [
+        'label' => $branch['branch'],
+        'value' => $branch['sales'],
+        'of' => $branch['target'],
+    ]);`,
+  pass: `['rows' => $rows]`,
+  view: `<x-pt.meter-list title="Sales target" prefix="RM " :rows="$rows" />`,
+  html: metersHtml(branches.map((b) => [String(b.branch), Number(b.sales), Number(b.target)]), "Sales target", "RM "),
+  minHeight: 180,
+});
+
+const visited: Row[] = [
+  { path: "/shop", visits: [120, 132, 128, 150, 147, 171, 204] },
+  { path: "/sale", visits: [40, 38, 61, 92, 140, 96, 70] },
+  { path: "/about", visits: [30, 28, 31, 29, 33, 30, 31] },
+];
+dummyExample(SPARKLINE, {
+  name: "pages",
+  rows: visited,
+  pass: `['pages' => $pages]`,
+  view: `<table class="ui-table">
+    <thead>
+        <tr><th scope="col">Page</th><th scope="col">Visits today</th><th scope="col">Last 7 days</th></tr>
+    </thead>
+    <tbody>
+        @foreach ($pages as $page)
+            <tr>
+                <td>{{ $page['path'] }}</td>
+                <td>{{ end($page['visits']) }}</td>
+                <td><x-pt.sparkline :values="$page['visits']" /></td>
+            </tr>
+        @endforeach
+    </tbody>
+</table>`,
+  html: `<table class="ui-table">\n  <thead>\n    <tr><th scope="col">Page</th><th scope="col">Visits today</th><th scope="col">Last 7 days</th></tr>\n  </thead>\n  <tbody>\n${visited
+    .map((p) => {
+      const v = p.visits as number[];
+      return `    <tr><td>${p.path}</td><td>${v[v.length - 1]}</td><td><span class="ui-sparkline" data-ui-sparkline="${v.join(",")}" role="img" aria-label="Trend from ${v[0]} to ${v[v.length - 1]}"></span></td></tr>`;
+    })
+    .join("\n")}\n  </tbody>\n</table>`,
+  minHeight: 200,
+});

@@ -99,7 +99,7 @@ function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
         <p className="mb-5 flex max-w-[72ch] gap-3 rounded-xl border border-primary/35 bg-accent/50 px-4 py-3 text-[14.5px] text-muted-foreground">
           <Info className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
-            <b className="font-medium text-foreground">This component needs ui.js</b> to work, as well as ui.css. Use ui.js {UI_RELEASE} or later: if you added an older one before, replace it.
+            <b className="font-medium text-foreground">This component needs ui.js</b> to work, as well as ui.css. Use ui.js {UI_RELEASE} or later. If you added an older one, replace it.
           </span>
         </p>
       )}
@@ -196,7 +196,7 @@ export function ComponentDoc({ id }: { id: string }) {
         {lib.fileVersion !== null && lib.fileVersion < (c.since ?? 1) && (
           <p className="mt-4 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-100/90">
             <CircleAlert className="size-4 shrink-0 text-amber-400" aria-hidden="true" />
-            Your ui.css ({versionName(lib.fileVersion)}) doesn&apos;t have the {c.name.toLowerCase()} yet. The previews show it with the updated file.
+            Your ui.css ({versionName(lib.fileVersion)}) is older than {versionName(c.since ?? 1)}, which added the {c.name.toLowerCase()}. The previews show it with the updated file.
           </p>
         )}
 
@@ -270,7 +270,7 @@ export function ComponentDoc({ id }: { id: string }) {
           <p className={`mb-4 max-w-[68ch] text-muted-foreground ${proseCode}`}>
             Save these in <code>resources/views/components/pt</code>, then use <code>&lt;{c.tag}&gt;</code> anywhere. Plain HTML needs no files: copy the HTML from the examples.
           </p>
-          <FileBrowser c={c} />
+          <FileBrowser key={c.id} c={c} lib={lib} />
         </Section>
 
         <nav aria-label="Next and previous" className="mt-16 grid grid-cols-2 gap-3 border-t border-border pt-6">

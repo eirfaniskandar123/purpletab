@@ -13,7 +13,7 @@ export const COMPONENT_IDS = [
   "input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field",
   "card", "badge", "table", "data-table", "stat", "avatar", "details", "list-group", "accordion", "accordion-item", "timeline", "progress", "empty", "icon",
   "table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer",
-  "line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline",
+  "line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline",
   "navbar", "nav-link", "sidebar", "breadcrumb", "tabs", "pagination", "steps",
   "alert", "flash", "toast", "spinner", "skeleton", "tooltip",
   "layout", "page-header", "auth-layout", "offcanvas", "divider",
@@ -64,6 +64,7 @@ export const COMPONENT_USES: Record<ComponentId, readonly ComponentId[]> = {
   "line-chart": [],
   "column-chart": [],
   "bar-chart": [],
+  "pie-chart": [],
   "segmented-bar": [],
   "meter-list": [],
   sparkline: [],
@@ -103,6 +104,7 @@ export const COMPONENT_STYLES: Partial<Record<ComponentId, readonly ComponentId[
   "line-chart": ["table"],
   "column-chart": ["table"],
   "bar-chart": ["table"],
+  "pie-chart": ["table"],
   "auth-layout": ["card"],
 };
 
@@ -169,7 +171,7 @@ export const SECTION_COMPONENTS: Record<string, readonly ComponentId[]> = {
   "Pagination on phones": ["pagination", "table-footer"],
   "Data table": ["data-table", "table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer"],
   "Table cells": ["table", "data-table", "person", "row-check", "row-actions"],
-  Charts: ["line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline"],
+  Charts: ["line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline"],
   "Segmented bar": ["segmented-bar"],
   "Meter list": ["meter-list"],
   Sparkline: ["sparkline"],
@@ -178,7 +180,7 @@ export const SECTION_COMPONENTS: Record<string, readonly ComponentId[]> = {
 };
 
 /** The chart components: with none of them, the chart colours are left out too. */
-export const CHART_COMPONENTS: readonly ComponentId[] = ["line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline"];
+export const CHART_COMPONENTS: readonly ComponentId[] = ["line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline"];
 
 /**
  * The colour variants (ui-btn-success, ui-badge-danger…) are written once for several components. This
@@ -233,6 +235,7 @@ export const SCRIPT_NEEDS: Partial<Record<ComponentId, readonly ("core" | Script
   "line-chart": ["uiCharts"],
   "column-chart": ["uiCharts"],
   "bar-chart": ["uiCharts"],
+  "pie-chart": ["uiCharts"],
   sparkline: ["uiCharts"],
 };
 
@@ -255,7 +258,7 @@ export const COMPONENT_GROUPS: readonly { id: string; label: string; ids: readon
   { id: "forms", label: "Form inputs", ids: ["input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field"] },
   { id: "display", label: "Data display", ids: ["card", "badge", "table", "data-table", "stat", "avatar", "details", "list-group", "accordion", "accordion-item", "timeline", "progress", "empty", "icon"] },
   { id: "tables", label: "Table parts", ids: ["table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer"] },
-  { id: "charts", label: "Charts", ids: ["line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline"] },
+  { id: "charts", label: "Charts", ids: ["line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline"] },
   { id: "navigation", label: "Navigation", ids: ["navbar", "nav-link", "sidebar", "breadcrumb", "tabs", "pagination", "steps"] },
   { id: "feedback", label: "Feedback", ids: ["alert", "flash", "toast", "spinner", "skeleton", "tooltip"] },
   { id: "layout", label: "Layout", ids: ["layout", "page-header", "auth-layout", "offcanvas", "divider"] },
@@ -305,6 +308,7 @@ export const COMPONENT_NAME: Record<ComponentId, string> = {
   "line-chart": "Line chart",
   "column-chart": "Column chart",
   "bar-chart": "Bar chart",
+  "pie-chart": "Pie chart",
   "segmented-bar": "Segmented bar",
   "meter-list": "Meter list",
   sparkline: "Sparkline",
