@@ -356,7 +356,12 @@ ${DEMO_ORDERS.map(([id, channel, total]) => `        ['id' => ${id}, 'channel' =
 </html>`,
     },
   ],
-  preview: example("real-data-result", "Result", "", DEMO_CHART),
+  preview: {
+    ...example("real-data-result", "Result", "", DEMO_CHART),
+    // The code beside this preview is the line from the view above, not the numbers written out.
+    blade: `<x-pt.pie-chart title="Sales by channel" note="RM, last 10 orders" prefix="RM "
+    head="Channel" name="Sales" :data="$sales" />`,
+  },
   next: "When it works, replace the dummy array with your own query, like <code>$orders = Order::all();</code>. The other lines stay the same.",
 };
 
@@ -480,9 +485,9 @@ export const SEGMENTED_BAR: UiComponent = {
   group: "charts",
   tag: "x-pt.segmented-bar",
   since: 3,
-  lede: "One whole split into up to six parts, in place of a pie chart.",
+  lede: "One whole split into up to six parts, in a single bar.",
   examples: [
-    { id: "tall", title: "With shares", text: "Lengths are easier to compare than a pie's angles. Each part shows its share when it fits; a part too narrow leaves it out, but it's still in the tooltip and read out. The legend names the parts. CSS only, no script.", column: true, html: segHtml(ORDERS_FROM), blade: segBlade(ORDERS_FROM) },
+    { id: "tall", title: "With shares", text: "Use it instead of a pie chart when parts are close in size, because lengths are easier to compare than angles. Each part shows its share when it fits; a part too narrow leaves it out, but it's still in the tooltip and read out. The legend names the parts. CSS only, no script.", column: true, html: segHtml(ORDERS_FROM), blade: segBlade(ORDERS_FROM) },
     { id: "thin", title: "Thin, above a list", text: "<code>thin</code> draws a slim bar with no text, above a list of each part's amount and share.", column: true, html: segHtml(STORAGE), blade: segBlade(STORAGE) },
   ],
   options: [

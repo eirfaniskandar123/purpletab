@@ -63,7 +63,7 @@ export function uiCharts(root) {
       const c = v / unit;
       return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.19 ? "#0b0b0b" : "#fff";
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.22 ? "#0b0b0b" : "#fff";
   }
 
   // A bar with its data end rounded and the baseline end square.

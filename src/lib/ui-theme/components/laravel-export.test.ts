@@ -61,6 +61,13 @@ it.skipIf(!target)("exports the components to a Laravel app", () => {
   mkdirSync(at("public/js"), { recursive: true });
   writeFileSync(at("public/js/ui.js"), UI_JS);
 
+  // "Real data implementation": each view as written, and the routes in one file. Add this line to the
+  // app's routes/web.php once: require __DIR__.'/pt-real-data.php';
+  const demos = UI_COMPONENTS.flatMap((c) => c.realData?.files ?? []);
+  mkdirSync(at("routes"), { recursive: true });
+  for (const f of demos) if (f.path !== "routes/web.php") writeFileSync(at(f.path), `${f.code}\n`);
+  writeFileSync(at("routes/pt-real-data.php"), `<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\n${demos.filter((f) => f.path === "routes/web.php").map((f) => f.code).join("\n\n")}\n`);
+
   rmSync(at("resources/views/pt-cmp"), { recursive: true, force: true });
   mkdirSync(at("resources/views/pt-cmp"), { recursive: true });
   const html = all((c, e) => (isPage(c) ? null : section(`${c.id}--${e.id}`, `@verbatim\n${e.html}\n@endverbatim`)));
