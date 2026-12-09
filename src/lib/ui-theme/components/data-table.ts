@@ -167,7 +167,7 @@ export function pagesHtml(v: TableView = START): string {
 export const infoText = (v: TableView = START) => (v.total ? `Showing ${(v.page - 1) * v.per + 1}–${Math.min(v.total, v.page * v.per)} of ${v.total} orders` : "0 orders");
 
 const footer = (v: TableView = START) =>
-  `<div class="ui-dt-foot">\n  <p class="ui-dt-info">${infoText(v)}</p>\n  <label class="ui-dt-per">Rows per page\n    <select name="per_page" form="orders-find" class="ui-input ui-input-sm" data-ui-autosubmit>\n${[5, 10, 25].map((n) => `      <option${n === v.per ? " selected" : ""}>${n}</option>`).join("\n")}\n    </select>\n  </label>${v.total > v.per ? `\n${indent(pagesHtml(v))}` : ""}\n</div>`;
+  `<div class="ui-dt-foot">\n  <p class="ui-dt-info">${infoText(v)}</p>\n  <div class="ui-dt-per">\n    <label for="orders-per-page">Rows per page</label>\n    <select id="orders-per-page" name="per_page" form="orders-find" class="ui-input ui-input-sm" data-ui-select data-ui-autosubmit>\n${[5, 10, 25].map((n) => `      <option${n === v.per ? " selected" : ""}>${n}</option>`).join("\n")}\n    </select>\n  </div>${v.total > v.per ? `\n${indent(pagesHtml(v))}` : ""}\n</div>`;
 
 /** The whole data table, as HTML. */
 export const ordersHtml = (rows: string[] = ORDERS.map(rowHtml), v: TableView = START, look: TableLook = LOOK) =>
@@ -784,7 +784,7 @@ export const TABLE_FOOTER: UiComponent = {
     {
       id: "basic",
       title: "Count, rows per page, pages",
-      text: "Rows per page joins the toolbar's form, so it keeps the search, filters and sort. ui.js applies it straight away; without it, it's sent with the next search. Read it as <code>per_page</code> in your controller, and allow only the numbers you offer.",
+      text: "Rows per page joins the toolbar's form, so it keeps the search, filters and sort. ui.js 2.7.1 or later draws it as a select menu and applies it straight away. Without ui.js, it's sent with the next search. Read it as <code>per_page</code> in your controller, and allow only the numbers you offer.",
       blade: `<x-pt.table-footer id="orders" :rows="$orders" noun="orders" :per-page="[10, 25, 50]" />`,
       html: footer(),
     },
@@ -804,13 +804,14 @@ export const TABLE_FOOTER: UiComponent = {
         <p class="ui-dt-info">Showing {{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }} of {{ $rows->total() }} {{ $noun }}</p>
     @endif
     @if ($perPage)
-        <label class="ui-dt-per">Rows per page
-            <select name="per_page" form="{{ $id }}-find" class="ui-input ui-input-sm" data-ui-autosubmit>
+        <div class="ui-dt-per">
+            <label for="{{ $id }}-per-page">Rows per page</label>
+            <select id="{{ $id }}-per-page" name="per_page" form="{{ $id }}-find" class="ui-input ui-input-sm" data-ui-select data-ui-autosubmit>
                 @foreach ($perPage as $n)
                     <option value="{{ $n }}" @selected((int) $rows->perPage() === (int) $n)>{{ $n }}</option>
                 @endforeach
             </select>
-        </label>
+        </div>
     @endif
     <x-pt.pagination :paginator="$rows" :info="false" />
 </div>

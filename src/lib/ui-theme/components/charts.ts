@@ -466,6 +466,8 @@ const VISITS = [120, 132, 128, 150, 147, 160, 171, 165, 182, 190, 186, 204];
 
 export const SPARKLINE: UiComponent = {
   id: "sparkline",
+  // One example puts it in a stat with a rise.
+  icons: ["trending-up"],
   name: "Sparkline",
   group: "charts",
   tag: "x-pt.sparkline",

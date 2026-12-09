@@ -92,6 +92,8 @@ export function dataTableClasses(): string[] {
     rule(".ui-dt-info", ["margin: 0;"]),
     rule(".ui-dt-per", ["display: inline-flex;", "align-items: center;", "gap: .5rem;", "white-space: nowrap;"]),
     rule(".ui-dt-per > .ui-input", ["width: auto;"]),
+    // As a select menu (ui.js), only as wide as its numbers.
+    rule(".ui-dt-per > .ui-select", ["width: auto;", "min-width: 4.75rem;"]),
     rule(".ui-dt-foot > nav", ["margin-left: auto;"]),
     "/* Small square page buttons: the arrows say Previous and Next to screen readers only. */",
     rule(".ui-dt-foot .ui-page", ["min-width: 1.875rem;", "height: 1.875rem;", "padding: 0 .4rem;", "font-size: inherit;", "border: 1px solid var(--ui-border);"]),

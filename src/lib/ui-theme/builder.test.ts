@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parseTemplate } from "@/lib/theme-studio/kit/template";
 import { SAMPLE_SCREEN, STATES_SCREEN, SURPRISE_BRANDS, cardPreview, checkUiFile, darkerShade, exampleStartFile, fontFromName, randomTheme, readStartFile, readability } from "./builder";
 import { defaultUiCss, uiCss } from "./css";
-import { UI_RELEASE } from "./versions";
+import { RELEASES, UI_RELEASE } from "./versions";
 import { contrast } from "./scale";
 import { DEFAULT_UI, cleanSettings } from "./settings";
 
@@ -99,7 +99,8 @@ describe("Update my ui.css", () => {
     expect(r.kind).toBe("ui");
     expect(r.current).toBe(false);
     expect(r.adds.length).toBeGreaterThan(0);
-    expect(r.adds.at(-1)?.version).toBe(UI_RELEASE);
+    // The newest release that adds something: a fix release (2.7.1) adds nothing new.
+    expect(r.adds.at(-1)?.version).toBe(RELEASES.find((x) => x.adds)?.version);
     expect(r.settings.name).toBe("My shop");
   });
   it("says a current file is up to date", () => {

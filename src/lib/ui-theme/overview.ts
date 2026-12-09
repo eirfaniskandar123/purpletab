@@ -40,7 +40,7 @@ export const SUMMARIES: Record<string, string> = {
   timeline: "Events in order, with dates.",
   progress: "How far along something is.",
   empty: "What to show when there's nothing yet.",
-  icon: "Any Lucide icon, as inline SVG.",
+  icon: "Any Lucide icon, by name.",
   "table-toolbar": "Search and filters above a table.",
   "filter-chips": "The active filters, each removable.",
   "bulk-actions": "Actions for the ticked rows.",
