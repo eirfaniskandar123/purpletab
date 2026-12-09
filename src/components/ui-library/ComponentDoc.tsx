@@ -196,7 +196,7 @@ export function ComponentDoc({ id }: { id: string }) {
         {lib.fileVersion !== null && lib.fileVersion < (c.since ?? 1) && (
           <p className="mt-4 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-100/90">
             <CircleAlert className="size-4 shrink-0 text-amber-400" aria-hidden="true" />
-            Your ui.css ({versionName(lib.fileVersion)}) doesn&apos;t have the {c.name.toLowerCase()} yet. The previews show it with the updated file.
+            Your ui.css ({versionName(lib.fileVersion)}) is older than {versionName(c.since ?? 1)}, which added the {c.name.toLowerCase()}. The previews show it with the updated file.
           </p>
         )}
 

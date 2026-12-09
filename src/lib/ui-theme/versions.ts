@@ -38,7 +38,7 @@ export const RELEASES: Release[] = [
     version: "2.8.0",
     date: "December 2026",
     title: "Pie chart",
-    adds: "the pie chart",
+    adds: "the pie chart, which also needs the new ui.js",
     items: [{ text: "A new pie chart splits one whole into slices. Download ui.js again to use it.", href: "/components/pie-chart" }],
     highlights: [["Pie chart", "One whole in slices", "/components/pie-chart"]],
   },

@@ -104,7 +104,7 @@ test("an old ui.css: the banner, the sidebar dot, and the updated file with the 
   await page.getByLabel("Open a ui.css file").setInputFiles({ name: "ui.css", mimeType: "text/css", buffer: Buffer.from(old) });
   const banner = page.getByRole("status").filter({ hasText: "Your ui.css (Teal shop) is 2.0." });
   await expect(banner).toBeVisible();
-  await expect(page.getByText("Your ui.css (2.0) doesn't have the select menu yet.")).toBeVisible();
+  await expect(page.getByText("Your ui.css (2.0) is older than 2.1, which added the select menu.")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Components" }).getByRole("link", { name: "Select menu" }).locator('[title="Needs the updated ui.css"]')).toBeVisible();
 
   const [download] = await Promise.all([page.waitForEvent("download"), banner.getByRole("button", { name: "Download the updated ui.css" }).click()]);

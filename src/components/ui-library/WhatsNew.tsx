@@ -137,7 +137,7 @@ export function UpdateBanner({ lib, className }: { lib: Library; className?: str
           Your ui.css ({lib.file.label}) is {versionName(lib.fileVersion)}. Version {versionName(UI_VERSION)} is out.
         </p>
         <p className="max-w-[72ch] text-amber-100/85">
-          Version {versionName(UI_VERSION)} adds {LATEST_ADDS}. They won&apos;t look right with your file until you replace it. The new file is made from the settings inside yours, so your colours, font and corners stay the same.
+          Version {versionName(UI_VERSION)} adds {LATEST_ADDS}. Anything new may not look right with your file until you replace it. The new file is made from the settings inside yours, so your colours, font and corners stay the same.
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={lib.downloadUpdated} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-400 px-3 font-semibold text-amber-950 hover:bg-amber-300">
