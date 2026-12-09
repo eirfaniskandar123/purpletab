@@ -270,7 +270,7 @@ export function ComponentDoc({ id }: { id: string }) {
           <p className={`mb-4 max-w-[68ch] text-muted-foreground ${proseCode}`}>
             Save these in <code>resources/views/components/pt</code>, then use <code>&lt;{c.tag}&gt;</code> anywhere. Plain HTML needs no files: copy the HTML from the examples.
           </p>
-          <FileBrowser c={c} />
+          <FileBrowser key={c.id} c={c} lib={lib} />
         </Section>
 
         <nav aria-label="Next and previous" className="mt-16 grid grid-cols-2 gap-3 border-t border-border pt-6">
