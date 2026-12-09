@@ -319,7 +319,7 @@ const DEMO_SALES: [string, number][] = Object.entries(DEMO_ORDERS.reduce<Record<
 const DEMO_CHART = pie("Sales by channel", { note: "RM, last 10 orders", prefix: "RM " }, DEMO_SALES, "Sales", "Channel");
 
 const PIE_REAL_DATA: NonNullable<UiComponent["realData"]> = {
-  text: "The route holds ten dummy orders, shaped like rows from a database. It adds up the totals for each channel and gives that list to <code>data</code>. Add both files to your app and open <code>/pie-chart-demo</code>.",
+  text: "The route holds ten dummy orders, shaped like rows from a database. It adds up the totals for each channel and gives that list to <code>data</code>. Follow Before you start, then add the route, create the view and open <code>/pie-chart-demo</code>.",
   files: [
     {
       path: "routes/web.php",
