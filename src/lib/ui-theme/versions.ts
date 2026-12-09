@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 8;
 /** The version people see. */
-export const UI_RELEASE = "2.7.0";
+export const UI_RELEASE = "2.7.1";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 8,
+    version: "2.7.1",
+    date: "December 2026",
+    title: "Rows per page in a select menu",
+    items: [
+      { text: "Rows per page under a table now opens a select menu in your theme, not the browser's own list. Copy the new x-pt.table-footer, and download ui.css and ui.js again.", href: "/components/table-footer" },
+    ],
+    highlights: [["Table footer", "Rows per page menu", "/components/table-footer"]],
+  },
   {
     level: 8,
     version: "2.7.0",

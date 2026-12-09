@@ -14,6 +14,8 @@ async function open(page: Page, example = "Orders") {
 }
 
 test("pages, sorting, rows per page, filters and search work inside the preview", async ({ page }) => {
+  // Tall enough that nothing scrolls under the page's sticky bar while the test clicks.
+  await page.setViewportSize({ width: 1280, height: 1800 });
   const errors = watchErrors(page);
   const { frame, rows, info, first } = await open(page);
   await expect(first).toHaveText("#1052");
@@ -28,7 +30,9 @@ test("pages, sorting, rows per page, filters and search work inside the preview"
   await expect(frame.locator('th[data-column="total"]')).toHaveAttribute("aria-sort", "ascending");
   await expect(first).toHaveText("#1037");
 
-  await frame.getByLabel("Rows per page").selectOption("25");
+  // Rows per page is our own select menu, not the browser's list.
+  await frame.getByRole("button", { name: /^Rows per page/ }).click();
+  await frame.getByRole("option", { name: "25" }).click();
   await expect(rows).toHaveCount(12);
   await expect(frame.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
 
@@ -131,4 +135,25 @@ test("the phone example works too", async ({ page }) => {
   await frame.getByRole("link", { name: "Next page" }).click();
   await expect(info).toHaveText("Showing 6–10 of 12 orders");
   expect(errors).toEqual([]);
+});
+
+test.describe("on a page of your own", () => {
+  // The site's offline worker would answer for the test page.
+  test.use({ serviceWorkers: "block" });
+
+  // The previews don't send forms, so this is where rows per page is checked for real.
+  test("choosing rows per page sends the table's form", async ({ page }) => {
+    const html = `<!doctype html><link rel="stylesheet" href="/ui.css"><script src="/ui.js" defer></script>
+<div class="ui-dt" id="orders" data-ui-dt>
+  <form id="orders-find" action="/probe.html" data-ui-toolbar><input type="hidden" name="sort" value="total"></form>
+  <div class="ui-dt-foot"><div class="ui-dt-per"><label for="orders-per-page">Rows per page</label>
+    <select id="orders-per-page" name="per_page" form="orders-find" class="ui-input ui-input-sm" data-ui-select data-ui-autosubmit><option>10</option><option>25</option></select>
+  </div></div>
+</div>`;
+    await page.route("**/probe.html*", (r) => r.fulfill({ contentType: "text/html", body: html }));
+    await page.goto("/probe.html");
+    await page.getByRole("button", { name: /^Rows per page/ }).click();
+    await page.getByRole("option", { name: "25" }).click();
+    await expect(page).toHaveURL(/probe\.html\?sort=total&per_page=25$/);
+  });
 });

@@ -1,7 +1,7 @@
 // Data tables (data-ui-dt): what plain HTML can't do by itself.
 // - Menus (<details data-ui-menu>): one open at a time, closed with Escape or a click elsewhere, and
 //   kept on screen: over a table that scrolls, the menu is placed as position: fixed.
-// - Ticking rows ([data-ui-select]): select all ([data-ui-select-all], half-ticked for some), the
+// - Ticking rows (input[data-ui-select]; the same attribute on a <select> is a select menu): select all ([data-ui-select-all], half-ticked for some), the
 //   ticked rows get aria-selected, and the bulk bar ([data-ui-bulk]) shows the count instead of the toolbar.
 // - The column picker ([data-ui-columns]): hides columns (th[data-column]) and remembers it per table.
 // - select[data-ui-autosubmit] sends its form when it changes (rows per page).
@@ -99,7 +99,7 @@ export function uiDataTables(root) {
     const all = dt.querySelector("[data-ui-select-all]");
     const client = dt.getAttribute("data-ui-dt") === "client";
     const rows = () => (tbl ? [...tbl.tBodies].flatMap((b) => [...b.rows]).filter((r) => !r.classList.contains("ui-table-details")) : []);
-    const boxes = () => rows().map((r) => r.querySelector("[data-ui-select]")).filter(Boolean);
+    const boxes = () => rows().map((r) => r.querySelector("input[data-ui-select]")).filter(Boolean);
     let observer = null;
 
     function ticks() {
@@ -124,7 +124,7 @@ export function uiDataTables(root) {
         // Only the rows a search leaves in view.
         for (const b of boxes()) if (!b.closest("tr").hidden) b.checked = t.checked;
         ticks();
-      } else if (t.matches("[data-ui-select]")) ticks();
+      } else if (t.matches("input[data-ui-select]")) ticks();
       else if (t.matches("select[data-ui-autosubmit]") && t.form) {
         if (t.form.requestSubmit) t.form.requestSubmit();
         else t.form.submit();

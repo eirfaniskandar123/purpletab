@@ -1,4 +1,4 @@
-/*! ui.js · PurpleTab · version 2.7.0 · the script for ui.css: https://purple-tab.vercel.app/components/whats-new */
+/*! ui.js · PurpleTab · version 2.7.1 · the script for ui.css: https://purple-tab.vercel.app/components/whats-new */
 // Feature number 8 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
 // One script for every component that needs one: select menus (<select data-ui-select>), colour fields
 // (data-ui-colour), charts (<table data-ui-chart>, data-ui-sparkline), tables on phones (data-ui-mobile) and
