@@ -38,6 +38,13 @@ export const add = (p: Picks, names: string[]): Picks => ({ ...p, names: [...new
 /** The whole library, plus any older names to keep (the components call some icons by those). */
 export const allPicks = (icons: Icon[], extra: string[]): Picks => add(startPicks(icons.map((i) => i.name)), extra);
 
+/**
+ * Icons of one weight under their plain names, for a file that holds the whole library in that
+ * weight. heart-bold is written as heart, so the pages that already ask for heart show it in bold.
+ * The older (Lucide) names point at it too.
+ */
+export const plainNames = (icons: Icon[]): Icon[] => icons.map((i) => ({ ...i, name: i.base ?? i.name, aliases: i.legacy ?? i.aliases }));
+
 /** The ticks become what the file holds. Null if it isn't an icon file. */
 export function openFile(text: string): Picks | null {
   const read = readSprite(text);

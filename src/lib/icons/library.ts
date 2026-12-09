@@ -1,6 +1,6 @@
 /**
- * The Icons page: Lucide's icons, search, and the code to copy (HTML with ui.css, Blade, an SVG
- * file). The data comes from public/lucide/lucide-<version>.json (scripts/gen-icon-library.mjs).
+ * The Icons page: Phosphor's icons, search, and the code to copy (HTML with ui.css, Blade, an SVG
+ * file). The data comes from public/phosphor (scripts/gen-phosphor-library.mjs), read by phosphor.ts.
  */
 import { SPRITE_FILE, SYMBOL_PREFIX } from "./sprite";
 
@@ -14,80 +14,14 @@ export interface Icon {
   aliases: string[];
   /** Phosphor only: the name without the weight (floppy-disk for floppy-disk-bold). Search looks at this. */
   base?: string;
-  /** Phosphor only: the Lucide names this icon answers to, in every weight. Search finds them. Only the regular weight writes them to the icon file (as aliases). */
+  /** Phosphor only: the Lucide names this icon answers to, in every weight, because pages built before Phosphor use them. Search finds them. Only the regular weight writes them to the icon file (as aliases). */
   legacy?: string[];
   /** Phosphor only: filled shapes on a 256 grid, not 2px lines on a 24 grid. */
   fill?: boolean;
 }
 
-/** The JSON file: { version, categories: [title], icons: [[name, inner, "tags", [categoryIndex], [alias]]] }. */
-export interface IconFile {
-  version: string;
-  categories: string[];
-  icons: [string, string, string, number[], string[]][];
-}
-
-export function readIconFile(f: IconFile): Icon[] {
-  return f.icons.map(([name, inner, tags, cats, aliases]) => ({
-    name,
-    inner,
-    tags: tags ? tags.split(" ") : [],
-    categories: cats.map((i) => f.categories[i]).filter(Boolean),
-    aliases,
-  }));
-}
-
-/** Everyday words that aren't in an icon's name or Lucide's tags. */
+/** Everyday words that aren't in an icon's name or Phosphor's tags (save finds floppy-disk). */
 const SYNONYMS: Record<string, string[]> = {
-  delete: ["trash"],
-  remove: ["trash", "x", "minus", "circle-minus"],
-  edit: ["pencil", "pen", "square-pen"],
-  home: ["house"],
-  close: ["x", "circle-x"],
-  cart: ["shopping-cart", "shopping-bag"],
-  basket: ["shopping-basket", "shopping-cart"],
-  money: ["banknote", "wallet", "coins", "circle-dollar-sign"],
-  pay: ["credit-card", "wallet", "banknote"],
-  email: ["mail"],
-  add: ["plus", "circle-plus", "square-plus"],
-  new: ["plus", "file-plus"],
-  warning: ["triangle-alert", "circle-alert"],
-  error: ["circle-x", "octagon-alert", "circle-alert"],
-  success: ["circle-check", "check"],
-  done: ["check", "circle-check"],
-  options: ["ellipsis", "ellipsis-vertical", "settings"],
-  more: ["ellipsis", "ellipsis-vertical"],
-  gear: ["settings", "cog"],
-  location: ["map-pin"],
-  address: ["map-pin", "house"],
-  time: ["clock"],
-  date: ["calendar"],
-  profile: ["user", "circle-user"],
-  account: ["user", "circle-user"],
-  logout: ["log-out"],
-  login: ["log-in"],
-  photo: ["image", "camera"],
-  picture: ["image"],
-  like: ["heart", "thumbs-up"],
-  hamburger: ["menu"],
-  share: ["share", "share-2", "send"],
-  save: ["save", "download"],
-  upload: ["upload", "cloud-upload"],
-  notification: ["bell"],
-  password: ["lock", "key-round", "eye", "eye-off"],
-  show: ["eye"],
-  hide: ["eye-off"],
-  dashboard: ["layout-dashboard", "gauge"],
-  order: ["package", "receipt", "shopping-bag"],
-  invoice: ["receipt", "file-text"],
-  print: ["printer"],
-  phone: ["phone", "smartphone"],
-  chat: ["message-circle", "message-square"],
-  sort: ["arrow-up-down", "arrow-down-wide-narrow", "chevrons-up-down"],
-};
-
-/** The same, for Phosphor's names (a Phosphor icon's name is not Lucide's: floppy-disk, not save). */
-const PHOSPHOR_SYNONYMS: Record<string, string[]> = {
   delete: ["trash", "trash-simple"],
   remove: ["trash", "x", "minus", "x-circle", "minus-circle"],
   edit: ["pencil", "pencil-simple", "note-pencil"],
@@ -147,7 +81,7 @@ const words = (s: string) =>
 
 /**
  * Icons that match every word of the query, best first: the exact name, then names that start with
- * the word, names that contain it, older names, everyday words (delete → trash) and Lucide's tags.
+ * the word, names that contain it, older names, everyday words (delete → trash) and Phosphor's tags.
  */
 export function searchIcons(icons: Icon[], query: string, category?: string | null): Icon[] {
   const pool = category ? icons.filter((i) => i.categories.includes(category)) : icons;
@@ -160,7 +94,6 @@ export function searchIcons(icons: Icon[], query: string, category?: string | nu
     // A Phosphor icon is searched by its plain name (floppy-disk), not floppy-disk-bold.
     const name = icon.base ?? icon.name;
     const older = icon.legacy ? [...icon.aliases, ...icon.legacy] : icon.aliases;
-    const synonyms = icon.fill ? PHOSPHOR_SYNONYMS : SYNONYMS;
     for (const w of q) {
       const parts = name.split("-");
       let s = 0;
@@ -171,7 +104,7 @@ export function searchIcons(icons: Icon[], query: string, category?: string | nu
       else if (parts.some((p) => p.startsWith(w))) s = 55;
       else if (name.includes(w)) s = 40;
       else if (older.some((a) => a.startsWith(w))) s = 35;
-      else if (Object.entries(synonyms).some(([k, list]) => k.startsWith(w) && w.length >= 3 && list.includes(name))) s = 50;
+      else if (Object.entries(SYNONYMS).some(([k, list]) => k.startsWith(w) && w.length >= 3 && list.includes(name))) s = 50;
       else if (icon.tags.some((t) => t === w)) s = 25;
       else if (w.length >= 3 && icon.tags.some((t) => t.startsWith(w))) s = 15;
       else if (w.length >= 3 && icon.categories.some((c) => c.toLowerCase().startsWith(w))) s = 5;

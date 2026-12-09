@@ -30,7 +30,7 @@ function loadPhosphor(w: PhosphorWeight): Promise<Icon[]> {
 
 /**
  * The Phosphor icons of the weights asked for (each weight is its own list, about 150 to 216 KB
- * gzipped). Nothing loads for an empty list, so Lucide visitors never download Phosphor.
+ * gzipped). Nothing loads for an empty list.
  */
 export function usePhosphorIcons(weights: PhosphorWeight[]): { icons: Icon[]; loading: boolean; error: string | null } {
   const [loaded, setLoaded] = useState<Partial<Record<PhosphorWeight, Icon[]>>>({});
