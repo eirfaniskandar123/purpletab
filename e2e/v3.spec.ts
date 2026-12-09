@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { BAR_CHART, COLUMN_CHART, LINE_CHART, METER_LIST, SEGMENTED_BAR, SPARKLINE } from "../src/lib/ui-theme/components/charts";
+import { BAR_CHART, COLUMN_CHART, LINE_CHART, METER_LIST, PIE_CHART, SEGMENTED_BAR, SPARKLINE } from "../src/lib/ui-theme/components/charts";
 import type { UiComponent } from "../src/lib/ui-theme/components/types";
 import { UI_RELEASE, UI_VERSION } from "../src/lib/ui-theme/versions";
 import { watchErrors } from "./helpers";
@@ -186,6 +186,44 @@ test("Theme Builder: ui.js in the steps, and charts can be left out", async ({ p
   await page.waitForTimeout(400);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);
   const css = readFileSync((await download.path())!, "utf8");
-  expect(css).toContain('"leaveOut":["line-chart","column-chart","bar-chart","segmented-bar","meter-list","sparkline"]');
+  expect(css).toContain('"leaveOut":["line-chart","column-chart","bar-chart","pie-chart","segmented-bar","meter-list","sparkline"]');
   expect(css).not.toContain(".ui-chart");
+});
+
+test("a pie chart: slices with shares, the tooltip, the keyboard and Show as table", async ({ page }) => {
+  const errors = watchErrors(page);
+  await realPage(page, ex(PIE_CHART, "colours"));
+  const fig = page.locator("figure");
+  await expect(fig.locator("path[data-slice]")).toHaveCount(3);
+  await expect(fig.locator(".ui-chart-legend li")).toHaveText(["Paid", "Pending", "Overdue"]);
+  await expect(fig.locator(".ui-chart-plot svg text")).toHaveText(["67%", "23%", "10%"]);
+
+  const live = fig.locator('[aria-live="polite"]');
+  await fig.locator(".ui-chart-plot > svg").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(live).toHaveText("Paid: Invoices 182, of the total 67%");
+  await page.keyboard.press("End");
+  await expect(live).toHaveText("Overdue: Invoices 28, of the total 10%");
+
+  const box = (await fig.locator(".ui-chart-plot > svg").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2);
+  await expect(fig.locator(".ui-chart-tip")).toContainText("Paid");
+
+  await fig.getByRole("button", { name: "Show as table" }).click();
+  await expect(fig.getByRole("table")).toBeVisible();
+  await expect(fig.locator(".ui-chart-plot")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("the pie chart page: a Real data implementation section with both files and their result", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/components/pie-chart");
+  const section = page.locator("#real-data");
+  await expect(section.getByRole("heading", { name: "Real data implementation" })).toBeVisible();
+  await expect(section.getByText("routes/web.php", { exact: true })).toBeVisible();
+  await expect(section.getByText("resources/views/pie-chart-demo.blade.php", { exact: true })).toBeVisible();
+  const result = section.getByRole("article", { name: "Pie chart: Result", exact: true });
+  await result.scrollIntoViewIfNeeded();
+  await slow(result.frameLocator("iframe").locator("path[data-slice]")).toHaveCount(3);
+  expect(errors).toEqual([]);
 });

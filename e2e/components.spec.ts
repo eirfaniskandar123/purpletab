@@ -23,7 +23,7 @@ test("the component library: index, search, and a component's page", async ({ pa
   await expect(page.getByRole("heading", { name: "Components", level: 1 })).toBeVisible();
   // The overview: Theme Builder, then a card with a drawing for every component.
   await expect(page.getByRole("main").getByRole("link", { name: /^Theme Builder/ })).toHaveAttribute("href", "/theme-builder");
-  await expect(page.locator('a[href^="/components/"] .pt-draw svg')).toHaveCount(63);
+  await expect(page.locator('a[href^="/components/"] .pt-draw svg')).toHaveCount(64);
   await expect(page.getByRole("main").getByRole("link", { name: /^Data table/ })).toContainText("Search, filters, sorting and bulk actions.");
   // Ctrl+K search finds components and their examples.
   await page.keyboard.press("Control+k");

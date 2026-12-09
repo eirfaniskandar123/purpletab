@@ -34,7 +34,7 @@ Values that read other variables (the focus ring in the text colour, offset shad
 
 ## Component library (phase B)
 
-`/components` shows 63 components, each as a Blade component (`<x-pt.*>`, saved in `resources/views/components/pt/`) and as plain HTML. They live in `src/lib/ui-theme/components/`. The old kit's `<x-ui.*>` files keep working next to them.
+`/components` shows 64 components, each as a Blade component (`<x-pt.*>`, saved in `resources/views/components/pt/`) and as plain HTML. They live in `src/lib/ui-theme/components/`. The old kit's `<x-ui.*>` files keep working next to them.
 
 The docs pages (December 2026 redesign, text written to [WRITING.md](WRITING.md)):
 
@@ -104,7 +104,7 @@ A theme can leave components out, and both files can be minified. Neither change
 
 - **Which part of ui.css is which component.** `src/lib/ui-theme/parts.ts` maps each section (by the title of its heading comment, `SECTION_COMPONENTS`) to the components that need it. A section stays while any of its components is kept. A heading that isn't listed (colours, text, helpers, utilities, keyframes) is always kept. `dropSections` cuts the blocks between headings. The colour variants are written once for several components, so `tones()` in `css.ts` writes only the prefixes of kept components (`TONE_PREFIX`). Sections in `css.ts` must start with a `heading()` of their own for this to work: a block of rules with no heading belongs to the heading above it.
 - **What a component needs.** `COMPONENT_USES` (its Blade parts, checked against the library), `COMPONENT_STYLES` (classes it writes itself) and `OPTIONAL_USES`. `includedComponents(leaveOut)` is every kept component plus what they need.
-- **Tests.** `parts.test.ts` checks that the list matches the library, that every mapped title exists in the generated file, and, for each of the 63 components, that every `ui-` class in its own Blade file is still defined in a file that has only that component. `e2e/leave-out.spec.ts` renders the examples with a smaller file and with the full one and compares every computed style.
+- **Tests.** `parts.test.ts` checks that the list matches the library, that every mapped title exists in the generated file, and, for each of the 64 components, that every `ui-` class in its own Blade file is still defined in a file that has only that component. `e2e/leave-out.spec.ts` renders the examples with a smaller file and with the full one and compares every computed style.
 - **Minified.** `minifyCss` (`minify.ts`) drops comments (but not the first `/*!` one, which carries `@settings`) and white space CSS doesn't need. It never touches strings, `url(...)` or the spaces `calc()` needs. `e2e/minified.spec.ts` renders every example with both files, light and dark, and compares every computed style. It is served as `/ui.min.css` (the default theme). Theme Builder makes the file for a theme in the browser (`export-files.ts`).
 - **ui.js.** See below: ui.min.js and a file with only the modules a theme needs.
 
