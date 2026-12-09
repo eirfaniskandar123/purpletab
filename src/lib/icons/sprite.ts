@@ -26,13 +26,15 @@ export function symbolFor(name: string, inner: string, fill = false): SpriteIcon
   return { name, symbol: `<symbol id="${SYMBOL_PREFIX}${name}" ${head}>${inner.replace(/ \/>/g, "/>")}</symbol>` };
 }
 
-const PHOSPHOR_NOTICE = "<!-- Icons named ph- are by Phosphor (MIT licence, © Phosphor Icons). https://purple-tab.vercel.app/phosphor/LICENSE.txt -->";
+const PHOSPHOR_NOTICE = "<!-- ui-icons · PurpleTab. Icons by Phosphor (MIT licence, © Phosphor Icons). https://purple-tab.vercel.app/phosphor/LICENSE.txt -->";
+const isPhosphor = (i: SpriteIcon) => i.symbol.includes('viewBox="0 0 256 256"');
 
 /** The file. `others` are symbols of your own that came in with an opened file: they stay as they are. */
 export function spriteFile(icons: SpriteIcon[], others: string[] = []): string {
-  // A file with Phosphor icons in it carries Phosphor's notice too.
-  const phosphor = icons.some((i) => i.name.startsWith("ph-"));
-  return `${['<svg xmlns="http://www.w3.org/2000/svg">', NOTICE, ...(phosphor ? [PHOSPHOR_NOTICE] : []), ...others, ...icons.map((i) => i.symbol), "</svg>"].join("\n")}\n`;
+  // Each set's notice goes in the file that holds its icons: Phosphor's for new icons, Lucide's for ones kept from an older file.
+  const lucide = icons.some((i) => !isPhosphor(i));
+  const notices = [...(icons.some(isPhosphor) || !lucide ? [PHOSPHOR_NOTICE] : []), ...(lucide ? [NOTICE] : [])];
+  return `${['<svg xmlns="http://www.w3.org/2000/svg">', ...notices, ...others, ...icons.map((i) => i.symbol), "</svg>"].join("\n")}\n`;
 }
 
 /** What's in an icon file, or null if it isn't one. A name that appears twice keeps its last drawing, as pasting a new line would mean. */

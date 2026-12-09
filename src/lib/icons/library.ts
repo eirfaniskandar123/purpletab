@@ -12,8 +12,10 @@ export interface Icon {
   categories: string[];
   /** Older names for the same drawing (trash-2 for trash). */
   aliases: string[];
-  /** Phosphor only: the name without ph- and the weight (floppy-disk for ph-floppy-disk-bold). Search looks at this. */
+  /** Phosphor only: the name without the weight (floppy-disk for floppy-disk-bold). Search looks at this. */
   base?: string;
+  /** Phosphor only: the Lucide names this icon answers to, in every weight. Search finds them. Only the regular weight writes them to the icon file (as aliases). */
+  legacy?: string[];
   /** Phosphor only: filled shapes on a 256 grid, not 2px lines on a 24 grid. */
   fill?: boolean;
 }
@@ -155,19 +157,20 @@ export function searchIcons(icons: Icon[], query: string, category?: string | nu
   const scored: [Icon, number][] = [];
   for (const icon of pool) {
     let total = 0;
-    // A Phosphor icon is searched by its plain name (floppy-disk), not ph-floppy-disk-bold.
+    // A Phosphor icon is searched by its plain name (floppy-disk), not floppy-disk-bold.
     const name = icon.base ?? icon.name;
+    const older = icon.legacy ? [...icon.aliases, ...icon.legacy] : icon.aliases;
     const synonyms = icon.fill ? PHOSPHOR_SYNONYMS : SYNONYMS;
     for (const w of q) {
       const parts = name.split("-");
       let s = 0;
       if (name === w || name === joined) s = 100;
-      else if (icon.aliases.includes(w) || icon.aliases.includes(joined)) s = 90;
+      else if (older.includes(w) || older.includes(joined)) s = 90;
       else if (parts.includes(w)) s = 80;
       else if (name.startsWith(w)) s = 70;
       else if (parts.some((p) => p.startsWith(w))) s = 55;
       else if (name.includes(w)) s = 40;
-      else if (icon.aliases.some((a) => a.startsWith(w))) s = 35;
+      else if (older.some((a) => a.startsWith(w))) s = 35;
       else if (Object.entries(synonyms).some(([k, list]) => k.startsWith(w) && w.length >= 3 && list.includes(name))) s = 50;
       else if (icon.tags.some((t) => t === w)) s = 25;
       else if (w.length >= 3 && icon.tags.some((t) => t.startsWith(w))) s = 15;
