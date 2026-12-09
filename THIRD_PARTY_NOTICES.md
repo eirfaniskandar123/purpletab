@@ -8,8 +8,8 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 | [@radix-ui/*](https://github.com/radix-ui/primitives) (navigation-menu, dialog, slot, switch, slider, label) | MIT | Accessible UI building blocks (mega menu, mobile menu, controls) |
 | [class-variance-authority](https://github.com/joe-bell/cva) | Apache-2.0 | Component variants |
 | [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) | MIT | Class names |
-| [lucide-react](https://github.com/lucide-icons/lucide) | ISC | Icons |
-| [@phosphor-icons/core](https://github.com/phosphor-icons/core) | MIT | The Phosphor icons on the Icons page (build time only: `scripts/gen-phosphor-library.mjs` copies them into `public/phosphor`) |
+| [lucide-react](https://github.com/lucide-icons/lucide) | ISC | The site's own interface icons |
+| [@phosphor-icons/core](https://github.com/phosphor-icons/core) | MIT | The icons on the Icons page and in the component library (build time only: `scripts/gen-phosphor-library.mjs` copies them into `public/phosphor`) |
 | [jszip](https://github.com/Stuk/jszip) | MIT or GPL-3.0-or-later (dual) | ZIP downloads. **Used under the MIT option.** |
 | [upng-js](https://github.com/photopea/UPNG.js) + [pako](https://github.com/nodeca/pako) | MIT (pako: MIT and Zlib) | PNG compression with a colour palette |
 | [culori](https://github.com/Evercoder/culori) | MIT | Colour maths (OKLCH, contrast) in Theme Builder and ui.css |
