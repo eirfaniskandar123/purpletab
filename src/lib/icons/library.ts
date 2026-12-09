@@ -12,6 +12,12 @@ export interface Icon {
   categories: string[];
   /** Older names for the same drawing (trash-2 for trash). */
   aliases: string[];
+  /** Phosphor only: the name without the weight (floppy-disk for floppy-disk-bold). Search looks at this. */
+  base?: string;
+  /** Phosphor only: the Lucide names this icon answers to, in every weight. Search finds them. Only the regular weight writes them to the icon file (as aliases). */
+  legacy?: string[];
+  /** Phosphor only: filled shapes on a 256 grid, not 2px lines on a 24 grid. */
+  fill?: boolean;
 }
 
 /** The JSON file: { version, categories: [title], icons: [[name, inner, "tags", [categoryIndex], [alias]]] }. */
@@ -80,6 +86,58 @@ const SYNONYMS: Record<string, string[]> = {
   sort: ["arrow-up-down", "arrow-down-wide-narrow", "chevrons-up-down"],
 };
 
+/** The same, for Phosphor's names (a Phosphor icon's name is not Lucide's: floppy-disk, not save). */
+const PHOSPHOR_SYNONYMS: Record<string, string[]> = {
+  delete: ["trash", "trash-simple"],
+  remove: ["trash", "x", "minus", "x-circle", "minus-circle"],
+  edit: ["pencil", "pencil-simple", "note-pencil"],
+  save: ["floppy-disk", "download-simple"],
+  home: ["house"],
+  close: ["x", "x-circle"],
+  cart: ["shopping-cart", "shopping-bag", "basket"],
+  money: ["money", "coins", "wallet", "currency-dollar"],
+  pay: ["credit-card", "wallet", "money"],
+  email: ["envelope"],
+  mail: ["envelope"],
+  add: ["plus", "plus-circle", "plus-square"],
+  warning: ["warning", "warning-circle"],
+  error: ["x-circle", "warning-circle", "warning-octagon"],
+  success: ["check-circle", "check"],
+  done: ["check", "check-circle"],
+  options: ["dots-three", "dots-three-vertical", "gear"],
+  more: ["dots-three", "dots-three-vertical"],
+  settings: ["gear", "sliders"],
+  gear: ["gear", "gear-six"],
+  location: ["map-pin"],
+  address: ["map-pin", "house"],
+  time: ["clock"],
+  date: ["calendar"],
+  profile: ["user", "user-circle"],
+  account: ["user", "user-circle"],
+  logout: ["sign-out"],
+  login: ["sign-in"],
+  photo: ["image", "camera"],
+  picture: ["image"],
+  like: ["heart", "thumbs-up"],
+  hamburger: ["list"],
+  menu: ["list"],
+  share: ["share", "share-network"],
+  upload: ["upload", "upload-simple", "cloud-arrow-up"],
+  download: ["download", "download-simple", "cloud-arrow-down"],
+  notification: ["bell"],
+  password: ["lock", "key", "eye", "eye-slash"],
+  show: ["eye"],
+  hide: ["eye-slash"],
+  dashboard: ["squares-four", "gauge"],
+  order: ["package", "receipt"],
+  invoice: ["receipt", "file-text"],
+  print: ["printer"],
+  chat: ["chat-circle", "chat"],
+  search: ["magnifying-glass"],
+  sort: ["arrows-down-up", "sort-ascending", "sort-descending"],
+  link: ["link", "link-simple"],
+};
+
 const words = (s: string) =>
   s
     .toLowerCase()
@@ -99,17 +157,21 @@ export function searchIcons(icons: Icon[], query: string, category?: string | nu
   const scored: [Icon, number][] = [];
   for (const icon of pool) {
     let total = 0;
+    // A Phosphor icon is searched by its plain name (floppy-disk), not floppy-disk-bold.
+    const name = icon.base ?? icon.name;
+    const older = icon.legacy ? [...icon.aliases, ...icon.legacy] : icon.aliases;
+    const synonyms = icon.fill ? PHOSPHOR_SYNONYMS : SYNONYMS;
     for (const w of q) {
-      const parts = icon.name.split("-");
+      const parts = name.split("-");
       let s = 0;
-      if (icon.name === w || icon.name === joined) s = 100;
-      else if (icon.aliases.includes(w) || icon.aliases.includes(joined)) s = 90;
+      if (name === w || name === joined) s = 100;
+      else if (older.includes(w) || older.includes(joined)) s = 90;
       else if (parts.includes(w)) s = 80;
-      else if (icon.name.startsWith(w)) s = 70;
+      else if (name.startsWith(w)) s = 70;
       else if (parts.some((p) => p.startsWith(w))) s = 55;
-      else if (icon.name.includes(w)) s = 40;
-      else if (icon.aliases.some((a) => a.startsWith(w))) s = 35;
-      else if (Object.entries(SYNONYMS).some(([k, list]) => k.startsWith(w) && w.length >= 3 && list.includes(icon.name))) s = 50;
+      else if (name.includes(w)) s = 40;
+      else if (older.some((a) => a.startsWith(w))) s = 35;
+      else if (Object.entries(synonyms).some(([k, list]) => k.startsWith(w) && w.length >= 3 && list.includes(name))) s = 50;
       else if (icon.tags.some((t) => t === w)) s = 25;
       else if (w.length >= 3 && icon.tags.some((t) => t.startsWith(w))) s = 15;
       else if (w.length >= 3 && icon.categories.some((c) => c.toLowerCase().startsWith(w))) s = 5;
@@ -120,7 +182,7 @@ export function searchIcons(icons: Icon[], query: string, category?: string | nu
       total += s;
     }
     // Shorter names first among equals: "cart" before "cart-arrow-down".
-    if (total) scored.push([icon, total - icon.name.length / 100]);
+    if (total) scored.push([icon, total - name.length / 100]);
   }
   return scored.sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).map(([i]) => i);
 }
@@ -148,7 +210,7 @@ const themeClass = (color: IconColor) => (color === "text" || own(color) ? "" : 
 /** The shapes one per line, for code. */
 const lines = (inner: string, indent = "  ") =>
   inner
-    .replace(/ \/></g, " />\n<")
+    .replace(/\/></g, "/>\n<")
     .split("\n")
     .map((l) => indent + l)
     .join("\n");
@@ -161,16 +223,19 @@ function uiStyle(s: IconStyle): string {
   return style ? ` style="${style}"` : "";
 }
 
+/** A Phosphor icon is filled shapes and carries its own fill in the icon file, so the stroke settings are left out. */
+const strokeAttrs = (icon: Icon, stroke: number) => (icon.fill ? "" : ` ${paint(stroke)}`);
+
 export function iconCode(icon: Icon, format: IconFormat, s: IconStyle): string {
   switch (format) {
     case "html": {
       const cls = ["ui-icon", themeClass(s.color)].filter(Boolean).join(" ");
-      return `<svg class="${cls}"${uiStyle(s)} ${paint(s.stroke)} aria-hidden="true">\n  ${symbolUse(icon.name)}\n</svg>`;
+      return `<svg class="${cls}"${uiStyle(s)}${strokeAttrs(icon, s.stroke)} aria-hidden="true">\n  ${symbolUse(icon.name)}\n</svg>`;
     }
     case "svg":
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.size}" height="${s.size}" viewBox="0 0 24 24" ${paint(s.stroke, own(s.color) || "currentColor")}>\n${lines(icon.inner)}\n</svg>\n`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.size}" height="${s.size}" ${icon.fill ? `viewBox="0 0 256 256" fill="${own(s.color) || "currentColor"}"` : `viewBox="0 0 24 24" ${paint(s.stroke, own(s.color) || "currentColor")}`}>\n${lines(icon.inner)}\n</svg>\n`;
     case "blade": {
-      const extra = [s.size !== 20 && `size="${s.size}"`, s.stroke !== 2 && `stroke="${s.stroke}"`, s.color !== "text" && `color="${s.color}"`].filter(Boolean);
+      const extra = [s.size !== 20 && `size="${s.size}"`, !icon.fill && s.stroke !== 2 && `stroke="${s.stroke}"`, s.color !== "text" && `color="${s.color}"`].filter(Boolean);
       return `<x-pt.icon name="${icon.name}"${extra.length ? ` ${extra.join(" ")}` : ""} />`;
     }
   }
@@ -189,7 +254,7 @@ export function buttonCode(icon: Icon, format: Exclude<IconFormat, "svg">, strok
       `<x-pt.button icon="${n}" label="Open cart" />`,
     ].join("\n");
   }
-  const i = `<svg class="ui-icon" ${paint(stroke)} aria-hidden="true">${symbolUse(n)}</svg>`;
+  const i = `<svg class="ui-icon"${strokeAttrs(icon, stroke)} aria-hidden="true">${symbolUse(n)}</svg>`;
   return [
     `<button type="button" class="ui-btn">${i}Add to cart</button>`,
     `<button type="button" class="ui-btn ui-btn-outline">Checkout${i}</button>`,

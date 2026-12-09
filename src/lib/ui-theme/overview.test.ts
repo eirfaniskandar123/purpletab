@@ -43,8 +43,8 @@ describe("component files", () => {
     expect(icon.others).toBeGreaterThan(20);
     const icons = files.find((f) => f.section === "Icons")!;
     expect(icons).toMatchObject({ path: "public/ui-icons.min.svg", inZip: false });
-    expect(icons.icons).toContain("search");
-    expect(icons.code).toContain('<symbol id="ui-i-search" viewBox="0 0 24 24">');
+    expect(icons.icons).toContain("magnifying-glass");
+    expect(icons.code).toContain('<symbol id="ui-i-magnifying-glass" viewBox="0 0 256 256" fill="currentColor" stroke="none">');
     expect(files.at(-1)).toMatchObject({ section: "Example", inZip: false });
   });
 
@@ -73,7 +73,7 @@ describe("the icons a component page lists", () => {
     expect(listed("steps")).toContain("check");
   });
   it("includes what an example draws through another component", () => {
-    expect(listed("dropdown-item")).toContain("chevron-down");
-    expect(listed("sparkline")).toContain("trending-up");
+    expect(listed("dropdown-item")).toContain("caret-down");
+    expect(listed("sparkline")).toContain("trend-up");
   });
 });

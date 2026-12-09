@@ -193,7 +193,7 @@ export const ALERT: UiComponent = {
   tag: "x-pt.alert",
   lede: "A message in the page, with an icon that matches its colour.",
   uses: ["icon", "button"],
-  icons: ["info", "circle-check", "triangle-alert", "circle-alert", "x"],
+  icons: ["info", "check-circle", "warning", "warning-circle", "x"],
   examples: [
     {
       id: "colours",
@@ -203,9 +203,9 @@ export const ALERT: UiComponent = {
       blade: `<x-pt.alert>Orders placed after 3 pm ship the next day.</x-pt.alert>\n<x-pt.alert color="success">Order #1042 is saved.</x-pt.alert>\n<x-pt.alert color="warning">Only 2 left in stock.</x-pt.alert>\n<x-pt.alert color="danger">The card was declined.</x-pt.alert>`,
       html: `<div class="d-grid gap-2">\n${[
         ["info", "info", "Orders placed after 3 pm ship the next day."],
-        ["success", "circle-check", "Order #1042 is saved."],
-        ["warning", "triangle-alert", "Only 2 left in stock."],
-        ["danger", "circle-alert", "The card was declined."],
+        ["success", "check-circle", "Order #1042 is saved."],
+        ["warning", "warning", "Only 2 left in stock."],
+        ["danger", "warning-circle", "The card was declined."],
       ]
         .map(([c, i, t]) => `  <div class="ui-alert${c === "info" ? "" : ` ui-alert-${c}`}" role="${c === "danger" ? "alert" : "status"}">\n    ${svg(i)}\n    <div class="ui-alert-body">${t}</div>\n  </div>`)
         .join("\n")}\n</div>`,
@@ -216,7 +216,7 @@ export const ALERT: UiComponent = {
       text: "A <code>title</code> shows in bold. Anything else, like a button, goes in the message.",
       column: true,
       blade: `<x-pt.alert color="danger" title="Payment failed">\n    The card for order #1039 was declined.\n    <x-pt.button variant="link" color="danger">Try another card</x-pt.button>\n</x-pt.alert>`,
-      html: `<div class="ui-alert ui-alert-danger" role="alert">\n  ${svg("circle-alert")}\n  <div class="ui-alert-body">\n    <p class="ui-alert-title">Payment failed</p>\n    The card for order #1039 was declined.\n    ${btnHtml({ label: "Try another card", variant: "link", color: "danger" })}\n  </div>\n</div>`,
+      html: `<div class="ui-alert ui-alert-danger" role="alert">\n  ${svg("warning-circle")}\n  <div class="ui-alert-body">\n    <p class="ui-alert-title">Payment failed</p>\n    The card for order #1039 was declined.\n    ${btnHtml({ label: "Try another card", variant: "link", color: "danger" })}\n  </div>\n</div>`,
     },
     {
       id: "dismissible",
@@ -224,7 +224,7 @@ export const ALERT: UiComponent = {
       text: "<code>dismissible</code> adds a close button, using Bootstrap's JavaScript.",
       column: true,
       blade: `<x-pt.alert color="success" dismissible>Your changes are saved.</x-pt.alert>`,
-      html: `<div class="ui-alert ui-alert-success" role="status" id="saved-alert">\n  ${svg("circle-check")}\n  <div class="ui-alert-body">Your changes are saved.</div>\n  ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", attrs: 'data-bs-dismiss="alert" data-bs-target="#saved-alert"' })}\n</div>`,
+      html: `<div class="ui-alert ui-alert-success" role="status" id="saved-alert">\n  ${svg("check-circle")}\n  <div class="ui-alert-body">Your changes are saved.</div>\n  ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", attrs: 'data-bs-dismiss="alert" data-bs-target="#saved-alert"' })}\n</div>`,
     },
   ],
   options: [
@@ -241,7 +241,7 @@ export const ALERT: UiComponent = {
 @props(['color' => 'info', 'title' => null, 'icon' => null, 'dismissible' => false])
 
 @php
-    $icons = ['info' => 'info', 'success' => 'circle-check', 'warning' => 'triangle-alert', 'danger' => 'circle-alert'];
+    $icons = ['info' => 'info', 'success' => 'check-circle', 'warning' => 'warning', 'danger' => 'warning-circle'];
     $iconName = $icon === false ? null : ($icon ?? ($icons[$color] ?? 'info'));
     $id = $attributes->get('id', 'alert-' . \\Illuminate\\Support\\Str::random(6));
 @endphp

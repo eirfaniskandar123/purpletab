@@ -55,7 +55,7 @@ it.skipIf(!target)("exports the components to a Laravel app", () => {
   }
   rmSync(at("resources/views/icons"), { recursive: true, force: true });
   mkdirSync(at("public"), { recursive: true });
-  writeFileSync(at("public/ui-icons.min.svg"), spriteFile(Object.entries(ICON_DATA).map(([name, inner]) => symbolFor(name, inner))));
+  writeFileSync(at("public/ui-icons.min.svg"), spriteFile(Object.entries(ICON_DATA).map(([name, inner]) => symbolFor(name, inner, true))));
   mkdirSync(at("public/css"), { recursive: true });
   writeFileSync(at("public/css/ui.css"), uiCss(settings));
   mkdirSync(at("public/js"), { recursive: true });

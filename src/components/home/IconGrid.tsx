@@ -4,10 +4,10 @@ import { useState } from "react";
 import { HomeIcon } from "@/components/home/HomeIcon";
 import { ICON_DATA } from "@/lib/ui-theme/icon-data";
 
-const NAMES = Object.keys(ICON_DATA).filter((n) => !["columns-3", "chevrons-up-down"].includes(n));
+const NAMES = Object.keys(ICON_DATA).filter((n) => !["columns", "caret-up-down"].includes(n));
 
 const svgOf = (n: string) =>
-  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_DATA[n]}</svg>`;
+  `<svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${ICON_DATA[n]}</svg>`;
 
 /** A wall of icons. Click one to copy it as SVG. */
 export function IconGrid() {

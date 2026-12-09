@@ -9,8 +9,19 @@ describe("ui-icons.min.svg", () => {
     const lines = spriteFile([save, plus]).trimEnd().split("\n");
     expect(lines[0]).toBe('<svg xmlns="http://www.w3.org/2000/svg">');
     expect(lines[1]).toContain("Lucide (ISC licence");
+    expect(lines[1]).not.toContain("Phosphor");
     expect(lines[2]).toBe('<symbol id="ui-i-save" viewBox="0 0 24 24"><path d="M1 1h2"/><circle cx="5" cy="5" r="1"/></symbol>');
     expect(lines.at(-1)).toBe("</svg>");
+  });
+
+  it("carries the notice of the set each icon is from", () => {
+    const heart = symbolFor("heart", '<path d="M1 1h2" />', true);
+    expect(spriteFile([heart]).split("\n")[1]).toContain("Phosphor (MIT licence");
+    expect(spriteFile([heart])).not.toContain("Lucide");
+    const both = spriteFile([heart, save]).split("\n");
+    expect(both[1]).toContain("Phosphor");
+    expect(both[2]).toContain("Lucide");
+    expect(spriteFile([])).toContain("Phosphor");
   });
 
   it("reads back what it wrote", () => {

@@ -50,15 +50,15 @@ const outline = { variant: "outline" as const, color: "secondary" };
 const summary = (label: string, icon: string, count = "") => `<summary class="${btnClasses({ label, ...outline })}">${svg(icon)}${label}${count}</summary>`;
 
 const searchBox = (id: string, placeholder: string, client = false) =>
-  `<div class="ui-dt-search">\n  <label for="${id}-q" class="visually-hidden">${placeholder}</label>\n  ${svg("search")}\n  <input type="search" id="${id}-q" name="q" value="" placeholder="${placeholder}" class="ui-input"${client ? " data-ui-search" : ""}>\n</div>`;
+  `<div class="ui-dt-search">\n  <label for="${id}-q" class="visually-hidden">${placeholder}</label>\n  ${svg("magnifying-glass")}\n  <input type="search" id="${id}-q" name="q" value="" placeholder="${placeholder}" class="ui-input"${client ? " data-ui-search" : ""}>\n</div>`;
 
 export const countHtml = (n: number) => ` <span class="ui-dt-count">${n}</span>`;
 
 const statusMenu = (v: TableView = START) =>
-  `<details class="ui-dt-menu" data-ui-menu>\n  ${summary("Status", "filter", v.status.length ? countHtml(v.status.length) : "")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Status</legend>\n${STATUSES.map((s) => `      <label class="ui-check"><input type="checkbox" name="status[]" value="${s}"${v.status.includes(s) ? " checked" : ""}> ${s}</label>`).join("\n")}\n    </fieldset>\n    ${btnHtml({ label: "Apply", size: "sm", block: true, type: "submit" })}\n  </div>\n</details>`;
+  `<details class="ui-dt-menu" data-ui-menu>\n  ${summary("Status", "funnel", v.status.length ? countHtml(v.status.length) : "")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Status</legend>\n${STATUSES.map((s) => `      <label class="ui-check"><input type="checkbox" name="status[]" value="${s}"${v.status.includes(s) ? " checked" : ""}> ${s}</label>`).join("\n")}\n    </fieldset>\n    ${btnHtml({ label: "Apply", size: "sm", block: true, type: "submit" })}\n  </div>\n</details>`;
 
 const columnPicker = (cols: [string, string][]) =>
-  `<details class="ui-dt-menu" data-ui-menu data-ui-columns hidden>\n  ${summary("Columns", "columns-3")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Show columns</legend>\n${cols.map(([k, l]) => `      <label class="ui-check"><input type="checkbox" data-ui-column="${k}" checked> ${l}</label>`).join("\n")}\n    </fieldset>\n  </div>\n</details>`;
+  `<details class="ui-dt-menu" data-ui-menu data-ui-columns hidden>\n  ${summary("Columns", "columns")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Show columns</legend>\n${cols.map(([k, l]) => `      <label class="ui-check"><input type="checkbox" data-ui-column="${k}" checked> ${l}</label>`).join("\n")}\n    </fieldset>\n  </div>\n</details>`;
 
 const actions = () =>
   `<div class="ui-dt-actions">\n  ${btnHtml({ label: "Export", icon: "download", href: href(START, [], "/orders/export"), ...outline })}\n  ${btnHtml({ label: "New order", icon: "plus", href: "/orders/create" })}\n</div>`;
@@ -83,12 +83,12 @@ const check = (label: string, attrs: string) => `<label class="ui-check"><input 
 const person = (o: Pick<Order, "name" | "email">) =>
   `<div class="ui-person"><span class="ui-avatar ui-avatar-sm" aria-hidden="true">${initials(o.name)}</span><span class="ui-person-text"><b>${o.name}</b><small>${o.email}</small></span></div>`;
 const rowMenu = (o: Order) =>
-  `<details class="ui-dt-menu ui-dt-menu-end" data-ui-menu>\n  <summary class="${btnClasses({ label: "", variant: "ghost", color: "secondary", size: "sm", iconOnly: true })}" aria-label="Actions for order #${o.n}" title="Actions for order #${o.n}">${svg("ellipsis")}</summary>\n  <div class="ui-dt-pop">\n    <a href="/orders/${o.n}" class="ui-dt-item">${svg("eye")}View</a>\n    <a href="/orders/${o.n}/edit" class="ui-dt-item">${svg("pencil")}Edit</a>\n    <a href="/orders/${o.n}/receipt" class="ui-dt-item">${svg("send")}Send receipt</a>\n    <hr>\n    <a href="/orders/${o.n}/cancel" class="ui-dt-item ui-dt-item-danger">${svg("trash-2")}Cancel order</a>\n  </div>\n</details>`;
+  `<details class="ui-dt-menu ui-dt-menu-end" data-ui-menu>\n  <summary class="${btnClasses({ label: "", variant: "ghost", color: "secondary", size: "sm", iconOnly: true })}" aria-label="Actions for order #${o.n}" title="Actions for order #${o.n}">${svg("dots-three")}</summary>\n  <div class="ui-dt-pop">\n    <a href="/orders/${o.n}" class="ui-dt-item">${svg("eye")}View</a>\n    <a href="/orders/${o.n}/edit" class="ui-dt-item">${svg("pencil")}Edit</a>\n    <a href="/orders/${o.n}/receipt" class="ui-dt-item">${svg("paper-plane-tilt")}Send receipt</a>\n    <hr>\n    <a href="/orders/${o.n}/cancel" class="ui-dt-item ui-dt-item-danger">${svg("trash")}Cancel order</a>\n  </div>\n</details>`;
 
 /** A column heading that sorts: its link, and the arrow for the sort in use. */
 export function sortLink(key: TableView["sort"], label: string, v: TableView = START): string {
   const state = v.sort === key ? v.direction : undefined;
-  return `<a href="${href(v, [`sort=${key}`, `direction=${state === "asc" ? "desc" : "asc"}`])}" class="ui-table-sort">${label} ${svg(state === "asc" ? "arrow-up" : state === "desc" ? "arrow-down" : "chevrons-up-down")}</a>`;
+  return `<a href="${href(v, [`sort=${key}`, `direction=${state === "asc" ? "desc" : "asc"}`])}" class="ui-table-sort">${label} ${svg(state === "asc" ? "arrow-up" : state === "desc" ? "arrow-down" : "caret-up-down")}</a>`;
 }
 export const SORTS: [TableView["sort"], string][] = [
   ["number", "Order"],
@@ -149,7 +149,7 @@ export function pagesHtml(v: TableView = START): string {
   const last = Math.max(1, Math.ceil(v.total / v.per));
   const to = (n: number) => href(v, [`page=${n}`]);
   const step = (n: number, rel: "prev" | "next") => {
-    const [label, icon] = rel === "prev" ? ["Previous", "chevron-left"] : ["Next", "chevron-right"];
+    const [label, icon] = rel === "prev" ? ["Previous", "caret-left"] : ["Next", "caret-right"];
     const inner = rel === "prev" ? `${svg(icon)}<span class="ui-page-label">${label}</span>` : `<span class="ui-page-label">${label}</span>${svg(icon)}`;
     return n < 1 || n > last ? `<li><span class="ui-page" aria-disabled="true">${inner}</span></li>` : `<li><a class="ui-page" href="${to(n)}" rel="${rel}" aria-label="${label} page">${inner}</a></li>`;
   };
@@ -185,7 +185,7 @@ const TEAM: [string, string, string, number][] = [
   ["Priya Nair", "priya.nair@outlook.com", "Customer service", 87],
   ["Muhammad Hafiz", "hafiz@tokohafiz.com", "Packing", 296],
 ];
-const CLIENT = `<div class="ui-dt" id="team" data-ui-dt="client">\n  <form id="team-find" class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("team", "Search the team", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Name ${svg("chevrons-up-down")}</button></th>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Role ${svg("chevrons-up-down")}</button></th>\n            <th scope="col" class="ui-num"><button type="button" class="ui-table-sort" data-ui-sort="number">Orders packed ${svg("chevrons-up-down")}</button></th>\n          </tr>\n        </thead>\n        <tbody>\n${TEAM.map(([name, email, role, n]) => `          <tr>\n            <td>${person({ name, email })}</td>\n            <td data-label="Role">${role}</td>\n            <td data-label="Orders packed" class="ui-num">${n}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>`;
+const CLIENT = `<div class="ui-dt" id="team" data-ui-dt="client">\n  <form id="team-find" class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("team", "Search the team", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Name ${svg("caret-up-down")}</button></th>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Role ${svg("caret-up-down")}</button></th>\n            <th scope="col" class="ui-num"><button type="button" class="ui-table-sort" data-ui-sort="number">Orders packed ${svg("caret-up-down")}</button></th>\n          </tr>\n        </thead>\n        <tbody>\n${TEAM.map(([name, email, role, n]) => `          <tr>\n            <td>${person({ name, email })}</td>\n            <td data-label="Role">${role}</td>\n            <td data-label="Orders packed" class="ui-num">${n}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>`;
 
 const COLUMNS_BLADE = `:columns="[
         'number' => ['Order', 'sort' => true],
@@ -279,7 +279,7 @@ public function bulk(Request $request)
     return back()->with('success', count($data['ids']).' orders updated.');
 }`;
 
-const ICON_PROPS = ["search", "filter", "columns-3", "x", "chevrons-up-down", "arrow-up", "arrow-down"];
+const ICON_PROPS = ["magnifying-glass", "funnel", "columns", "x", "caret-up-down", "arrow-up", "arrow-down"];
 
 /** The Orders example's code for the layout its controls ask for. */
 export function ordersCode(look: TableLook): { html: string; blade: string } {
@@ -419,9 +419,9 @@ export const DATA_TABLE: UiComponent = {
                             @else
                                 <th scope="col" data-column="{{ $key }}" @class(['ui-num' => $end]) @isset($c['priority']) data-priority="{{ $c['priority'] }}" @endisset @if ($sorted) aria-sort="{{ $asc ? 'ascending' : 'descending' }}" @endif>
                                     @if (($c['sort'] ?? false) && $client)
-                                        <button type="button" class="ui-table-sort" data-ui-sort="{{ $end ? 'number' : 'text' }}">{{ $c[0] }} <x-pt.icon name="chevrons-up-down" /></button>
+                                        <button type="button" class="ui-table-sort" data-ui-sort="{{ $end ? 'number' : 'text' }}">{{ $c[0] }} <x-pt.icon name="caret-up-down" /></button>
                                     @elseif ($c['sort'] ?? false)
-                                        <a href="{{ request()->fullUrlWithQuery(['sort' => $key, 'direction' => $sorted && $asc ? 'desc' : 'asc', 'page' => null]) }}" class="ui-table-sort">{{ $c[0] }} <x-pt.icon :name="$sorted ? ($asc ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down'" /></a>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => $key, 'direction' => $sorted && $asc ? 'desc' : 'asc', 'page' => null]) }}" class="ui-table-sort">{{ $c[0] }} <x-pt.icon :name="$sorted ? ($asc ? 'arrow-up' : 'arrow-down') : 'caret-up-down'" /></a>
                                     @else
                                         {{ $c[0] }}
                                     @endif
@@ -464,7 +464,7 @@ export const TABLE_TOOLBAR: UiComponent = {
   since: 6,
   lede: "Search, filter menus and buttons above a table, as one GET form.",
   uses: ["column-picker", "icon"],
-  icons: ["search", "filter"],
+  icons: ["magnifying-glass", "funnel"],
   examples: [
     {
       id: "basic",
@@ -502,7 +502,7 @@ export const TABLE_TOOLBAR: UiComponent = {
     @if ($search !== false)
         <div class="ui-dt-search">
             <label for="{{ $id }}-q" class="ui-sr-only">{{ $search }}</label>
-            <x-pt.icon name="search" />
+            <x-pt.icon name="magnifying-glass" />
             <input type="search" id="{{ $id }}-q" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="{{ $search }}" class="ui-input" @if ($client) data-ui-search @endif>
         </div>
     @endif
@@ -512,7 +512,7 @@ export const TABLE_TOOLBAR: UiComponent = {
             $label = \\Illuminate\\Support\\Str::headline($name);
         @endphp
         <details class="ui-dt-menu" data-ui-menu>
-            <summary class="ui-btn ui-btn-outline ui-btn-secondary"><x-pt.icon name="filter" />{{ $label }}@if (count($chosen)) <span class="ui-dt-count">{{ count($chosen) }}</span>@endif</summary>
+            <summary class="ui-btn ui-btn-outline ui-btn-secondary"><x-pt.icon name="funnel" />{{ $label }}@if (count($chosen)) <span class="ui-dt-count">{{ count($chosen) }}</span>@endif</summary>
             <div class="ui-dt-pop">
                 <fieldset class="ui-dt-options">
                     <legend>{{ $label }}</legend>
@@ -544,7 +544,7 @@ export const COLUMN_PICKER: UiComponent = {
   script: true,
   lede: "Lets people hide the columns they don't need.",
   uses: ["icon"],
-  icons: ["columns-3"],
+  icons: ["columns"],
   examples: [
     {
       id: "basic",
@@ -561,7 +561,7 @@ export const COLUMN_PICKER: UiComponent = {
 @props(['columns' => []])
 
 <details {{ $attributes->class(['ui-dt-menu']) }} data-ui-menu data-ui-columns hidden>
-    <summary class="ui-btn ui-btn-outline ui-btn-secondary"><x-pt.icon name="columns-3" />Columns</summary>
+    <summary class="ui-btn ui-btn-outline ui-btn-secondary"><x-pt.icon name="columns" />Columns</summary>
     <div class="ui-dt-pop">
         <fieldset class="ui-dt-options">
             <legend>Show columns</legend>
@@ -739,7 +739,7 @@ export const ROW_ACTIONS: UiComponent = {
   since: 6,
   lede: "The ⋯ menu at the end of a table row.",
   uses: ["icon"],
-  icons: ["ellipsis"],
+  icons: ["dots-three"],
   examples: [
     {
       id: "basic",
@@ -749,7 +749,7 @@ export const ROW_ACTIONS: UiComponent = {
     <a href="{{ route('orders.show', $order) }}" class="ui-dt-item"><x-pt.icon name="eye" />View</a>
     <a href="{{ route('orders.edit', $order) }}" class="ui-dt-item"><x-pt.icon name="pencil" />Edit</a>
     <hr>
-    <a href="{{ route('orders.cancel', $order) }}" class="ui-dt-item ui-dt-item-danger"><x-pt.icon name="trash-2" />Cancel order</a>
+    <a href="{{ route('orders.cancel', $order) }}" class="ui-dt-item ui-dt-item-danger"><x-pt.icon name="trash" />Cancel order</a>
 </x-pt.row-actions>`,
       html: rowMenu(ORDERS[0]),
       preview: `<div style="display: flex; justify-content: flex-end; min-height: 12rem">${rowMenu(ORDERS[0]).replace("<details ", "<details open ")}</div>`,
@@ -764,7 +764,7 @@ export const ROW_ACTIONS: UiComponent = {
 @props(['label' => 'Actions'])
 
 <details {{ $attributes->class(['ui-dt-menu', 'ui-dt-menu-end']) }} data-ui-menu>
-    <summary class="ui-btn ui-btn-ghost ui-btn-secondary ui-btn-sm ui-btn-icon" aria-label="{{ $label }}" title="{{ $label }}"><x-pt.icon name="ellipsis" /></summary>
+    <summary class="ui-btn ui-btn-ghost ui-btn-secondary ui-btn-sm ui-btn-icon" aria-label="{{ $label }}" title="{{ $label }}"><x-pt.icon name="dots-three" /></summary>
     <div class="ui-dt-pop">
         {{ $slot }}
     </div>

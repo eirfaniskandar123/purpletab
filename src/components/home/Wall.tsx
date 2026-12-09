@@ -4,7 +4,7 @@ import { HomeIcon } from "@/components/home/HomeIcon";
 import { Swatches } from "@/components/home/Swatches";
 import { stagger } from "@/lib/motion";
 
-const WALL_ICONS = ["house", "user", "bell", "mail", "settings", "calendar", "shopping-cart", "search", "image", "eye"];
+const WALL_ICONS = ["house", "user", "bell", "envelope", "gear", "calendar", "shopping-cart", "magnifying-glass", "image", "eye"];
 
 /**
  * Real things from PurpleTab, drawn small: a working drop zone, tools and components.

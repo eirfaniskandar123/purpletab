@@ -1,6 +1,19 @@
 # Icons
 
-`/icons` has every [Lucide](https://lucide.dev) icon (ISC licence), and an icon maker. It is phase E of the redesign.
+`/icons` has every [Lucide](https://lucide.dev) icon (ISC licence) and every [Phosphor](https://phosphoricons.com) icon (MIT licence), and an icon maker. It is phase E of the redesign.
+
+## Lucide and Phosphor
+
+A switch at the top of the library chooses the set. It is remembered with the other choices (`iconSet`, `weight`).
+
+- **Lucide**: 2,124 icons, stroke on a 24 grid. **Stroke** sets the line width.
+- **Phosphor**: 1,512 icons in six weights (thin, light, regular, bold, fill, duotone), filled shapes on a 256 grid. There is no stroke, so **Weight** takes its place.
+- **Names**: Lucide names are as they were. A Phosphor icon is `ph-<name>` for regular and `ph-<name>-<weight>` for the rest (`ph-floppy-disk`, `ph-floppy-disk-bold`, `ph-floppy-disk-fill`). The prefix means the two sets never clash. Phosphor's `-fill` ending is kept, not renamed. `parsePhosphorName` in `src/lib/icons/phosphor.ts` reads a name back into the icon and the weight.
+- **Search** reads the plain name (`floppy-disk`, not `ph-floppy-disk-bold`) and Phosphor's tags. Everyday words have their own list for Phosphor (`PHOSPHOR_SYNONYMS`: `save` → floppy-disk).
+- **Loading**: Phosphor loads only when chosen, or when ticked icons or the address need it: the names once (24 KB gzipped) and then one file per weight (150 to 216 KB gzipped). Lucide visitors download none of it.
+- **The icon file**: a Phosphor symbol has its own `viewBox="0 0 256 256" fill="currentColor" stroke="none"`, so the stroke that `x-pt.icon` puts on the outer `<svg>` doesn't outline it. A file with Phosphor icons also carries Phosphor's notice.
+- **Not for Phosphor**: Open in Icon maker, and stroke (in Blade, HTML and the SVG file).
+- **Data**: `scripts/gen-phosphor-library.mjs` reads the `@phosphor-icons/core` package (pinned) and writes `public/phosphor`. It refuses anything but plain `<path d opacity>` shapes.
 
 ## Library
 
@@ -51,5 +64,6 @@ The component library's own examples still use the small `src/lib/ui-theme/icon-
 ## Tests
 
 - `src/lib/icons/sprite.test.ts` and `picks.test.ts`: writing and reading the icon file, and ticking.
+- `src/lib/icons/phosphor.test.ts`: the Phosphor data matches `phosphor-meta.ts` in every weight; only plain paths; names never clash with Lucide and read back into an icon and a weight; search; the code in each format has no stroke; the icon file's symbol.
 - `src/lib/icons/icons.test.ts`: the data matches `meta.ts` and `lucide-react`'s version; every icon is only plain shapes; every icon the component library uses exists (by name or older name) with the same drawing; search; the code in each format; the maker's SVG, presets and colour checks.
 - `e2e/icons.spec.ts`: search, copy, remembered choices, downloads (SVG, PNG), categories, the maker's presets and PNG size, the hand-over to Icon Refactor, the phone sheet, ticking, the downloaded and opened file, and that the file draws at any stroke.

@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 9;
+export const UI_VERSION = 10;
 /** The version people see. */
-export const UI_RELEASE = "2.8.0";
+export const UI_RELEASE = "2.9.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,18 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 10,
+    version: "2.9.0",
+    date: "December 2026",
+    title: "Phosphor icons",
+    adds: "the Phosphor icons in the components",
+    items: [
+      { text: "The icons in the components are now Phosphor, a set of 1,512 icons in six weights. ui.css and ui.js are the same, apart from their version number.", href: "/components/icon" },
+      { text: "Copy the new components, and download ui-icons.min.svg again from the Icons page. Pages that call an icon by its old name, like trash-2 or circle-check, keep working.", href: "/icons", isNew: true },
+    ],
+    highlights: [["Icon", "Phosphor, in six weights", "/components/icon"]],
+  },
   {
     level: 9,
     version: "2.8.0",

@@ -1,15 +1,17 @@
 /**
- * Icon maker: a Lucide icon on a background shape (circle, rounded square, squircle, square), in a
+ * Icon maker: a Phosphor icon on a background shape (circle, rounded square, squircle, square), in a
  * solid, soft or gradient colour. Everything is one SVG, so it exports as SVG or, drawn on a canvas,
  * as PNG.
  */
 import { mixHex } from "@/lib/ui-theme/scale";
+import type { PhosphorWeight } from "./phosphor-meta";
 
 export type MakerShape = "none" | "circle" | "rounded" | "squircle" | "square";
 export type MakerFill = "solid" | "soft" | "gradient";
 export type PresetId = "app" | "feature" | "badge" | "plain";
 
 export interface MakerSettings {
+  /** Phosphor's name for the icon, without a weight (rocket). */
   icon: string;
   shape: MakerShape;
   fill: MakerFill;
@@ -19,7 +21,8 @@ export interface MakerSettings {
   fg: string | null;
   /** Icon size inside the shape, in percent. */
   scale: number;
-  stroke: number;
+  /** The weight the icon is drawn in. makerSvg gets the shapes of that weight. */
+  weight: PhosphorWeight;
 }
 
 export const PRESETS: Record<PresetId, { label: string } & Omit<MakerSettings, "icon" | "bg1" | "bg2">> = {
@@ -29,7 +32,7 @@ export const PRESETS: Record<PresetId, { label: string } & Omit<MakerSettings, "
     fill: "gradient",
     fg: "#ffffff",
     scale: 56,
-    stroke: 2,
+    weight: "bold",
   },
   feature: {
     label: "Feature",
@@ -37,7 +40,7 @@ export const PRESETS: Record<PresetId, { label: string } & Omit<MakerSettings, "
     fill: "soft",
     fg: null,
     scale: 50,
-    stroke: 2,
+    weight: "bold",
   },
   badge: {
     label: "Badge",
@@ -45,7 +48,7 @@ export const PRESETS: Record<PresetId, { label: string } & Omit<MakerSettings, "
     fill: "solid",
     fg: "#ffffff",
     scale: 58,
-    stroke: 2.25,
+    weight: "bold",
   },
   plain: {
     label: "Plain",
@@ -53,7 +56,7 @@ export const PRESETS: Record<PresetId, { label: string } & Omit<MakerSettings, "
     fill: "solid",
     fg: null,
     scale: 90,
-    stroke: 2,
+    weight: "bold",
   },
 };
 
@@ -71,7 +74,7 @@ function pick(p: (typeof PRESETS)[PresetId]): Omit<MakerSettings, "icon" | "bg1"
     fill: p.fill,
     fg: p.fg,
     scale: p.scale,
-    stroke: p.stroke,
+    weight: p.weight,
   };
 }
 export const applyPreset = (m: MakerSettings, id: PresetId): MakerSettings => ({
@@ -110,7 +113,6 @@ export function makerSvg(m: MakerSettings, inner: string, size: number, opts: { 
   const bg2 = HEX.test(m.bg2) ? m.bg2 : DEFAULT_MAKER.bg2;
   const fg = m.fg && HEX.test(m.fg) ? m.fg : bg1;
   const scale = clamp(m.scale, 20, 100);
-  const stroke = clamp(m.stroke, 0.5, 4);
   const g = (size * scale) / 100;
   const o = (size - g) / 2;
   const id = `ptg${++uid}`;
@@ -127,7 +129,7 @@ export function makerSvg(m: MakerSettings, inner: string, size: number, opts: { 
       ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient></defs>`
       : "";
   const r = (n: number) => +n.toFixed(2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"${opts.forFile ? "" : ' aria-hidden="true"'}>${defs}${shape}<svg x="${r(o)}" y="${r(o)}" width="${r(g)}" height="${r(g)}" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"${opts.forFile ? "" : ' aria-hidden="true"'}>${defs}${shape}<svg x="${r(o)}" y="${r(o)}" width="${r(g)}" height="${r(g)}" viewBox="0 0 256 256" fill="${fg}">${inner}</svg></svg>`;
 }
 
 /** Draws the SVG on a canvas and returns a PNG. Browser only. */

@@ -27,6 +27,7 @@
 .hm :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
 .hm a { color: inherit; text-decoration: none; }
 .hm b { font-weight: 600; color: var(--h-fg); }
+.hm svg.i.ph { fill: currentColor; stroke: none; }
 .hm svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* Pills */

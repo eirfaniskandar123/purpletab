@@ -19,7 +19,7 @@ export const FLASH: UiComponent = {
       text: "It shows success, error, warning and info messages from the session. The page layout already has it. In your controller: <code>return redirect()->route('orders.index')->with('success', 'Order #1042 is saved.');</code>",
       column: true,
       blade: `<x-pt.flash success="Order #1042 is saved." warning="Only 2 left in stock." />`,
-      html: `<div class="d-grid gap-2">\n${alertHtml("success", "circle-check", "Order #1042 is saved.")}\n${alertHtml("warning", "triangle-alert", "Only 2 left in stock.")}\n</div>`,
+      html: `<div class="d-grid gap-2">\n${alertHtml("success", "check-circle", "Order #1042 is saved.")}\n${alertHtml("warning", "warning", "Only 2 left in stock.")}\n</div>`,
     },
     {
       id: "errors",
@@ -27,7 +27,7 @@ export const FLASH: UiComponent = {
       text: "With validation errors, it adds one line at the top, and each field shows its own error.",
       column: true,
       blade: `<x-pt.flash />`,
-      html: `<div class="d-grid gap-2">\n${alertHtml("danger", "circle-alert", "Please fix the 2 errors below.")}\n</div>`,
+      html: `<div class="d-grid gap-2">\n${alertHtml("danger", "warning-circle", "Please fix the 2 errors below.")}\n</div>`,
     },
   ],
   options: [
@@ -71,7 +71,7 @@ export const TOAST: UiComponent = {
   tag: "x-pt.toast",
   lede: "A short message in the corner that goes away by itself.",
   uses: ["icon", "button"],
-  icons: ["circle-check", "circle-alert", "triangle-alert", "info", "bell", "x"],
+  icons: ["check-circle", "warning-circle", "warning", "info", "bell", "x"],
   examples: [
     {
       id: "basic",
@@ -79,8 +79,8 @@ export const TOAST: UiComponent = {
       text: "For quick confirmations, like Saved or Copied. On a page it sits in the bottom-right corner and hides after 5 seconds. Here they're drawn in place.",
       column: true,
       blade: `<x-pt.toast color="success">Order #1042 is saved.</x-pt.toast>\n<x-pt.toast>Link copied.</x-pt.toast>`,
-      html: `<div class="ui-toasts">\n  ${toastHtml("success", "circle-check", "Order #1042 is saved.")}\n</div>`,
-      preview: `<div class="d-grid gap-2">\n  ${toastHtml("success", "circle-check", "Order #1042 is saved.")}\n  ${toastHtml(null, "bell", "Link copied.")}\n</div>`,
+      html: `<div class="ui-toasts">\n  ${toastHtml("success", "check-circle", "Order #1042 is saved.")}\n</div>`,
+      preview: `<div class="d-grid gap-2">\n  ${toastHtml("success", "check-circle", "Order #1042 is saved.")}\n  ${toastHtml(null, "bell", "Link copied.")}\n</div>`,
     },
     {
       id: "session",
@@ -88,8 +88,8 @@ export const TOAST: UiComponent = {
       text: '<code>session="success"</code> shows the session\'s message, and nothing when there isn\'t one.',
       column: true,
       blade: `<x-pt.toast color="success" session="success" />`,
-      html: `<div class="ui-toasts">\n  ${toastHtml("success", "circle-check", "Your changes are saved.")}\n</div>`,
-      preview: toastHtml("success", "circle-check", "Your changes are saved."),
+      html: `<div class="ui-toasts">\n  ${toastHtml("success", "check-circle", "Your changes are saved.")}\n</div>`,
+      preview: toastHtml("success", "check-circle", "Your changes are saved."),
     },
   ],
   options: [
@@ -105,7 +105,7 @@ export const TOAST: UiComponent = {
 
 @php
     $text = $slot->isEmpty() && $session ? session($session) : $slot;
-    $icons = ['success' => 'circle-check', 'danger' => 'circle-alert', 'warning' => 'triangle-alert', 'info' => 'info'];
+    $icons = ['success' => 'check-circle', 'danger' => 'warning-circle', 'warning' => 'warning', 'info' => 'info'];
     $iconName = $icon ?? ($icons[$color] ?? 'bell');
     $id = $attributes->get('id', 'toast-' . \\Illuminate\\Support\\Str::random(6));
 @endphp

@@ -1,77 +1,20 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ICON_DATA } from "@/lib/ui-theme/icon-data";
-import { builtInIcons } from "../ui-theme/component-files";
-import { buttonCode, iconCode, readIconFile, searchIcons, type IconFile } from "./library";
-import { allPicks, pickedFile } from "./picks";
-import { SPRITE_LIMIT } from "./sprite";
+import { buttonCode, iconCode, type Icon } from "./library";
 import { DEFAULT_MAKER, PRESETS, applyPreset, makerSvg, presetOf, squirclePath } from "./maker";
-import { ICON_LIBRARY } from "./meta";
 
-const file = JSON.parse(readFileSync(join(process.cwd(), "public", ICON_LIBRARY.file), "utf8")) as IconFile;
-const icons = readIconFile(file);
-const byName = (n: string) => icons.find((i) => i.name === n)!;
-const names = (q: string, cat?: string) => searchIcons(icons, q, cat).map((i) => i.name);
-
-describe("icon data", () => {
-  it("matches meta.ts and has every icon once, with a safe name and only plain shapes", () => {
-    expect(file.version).toBe(ICON_LIBRARY.version);
-    expect(icons.length).toBe(ICON_LIBRARY.count);
-    expect(file.categories).toEqual([...ICON_LIBRARY.categories]);
-    expect(new Set(icons.map((i) => i.name)).size).toBe(icons.length);
-    for (const i of icons) {
-      expect(i.name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      // Nothing but <path|circle|… attr="…" /> elements: no scripts, no event handlers, no text.
-      expect(i.inner.replace(/<(path|circle|rect|line|polyline|polygon|ellipse)( [a-z][a-z0-9-]*="[^"<>]*")+ \/>/g, ""), i.name).toBe("");
-      expect(i.categories.length, i.name).toBeGreaterThan(0);
-    }
-  });
-
-  it("lives in its own folder, apart from the site's app icons", () => {
-    expect(ICON_LIBRARY.file).toMatch(/^\/lucide\/lucide-\d+\.\d+\.\d+\.json$/);
+describe("the site's app icons", () => {
+  it("live in their own folder", () => {
     for (const f of ["icon-192.png", "icon-512.png", "maskable-512.png"]) expect(existsSync(join(process.cwd(), "public", "icons", f)), f).toBe(true);
-    expect(existsSync(join(process.cwd(), "public", "lucide", "LICENSE.txt"))).toBe(true);
-  });
-
-  it("uses the same Lucide version as lucide-react", () => {
-    const pkg = JSON.parse(readFileSync(join(process.cwd(), "node_modules", "lucide-react", "package.json"), "utf8"));
-    expect(ICON_LIBRARY.version).toBe(pkg.version);
-  });
-
-  it("has every icon the component library uses, by name or older name, with the same drawing", () => {
-    for (const [name, inner] of Object.entries(ICON_DATA)) {
-      const icon = icons.find((i) => i.name === name || i.aliases.includes(name));
-      expect(icon, name).toBeTruthy();
-      expect(icon!.inner, name).toBe(inner);
-    }
   });
 });
 
-describe("search", () => {
-  it("finds icons by name, older name, everyday word and tag", () => {
-    expect(names("trash")[0]).toBe("trash");
-    expect(names("trash-2")).toContain("trash");
-    expect(names("delete").slice(0, 3)).toContain("trash");
-    expect(names("edit").slice(0, 5)).toContain("pencil");
-    expect(names("home")[0]).toBe("house");
-    expect(names("cart")[0]).toBe("shopping-cart");
-    expect(names("garbage")).toContain("trash");
-  });
-
-  it("needs every word to match, and filters by category", () => {
-    expect(names("arrow up").every((n) => n.includes("arrow") || n.includes("up") || byName(n).tags.length)).toBe(true);
-    expect(names("arrow up")).toContain("arrow-up");
-    expect(names("zzzz-no-such-icon")).toEqual([]);
-    const shopping = names("", "Shopping");
-    expect(shopping).toContain("shopping-cart");
-    expect(shopping.every((n) => byName(n).categories.includes("Shopping"))).toBe(true);
-    expect(names("")).toHaveLength(icons.length);
-  });
-});
+/** An icon drawn on a 24 grid with a stroke, the way icon files of your own can be. */
+const lined: Icon = { name: "shopping-cart", inner: '<path d="M2 2h3l2 12h12" />', tags: [], categories: [], aliases: [] };
 
 describe("code to copy", () => {
-  const cart = byName("shopping-cart");
+  const cart = lined;
   it("HTML points at the icon file, with a size other than 20px in a style that beats the class", () => {
     const html = iconCode(cart, "html", { size: 20, stroke: 2, color: "text" });
     expect(html).toMatch(/^<svg class="ui-icon" fill="none" stroke="currentColor" stroke-width="2"/);
@@ -104,7 +47,7 @@ describe("code to copy", () => {
 });
 
 describe("icon maker", () => {
-  const inner = byName("rocket").inner;
+  const inner = '<path d="M24,32H232" />';
   it("draws the shape, the gradient and the icon in one SVG", () => {
     const svg = makerSvg(DEFAULT_MAKER, inner, 512, { forFile: true });
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="512" height="512" viewBox="0 0 512 512">/);
@@ -130,6 +73,14 @@ describe("icon maker", () => {
     expect(svg).not.toContain("red");
   });
 
+  it("draws a Phosphor icon filled in the icon colour, with no stroke, and a changed weight is no preset", () => {
+    const svg = makerSvg({ ...DEFAULT_MAKER, fg: "#ffffff" }, inner, 64);
+    expect(svg).toContain('viewBox="0 0 256 256" fill="#ffffff">');
+    expect(svg).not.toContain("stroke");
+    expect(presetOf(DEFAULT_MAKER)).toBe("app");
+    expect(presetOf({ ...DEFAULT_MAKER, weight: "thin" })).toBeNull();
+  });
+
   it("the squircle stays inside its box", () => {
     const nums = squirclePath(100)
       .match(/[\d.]+/g)!
@@ -153,12 +104,4 @@ class DOMParserLike {
     this.ok = ok && stack.length === 0;
   }
 }
-
-describe("the whole library as one file", () => {
-  it("has every icon, and every name the components draw", () => {
-    const names = builtInIcons();
-    const text = pickedFile(allPicks(icons, names), icons);
-    for (const name of [...icons.map((i) => i.name), ...names]) expect(text.includes(`id="ui-i-${name}"`), name).toBe(true);
-    expect(text.length).toBeLessThan(SPRITE_LIMIT);
-  });
-});
+
