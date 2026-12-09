@@ -68,6 +68,9 @@ export function componentFiles(c: UiComponent): ComponentFile[] {
     const code = `${icons.map((n) => symbolFor(n, ICON_DATA[n]).symbol).join("\n")}\n`;
     out.push({ path: `public/${SPRITE_FILE}`, label: SPRITE_FILE, code, section: "Icons", inZip: false, icons, preview: { html: iconGrid(icons) } });
   }
-  if (c.usage) out.push({ path: "Example: controller and routes", label: "Controller and routes", code: c.usage, section: "Example", inZip: false });
+  if (c.usage) {
+    const label = c.usageLabel ?? "Controller and routes";
+    out.push({ path: `Example: ${label.toLowerCase()}`, label, code: c.usage, section: "Example", inZip: false, preview: c.usagePreview });
+  }
   return out.sort((a, b) => FILE_SECTIONS.indexOf(a.section) - FILE_SECTIONS.indexOf(b.section));
 }
