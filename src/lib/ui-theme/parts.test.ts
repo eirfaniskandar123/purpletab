@@ -83,7 +83,7 @@ describe("leaving components out of ui.css", () => {
   });
 
   it("leaves out the chart colours when every chart is left out", () => {
-    const charts = ["line-chart", "column-chart", "bar-chart", "segmented-bar", "meter-list", "sparkline"];
+    const charts = ["line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline"];
     const css = without(charts);
     expect(css).not.toContain("--ui-chart-1");
     expect(sectionTitles(css)).not.toContain("Charts");

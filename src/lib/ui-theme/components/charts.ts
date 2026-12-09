@@ -11,7 +11,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const nf = new Intl.NumberFormat("en-US");
 
 interface ChartData {
-  type: "line" | "column" | "bar";
+  type: "line" | "column" | "bar" | "pie";
+  /** A pie's own slice colours, by label. */
+  colors?: Record<string, string>;
   title: string;
   note?: string;
   /** What the labels are, for the table's first column ("Month"). */
@@ -38,7 +40,7 @@ export function chartHtml(c: ChartData): string {
     `      <tr><th scope="col">${esc(c.head)}</th>${names.map((n) => `<th scope="col">${esc(n)}</th>`).join("")}</tr>`,
     `    </thead>`,
     `    <tbody>`,
-    ...c.labels.map((l, j) => `      <tr><th scope="row">${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
+    ...c.labels.map((l, j) => `      <tr><th scope="row"${attr("data-color", c.colors?.[l])}>${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
     `    </tbody>`,
     `  </table>`,
     `</figure>`,
@@ -54,7 +56,10 @@ function chartBlade(c: ChartData): string {
   const tag = `x-pt.${c.type}-chart`;
   const names = Object.keys(c.series);
   const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
-  if (c.type === "bar") return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]" />`;
+  if (c.type === "bar" || c.type === "pie") {
+    const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
+    return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]"${colors} />`;
+  }
   const series = names.length === 1 ? `    :series="['${names[0]}' => ${php(c.series[names[0]])}]"` : `    :series="[\n${names.map((n) => `        '${n}' => ${php(c.series[n])},`).join("\n")}\n    ]"`;
   return `${top}\n    :labels="${php(c.labels)}"\n${series} />`;
 }
@@ -279,6 +284,157 @@ export const BAR_CHART: UiComponent = {
   ],
   a11y: CHART_A11Y.slice(0, 3),
   source: chartSource("bar"),
+};
+
+/* ---------- Pie chart (ui.js) ---------- */
+
+const pie = (title: string, rest: Partial<ChartData>, parts: [string, number][], name: string, head: string): ChartData => ({
+  type: "pie",
+  title,
+  head,
+  labels: parts.map(([l]) => l),
+  series: { [name]: parts.map(([, v]) => v) },
+  ...rest,
+});
+
+/** Dummy orders for "Real data implementation": [id, channel, total]. */
+const DEMO_ORDERS: [number, string, number][] = [
+  [1001, "Online", 248],
+  [1002, "In store", 96.5],
+  [1003, "Online", 412.9],
+  [1004, "Marketplace", 158],
+  [1005, "Online", 129],
+  [1006, "In store", 89],
+  [1007, "Marketplace", 212],
+  [1008, "Online", 318],
+  [1009, "In store", 164.5],
+  [1010, "Online", 75],
+];
+
+/** The same sum the PHP below does, largest first like the component, so the preview shows its result. */
+const DEMO_SALES: [string, number][] = Object.entries(DEMO_ORDERS.reduce<Record<string, number>>((all, [, channel, total]) => ({ ...all, [channel]: (all[channel] ?? 0) + total }), {}))
+  .map(([channel, total]): [string, number] => [channel, Math.round(total * 100) / 100])
+  .sort((a, b) => b[1] - a[1]);
+
+const DEMO_CHART = pie("Sales by channel", { note: "RM, last 10 orders", prefix: "RM " }, DEMO_SALES, "Sales", "Channel");
+
+const PIE_REAL_DATA: NonNullable<UiComponent["realData"]> = {
+  text: "The route holds ten dummy orders, shaped like rows from a database. It adds up the totals for each channel and gives that list to <code>data</code>. Add both files to your app and open <code>/pie-chart-demo</code>.",
+  files: [
+    {
+      path: "routes/web.php",
+      code: `Route::get('/pie-chart-demo', function () {
+    // Dummy rows, shaped like what your database gives you.
+    $orders = [
+${DEMO_ORDERS.map(([id, channel, total]) => `        ['id' => ${id}, 'channel' => '${channel}', 'total' => ${total.toFixed(2)}],`).join("\n")}
+    ];
+
+    // One number per channel: ['Online' => 1182.9, 'In store' => 350, ...]
+    $sales = collect($orders)
+        ->groupBy('channel')
+        ->map(fn ($rows) => round($rows->sum('total'), 2));
+
+    return view('pie-chart-demo', ['sales' => $sales]);
+});`,
+    },
+    {
+      path: "resources/views/pie-chart-demo.blade.php",
+      code: `<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pie chart demo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
+    <script src="{{ asset('js/ui.js') }}" defer></script>
+</head>
+<body class="p-4">
+    <x-pt.pie-chart title="Sales by channel" note="RM, last 10 orders" prefix="RM "
+        head="Channel" name="Sales" :data="$sales" />
+</body>
+</html>`,
+    },
+  ],
+  preview: example("real-data-result", "Result", "", DEMO_CHART),
+  next: "When it works, replace the dummy array with your own query, like <code>$orders = Order::all();</code>. The other lines stay the same.",
+};
+
+const PIE_SOURCE = `{{-- Pie chart: <x-pt.pie-chart title="Orders" :data="['Online' => 590, 'In store' => 398]" />. Needs ui.js once per page. Docs: /components/pie-chart --}}
+@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null])
+
+@php
+    $data = collect($data);
+    if ($sort) {
+        $data = $data->sortDesc();
+    }
+@endphp
+
+<figure {{ $attributes->class('ui-chart') }}>
+    @if ($title)
+        <figcaption class="ui-chart-title">
+            {{ $title }}
+            @if ($note)
+                <small>{{ $note }}</small>
+            @endif
+        </figcaption>
+    @endif
+    <table class="ui-table" data-ui-chart="pie"
+        @if ($prefix) data-prefix="{{ $prefix }}" @endif @if ($suffix) data-suffix="{{ $suffix }}" @endif @if ($height) data-height="{{ $height }}" @endif>
+        <thead>
+            <tr>
+                <th scope="col">{{ $head }}</th>
+                <th scope="col">{{ $name }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($data as $label => $value)
+                <tr>
+                    <th scope="row" @isset($colors[$label]) data-color="{{ $colors[$label] }}" @endisset>{{ $label }}</th>
+                    <td>{{ $value }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</figure>
+`;
+
+export const PIE_CHART: UiComponent = {
+  id: "pie-chart",
+  name: "Pie chart",
+  group: "charts",
+  tag: "x-pt.pie-chart",
+  since: 9,
+  script: true,
+  lede: "One whole split into a few parts, like orders by payment method.",
+  examples: [
+    example(
+      "parts",
+      "Parts of a whole",
+      "Give <code>data</code> as a name and a number per slice. The largest comes first, clockwise from the top. Each wide slice shows its share, and the tooltip gives the amount.",
+      pie("Orders by payment method", { note: "November" }, [["FPX", 540], ["Card", 372], ["E-wallet", 258], ["Cash", 114]], "Orders", "Method"),
+    ),
+    example(
+      "colours",
+      "Your own colours",
+      "<code>colors</code> sets a colour for a slice, so a status keeps the same colour everywhere.",
+      pie("Invoices", { note: "This month", colors: { Paid: "success", Pending: "warning", Overdue: "danger" } }, [["Paid", 182], ["Pending", 61], ["Overdue", 28]], "Invoices", "Status"),
+    ),
+  ],
+  options: [
+    ["title", "none", "The chart's name. It shows above the chart, and screen readers read it first."],
+    ["note", "none", "Small text under the title, like the period."],
+    ["data", "required", "A name and a number per slice: <code>['Online' => 590, 'In store' => 398]</code>. Keep it to six, and put the rest in <code>Other</code>."],
+    ["sort", "true", 'Puts the largest first. <code>:sort="false"</code> keeps your order.'],
+    ["name", "Value", "What the numbers are, for the tooltip and the table, like <code>Orders</code>."],
+    ["colors", "chart colours", "Another colour for a slice: <code>['Paid' => 'success']</code>, a theme colour or a hex code."],
+    ["prefix / suffix", "none", "Text around the numbers, like <code>RM </code> or <code> sold</code>."],
+    ["head", "empty", "The heading of the name column in the table, like <code>Method</code>."],
+    ["height", "260", "Height of the drawing, in pixels."],
+  ],
+  a11y: [...CHART_A11Y.slice(0, 3), "<b>Not only colour.</b> The legend names every slice, and the table lists every number."],
+  source: PIE_SOURCE,
+  realData: PIE_REAL_DATA,
 };
 
 /* ---------- Segmented bar (CSS only) ---------- */
