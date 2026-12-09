@@ -11,6 +11,8 @@ import type { Library } from "@/components/ui-library/useLibrary";
 import { downloadBlob } from "@/lib/image/process";
 import { COLORS, SIZES, STROKES, buttonCode, iconCode, searchIcons, svgFile, type Icon, type IconColor, type IconFormat, type IconStyle } from "@/lib/icons/library";
 import { makerSvg, svgToPng, DEFAULT_MAKER } from "@/lib/icons/maker";
+import { WEIGHT_LABELS } from "@/lib/icons/phosphor";
+import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
 import { ICON_LIBRARY } from "@/lib/icons/meta";
 import { add, isTicked, openFile, startPicks, toggle, type Picks } from "@/lib/icons/picks";
 import { SPRITE_FILE, SPRITE_LIMIT } from "@/lib/icons/sprite";
@@ -34,8 +36,12 @@ const COLOR_CLASS: Record<(typeof COLORS)[number], string> = {
 };
 const COLOR_NAME: Record<(typeof COLORS)[number], string> = { text: "Text", primary: "Primary", success: "Success", danger: "Danger", muted: "Muted" };
 
+export type IconSet = "lucide" | "phosphor";
 export interface LibraryPrefs extends IconStyle {
   format: IconFormat;
+  /** Which icons are shown. Phosphor has no stroke: its weight is the choice. */
+  iconSet: IconSet;
+  weight: PhosphorWeight;
 }
 
 /** Wide screens show the icon's details beside the grid; phones open them in a sheet. */
@@ -85,6 +91,7 @@ function Code({ code }: { code: string }) {
 
 export function IconLibrary({
   icons,
+  all,
   prefs,
   setPrefs,
   selected,
@@ -98,7 +105,10 @@ export function IconLibrary({
   getFile,
   picking,
 }: {
+  /** The icons shown in the grid: Lucide, or one weight of Phosphor. */
   icons: Icon[];
+  /** Every icon loaded, for the ticked ones (they can be of either set and any weight). */
+  all: Icon[];
   prefs: LibraryPrefs;
   setPrefs: (p: Partial<LibraryPrefs>) => void;
   selected: Icon;
@@ -115,7 +125,7 @@ export function IconLibrary({
   picking: boolean;
 }) {
   const ticked = useMemo(() => new Set(picks.names), [picks.names]);
-  const { size: fileSize, count } = useFile(picks, icons);
+  const { size: fileSize, count } = useFile(picks, all);
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ bad: boolean; text: string } | null>(null);
   const read = async (file: File) => {
@@ -129,6 +139,11 @@ export function IconLibrary({
     if (seed) setQuery(seed.q);
   }, [seed]);
   const [category, setCategory] = useState<string | null>(null);
+  const phosphor = prefs.iconSet === "phosphor";
+  useEffect(() => {
+    setCategory(null);
+    setLimit(PAGE);
+  }, [prefs.iconSet]);
   const [limit, setLimit] = useState(PAGE);
   const [sheet, setSheet] = useState(false);
   const wide = useWide();
@@ -196,7 +211,9 @@ export function IconLibrary({
   const own = prefs.color.startsWith("#") ? prefs.color : "";
   const pngColor = own || { text: "#18181b", muted: "#71717a", primary: lib.theme.settings.colors.primary, success: lib.theme.settings.colors.success, danger: lib.theme.settings.colors.danger }[prefs.color as (typeof COLORS)[number]];
   const savePng = async () => {
-    const svg = makerSvg(
+    const svg = selected.fill
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="${pngColor}">${selected.inner}</svg>`
+      : makerSvg(
       {
         ...DEFAULT_MAKER,
         icon: selected.name,
@@ -211,7 +228,9 @@ export function IconLibrary({
     );
     downloadBlob(await svgToPng(svg, 256), `${selected.name}.png`);
   };
-  const demoIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${prefs.stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${selected.inner}</svg>`;
+  const demoIcon = selected.fill
+    ? `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${selected.inner}</svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${prefs.stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${selected.inner}</svg>`;
   const demo = `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px">
 <button type="button" class="ui-btn">${demoIcon}Add to cart</button>
 <button type="button" class="ui-btn ui-btn-outline">Checkout${demoIcon}</button>
@@ -272,7 +291,7 @@ export function IconLibrary({
         <h3 className="flex items-baseline justify-between gap-2 text-[13px] font-semibold">
           Copy
           <small className="font-normal text-muted-foreground">
-            {prefs.size}px · stroke {prefs.stroke}
+            {prefs.size}px · {selected.fill ? `${WEIGHT_LABELS[prefs.weight].toLowerCase()} weight` : `stroke ${prefs.stroke}`}
           </small>
         </h3>
         <div className="overflow-hidden rounded-xl border border-border">
@@ -341,13 +360,15 @@ export function IconLibrary({
         <button type="button" onClick={savePng} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-[13px] font-medium hover:border-primary/60">
           <ImageIcon className="size-4" aria-hidden="true" /> PNG
         </button>
-        <button
-          type="button"
-          onClick={() => openInMaker(selected.name)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground hover:opacity-90"
-        >
-          <WandSparkles className="size-4" aria-hidden="true" /> Open in Icon maker
-        </button>
+        {!selected.fill && (
+          <button
+            type="button"
+            onClick={() => openInMaker(selected.name)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground hover:opacity-90"
+          >
+            <WandSparkles className="size-4" aria-hidden="true" /> Open in Icon maker
+          </button>
+        )}
       </div>
     </>
   );
@@ -357,6 +378,9 @@ export function IconLibrary({
       {/* Pinned to the very top (the site header scrolls away), with a solid background so icons don't show through. */}
       <div ref={barRef} className="sticky top-0 z-20 -mx-1 flex flex-col gap-2.5 border-b border-border bg-background px-1 py-2.5 max-sm:static max-sm:z-auto">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            Icons <Seg label="Icon set" value={prefs.iconSet} options={[["lucide", "Lucide"], ["phosphor", "Phosphor"]] as [IconSet, string][]} onChange={(iconSet) => setPrefs({ iconSet })} />
+          </span>
           <label className="relative min-w-0 flex-[1_1_280px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
@@ -380,10 +404,16 @@ export function IconLibrary({
             Size <Seg label="Icon size" value={prefs.size} options={SIZES.map((s) => [s as number, String(s)])} onChange={(size) => setPrefs({ size })} />
             <Free label="Any size in pixels" value={prefs.size} onChange={(size) => setPrefs({ size })} />
           </span>
-          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            Stroke <Seg label="Stroke width" value={prefs.stroke} options={STROKES.map((s) => [s as number, String(s)])} onChange={(stroke) => setPrefs({ stroke })} />
-            <Free label="Any stroke width" value={prefs.stroke} onChange={(stroke) => setPrefs({ stroke })} />
-          </span>
+          {phosphor ? (
+            <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              Weight <Seg label="Icon weight" value={prefs.weight} options={PHOSPHOR_WEIGHTS.map((w) => [w, WEIGHT_LABELS[w]])} onChange={(weight) => setPrefs({ weight })} />
+            </span>
+          ) : (
+            <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              Stroke <Seg label="Stroke width" value={prefs.stroke} options={STROKES.map((s) => [s as number, String(s)])} onChange={(stroke) => setPrefs({ stroke })} />
+              <Free label="Any stroke width" value={prefs.stroke} onChange={(stroke) => setPrefs({ stroke })} />
+            </span>
+          )}
           <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             Colour <Seg label="Icon colour" value={prefs.color} options={COLORS.map((c) => [c as IconColor, COLOR_NAME[c]])} onChange={(color) => setPrefs({ color })} />
             <ColourButton
@@ -400,7 +430,7 @@ export function IconLibrary({
           </span>
         </div>
         <div role="group" aria-label="Categories" className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-          {[null, ...ICON_LIBRARY.categories].map((c) => (
+          {[null, ...(phosphor ? PHOSPHOR_LIBRARY.categories : ICON_LIBRARY.categories)].map((c) => (
             <button
               key={c ?? "all"}
               type="button"
@@ -502,7 +532,7 @@ export function IconLibrary({
                       )}
                     >
                       <IconSvg icon={icon} size={Math.min(prefs.size, 48)} stroke={prefs.stroke} className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
-                      <span className="max-w-full truncate text-[11px] text-muted-foreground">{icon.name}</span>
+                      <span className="max-w-full truncate text-[11px] text-muted-foreground">{icon.base ?? icon.name}</span>
                     </button>
                     {picking && (
                       <button

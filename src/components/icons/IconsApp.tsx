@@ -1,17 +1,19 @@
 "use client";
 
 import { Download, Grid3x3, WandSparkles } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLibrary } from "@/components/ui-library/useLibrary";
 import { COLORS, DEFAULT_STYLE, type IconColor, type IconFormat } from "@/lib/icons/library";
 import { DEFAULT_MAKER, EXPORT_SIZES, type MakerSettings } from "@/lib/icons/maker";
 import { ICON_LIBRARY } from "@/lib/icons/meta";
+import { parsePhosphorName, phosphorName } from "@/lib/icons/phosphor";
+import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
 import { add, cleanPicks, startPicks, findIcon, type Picks } from "@/lib/icons/picks";
 import { cn } from "@/lib/utils";
-import { IconLibrary, type LibraryPrefs } from "./IconLibrary";
+import { IconLibrary, type IconSet, type LibraryPrefs } from "./IconLibrary";
 import { IconMaker } from "./IconMaker";
 import { ExportDialog, GetFile, Steps, UseIt, plainButton, primaryButton, type Step } from "./IconSet";
-import { useIcons, useStored } from "./shared";
+import { useIcons, usePhosphorIcons, useStored } from "./shared";
 
 type Tab = "library" | "maker";
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -24,6 +26,8 @@ const cleanPrefs = (p: Partial<LibraryPrefs>): LibraryPrefs => ({
   stroke: positive(p.stroke, DEFAULT_STYLE.stroke),
   color: typeof p.color === "string" && HEX.test(p.color) ? (p.color as IconColor) : oneOf<IconColor>(p.color, COLORS, DEFAULT_STYLE.color),
   format: oneOf<IconFormat>(p.format, ["html", "blade", "svg"], "blade"),
+  iconSet: oneOf<IconSet>(p.iconSet, ["lucide", "phosphor"], "lucide"),
+  weight: oneOf<PhosphorWeight>(p.weight, PHOSPHOR_WEIGHTS, "regular"),
 });
 interface MakerPrefs extends MakerSettings {
   size: number;
@@ -51,12 +55,29 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const [selected, setSelected] = useState("shopping-cart");
   /** A search from elsewhere (#search=…, from the site search). */
   const [seed, setSeed] = useState<{ q: string } | null>(null);
-  const [prefs, setPrefs] = useStored<LibraryPrefs>("purpletab:icons", { ...DEFAULT_STYLE, format: "blade" }, cleanPrefs);
+  const [prefs, setPrefs] = useStored<LibraryPrefs>("purpletab:icons", { ...DEFAULT_STYLE, format: "blade", iconSet: "lucide", weight: "regular" }, cleanPrefs);
   const [maker, setMaker] = useStored<MakerPrefs>("purpletab:icon-maker", { ...DEFAULT_MAKER, size: 512 }, cleanMaker);
   const [picks, savePicks] = useStored<Picks>("purpletab:icon-picks", startPicks([]), cleanPicks);
   /** Null is the plain library. A step means you are exporting. */
   const [step, setStep] = useState<Step | null>(null);
   const [asking, setAsking] = useState(false);
+
+  // Phosphor loads only when it is chosen, or when ticked icons or the address need a weight of it.
+  const phosphorOn = prefs.iconSet === "phosphor";
+  const weights = useMemo(() => {
+    const w = new Set<PhosphorWeight>();
+    if (phosphorOn) w.add(prefs.weight);
+    for (const n of picks.names) {
+      const p = parsePhosphorName(n);
+      if (p) w.add(p.weight);
+    }
+    return PHOSPHOR_WEIGHTS.filter((x) => w.has(x));
+  }, [phosphorOn, prefs.weight, picks.names]);
+  const phosphor = usePhosphorIcons(weights);
+  /** Everything loaded: what the ticked icons are looked up in. */
+  const all = useMemo(() => (icons ? [...icons, ...phosphor.icons] : null), [icons, phosphor.icons]);
+  /** What the grid shows: Lucide, or the one weight of Phosphor. */
+  const grid = useMemo(() => (phosphorOn ? phosphor.icons.filter((i) => parsePhosphorName(i.name)?.weight === prefs.weight) : icons), [phosphorOn, phosphor.icons, prefs.weight, icons]);
 
   // Icons named in the address. This waits for the icons, so the saved ticks are already in place.
   useEffect(() => {
@@ -80,9 +101,12 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
       setSeed({ q: h.slice(7).slice(0, 60) });
       setTabState("library");
     } else if (NAME.test(h)) {
+      const ph = parsePhosphorName(h);
+      setPrefs(ph ? { iconSet: "phosphor", weight: ph.weight } : { iconSet: "lucide" });
       setSelected(h);
       setTabState("library");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     fromHash();
@@ -104,17 +128,28 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const current = icons?.find((i) => i.name === selected) ?? icons?.find((i) => i.aliases.includes(selected)) ?? icons?.find((i) => i.name === "shopping-cart");
+  // The icon picked, as it is in the set and weight now shown (ph-heart-bold becomes ph-heart-fill when you choose Fill).
+  const parsed = parsePhosphorName(selected);
+  const wanted = phosphorOn ? phosphorName(parsed?.base ?? "shopping-cart", prefs.weight) : parsed ? "shopping-cart" : selected;
+  const fallback = phosphorOn ? phosphorName("shopping-cart", prefs.weight) : "shopping-cart";
+  const current = grid?.find((i) => i.name === wanted) ?? grid?.find((i) => i.aliases.includes(wanted)) ?? grid?.find((i) => i.name === fallback);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-          {[
-            [ICON_LIBRARY.count.toLocaleString(), " icons"],
-            ["Lucide", ` ${ICON_LIBRARY.version}, ISC licence, free for any project`],
-            ["ui.css", " buttons and Blade components"],
-          ].map(([b, t]) => (
+          {(phosphorOn
+            ? [
+                [PHOSPHOR_LIBRARY.count.toLocaleString(), " icons, 6 weights"],
+                ["Phosphor", ` ${PHOSPHOR_LIBRARY.version}, MIT licence, free for any project`],
+                ["ui.css", " buttons and Blade components"],
+              ]
+            : [
+                [ICON_LIBRARY.count.toLocaleString(), " icons"],
+                ["Lucide", ` ${ICON_LIBRARY.version}, ISC licence, free for any project`],
+                ["ui.css", " buttons and Blade components"],
+              ]
+          ).map(([b, t]) => (
             <span key={b} className="rounded-full border border-border bg-card px-2.5 py-0.5">
               <b className="font-semibold text-foreground tabular-nums">{b}</b>
               {t}
@@ -176,9 +211,9 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
         />
       )}
 
-      {error ? (
+      {error || (phosphorOn && phosphor.error) ? (
         <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
-          {error}
+          {error ?? phosphor.error}
         </p>
       ) : !icons || !current ? (
         <div aria-busy="true" aria-label="Loading icons" className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5 pt-24">
@@ -187,7 +222,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
           ))}
         </div>
       ) : tab === "library" && step === "get" ? (
-        <GetFile picks={picks} icons={icons} builtIn={builtIn} add={(names) => savePicks(add(picks, names))} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
+        <GetFile picks={picks} icons={all ?? icons} builtIn={builtIn} add={(names) => savePicks(add(picks, names))} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
       ) : tab === "library" && step === "use" ? (
         <UseIt />
       ) : tab === "library" ? (
@@ -198,7 +233,8 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
           picking={step === "pick"}
           getFile={() => goTo("get")}
           seed={seed}
-          icons={icons}
+          icons={grid ?? icons}
+          all={all ?? icons}
           prefs={prefs}
           setPrefs={setPrefs}
           selected={current}
