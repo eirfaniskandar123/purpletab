@@ -190,6 +190,28 @@ test("export: download the whole library", async ({ page }) => {
   await expect(dialog).toHaveCount(0);
 });
 
+test("export: the whole library in the weight you choose, under plain names", async ({ page }) => {
+  await page.goto("/icons");
+  await page.getByRole("button", { name: "Export icons" }).click();
+  const dialog = page.getByRole("dialog", { name: "Export icons" });
+  const symbol = (text: string, id: string) => new RegExp(`<symbol id="ui-i-${id}"[^>]*>(.*?)</symbol>`).exec(text)?.[1];
+  const download = async () => {
+    const [file] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: /^Download all 1,512 icons/ }).click()]);
+    return readFileSync((await file.path())!, "utf8");
+  };
+  const regular = await download();
+  await dialog.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect(dialog.getByText(/in the bold weight/)).toBeVisible();
+  const bold = await download();
+  // The same plain names, drawn in bold, and the older names too.
+  expect(bold.match(/<symbol /g)!.length).toBe(regular.match(/<symbol /g)!.length);
+  expect(bold).not.toContain('id="ui-i-heart-bold"');
+  expect(bold).toContain('id="ui-i-trash-2"');
+  expect(symbol(bold, "heart")).toBeTruthy();
+  expect(symbol(bold, "heart")).not.toBe(symbol(regular, "heart"));
+  expect(symbol(bold, "trash-2")).toBe(symbol(bold, "trash"));
+});
+
 test("the file for your icons can include the ones the components draw", async ({ page }) => {
   await page.goto("/icons?add=anchor");
   await page.getByRole("button", { name: "Get these icons" }).click();

@@ -58,20 +58,23 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   /** Null is the plain library. A step means you are exporting. */
   const [step, setStep] = useState<Step | null>(null);
   const [asking, setAsking] = useState(false);
+  /** The weight "download all" writes. */
+  const [exportWeight, setExportWeight] = useState<PhosphorWeight>("regular");
 
-  // The weight you look at, the regular one (the component pages and the export use it), and any weight a ticked icon is in.
+  // The weight you look at, the regular one (older names point at it), the export weight while that dialog is open, and any weight a ticked icon is in.
   const weights = useMemo(() => {
     const w = new Set<PhosphorWeight>(["regular", prefs.weight]);
     if (tab === "maker") w.add(maker.weight);
+    if (asking) w.add(exportWeight);
     for (const n of picks.names) w.add(parsePhosphorName(n)?.weight ?? "regular");
     return PHOSPHOR_WEIGHTS.filter((x) => w.has(x));
-  }, [prefs.weight, picks.names, tab, maker.weight]);
+  }, [prefs.weight, picks.names, tab, maker.weight, asking, exportWeight]);
   const phosphor = usePhosphorIcons(weights);
   /** Everything loaded: what the ticked icons are looked up in. */
   const all = phosphor.icons;
   /** What the grid shows: the one weight. */
   const grid = useMemo(() => all.filter((i) => i.name === phosphorName(i.base!, prefs.weight)), [all, prefs.weight]);
-  /** The regular weight: what "download all" holds, and what older names point at. */
+  /** The regular weight: what older names point at. */
   const regular = useMemo(() => all.filter((i) => i.name === i.base), [all]);
   /** What the icon maker offers: the weight it draws in. */
   const makerIcons = useMemo(() => all.filter((i) => i.name === phosphorName(i.base!, maker.weight)), [all, maker.weight]);
@@ -191,7 +194,9 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
       )}
       {asking && ready && (
         <ExportDialog
-          icons={regular}
+          icons={all}
+          weight={exportWeight}
+          setWeight={setExportWeight}
           builtIn={builtIn}
           close={() => setAsking(false)}
           choose={() => {

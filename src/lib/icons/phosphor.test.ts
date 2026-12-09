@@ -5,7 +5,7 @@ import { ICON_DATA } from "@/lib/ui-theme/icon-data";
 import { LEGACY_NAMES } from "./legacy-names";
 import { buttonCode, iconCode, searchIcons } from "./library";
 import { builtInIcons } from "../ui-theme/component-files";
-import { allPicks, findIcon, pickedFile, startPicks } from "./picks";
+import { allPicks, findIcon, pickedFile, plainNames, startPicks } from "./picks";
 import { parsePhosphorName, phosphorName, readPhosphor, type PhosphorNames, type PhosphorWeightFile } from "./phosphor";
 import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS } from "./phosphor-meta";
 import { SPRITE_LIMIT, symbolFor } from "./sprite";
@@ -82,6 +82,17 @@ describe("older Lucide names", () => {
     const text = pickedFile(allPicks(regular, names), regular);
     for (const name of [...regular.map((i) => i.name), ...names]) expect(text.includes(`id="ui-i-${name}"`), name).toBe(true);
     expect(text.length).toBeLessThan(SPRITE_LIMIT);
+  });
+
+  it("make one file of the whole library in any weight, under plain names", () => {
+    for (const w of PHOSPHOR_WEIGHTS) {
+      const icons = plainNames(byWeight[w]);
+      const text = pickedFile(allPicks(icons, [...builtInIcons(), ...Object.keys(LEGACY_NAMES)]), icons);
+      expect(text.length, w).toBeLessThan(SPRITE_LIMIT);
+      for (const n of [...regular.map((i) => i.name), "trash-2"]) expect(text.includes(`id="ui-i-${n}"`), `${w} ${n}`).toBe(true);
+      expect(text.includes('id="ui-i-heart-bold"') || text.includes('id="ui-i-heart-fill"'), w).toBe(false);
+      expect(text.includes(find(byWeight[w], phosphorName("heart", w)).inner.replaceAll(" />", "/>")), w).toBe(true);
+    }
   });
 
   it("are found by search in every weight, and written to the icon file only for regular", () => {

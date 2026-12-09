@@ -6,7 +6,10 @@ import { CopyButton, highlight } from "@/components/ui-library/Code";
 import { downloadBlob } from "@/lib/image/process";
 import type { Icon } from "@/lib/icons/library";
 import { LEGACY_NAMES } from "@/lib/icons/legacy-names";
-import { allPicks, findIcon, newLines, pickedFile, pickedIcons, type Picks } from "@/lib/icons/picks";
+import { allPicks, findIcon, newLines, pickedFile, pickedIcons, plainNames, type Picks } from "@/lib/icons/picks";
+import { PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
+import { WEIGHT_LABELS, phosphorName } from "@/lib/icons/phosphor";
+import { Seg } from "@/components/theme-builder/controls";
 import { SPRITE_FILE } from "@/lib/icons/sprite";
 import { ICON_COMPONENT_SOURCE } from "@/lib/ui-theme/components/icon-source";
 import { cn } from "@/lib/utils";
@@ -77,11 +80,18 @@ function Block({ code, label }: { code: string; label?: string }) {
 
 const choiceButton = "flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-3.5 text-left hover:border-primary/60";
 
-/** Export icons: pick your own, or take the whole library. */
-export function ExportDialog({ icons, builtIn, choose, howTo, close }: { icons: Icon[]; builtIn: string[]; choose: () => void; howTo: () => void; close: () => void }) {
+/**
+ * Export icons: pick your own, or take the whole library in one weight. `icons` is everything
+ * loaded, in any weights. The file holds the chosen weight under the plain names (heart, not
+ * heart-bold), so the components that ask for heart draw it in that weight.
+ */
+export function ExportDialog({ icons, weight, setWeight, builtIn, choose, howTo, close }: { icons: Icon[]; weight: PhosphorWeight; setWeight: (w: PhosphorWeight) => void; builtIn: string[]; choose: () => void; howTo: () => void; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [done, setDone] = useState(false);
-  const all = useFile(useMemo(() => allPicks(icons, [...builtIn, ...Object.keys(LEGACY_NAMES)]), [icons, builtIn]), icons);
+  const inWeight = useMemo(() => plainNames(icons.filter((i) => i.name === phosphorName(i.base!, weight))), [icons, weight]);
+  const all = useFile(useMemo(() => allPicks(inWeight, [...builtIn, ...Object.keys(LEGACY_NAMES)]), [inWeight, builtIn]), inWeight);
+  /** The weight chosen is still loading. */
+  const loading = inWeight.length === 0;
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
@@ -107,20 +117,25 @@ export function ExportDialog({ icons, builtIn, choose, howTo, close }: { icons: 
             <span className="text-[13px] text-muted-foreground">Tick the ones you need, for a small file.</span>
           </span>
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            downloadBlob(new Blob([all.file], { type: "image/svg+xml" }), SPRITE_FILE);
-            setDone(true);
-          }}
-          className={choiceButton}
-        >
-          <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-          <span>
-            <b className="block font-semibold">Download all {icons.length.toLocaleString()} icons</b>
-            <span className="text-[13px] text-muted-foreground">One file with every icon in the regular weight, {all.size}.</span>
-          </span>
-        </button>
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] font-medium text-muted-foreground">Weight for the whole library</span>
+          <Seg<PhosphorWeight> label="Weight for the whole library" full value={weight} options={PHOSPHOR_WEIGHTS.map((w) => [w, WEIGHT_LABELS[w]])} onChange={(w) => { setWeight(w); setDone(false); }} />
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => {
+              downloadBlob(new Blob([all.file], { type: "image/svg+xml" }), SPRITE_FILE);
+              setDone(true);
+            }}
+            className={choiceButton}
+          >
+            <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              <b className="block font-semibold">Download all {inWeight.length.toLocaleString()} icons</b>
+              <span className="text-[13px] text-muted-foreground">{loading ? "Loading the icons…" : `One file with every icon in the ${WEIGHT_LABELS[weight].toLowerCase()} weight, ${all.size}. The names stay plain (heart), so your pages show that weight.`}</span>
+            </span>
+          </button>
+        </div>
         {done && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p role="status" className="text-[13px] text-emerald-400">
