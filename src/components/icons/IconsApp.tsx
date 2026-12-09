@@ -22,7 +22,6 @@ const oneOf = <T,>(v: unknown, list: readonly T[], d: T): T => (list.includes(v 
 const positive = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);
 const cleanPrefs = (p: Partial<LibraryPrefs>): LibraryPrefs => ({
   size: positive(p.size, DEFAULT_STYLE.size),
-  stroke: positive(p.stroke, DEFAULT_STYLE.stroke),
   color: typeof p.color === "string" && HEX.test(p.color) ? (p.color as IconColor) : oneOf<IconColor>(p.color, COLORS, DEFAULT_STYLE.color),
   format: oneOf<IconFormat>(p.format, ["html", "blade", "svg"], "blade"),
   weight: oneOf<PhosphorWeight>(p.weight, PHOSPHOR_WEIGHTS, "regular"),

@@ -37,7 +37,7 @@ const COLOR_NAME: Record<(typeof COLORS)[number], string> = { text: "Text", prim
 
 export interface LibraryPrefs extends IconStyle {
   format: IconFormat;
-  /** Phosphor has no stroke: the weight is the choice. */
+  /** The weight is the choice: Phosphor has no stroke. */
   weight: PhosphorWeight;
 }
 
@@ -195,12 +195,11 @@ export function IconLibrary({
 
   const style: IconStyle = {
     size: prefs.size,
-    stroke: prefs.stroke,
     color: prefs.color,
   };
   const code = prefs.format === "blade" ? iconCode(selected, prefs.format, style) : formatHtml(iconCode(selected, prefs.format, style));
   const btnFormat = prefs.format === "svg" ? "html" : prefs.format;
-  const btnCode = btnFormat === "blade" ? buttonCode(selected, btnFormat, prefs.stroke) : formatHtml(buttonCode(selected, btnFormat, prefs.stroke));
+  const btnCode = btnFormat === "blade" ? buttonCode(selected, btnFormat) : formatHtml(buttonCode(selected, btnFormat));
   const own = prefs.color.startsWith("#") ? prefs.color : "";
   const pngColor = own || { text: "#18181b", muted: "#71717a", primary: lib.theme.settings.colors.primary, success: lib.theme.settings.colors.success, danger: lib.theme.settings.colors.danger }[prefs.color as (typeof COLORS)[number]];
   const savePng = async () => {
@@ -241,18 +240,18 @@ export function IconLibrary({
       <div className="flex flex-col gap-3 border-b border-border p-3.5">
         <div className="grid grid-cols-2 gap-2">
           <div className="relative grid aspect-4/3 place-items-center rounded-xl bg-white text-zinc-900">
-            <IconSvg icon={selected} size={56} stroke={prefs.stroke} />
+            <IconSvg icon={selected} size={56} />
             <small className="absolute bottom-1.5 left-2 font-mono text-[10.5px] text-zinc-400">light</small>
           </div>
           <div className="relative grid aspect-4/3 place-items-center rounded-xl bg-[#0f0e14] text-zinc-100 ring-1 ring-border ring-inset">
-            <IconSvg icon={selected} size={56} stroke={prefs.stroke} />
+            <IconSvg icon={selected} size={56} />
             <small className="absolute bottom-1.5 left-2 font-mono text-[10.5px] text-zinc-400">dark</small>
           </div>
         </div>
         <div className="flex flex-wrap items-end gap-3.5">
           {[16, 20, 24, 32, 48].map((s) => (
             <div key={s} className="flex flex-col items-center gap-1">
-              <IconSvg icon={selected} size={s} stroke={prefs.stroke} />
+              <IconSvg icon={selected} size={s} />
               <small className="font-mono text-[10.5px] text-muted-foreground">{s}</small>
             </div>
           ))}
@@ -492,7 +491,7 @@ export function IconLibrary({
                         on ? "border-primary/45" : "border-transparent",
                       )}
                     >
-                      <IconSvg icon={icon} size={Math.min(prefs.size, 48)} stroke={prefs.stroke} className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
+                      <IconSvg icon={icon} size={Math.min(prefs.size, 48)} className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
                       <span className="max-w-full truncate text-[11px] text-muted-foreground">{icon.base ?? icon.name}</span>
                     </button>
                     {picking && (
