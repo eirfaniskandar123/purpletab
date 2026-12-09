@@ -10,13 +10,13 @@ import { IconGrid } from "@/components/home/IconGrid";
 import { RecentTools } from "@/components/home/RecentTools";
 import { Wall } from "@/components/home/Wall";
 import { stagger } from "@/lib/motion";
-import { ICON_LIBRARY } from "@/lib/icons/meta";
+import { PHOSPHOR_LIBRARY } from "@/lib/icons/phosphor-meta";
 import { UI_COMPONENTS } from "@/lib/ui-theme/components";
 import { TOOLS } from "@/tools/registry";
 
 const IMAGE_TOOLS = TOOLS.filter((t) => t.category !== "code").length;
 const COMPONENTS = UI_COMPONENTS.length;
-const ICONS = `${(Math.floor(ICON_LIBRARY.count / 100) * 100).toLocaleString("en")}+`;
+const ICONS = `${(Math.floor(PHOSPHOR_LIBRARY.count / 100) * 100).toLocaleString("en")}+`;
 
 /** The home page: a ruled grid that shows real tools and components instead of describing them. */
 export default function Home() {

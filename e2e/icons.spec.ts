@@ -62,17 +62,17 @@ test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/icons#maker");
   const presets = page.getByRole("group", { name: "Start from" });
-  await expect(page.getByText("rocket · App icon")).toBeVisible();
+  await expect(page.getByText("rocket-bold · App icon")).toBeVisible();
   await presets.getByRole("button", { name: "Feature" }).click();
   await expect(presets.getByRole("button", { name: "Feature" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("rocket · Feature")).toBeVisible();
+  await expect(page.getByText("rocket-bold · Feature")).toBeVisible();
   // Changing a setting leaves the preset.
   await page.getByRole("group", { name: "Background shape" }).getByRole("button", { name: "Square" }).click();
-  await expect(page.getByText("rocket · Custom")).toBeVisible();
+  await expect(page.getByText("rocket-bold · Custom")).toBeVisible();
 
   await page.getByRole("group", { name: "Export size" }).getByRole("button", { name: "128" }).click();
   const [png] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PNG", exact: true }).click()]);
-  expect(png.suggestedFilename()).toBe("rocket-128.png");
+  expect(png.suggestedFilename()).toBe("rocket-bold-128.png");
   const bytes = readFileSync((await png.path())!);
   expect(bytes.subarray(1, 4).toString()).toBe("PNG");
   expect(bytes.readUInt32BE(16)).toBe(128); // width in the PNG header
@@ -80,6 +80,28 @@ test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
   await page.getByRole("button", { name: "Open it in Icon Refactor" }).click();
   await expect(page).toHaveURL(/\/icon-refactor$/);
   await expect(page.getByRole("button", { name: "Next →" })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test("icon maker: Phosphor weights, and the library hands an icon over in its weight", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/icons#heart-fill");
+  await page.getByRole("complementary", { name: "Icon: heart-fill" }).getByRole("button", { name: "Open in Icon maker" }).click();
+  await expect(page).toHaveURL(/#maker$/);
+  await expect(page.getByText("heart-fill · Custom")).toBeVisible();
+  const weights = page.getByRole("group", { name: "Icon weight" });
+  await expect(weights.getByRole("button")).toHaveText(["Thin", "Light", "Regular", "Bold", "Fill", "Duotone"]);
+  await expect(weights.getByRole("button", { name: "Fill" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("group", { name: "Stroke" })).toHaveCount(0);
+
+  // Another weight loads and draws, and the choice is remembered.
+  await weights.getByRole("button", { name: "Duotone" }).click();
+  await expect(page.getByText("heart-duotone · Custom")).toBeVisible();
+  const [svg] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "SVG", exact: true }).click()]);
+  expect(svg.suggestedFilename()).toBe("heart-duotone-512.svg");
+  expect(readFileSync((await svg.path())!, "utf8")).toContain('viewBox="0 0 256 256"');
+  await page.reload();
+  await expect(page.getByRole("group", { name: "Icon weight" }).getByRole("button", { name: "Duotone" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
 

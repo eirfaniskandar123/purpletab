@@ -1,42 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { readIconFile, type Icon, type IconFile } from "@/lib/icons/library";
-import { ICON_LIBRARY } from "@/lib/icons/meta";
+import type { Icon } from "@/lib/icons/library";
 import { readPhosphor, type PhosphorNames, type PhosphorWeightFile } from "@/lib/icons/phosphor";
 import { PHOSPHOR_LIBRARY, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
-
-let cache: Promise<Icon[]> | null = null;
-
-/**
- * The Lucide icon data, loaded once per visit (about 150 KB gzipped). Only the icon maker draws
- * from it for now, so nothing loads until `enabled`.
- */
-export function useIcons(enabled = true): { icons: Icon[] | null; error: string | null } {
-  const [icons, setIcons] = useState<Icon[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    let live = true;
-    cache ??= fetch(ICON_LIBRARY.file)
-      .then((r) => {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.json() as Promise<IconFile>;
-      })
-      .then(readIconFile);
-    cache.then(
-      (list) => live && setIcons(list),
-      () => {
-        cache = null;
-        if (live) setError("The icons didn't load. Check your connection and reload the page.");
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [enabled]);
-  return { icons, error };
-}
 
 const getJson = <T,>(url: string) =>
   fetch(url).then((r) => {

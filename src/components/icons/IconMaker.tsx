@@ -11,6 +11,8 @@ import { useCopy } from "@/components/ui-library/Code";
 import type { Library } from "@/components/ui-library/useLibrary";
 import { downloadBlob } from "@/lib/image/process";
 import { searchIcons, type Icon } from "@/lib/icons/library";
+import { WEIGHT_LABELS } from "@/lib/icons/phosphor";
+import { PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
 import { EXPORT_SIZES, PRESETS, applyPreset, makerSvg, presetOf, svgToPng, type MakerFill, type MakerSettings, type MakerShape, type PresetId } from "@/lib/icons/maker";
 import { buildScale } from "@/lib/ui-theme/scale";
 import { colorHex, colorNames } from "@/lib/ui-theme/settings";
@@ -18,7 +20,7 @@ import { setHandoff } from "@/lib/store/handoff";
 import { cn } from "@/lib/utils";
 import { IconSvg } from "./shared";
 
-const STARTERS = ["rocket", "shopping-cart", "heart", "camera", "shield-check", "sparkles", "zap", "leaf", "message-circle", "map-pin", "music", "gift", "coffee", "book-open", "chart-line", "bell"];
+const STARTERS = ["rocket", "shopping-cart", "heart", "camera", "shield-check", "sparkle", "lightning", "leaf", "chat-circle", "map-pin", "music-note", "gift", "coffee", "book-open", "chart-line", "bell"];
 const STRIP = [16, 24, 32, 48, 64];
 
 /** An SVG built by makerSvg from checked settings and icon data. */
@@ -68,10 +70,10 @@ export function IconMaker({
   const [find, setFind] = useState("");
   const [problem, setProblem] = useState("");
   const { copied, copy } = useCopy();
-  const icon = icons.find((i) => i.name === m.icon) ?? icons.find((i) => i.name === "rocket") ?? icons[0];
+  const icon = icons.find((i) => i.base === m.icon || i.legacy?.includes(m.icon)) ?? icons.find((i) => i.base === "rocket") ?? icons[0];
   const preset = presetOf(m);
   const svg = (s: number, file = false) => makerSvg(m, icon.inner, s, { forFile: file });
-  const pickList = useMemo(() => (find.trim() ? searchIcons(icons, find) : STARTERS.map((n) => icons.find((i) => i.name === n)).filter((i): i is Icon => !!i)).slice(0, 16), [icons, find]);
+  const pickList = useMemo(() => (find.trim() ? searchIcons(icons, find) : STARTERS.map((n) => icons.find((i) => i.base === n)).filter((i): i is Icon => !!i)).slice(0, 16), [icons, find]);
   const fileName = `${icon.name}-${size}`;
 
   const png = async () => {
@@ -133,7 +135,7 @@ export function IconMaker({
             </div>
           ))}
         </div>
-        <p className="border-t border-border px-3.5 py-2.5 text-[12.5px] text-muted-foreground">Check the small sizes. If the icon blurs at 16px, make it bigger or use a thicker line.</p>
+        <p className="border-t border-border px-3.5 py-2.5 text-[12.5px] text-muted-foreground">Check the small sizes. If the icon blurs at 16px, make it bigger or use a bolder weight.</p>
       </div>
 
       <div className="min-w-0 rounded-2xl border border-border bg-card">
@@ -179,7 +181,7 @@ export function IconMaker({
                 aria-pressed={i.name === icon.name}
                 aria-label={i.name}
                 title={i.name}
-                onClick={() => setM({ icon: i.name })}
+                onClick={() => setM({ icon: i.base! })}
                 className="grid aspect-square place-items-center rounded-lg border border-transparent bg-surface hover:border-border aria-pressed:border-primary aria-pressed:bg-accent"
               >
                 <IconSvg icon={i} size={18} />
@@ -188,7 +190,10 @@ export function IconMaker({
           </div>
           {find.trim() && pickList.length === 0 && <p className="text-xs text-muted-foreground">No icons match. Try another word.</p>}
           <Range label="Size" value={m.scale} min={30} max={100} step={2} unit="%" onChange={(scale) => setM({ scale })} />
-          <Range label="Stroke" value={m.stroke} min={1} max={3} step={0.25} onChange={(stroke) => setM({ stroke })} />
+          <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+            <span>Weight</span>
+            <Seg<PhosphorWeight> label="Icon weight" full value={m.weight} options={PHOSPHOR_WEIGHTS.map((w) => [w, WEIGHT_LABELS[w]])} onChange={(weight) => setM({ weight })} />
+          </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="w-16 shrink-0">Colour</span>
             <ColorInput swatches={themeSwatches} label="Icon colour" value={m.fg ?? m.bg1} onChange={(fg) => setM({ fg })} />

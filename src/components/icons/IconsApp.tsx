@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { IconLibrary, type LibraryPrefs } from "./IconLibrary";
 import { IconMaker } from "./IconMaker";
 import { ExportDialog, GetFile, Steps, UseIt, plainButton, primaryButton, type Step } from "./IconSet";
-import { useIcons, usePhosphorIcons, useStored } from "./shared";
+import { usePhosphorIcons, useStored } from "./shared";
 
 type Tab = "library" | "maker";
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -38,7 +38,7 @@ const cleanMaker = (p: Partial<MakerPrefs>): MakerPrefs => ({
   bg2: typeof p.bg2 === "string" && HEX.test(p.bg2) ? p.bg2 : DEFAULT_MAKER.bg2,
   fg: p.fg === null ? null : typeof p.fg === "string" && HEX.test(p.fg) ? p.fg : DEFAULT_MAKER.fg,
   scale: typeof p.scale === "number" && p.scale >= 30 && p.scale <= 100 ? p.scale : DEFAULT_MAKER.scale,
-  stroke: typeof p.stroke === "number" && p.stroke >= 1 && p.stroke <= 3 ? p.stroke : DEFAULT_MAKER.stroke,
+  weight: oneOf<PhosphorWeight>(p.weight, PHOSPHOR_WEIGHTS, DEFAULT_MAKER.weight),
   size: oneOf(p.size, EXPORT_SIZES, 512),
 });
 
@@ -62,9 +62,10 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   // The weight you look at, the regular one (the component pages and the export use it), and any weight a ticked icon is in.
   const weights = useMemo(() => {
     const w = new Set<PhosphorWeight>(["regular", prefs.weight]);
+    if (tab === "maker") w.add(maker.weight);
     for (const n of picks.names) w.add(parsePhosphorName(n)?.weight ?? "regular");
     return PHOSPHOR_WEIGHTS.filter((x) => w.has(x));
-  }, [prefs.weight, picks.names]);
+  }, [prefs.weight, picks.names, tab, maker.weight]);
   const phosphor = usePhosphorIcons(weights);
   /** Everything loaded: what the ticked icons are looked up in. */
   const all = phosphor.icons;
@@ -72,8 +73,8 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const grid = useMemo(() => all.filter((i) => i.name === phosphorName(i.base!, prefs.weight)), [all, prefs.weight]);
   /** The regular weight: what "download all" holds, and what older names point at. */
   const regular = useMemo(() => all.filter((i) => i.name === i.base), [all]);
-  // Only the icon maker still draws from Lucide.
-  const { icons: lucide, error: lucideError } = useIcons(tab === "maker");
+  /** What the icon maker offers: the weight it draws in. */
+  const makerIcons = useMemo(() => all.filter((i) => i.name === phosphorName(i.base!, maker.weight)), [all, maker.weight]);
 
   // Icons named in the address (the component pages link to it, by the names they use). This waits for the icons, so the saved ticks are already in place.
   const ready = regular.length > 0;
@@ -204,15 +205,15 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
         />
       )}
 
-      {phosphor.error || lucideError ? (
+      {phosphor.error ? (
         <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
-          {phosphor.error ?? lucideError}
+          {phosphor.error}
         </p>
       ) : tab === "maker" ? (
-        !lucide ? (
+        makerIcons.length === 0 ? (
           <div aria-busy="true" aria-label="Loading icons" className="h-64 animate-pulse rounded-xl bg-card pt-24 motion-reduce:animate-none" />
         ) : (
-          <IconMaker icons={lucide} m={maker} setM={setMaker} size={maker.size} setSize={(size) => setMaker({ size })} lib={lib} />
+          <IconMaker icons={makerIcons} m={maker} setM={setMaker} size={maker.size} setSize={(size) => setMaker({ size })} lib={lib} />
         )
       ) : !current ? (
         <div aria-busy="true" aria-label="Loading icons" className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5 pt-24">
@@ -239,6 +240,11 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
           selected={current}
           select={select}
           lib={lib}
+          openInMaker={(icon) => {
+            setMaker({ icon: icon.base!, weight: parsePhosphorName(icon.name)?.weight ?? "regular" });
+            setTab("maker");
+            window.scrollTo({ top: 0 });
+          }}
         />
       )}
     </div>

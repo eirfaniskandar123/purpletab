@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, Image as ImageIcon, Plus, Search, X } from "lucide-react";
+import { Check, Download, Image as ImageIcon, Plus, Search, WandSparkles, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Seg } from "@/components/theme-builder/controls";
@@ -100,8 +100,9 @@ export function IconLibrary({
   builtIn,
   getFile,
   picking,
+  openInMaker,
 }: {
-  /** The icons shown in the grid: Lucide, or one weight of Phosphor. */
+  /** The icons shown in the grid: one weight of Phosphor. */
   icons: Icon[];
   /** Every icon loaded, for the ticked ones (they can be of either set and any weight). */
   all: Icon[];
@@ -118,6 +119,8 @@ export function IconLibrary({
   getFile: () => void;
   /** Ticking icons for your file. Without it, this is the plain library. */
   picking: boolean;
+  /** Opens the icon maker with this icon, in its weight. */
+  openInMaker: (icon: Icon) => void;
 }) {
   const ticked = useMemo(() => new Set(picks.names), [picks.names]);
   const { size: fileSize, count } = useFile(picks, all);
@@ -333,6 +336,9 @@ export function IconLibrary({
         </button>
         <button type="button" onClick={savePng} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-[13px] font-medium hover:border-primary/60">
           <ImageIcon className="size-4" aria-hidden="true" /> PNG
+        </button>
+        <button type="button" onClick={() => openInMaker(selected)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-[13px] font-medium hover:border-primary/60">
+          <WandSparkles className="size-4" aria-hidden="true" /> Open in Icon maker
         </button>
       </div>
     </>
