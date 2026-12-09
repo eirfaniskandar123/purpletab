@@ -117,7 +117,7 @@ export function ExportDialog({ icons, builtIn, choose, howTo, close }: { icons: 
           <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
           <span>
             <b className="block font-semibold">Download all {icons.length.toLocaleString()} icons</b>
-            <span className="text-[13px] text-muted-foreground">One file with every icon, {all.size}.</span>
+            <span className="text-[13px] text-muted-foreground">One file with every icon in the regular weight, {all.size}.</span>
           </span>
         </button>
         {done && (
@@ -222,9 +222,8 @@ export function GetFile({ picks, icons, builtIn, add, remove, next }: { picks: P
 }
 
 const PROPS: [string, string][] = [
-  ["name", "Any icon in your file. Change save to download and it swaps."],
+  ["name", "Any icon in your file. Change floppy-disk to trash and it swaps. For another weight, use its name, like floppy-disk-bold."],
   ["size", "Any number of pixels. Without it, the icon follows the text."],
-  ["stroke", "Any number. 2 is the default. It grows with the size."],
   ["color", "A theme colour such as primary, or your own such as #6d28d9."],
   ["label", "Read out by screen readers. Give one when the icon stands alone."],
 ];
@@ -247,11 +246,11 @@ export function UseIt() {
       </Card>
       <Card title="2. Call an icon by name">
         <p className="text-xs text-muted-foreground">In a button</p>
-        <Block code={'<x-pt.button icon="save">Save</x-pt.button>'} />
+        <Block code={'<x-pt.button icon="floppy-disk">Save</x-pt.button>'} />
         <p className="text-xs text-muted-foreground">On its own</p>
-        <Block code={'<x-pt.icon name="save" size="24" stroke="2.5" color="primary" />'} />
+        <Block code={'<x-pt.icon name="floppy-disk" size="24" color="primary" />'} />
         <p className="text-xs text-muted-foreground">Without Blade</p>
-        <Block code={`<svg class="ui-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">\n  <use href="/${SPRITE_FILE}#ui-i-save"></use>\n</svg>`} />
+        <Block code={`<svg class="ui-icon" aria-hidden="true">\n  <use href="/${SPRITE_FILE}#ui-i-floppy-disk"></use>\n</svg>`} />
       </Card>
       <Card title="3. Change it any time">
         <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13.5px]">

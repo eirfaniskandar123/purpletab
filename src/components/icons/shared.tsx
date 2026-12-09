@@ -8,11 +8,15 @@ import { PHOSPHOR_LIBRARY, type PhosphorWeight } from "@/lib/icons/phosphor-meta
 
 let cache: Promise<Icon[]> | null = null;
 
-/** The icon data, loaded once per visit (about 150 KB gzipped, cached by the browser for good). */
-export function useIcons(): { icons: Icon[] | null; error: string | null } {
+/**
+ * The Lucide icon data, loaded once per visit (about 150 KB gzipped). Only the icon maker draws
+ * from it for now, so nothing loads until `enabled`.
+ */
+export function useIcons(enabled = true): { icons: Icon[] | null; error: string | null } {
   const [icons, setIcons] = useState<Icon[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     cache ??= fetch(ICON_LIBRARY.file)
       .then((r) => {
@@ -30,7 +34,7 @@ export function useIcons(): { icons: Icon[] | null; error: string | null } {
     return () => {
       live = false;
     };
-  }, []);
+  }, [enabled]);
   return { icons, error };
 }
 
