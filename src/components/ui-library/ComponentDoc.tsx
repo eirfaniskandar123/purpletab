@@ -99,7 +99,7 @@ function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
         <p className="mb-5 flex max-w-[72ch] gap-3 rounded-xl border border-primary/35 bg-accent/50 px-4 py-3 text-[14.5px] text-muted-foreground">
           <Info className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
-            <b className="font-medium text-foreground">This component needs ui.js</b> to work, as well as ui.css. Use ui.js {UI_RELEASE} or later: if you added an older one before, replace it.
+            <b className="font-medium text-foreground">This component needs ui.js</b> to work, as well as ui.css. Use ui.js {UI_RELEASE} or later. If you added an older one, replace it.
           </span>
         </p>
       )}
