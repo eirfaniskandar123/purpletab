@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { DROPDOWN } from "../src/lib/ui-theme/components/actions";
+import { BUTTON_GROUP, DROPDOWN } from "../src/lib/ui-theme/components/actions";
+import { BUTTON } from "../src/lib/ui-theme/components/button";
 import { BAR_CHART, COLUMN_CHART, LINE_CHART, METER_LIST, PIE_CHART, SEGMENTED_BAR, SPARKLINE } from "../src/lib/ui-theme/components/charts";
 import { SELECT_MENU } from "../src/lib/ui-theme/components/forms-v2";
 import type { UiComponent } from "../src/lib/ui-theme/components/types";
@@ -184,6 +185,46 @@ test("dropdown arrows turn while the menu is open, and turn back when it closes"
   await expect.poll(() => select.evaluate(angle, "::after")).toBe(turned);
   await page.keyboard.press("Escape");
   await expect.poll(() => select.evaluate(angle, "::after")).toBe("none");
+  expect(errors).toEqual([]);
+});
+
+test("a button with only an icon shows its label as a tooltip, on hover and from the keyboard", async ({ page }) => {
+  const errors = watchErrors(page);
+  const space = (html: string) => `<div style="padding: 4rem 6rem 2rem">${html}</div>`;
+  await realPage(page, space(ex(BUTTON, "icon-only")) + space(ex(BUTTON_GROUP, "toolbar")) + space(ex(DROPDOWN, "icon")));
+  await page.addScriptTag({ path: "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" });
+  const hint = (name: string) => page.getByRole("button", { name, exact: true }).first().evaluate((b) => {
+    const s = getComputedStyle(b, "::after");
+    return s.display === "none" || s.opacity === "0" ? "" : s.content.replace(/"/g, "");
+  });
+  const away = () => page.mouse.move(0, 0);
+
+  await expect(page.locator(".ui-btn-icon[title]")).toHaveCount(0);
+  expect(await hint("Edit")).toBe("");
+  await page.getByRole("button", { name: "Edit", exact: true }).first().hover();
+  await expect.poll(() => page.getByRole("button", { name: "Edit", exact: true }).first().evaluate((b) => getComputedStyle(b, "::after").opacity)).toBe("1");
+
+  // A click doesn't leave it behind once the pointer moves away.
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await away();
+  await expect.poll(() => hint("Add")).toBe("");
+
+  // The keyboard shows it.
+  await page.keyboard.press("Shift+Tab");
+  await expect.poll(() => hint("More")).toBe("More");
+
+  // In a group the buttons still join up.
+  const corners = await page.locator(".ui-btn-group > .ui-btn").evaluateAll((bs) => bs.map((b) => getComputedStyle(b).borderTopLeftRadius));
+  expect(corners[0]).not.toBe("0px");
+  expect(corners.slice(1)).toEqual(["0px", "0px"]);
+
+  // A button with a menu: the menu still opens, and the tooltip gets out of its way.
+  const more = page.getByRole("button", { name: "More actions" });
+  await more.hover();
+  await expect.poll(() => hint("More actions")).toBe("More actions");
+  await more.click();
+  await expect(page.getByRole("link", { name: "Print" })).toBeVisible();
+  await expect.poll(() => hint("More actions")).toBe("");
   expect(errors).toEqual([]);
 });
 

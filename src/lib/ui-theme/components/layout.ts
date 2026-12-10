@@ -68,7 +68,7 @@ export const LAYOUT: UiComponent = {
       title: "A page",
       text: "Wrap each page in it. It loads Bootstrap, ui.css and ui.js, and the light/dark switch remembers the choice. Links go in the <code>nav</code> slot, and everything else is the page.",
       blade: `<x-pt.layout title="Orders">\n    <x-slot:nav>\n        <x-pt.nav-link href="/orders">Orders</x-pt.nav-link>\n        <x-pt.nav-link href="/customers">Customers</x-pt.nav-link>\n    </x-slot:nav>\n\n    <x-pt.page-header title="Orders" />\n    <x-pt.card title="Order #1042" description="3 items · RM 248.00" />\n</x-pt.layout>`,
-      html: `<div class="ui-shell">\n  <nav class="navbar navbar-expand-md ui-navbar">\n    <div class="container">\n      <a class="navbar-brand" href="/">Order desk</a>\n      <div class="navbar-nav me-auto gap-1">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n      </div>\n      ${btnHtml({ label: "Switch light and dark", icon: "moon", iconOnly: true, variant: "ghost" })}\n    </div>\n  </nav>\n  <main class="container py-4">\n    <div class="ui-page-header"><div><h1 class="ui-page-title">Orders</h1></div></div>\n    <div class="ui-card">\n      <h3 class="ui-card-title">Order #1042</h3>\n      <p class="ui-card-text">3 items · RM 248.00</p>\n    </div>\n  </main>\n</div>`,
+      html: `<div class="ui-shell">\n  <nav class="navbar navbar-expand-md ui-navbar">\n    <div class="container">\n      <a class="navbar-brand" href="/">Order desk</a>\n      <div class="navbar-nav me-auto gap-1">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n      </div>\n      ${btnHtml({ label: "Switch light and dark", icon: "moon", iconOnly: true, variant: "ghost", tip: "bottom" })}\n    </div>\n  </nav>\n  <main class="container py-4">\n    <div class="ui-page-header"><div><h1 class="ui-page-title">Orders</h1></div></div>\n    <div class="ui-card">\n      <h3 class="ui-card-title">Order #1042</h3>\n      <p class="ui-card-text">3 items · RM 248.00</p>\n    </div>\n  </main>\n</div>`,
     },
   ],
   options: [
@@ -91,7 +91,7 @@ ${HEAD}
         {{ $nav }}
         <x-slot:actions>
             {{ $actions }}
-            <x-pt.button variant="ghost" icon="moon" label="Switch light and dark"
+            <x-pt.button variant="ghost" icon="moon" label="Switch light and dark" class="ui-tooltip-bottom"
                 onclick="const d = document.documentElement; d.dataset.bsTheme = d.dataset.bsTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', d.dataset.bsTheme)" />
         </x-slot:actions>
     </x-pt.navbar>

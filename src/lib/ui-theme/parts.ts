@@ -154,7 +154,8 @@ export const SECTION_COMPONENTS: Record<string, readonly ComponentId[]> = {
   Menu: ["dropdown", "dropdown-item", "table-toolbar", "row-actions", "column-picker"],
   "Pop-up and side panel": ["modal", "confirm-delete", "offcanvas"],
   Toast: ["toast"],
-  Tooltip: ["tooltip"],
+  // Buttons with only an icon show their label as a tooltip.
+  Tooltip: ["tooltip", "button", "row-actions"],
   Accordion: ["accordion", "accordion-item"],
   Table: ["table", "data-table"],
   Pagination: ["pagination", "table-footer"],

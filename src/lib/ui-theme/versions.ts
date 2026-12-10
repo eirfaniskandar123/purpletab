@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 11;
+export const UI_VERSION = 12;
 /** The version people see. */
-export const UI_RELEASE = "2.10.0";
+export const UI_RELEASE = "2.11.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,18 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 12,
+    version: "2.11.0",
+    date: "December 2026",
+    title: "Tooltips on icon buttons",
+    adds: "themed tooltips on buttons with only an icon",
+    items: [
+      { text: "A button with only an icon now shows its label as a tooltip in your theme's style, on hover and keyboard focus. Before, it was the browser's own hint, which took a second to appear.", href: "/components/button#icon-only", isNew: true },
+      { text: "Download ui.css again and copy the new x-pt.button. For the row menu in tables, copy the new x-pt.row-actions too.", href: "/components/row-actions" },
+    ],
+    highlights: [["Icon buttons", "A tooltip in your theme", "/components/button#icon-only"]],
+  },
   {
     level: 11,
     version: "2.10.0",

@@ -14,6 +14,8 @@ export interface Btn {
   icon?: string;
   iconEnd?: boolean;
   iconOnly?: boolean;
+  /** Where an icon-only button's tooltip goes when there's no room above it. */
+  tip?: "bottom" | "left";
   loading?: boolean;
   disabled?: boolean;
   block?: boolean;
@@ -29,7 +31,8 @@ export function btnClasses(b: Btn): string {
   if (b.color && b.color !== "primary") c.push(`ui-btn-${b.color}`);
   if (b.size && b.size !== "md") c.push(`ui-btn-${b.size}`);
   if (b.sizeMd) c.push(`md:ui-btn-${b.sizeMd}`);
-  if (b.iconOnly) c.push("ui-btn-icon");
+  if (b.iconOnly) c.push("ui-btn-icon", "ui-tooltip");
+  if (b.tip) c.push(`ui-tooltip-${b.tip}`);
   if (b.block) c.push("ui-btn-block");
   return c.join(" ");
 }
@@ -38,7 +41,7 @@ export function btnHtml(b: Btn): string {
   const ic = b.loading ? '<span class="ui-spinner" aria-hidden="true"></span>' : b.icon ? svg(b.icon) : "";
   const text = esc(b.label);
   const inner = b.iconOnly ? ic : b.iconEnd ? `${text}${ic}` : `${ic}${text}`;
-  const label = b.iconOnly ? ` aria-label="${esc(b.label)}" title="${esc(b.label)}"` : "";
+  const label = b.iconOnly ? ` aria-label="${esc(b.label)}" data-tooltip="${esc(b.label)}"` : "";
   const extra = b.attrs ? ` ${b.attrs}` : "";
   if (b.href) return `<a href="${b.href}" class="${btnClasses(b)}"${label}${extra}>${inner}</a>`;
   const state = `${b.loading ? ' disabled aria-busy="true"' : ""}${b.disabled ? " disabled" : ""}`;
@@ -58,6 +61,7 @@ export function btnBlade(b: Btn): string {
   if (b.loading) at.push("loading");
   if (b.disabled) at.push("disabled");
   if (b.block) at.push("block");
+  if (b.tip) at.push(`class="ui-tooltip-${b.tip}"`);
   if (b.attrs) at.push(b.attrs);
   if (b.iconOnly) return `<x-pt.button ${[...at, `label="${b.label}"`].join(" ")} />`;
   return `<x-pt.button${at.length ? ` ${at.join(" ")}` : ""}>${b.label}</x-pt.button>`;
@@ -66,7 +70,7 @@ export function btnBlade(b: Btn): string {
 /** An example made of a row (or column) of buttons. */
 export function btnExample(id: string, title: string, text: string, buttons: Btn[], opts: { column?: boolean } = {}): UiExample {
   const html = buttons.map(btnHtml);
-  return {
+  const example: UiExample = {
     id,
     title,
     text,
@@ -76,6 +80,12 @@ export function btnExample(id: string, title: string, text: string, buttons: Btn
       ? `<div class="d-grid gap-2" style="max-width: 20rem">\n${html.map((h) => `  ${h}`).join("\n")}\n</div>`
       : `<div class="d-flex flex-wrap align-items-center gap-2">\n${html.map((h) => `  ${h}`).join("\n")}\n</div>`,
   };
+  return buttons.some((b) => b.iconOnly) ? roomForTooltips(example) : example;
+}
+
+/** The same example with room above its preview, so a tooltip isn't cut off by the preview's edge. */
+export function roomForTooltips(e: UiExample): UiExample {
+  return { ...e, preview: `<div class="pt-3">${e.preview ?? e.html}</div>` };
 }
 
 export const ICON: UiComponent = {
@@ -157,7 +167,7 @@ export const BUTTON: UiComponent = {
       { label: "Next step", icon: "arrow-right", iconEnd: true, variant: "outline" },
       { label: "Download", icon: "download", variant: "ghost" },
     ]),
-    btnExample("icon-only", "Icon only", "For small actions in tables and toolbars. Give it a <code>label</code>: screen readers read it, and it shows as a tooltip.", [
+    btnExample("icon-only", "Icon only", "For small actions in tables and toolbars. Give it a <code>label</code>: screen readers read it, and it shows as a tooltip when you point at the button or reach it with the keyboard.", [
       { label: "Edit", icon: "pencil", iconOnly: true, variant: "ghost" },
       { label: "Delete", icon: "trash", iconOnly: true, variant: "soft", color: "danger" },
       { label: "More", icon: "dots-three", iconOnly: true, variant: "outline", size: "sm" },
@@ -184,7 +194,7 @@ export const BUTTON: UiComponent = {
     ["size-sm, size-md, size-lg, size-xl", "none", 'The size from that screen width up, like <code>size-md="lg"</code>.'],
     ["icon", "none", "An icon before the text, like <code>plus</code>. Needs <code>x-pt.icon</code>, and the name must be in your <code>ui-icons.min.svg</code>."],
     ["icon-position", "start", "<code>end</code> puts the icon after the text."],
-    ["label", "none", "What screen readers say for a button with only an icon. Needed then."],
+    ["label", "none", 'The name of a button with only an icon. Needed then. It shows as a tooltip above the button; add <code>class="ui-tooltip-bottom"</code>, <code>-left</code> or <code>-right</code> to move it.'],
     ["href", "none", "Makes it a link (<code>&lt;a&gt;</code>) that looks like a button."],
     ["type", "button", "<code>submit</code> for the button that sends a form."],
     ["loading", "false", "Shows a spinner, and stops the button being clicked again."],
@@ -194,7 +204,7 @@ export const BUTTON: UiComponent = {
     "<b>Keyboard.</b> It's a real <code>&lt;button&gt;</code>, or an <code>&lt;a&gt;</code> with <code>href</code>, so Tab, Enter and Space work.",
     "<b>Focus ring.</b> It shows for keyboard users only, in your theme's ring colour.",
     '<b>Loading.</b> The button is disabled and has <code>aria-busy="true"</code>, so screen readers know something is happening.',
-    "<b>Icon only.</b> The <code>label</code> becomes the button's <code>aria-label</code> and its tooltip.",
+    "<b>Icon only.</b> The <code>label</code> becomes the button's <code>aria-label</code> and its tooltip. The tooltip shows on hover and keyboard focus.",
   ],
   source: `{{-- Button: <x-pt.button>Save</x-pt.button>. Needs ui.css; icons need x-pt.icon. Docs: /components/button --}}
 @props([
@@ -224,14 +234,17 @@ export const BUTTON: UiComponent = {
         if ($s) $classes[] = $from . ':ui-btn-' . $s;
     }
     if ($iconOnly) $classes[] = 'ui-btn-icon';
+    // With only an icon, the label also shows as a tooltip.
+    $tip = $iconOnly && $label;
+    if ($tip) $classes[] = 'ui-tooltip';
     if ($block) $classes[] = 'ui-btn-block';
     $class = implode(' ', $classes);
 @endphp
 
 @if ($href)
-<a href="{{ $href }}" @if ($label) aria-label="{{ $label }}" title="{{ $label }}" @endif {{ $attributes->merge(['class' => $class]) }}>
+<a href="{{ $href }}" @if ($label) aria-label="{{ $label }}" @if ($tip) data-tooltip="{{ $label }}" @else title="{{ $label }}" @endif @endif {{ $attributes->merge(['class' => $class]) }}>
 @else
-<button type="{{ $type }}" @if ($label) aria-label="{{ $label }}" title="{{ $label }}" @endif @if ($loading) disabled aria-busy="true" @endif {{ $attributes->merge(['class' => $class]) }}>
+<button type="{{ $type }}" @if ($label) aria-label="{{ $label }}" @if ($tip) data-tooltip="{{ $label }}" @else title="{{ $label }}" @endif @endif @if ($loading) disabled aria-busy="true" @endif {{ $attributes->merge(['class' => $class]) }}>
 @endif
     @if ($loading)
         <span class="ui-spinner" aria-hidden="true"></span>

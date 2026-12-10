@@ -28,7 +28,7 @@ const COLS: Record<string, Col> = {
   status: { name: "Status", cell: (r) => `<span class="ui-badge ui-badge-${r.colour}">${r.status}</span>` },
   total: { name: "Total", cell: (r) => r.total },
 };
-const edit = (r: (typeof ROWS)[number]) => btnHtml({ label: `Edit order ${r.n}`, icon: "pencil", iconOnly: true, variant: "ghost", size: "sm" });
+const edit = (r: (typeof ROWS)[number]) => btnHtml({ label: `Edit order ${r.n}`, icon: "pencil", iconOnly: true, variant: "ghost", size: "sm", tip: "left" });
 
 /** A whole example table. labels: write data-label on each cell (cards); priority: data-priority on headings and cells. */
 function table(o: { mode?: string; cols: string[]; rows: (typeof ROWS)[number][]; labels?: boolean; priority?: Record<string, number>; actions?: boolean; tableClass?: string; wrapStyle?: string; selected?: string }) {
@@ -56,7 +56,7 @@ const B = {
   items: "<td>{{ $order->items_count }}</td>",
   status: '<td><x-pt.badge :color="$order->statusColor">{{ $order->status }}</x-pt.badge></td>',
   total: "<td>RM {{ $order->total }}</td>",
-  edit: '<td class="text-end"><x-pt.button variant="ghost" size="sm" icon="pencil" label="Edit order {{ $order->number }}" /></td>',
+  edit: '<td class="text-end"><x-pt.button variant="ghost" size="sm" icon="pencil" label="Edit order {{ $order->number }}" class="ui-tooltip-left" /></td>',
 };
 
 const cards = { cols: ["order", "customer", "status", "total"], rows: ROWS, actions: true };

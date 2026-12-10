@@ -785,6 +785,14 @@ function tooltip(s: UiSettings): string[] {
     rule(".ui-tooltip-light.ui-tooltip-right::before", ["border-width: 0 0 1px 1px;"]),
     rule(".ui-tooltip-no-arrow::before", ["content: none;"]),
 
+    "/* On a button with only an icon, the button is its own tooltip. A click doesn't leave it behind, and it hides while the button's menu is open. */",
+    rule(
+      [".ui-btn.ui-tooltip:focus:not(:focus-visible, :hover)", '.ui-btn.ui-tooltip[aria-expanded="true"]', "details[open] > summary.ui-tooltip"].map(both).join(",\n"),
+      ["display: none;", "opacity: 0;"],
+    ),
+    "/* Inside a tooltip of your own, only yours shows. */",
+    rule(both(".ui-tooltip > .ui-btn.ui-tooltip"), ["content: none;"]),
+
     "/* How it arrives: it slides away from the trigger unless you say otherwise. */",
     rule(".ui-tooltip-fade", ["--ui-tip-from: 0 0;"]),
     rule(".ui-tooltip-grow", ["--ui-tip-from: 0 0;", "--ui-tip-scale: .8;"]),

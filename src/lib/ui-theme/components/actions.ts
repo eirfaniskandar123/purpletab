@@ -1,4 +1,4 @@
-import { btnHtml } from "./button";
+import { btnHtml, roomForTooltips } from "./button";
 import { svg } from "./icons";
 import type { UiComponent } from "./types";
 
@@ -33,7 +33,7 @@ export const BUTTON_GROUP: UiComponent = {
       blade: `<x-pt.button-group label="Period">\n    <x-pt.button variant="outline" color="secondary" aria-pressed="true">Day</x-pt.button>\n    <x-pt.button variant="outline" color="secondary" aria-pressed="false">Week</x-pt.button>\n    <x-pt.button variant="outline" color="secondary" aria-pressed="false">Month</x-pt.button>\n</x-pt.button-group>`,
       html: `<div class="ui-btn-group" role="group" aria-label="Period">\n  ${btnHtml({ label: "Day", variant: "outline", color: "secondary", attrs: 'aria-pressed="true"' })}\n  ${btnHtml({ label: "Week", variant: "outline", color: "secondary", attrs: 'aria-pressed="false"' })}\n  ${btnHtml({ label: "Month", variant: "outline", color: "secondary", attrs: 'aria-pressed="false"' })}\n</div>`,
     },
-    {
+    roomForTooltips({
       id: "toolbar",
       title: "Icon toolbar",
       text: "Icon-only buttons in a group, each with its own label.",
@@ -45,7 +45,7 @@ export const BUTTON_GROUP: UiComponent = {
       ]
         .map(([l, i]) => `  ${btnHtml({ label: l, icon: i, iconOnly: true, variant: "outline", color: "secondary", size: "sm" })}`)
         .join("\n")}\n</div>`,
-    },
+    }),
   ],
   options: [["label", "required", "What the group is for. Screen readers read it."]],
   a11y: ['<b>Group.</b> It has <code>role="group"</code> and a label.', "<b>Chosen button.</b> Use <code>aria-pressed</code> on buttons that stay chosen, so screen readers know which one is on."],
@@ -82,13 +82,13 @@ export const DROPDOWN: UiComponent = {
       html: `<div class="dropdown d-inline-block">\n  ${caretButton("Actions", false)}\n  <ul class="dropdown-menu ui-menu">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
       preview: `<div class="dropdown d-inline-block" style="padding-bottom: 11rem">\n  ${caretButton("Actions", true)}\n  <ul class="dropdown-menu ui-menu show" style="position: absolute; inset: 0 auto auto 0; transform: translateY(2.4rem)">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
     },
-    {
+    roomForTooltips({
       id: "icon",
       title: "Icon button, menu on the right",
       text: '<code>icon-only</code> makes a small ⋯ button, and <code>align="end"</code> lines the menu up with its right edge.',
       blade: `<x-pt.dropdown label="More actions" icon="dots-three" icon-only variant="ghost" align="end">\n    <x-pt.dropdown-item href="#">Print</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="#">Export as CSV</x-pt.dropdown-item>\n</x-pt.dropdown>`,
       html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "More actions", icon: "dots-three", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu dropdown-menu-end ui-menu">\n    <li><a class="dropdown-item" href="#">Print</a></li>\n    <li><a class="dropdown-item" href="#">Export as CSV</a></li>\n  </ul>\n</div>`,
-    },
+    }),
   ],
   options: [
     ["label", "required", "The button's text, or what screen readers say with <code>icon-only</code>."],
@@ -96,7 +96,7 @@ export const DROPDOWN: UiComponent = {
     ["color", "secondary", "Any button colour."],
     ["size", "normal", "<code>sm</code> or <code>lg</code>."],
     ["icon", "caret-down", "The button's icon. The arrow turns while the menu is open; any other icon stays still."],
-    ["icon-only", "false", "Shows only the icon. Screen readers read the label."],
+    ["icon-only", "false", "Shows only the icon. The label shows as a tooltip, and screen readers read it."],
     ["align", "start", "<code>end</code> lines the menu up with the button's right edge."],
   ],
   a11y: ["<b>Keyboard.</b> Bootstrap's JavaScript sets <code>aria-expanded</code>, moves through the menu with the arrow keys and closes it with Escape.", "<b>Items.</b> Each one is a real link or button."],
@@ -250,7 +250,7 @@ export const CONFIRM_DELETE: UiComponent = {
     ["title", "Delete this?", "The pop-up's heading."],
     ["label", "Delete", "Text on both buttons."],
     ["size", "normal", "<code>sm</code> for a table row."],
-    ["icon-only", "false", "Shows only the bin icon. Screen readers read the label."],
+    ["icon-only", "false", "Shows only the bin icon. The label shows as a tooltip, and screen readers read it."],
   ],
   a11y: ["<b>Safe default.</b> Focus moves to the pop-up, and Keep it comes first, so pressing Enter by accident doesn't delete."],
   usage: `@foreach ($orders as $order)
