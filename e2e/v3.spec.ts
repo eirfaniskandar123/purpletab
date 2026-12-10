@@ -133,6 +133,34 @@ test("column and bar charts: stacked columns with a total, ranked bars with valu
   expect(errors).toEqual([]);
 });
 
+test("single bars and columns can have their own colour, but not when there are several series", async ({ page }) => {
+  const errors = watchErrors(page);
+  // The stacked example with a colour on a row: it has three series, so the colour is ignored.
+  const several = ex(COLUMN_CHART, "stacked").replace('<th scope="row">Jul', '<th scope="row" data-color="#ff0000">Jul');
+  await realPage(page, ex(BAR_CHART, "colours") + ex(COLUMN_CHART, "colours") + several);
+  const [bars, columns, stacked] = [0, 1, 2].map((i) => page.locator("figure.ui-chart").nth(i));
+  const fills = (fig: typeof bars) => fig.locator("svg path").evaluateAll((ps) => ps.map((p) => getComputedStyle(p).fill));
+
+  await expect(bars.locator("svg path")).toHaveCount(4);
+  const bar = await fills(bars);
+  expect(new Set(bar).size).toBe(4);
+  expect(bar[2]).toBe("rgb(139, 92, 246)");
+
+  // Only March and June have their own; the other four share the main colour.
+  await expect(columns.locator("svg path")).toHaveCount(6);
+  const col = await fills(columns);
+  expect(new Set([col[0], col[1], col[3], col[4]]).size).toBe(1);
+  expect(new Set([col[0], col[2], col[5]]).size).toBe(3);
+
+  // The tooltip's key matches the bar.
+  await bars.locator("svg").focus();
+  await page.keyboard.press("End");
+  expect(await bars.locator(".ui-chart-tip-key").evaluate((k) => getComputedStyle(k).backgroundColor)).toBe(bar[3]);
+
+  expect(await fills(stacked)).not.toContain("rgb(255, 0, 0)");
+  expect(errors).toEqual([]);
+});
+
 test("the segmented bar and meter list work with no script, and a part too narrow hides its share", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 800 });
   await realPage(page, ex(SEGMENTED_BAR, "tall") + ex(METER_LIST, "targets"), false);

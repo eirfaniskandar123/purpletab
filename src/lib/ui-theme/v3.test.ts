@@ -69,6 +69,17 @@ describe("chart components", () => {
     expect(COLUMN_CHART.examples.find((e) => e.id === "stacked")!.html).toContain("data-stacked");
   });
 
+  it("bar and column charts can colour single bars by label; a line chart can't", () => {
+    const html = (c: typeof BAR_CHART) => c.examples.find((e) => e.id === "colours")!;
+    expect(html(BAR_CHART).html).toContain('<th scope="row" data-color="success">Paid</th>');
+    expect(html(BAR_CHART).blade).toContain(":colors=\"['Paid' => 'success'");
+    expect(html(COLUMN_CHART).html).toContain('<th scope="row" data-color="danger">Mar</th>');
+    expect(html(COLUMN_CHART).blade).toContain(":colors=\"['Mar' => 'danger', 'Jun' => 'success']\"");
+    expect(BAR_CHART.source).toContain('@isset($barColors[$label]) data-color="{{ $barColors[$label] }}" @endisset');
+    expect(COLUMN_CHART.source).toContain('@isset($colors[$label]) data-color="{{ $colors[$label] }}" @endisset');
+    expect(LINE_CHART.source).toContain('<th scope="row">{{ $label }}</th>');
+  });
+
   it("the segmented bar and meter list need no script, and say everything to screen readers", () => {
     for (const c of [SEGMENTED_BAR, METER_LIST]) expect(c.script).toBeFalsy();
     const seg = SEGMENTED_BAR.examples[0].html;

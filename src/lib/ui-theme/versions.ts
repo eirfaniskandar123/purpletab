@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 10;
+export const UI_VERSION = 11;
 /** The version people see. */
-export const UI_RELEASE = "2.9.0";
+export const UI_RELEASE = "2.10.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,18 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 11,
+    version: "2.10.0",
+    date: "December 2026",
+    title: "A colour for each bar",
+    adds: "a colour for each bar in charts, which also needs the new ui.js",
+    items: [
+      { text: "Give each bar its own colour with the colors option, like green for Paid and red for Overdue.", href: "/components/bar-chart", isNew: true },
+      { text: "A column chart with one series can colour single columns too. Copy the new x-pt.bar-chart or x-pt.column-chart, and download ui.js again.", href: "/components/column-chart", isNew: true },
+    ],
+    highlights: [["Bar and column chart", "A colour for each bar", "/components/bar-chart"]],
+  },
   {
     level: 10,
     version: "2.9.0",
