@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { DROPDOWN } from "../src/lib/ui-theme/components/actions";
 import { BAR_CHART, COLUMN_CHART, LINE_CHART, METER_LIST, PIE_CHART, SEGMENTED_BAR, SPARKLINE } from "../src/lib/ui-theme/components/charts";
+import { SELECT_MENU } from "../src/lib/ui-theme/components/forms-v2";
 import type { UiComponent } from "../src/lib/ui-theme/components/types";
 import { UI_RELEASE, UI_VERSION } from "../src/lib/ui-theme/versions";
 import { watchErrors } from "./helpers";
@@ -158,6 +160,30 @@ test("single bars and columns can have their own colour, but not when there are 
   expect(await bars.locator(".ui-chart-tip-key").evaluate((k) => getComputedStyle(k).backgroundColor)).toBe(bar[3]);
 
   expect(await fills(stacked)).not.toContain("rgb(255, 0, 0)");
+  expect(errors).toEqual([]);
+});
+
+test("dropdown arrows turn while the menu is open, and turn back when it closes", async ({ page }) => {
+  const errors = watchErrors(page);
+  await realPage(page, DROPDOWN.examples.find((e) => e.id === "basic")!.html + `<div style="width: 16rem; margin-top: 12rem">${SELECT_MENU.examples[0].html}</div>`);
+  await page.addScriptTag({ path: "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" });
+  const turned = "matrix(-1, 0, 0, -1, 0, 0)";
+  const angle = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).transform.replace(/-?[\d.]+e-\d+/g, "0");
+
+  const button = page.locator(".ui-btn-caret");
+  const arrow = button.locator("svg");
+  expect(await arrow.evaluate(angle)).toBe("none");
+  await button.click();
+  await expect.poll(() => arrow.evaluate(angle)).toBe(turned);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => arrow.evaluate(angle)).toBe("none");
+
+  const select = page.locator(".ui-select-button").first();
+  expect(await select.evaluate(angle, "::after")).toBe("none");
+  await select.click();
+  await expect.poll(() => select.evaluate(angle, "::after")).toBe(turned);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => select.evaluate(angle, "::after")).toBe("none");
   expect(errors).toEqual([]);
 });
 

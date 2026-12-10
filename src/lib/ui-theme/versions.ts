@@ -37,13 +37,14 @@ export const RELEASES: Release[] = [
     level: 11,
     version: "2.10.0",
     date: "December 2026",
-    title: "A colour for each bar",
-    adds: "a colour for each bar in charts, which also needs the new ui.js",
+    title: "A colour for each bar, and arrows that turn",
+    adds: "dropdown arrows that turn and a colour for each bar in charts, which also needs the new ui.js",
     items: [
+      { text: "The arrow on a dropdown menu and a select menu now turns when it opens, and turns back when it closes. For the dropdown menu, copy the new x-pt.dropdown too.", href: "/components/dropdown" },
       { text: "Give each bar its own colour with the colors option, like green for Paid and red for Overdue.", href: "/components/bar-chart", isNew: true },
       { text: "A column chart with one series can colour single columns too. Copy the new x-pt.bar-chart or x-pt.column-chart, and download ui.js again.", href: "/components/column-chart", isNew: true },
     ],
-    highlights: [["Bar and column chart", "A colour for each bar", "/components/bar-chart"]],
+    highlights: [["Bar and column chart", "A colour for each bar", "/components/bar-chart"], ["Dropdown menu", "The arrow turns", "/components/dropdown"]],
   },
   {
     level: 10,

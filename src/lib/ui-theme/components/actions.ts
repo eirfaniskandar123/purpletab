@@ -61,6 +61,10 @@ export const BUTTON_GROUP: UiComponent = {
 const menuItems = (items: [string, string, boolean?][]) =>
   items.map(([t, i, danger]) => (t === "-" ? `    <li><hr class="dropdown-divider"></li>` : `    <li><a class="dropdown-item${danger ? " ui-menu-danger" : ""}" href="#">${svg(i)}${t}</a></li>`)).join("\n");
 
+/** A text button with an arrow that turns while its menu is open (ui-btn-caret). */
+const caretButton = (label: string, open: boolean) =>
+  btnHtml({ label, variant: "outline", color: "secondary", size: "sm", icon: "caret-down", iconEnd: true, attrs: `data-bs-toggle="dropdown" aria-expanded="${open}"` }).replace('class="ui-btn ', 'class="ui-btn-caret ui-btn ');
+
 export const DROPDOWN: UiComponent = {
   id: "dropdown",
   name: "Dropdown menu",
@@ -73,10 +77,10 @@ export const DROPDOWN: UiComponent = {
     {
       id: "basic",
       title: "Row actions",
-      text: "The preview draws the menu open. On a page it opens on click, and the arrow keys move through it.",
+      text: "The preview draws the menu open. On a page it opens on click, the button's arrow turns, and the arrow keys move through the menu.",
       blade: `<x-pt.dropdown label="Actions" size="sm">\n    <x-pt.dropdown-item href="#" icon="pencil">Edit</x-pt.dropdown-item>\n    <x-pt.dropdown-item href="#" icon="copy">Duplicate</x-pt.dropdown-item>\n    <li><hr class="dropdown-divider"></li>\n    <x-pt.dropdown-item href="#" icon="trash" method="DELETE" danger>Delete</x-pt.dropdown-item>\n</x-pt.dropdown>`,
-      html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "Actions", variant: "outline", color: "secondary", size: "sm", icon: "caret-down", iconEnd: true, attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu ui-menu">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
-      preview: `<div class="dropdown d-inline-block" style="padding-bottom: 11rem">\n  ${btnHtml({ label: "Actions", variant: "outline", color: "secondary", size: "sm", icon: "caret-down", iconEnd: true, attrs: 'data-bs-toggle="dropdown" aria-expanded="true"' })}\n  <ul class="dropdown-menu ui-menu show" style="position: absolute; inset: 0 auto auto 0; transform: translateY(2.4rem)">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
+      html: `<div class="dropdown d-inline-block">\n  ${caretButton("Actions", false)}\n  <ul class="dropdown-menu ui-menu">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
+      preview: `<div class="dropdown d-inline-block" style="padding-bottom: 11rem">\n  ${caretButton("Actions", true)}\n  <ul class="dropdown-menu ui-menu show" style="position: absolute; inset: 0 auto auto 0; transform: translateY(2.4rem)">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
     },
     {
       id: "icon",
@@ -91,7 +95,7 @@ export const DROPDOWN: UiComponent = {
     ["variant", "outline", "Any button style."],
     ["color", "secondary", "Any button colour."],
     ["size", "normal", "<code>sm</code> or <code>lg</code>."],
-    ["icon", "caret-down", "The button's icon."],
+    ["icon", "caret-down", "The button's icon. The arrow turns while the menu is open; any other icon stays still."],
     ["icon-only", "false", "Shows only the icon. Screen readers read the label."],
     ["align", "start", "<code>end</code> lines the menu up with the button's right edge."],
   ],
@@ -105,6 +109,7 @@ export const DROPDOWN: UiComponent = {
             data-bs-toggle="dropdown" aria-expanded="false" />
     @else
         <x-pt.button :variant="$variant" :color="$color" :size="$size" :icon="$icon ?? 'caret-down'" icon-position="end"
+            :class="($icon ?? 'caret-down') === 'caret-down' ? 'ui-btn-caret' : ''"
             data-bs-toggle="dropdown" aria-expanded="false">{{ $label }}</x-pt.button>
     @endif
     <ul @class(['dropdown-menu ui-menu', 'dropdown-menu-end' => $align === 'end'])>

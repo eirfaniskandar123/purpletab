@@ -24,7 +24,7 @@ export const MAX_EXTRA_COLORS = 11;
  * A colour whose name starts with one of them would clash (a test checks the list stays complete).
  */
 export const RESERVED_COLOR_WORDS = [
-  "auto", "b", "badge", "bar", "base", "bg", "black", "block", "body", "border", "btn", "bw", "card", "chart", "check", "clip", "conic", "chevron", "close", "current",
+  "auto", "b", "badge", "bar", "base", "bg", "black", "block", "body", "border", "btn", "bw", "card", "caret", "chart","check", "clip", "conic", "chevron", "close", "current",
   "dark", "dash", "default", "disabled", "dot", "ease", "edge", "enter", "fast", "field", "font", "fs", "gap", "ghost", "gradient", "group", "h", "head", "page",
   "hover", "icon", "inherit", "item", "l", "label", "lg", "lift", "light", "line", "linear", "link", "md", "min", "mix", "muted", "on", "outline", "pad",
   "press", "pressed", "pulse", "radial", "radius", "raised", "ring", "shadow", "slow", "sm", "soft", "solid", "space", "status", "strong", "subtle", "surface", "t", "text", "tint",
