@@ -41,7 +41,7 @@ export const RELEASES: Release[] = [
     adds: "themed tooltips on buttons with only an icon",
     items: [
       { text: "A button with only an icon now shows its label as a tooltip in your theme's style, on hover and keyboard focus. Before, it was the browser's own hint, which took a second to appear.", href: "/components/button#icon-only", isNew: true },
-      { text: "Download ui.css again and copy the new x-pt.button. For the row menu in tables, copy the new x-pt.row-actions too.", href: "/components/row-actions" },
+      { text: "Download ui.css again and copy the new x-pt.button. For the row menu in tables, copy the new x-pt.row-actions too, and for the side panel, x-pt.offcanvas.", href: "/components/row-actions" },
     ],
     highlights: [["Icon buttons", "A tooltip in your theme", "/components/button#icon-only"]],
   },
