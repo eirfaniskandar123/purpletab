@@ -1,0 +1,199 @@
+import {
+  Blocks,
+  Braces,
+  CircleDashed,
+  Clapperboard,
+  FileText,
+  FolderArchive,
+  Image as ImageIcon,
+  type LucideIcon,
+  Palette,
+  Sheet,
+} from "lucide-react";
+import { getTool } from "./registry";
+
+/**
+ * The site's sections (docs/REVAMP.md). Each section lists its tools in groups, by job.
+ * A live tool is named by its registry slug, so its name and icon come from the registry.
+ * Anything else is a planned tool: it's shown with a placeholder icon and doesn't open.
+ */
+
+export type SectionId = "image" | "pdf" | "bootstrap" | "design" | "data" | "text" | "file" | "media";
+
+export interface SectionItem {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  live: boolean;
+  /** One line for cards and lists. */
+  short?: string;
+}
+
+export interface Section {
+  id: SectionId;
+  name: string;
+  /** Heading of the section page, like "Image tools". */
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  line: string;
+  /** Three tools for the navbar preview and the "Most used" cards, best first. */
+  popular: string[];
+  groups: { name: string; items: SectionItem[] }[];
+}
+
+/** Sections that may have their own place in the navbar. The rest wait under More. */
+export const BAR_SECTIONS: SectionId[] = ["image", "pdf", "bootstrap", "design"];
+
+/** A section gets its own page, and a place in the bar, once it has this many live tools. */
+export const MIN_TOOLS_FOR_PAGE = 3;
+
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+/** A registry slug becomes the live tool; any other text becomes a planned tool of that name. */
+function item(entry: string): SectionItem {
+  const t = getTool(entry);
+  if (t) return { name: t.name, href: `/${t.slug}`, icon: t.icon, live: true, short: t.short };
+  return { name: entry, href: `/${slugify(entry)}`, icon: CircleDashed, live: false };
+}
+
+type Raw = Omit<Section, "groups"> & { groups: [string, string[]][] };
+
+const RAW: Raw[] = [
+  {
+    id: "image",
+    name: "Image",
+    title: "Image tools",
+    href: "/image-tools",
+    icon: ImageIcon,
+    line: "Make photos smaller, change their format and fix them.",
+    popular: ["Compress image", "Remove background", "HEIC to JPG"],
+    groups: [
+      ["Make smaller", ["compress-image", "resize-image", "crop-image"]],
+      ["Change format", ["convert-to-jpg", "convert-to-png", "convert-to-webp", "heic-to-jpg", "svg-to-png"]],
+      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "Add border", "Text on image & memes", "Photo filters & effects", "Image compare"]],
+      ["Make graphics", ["social-media-sizes", "Collage", "GIF maker", "Image splitter", "Screenshot mockups"]],
+    ],
+  },
+  {
+    id: "pdf",
+    name: "PDF",
+    title: "PDF tools",
+    href: "/pdf-tools",
+    icon: FileText,
+    line: "Merge, split, sign and convert PDFs without uploading them.",
+    popular: ["Merge PDF", "Compress PDF", "Sign PDF"],
+    groups: [
+      ["Organise", ["Merge PDF", "Split PDF", "Organise pages", "Crop & resize pages"]],
+      ["Convert", ["image-to-pdf", "PDF to JPG", "PDF to text"]],
+      ["Edit & compress", ["Compress PDF", "Add page numbers", "Watermark PDF"]],
+      ["Sign & protect", ["Sign PDF", "Protect & unlock PDF", "Redact PDF"]],
+    ],
+  },
+  {
+    id: "bootstrap",
+    name: "Bootstrap+",
+    title: "Bootstrap+",
+    href: "/bootstrap",
+    icon: Blocks,
+    line: "A theme, components and icons that work together on Bootstrap 5.",
+    popular: ["Theme Builder", "Components", "Icons"],
+    groups: [["Make and copy", ["theme-builder", "components", "icons", "ui.css & ui.js guide", "Page templates"]]],
+  },
+  {
+    id: "design",
+    name: "Design",
+    title: "Design tools",
+    href: "/design-tools",
+    icon: Palette,
+    line: "Colours, CSS effects, favicons and graphics.",
+    popular: ["Color palette", "Icon Refactor", "Pixel Profile Maker"],
+    groups: [
+      ["Colour", ["color-palette", "Contrast checker", "Color blindness check"]],
+      ["CSS", ["Gradient generator", "Shadow generator", "CSS effects", "Type scale & fluid sizes"]],
+      ["Icons & favicons", ["icon-refactor", "SVG optimizer"]],
+      ["Graphics", ["pixel-profile-maker", "Patterns & backgrounds", "Link preview image"]],
+    ],
+  },
+  {
+    id: "data",
+    name: "Data",
+    title: "Data tools",
+    href: "/data-tools",
+    icon: Sheet,
+    line: "Look at, clean and convert CSV and JSON files.",
+    popular: ["CSV studio", "JSON studio", "CSV to JSON"],
+    groups: [
+      ["View & clean", ["CSV studio", "JSON studio"]],
+      ["Convert", ["CSV to JSON", "JSON to TypeScript", "CSV to SQL"]],
+      ["Make", ["Charts from CSV", "Mock data"]],
+    ],
+  },
+  {
+    id: "text",
+    name: "Text & code",
+    title: "Text & code tools",
+    href: "/text-tools",
+    icon: Braces,
+    line: "Count, convert and clean text, plus everyday developer helpers.",
+    popular: ["Word counter", "QR code generator", "Image to Base64"],
+    groups: [
+      ["Text", ["Word counter", "Case converter", "Text cleaner", "Text compare", "Markdown editor", "Lorem ipsum"]],
+      ["Encode & generate", ["image-to-base64", "Encode & decode", "QR code generator", "Password generator", "UUID & hash"]],
+      ["Developer", ["JWT decoder", "Regex tester", "Time converter"]],
+    ],
+  },
+  {
+    id: "file",
+    name: "File",
+    title: "File tools",
+    href: "/file-tools",
+    icon: FolderArchive,
+    line: "ZIP, check, rename and lock any file.",
+    popular: ["ZIP maker & opener", "File hash", "Encrypt a file"],
+    groups: [
+      ["Archives", ["ZIP maker & opener", "Batch rename"]],
+      ["Check", ["File hash", "What is this file?", "Duplicate finder"]],
+      ["Secure", ["Encrypt a file"]],
+    ],
+  },
+  {
+    id: "media",
+    name: "Media",
+    title: "Media tools",
+    href: "/media-tools",
+    icon: Clapperboard,
+    line: "Trim, convert and record video and audio.",
+    popular: ["Video to GIF", "Compress video", "Extract audio"],
+    groups: [
+      ["Video", ["Video to GIF", "Compress video", "Trim video & audio"]],
+      ["Audio", ["Extract audio", "Audio converter"]],
+      ["Record", ["Screen & voice recorder"]],
+    ],
+  },
+];
+
+export const SECTIONS: Section[] = RAW.map((s) => ({ ...s, groups: s.groups.map(([name, entries]) => ({ name, items: entries.map(item) })) }));
+
+export const sectionById = (id: string) => SECTIONS.find((s) => s.id === id);
+export const itemsOf = (s: Section) => s.groups.flatMap((g) => g.items);
+export const liveItemsOf = (s: Section) => itemsOf(s).filter((i) => i.live);
+
+/** The section a page belongs to, by its address. */
+export const sectionOfHref = (href: string) => SECTIONS.find((s) => s.href === href || itemsOf(s).some((i) => i.href === href));
+
+/** A section has its own page once it has enough live tools. */
+export const hasPage = (s: Section) => liveItemsOf(s).length >= MIN_TOOLS_FOR_PAGE;
+
+/** Sections with their own item in the navbar. */
+export const barSections = () => SECTIONS.filter((s) => BAR_SECTIONS.includes(s.id) && hasPage(s));
+
+/** Sections listed under More: every other section with at least one live tool. */
+export const moreSections = () => SECTIONS.filter((s) => liveItemsOf(s).length > 0 && !barSections().includes(s));
+
+/** The popular tools of a section, as items (live ones first). */
+export const popularOf = (s: Section) =>
+  s.popular
+    .map((n) => itemsOf(s).find((i) => i.name === n))
+    .filter((i): i is SectionItem => !!i)
+    .sort((a, b) => Number(b.live) - Number(a.live));
