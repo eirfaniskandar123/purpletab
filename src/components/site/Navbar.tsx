@@ -1,130 +1,198 @@
 "use client";
 
-import { Blocks, Menu, Smile, SwatchBook } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CSSProperties } from "react";
-import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport } from "@/components/ui/navigation-menu";
+import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { CATEGORIES, toolHref, toolsIn } from "@/tools/registry";
+import { barSections, hasPage, liveItemsOf, moreSections, popularOf, type Section, sectionOfHref } from "@/tools/sections";
 import { Logo } from "./Logo";
 import { ModeSwitch } from "./ModeSwitch";
 import { SiteSearch } from "./SiteSearch";
 
-const stagger = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
+/** Where a section's link goes: its page, or its first tool until it has a page. */
+const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.href ?? s.href));
 
-/** The design kit, linked straight from the bar. */
-const KIT = [
-  { href: "/theme-builder", label: "Theme Builder", icon: SwatchBook, isNew: false },
-  { href: "/components", label: "Components", icon: Blocks, isNew: true },
-  { href: "/icons", label: "Icons", icon: Smile, isNew: true },
-];
+/** The small drawing at the top of a preview: the section's sign with three of its tools around it. */
+function Picture({ s }: { s: Section }) {
+  const pop = popularOf(s);
+  const Big = s.icon;
+  return (
+    <div className="relative h-28 overflow-hidden border-b border-border bg-muted" aria-hidden="true">
+      <span className="absolute left-1/2 top-1/2 grid size-18 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl border border-border bg-card">
+        <Big className="size-9" />
+        <i className="absolute -right-1 -top-1 size-3 rounded-full bg-cta" />
+      </span>
+      {pop.map((p, i) => {
+        const I = p.icon;
+        const at = ["left-[18%] top-5", "right-[22%] top-3", "right-[14%] bottom-4"][i];
+        return (
+          <span key={p.name} className={cn("absolute grid size-10 place-items-center rounded-xl border border-border bg-card", at)}>
+            <I className="size-4.5" />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
-const NewTag = () => <span className="rounded-full bg-primary px-1.5 text-[10.5px] leading-4 font-semibold text-primary-foreground">New</span>;
+function Preview({ id, onPick }: { id: string; onPick: () => void }) {
+  if (id === "more") {
+    return (
+      <div className="p-4">
+        <p className="font-semibold">More sections</p>
+        <p className="mt-1 text-sm text-muted-foreground">A section with fewer than 3 tools waits here until it grows.</p>
+        <div className="mt-3 flex flex-col gap-1">
+          {moreSections().map((s) => (
+            <Link key={s.id} href={sectionLink(s)} onClick={onPick} className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted">
+              <s.icon className="mt-0.5 size-4.5 text-muted-foreground" aria-hidden="true" />
+              <span className="min-w-0">
+                <b className="block font-semibold">{s.name}</b>
+                <span className="text-[13px] text-muted-foreground">{s.line}</span>
+              </span>
+              <span className="ml-auto font-mono text-xs text-muted-foreground">{liveItemsOf(s).length}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const s = barSections().find((b) => b.id === id)!;
+  return (
+    <>
+      <Picture s={s} />
+      <div className="p-4">
+        <p className="text-lg font-semibold tracking-tight">{s.title}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{s.line}</p>
+        <p className="mt-2 text-[13px] text-muted-foreground">{liveItemsOf(s).length} tools · runs in your browser</p>
+        <div className="-mx-2 mt-2 flex flex-col">
+          {popularOf(s)
+            .filter((p) => p.live)
+            .map((p) => (
+              <Link key={p.name} href={p.href} onClick={onPick} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14.5px] hover:bg-muted">
+                <p.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {p.name}
+              </Link>
+            ))}
+        </div>
+        <Link href={s.href} onClick={onPick} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:decoration-cta">
+          Open {s.title} <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    </>
+  );
+}
 
+/** The site's top bar: sections with a small preview on hover, search and the mode switch. */
 export function Navbar() {
   const path = usePathname();
-  const here = (href: string) => path === href || path.startsWith(`${href}/`);
+  const here = sectionOfHref(path)?.id;
+  const [open, setOpen] = useState<string | null>(null);
+  const [left, setLeft] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const bar = useRef<HTMLDivElement>(null);
+  const items = [...barSections().map((s) => ({ id: s.id as string, name: s.name, href: s.href })), ...(moreSections().length ? [{ id: "more", name: "More", href: "" }] : [])];
+
+  useEffect(() => setOpen(null), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const show = (id: string, el: HTMLElement) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => {
+        const box = bar.current?.getBoundingClientRect();
+        const at = el.getBoundingClientRect();
+        if (box) setLeft(Math.max(0, Math.min(box.width - 380, at.left - box.left - 12)));
+        setOpen(id);
+      },
+      open ? 0 : 120,
+    );
+  };
+  const hide = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(null), 160);
+  };
+
   return (
-    <header className="relative z-40 border-b border-border bg-background/85 backdrop-blur">
-      <NavigationMenu delayDuration={80} skipDelayDuration={200} className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link href="/" aria-label="PurpleTab by Eirfan, home" className="mr-2 rounded-lg">
-          <Logo />
-        </Link>
-
-        <NavigationMenuList className="hidden md:flex">
-          <NavigationMenuItem value="tools">
-            <NavigationMenuTrigger>Tools</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <div className="mx-auto grid max-w-6xl grid-cols-5 gap-6 px-6 pt-6 pb-7">
-                {CATEGORIES.map((c) => (
-                  <div key={c.id} className={cn("flex min-w-0 flex-col", c.id === "code" && "-m-3.5 rounded-xl bg-accent p-3.5")}>
-                    <p className={cn("text-xs font-semibold tracking-wider uppercase", c.id === "code" ? "text-accent-foreground" : "text-muted-foreground")}>{c.label}</p>
-                    <p className="mt-0.5 mb-2.5 text-[12.5px] text-muted-foreground">{c.blurb}</p>
-                    <ul className="flex flex-col gap-0.5">
-                      {toolsIn(c.id).map((t, i) => (
-                        <li key={t.slug}>
-                          <NavigationMenuLink asChild>
-                            <Link
-                              href={toolHref(t)}
-                              style={stagger(i)}
-                              className="mega-item -mx-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors duration-200 hover:bg-muted focus-visible:bg-muted"
-                            >
-                              <t.icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-                              <span className="min-w-0 truncate">{t.name}</span>
-                            </Link>
-                          </NavigationMenuLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-          {KIT.map((k) => (
-            <NavigationMenuItem key={k.href}>
-              <NavigationMenuLink asChild active={here(k.href)}>
-                <Link
-                  href={k.href}
-                  aria-current={here(k.href) ? "page" : undefined}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
-                >
-                  {k.label}
-                  {k.isNew && <NewTag />}
+    <>
+      <header className="relative z-40 border-b border-border bg-card">
+        <div ref={bar} className="relative mx-auto flex h-16 max-w-7xl items-center gap-1 px-4 sm:px-6" onPointerLeave={hide}>
+          <Link href="/" aria-label="PurpleTab by Eirfan, home" className="mr-4 rounded-lg">
+            <Logo />
+          </Link>
+          <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">
+            {items.map((it) => {
+              const isMore = it.id === "more";
+              const current = isMore ? !!here && !barSections().some((b) => b.id === here) : here === it.id;
+              const cls = cn(
+                "relative inline-flex h-10 items-center gap-1 rounded-lg px-3 text-[14.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                open === it.id && "bg-muted text-foreground",
+                current && "text-foreground after:absolute after:inset-x-3 after:-bottom-3 after:h-0.75 after:rounded-full after:bg-foreground",
+              );
+              const handlers = {
+                onPointerEnter: (e: React.PointerEvent<HTMLElement>) => e.pointerType !== "touch" && show(it.id, e.currentTarget),
+                onFocus: (e: React.FocusEvent<HTMLElement>) => e.currentTarget.matches(":focus-visible") && show(it.id, e.currentTarget),
+              };
+              return isMore ? (
+                <button key="more" type="button" aria-expanded={open === "more"} onClick={(e) => (open === "more" ? setOpen(null) : show("more", e.currentTarget))} className={cls} {...handlers}>
+                  More <ChevronDown className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <Link key={it.id} href={it.href} aria-current={current ? "page" : undefined} className={cls} {...handlers}>
+                  {it.name}
                 </Link>
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-          ))}
-        </NavigationMenuList>
-
-        <div className="ml-auto flex items-center gap-2">
-          <SiteSearch />
-          <ModeSwitch />
-          <Sheet>
-            <SheetTrigger
-              className="grid size-11 place-items-center rounded-lg border border-border text-foreground transition-colors duration-200 hover:bg-muted active:scale-95 md:hidden"
-              aria-label="Open menu"
+              );
+            })}
+          </nav>
+          {open && (
+            <div
+              role="region"
+              aria-label="Section preview"
+              onPointerEnter={() => clearTimeout(timer.current)}
+              className="motion-safe:animate-[pop-in_.18s_ease-out] absolute top-[68px] z-50 w-[380px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+              style={{ left }}
             >
-              <Menu className="size-5" />
-            </SheetTrigger>
-            <SheetContent>
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <Logo />
-              <nav aria-label="Design kit" className="motion-enter flex flex-col gap-0.5 pt-2" style={stagger(1)}>
-                {KIT.map((k) => (
-                  <SheetClose asChild key={k.href}>
-                    <Link href={k.href} className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 font-semibold transition-colors duration-200 hover:bg-muted">
-                      <k.icon aria-hidden="true" className="size-4.5 text-primary" />
-                      {k.label}
-                      {k.isNew && <NewTag />}
-                    </Link>
-                  </SheetClose>
-                ))}
-              </nav>
-              <nav aria-label="All tools" className="flex flex-col gap-5 pt-2">
-                {CATEGORIES.map((c, ci) => (
-                  <div key={c.id} className="motion-enter flex flex-col gap-1" style={stagger(ci + 2)}>
-                    <p className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{c.label}</p>
-                    {toolsIn(c.id)
-                      .filter((t) => !KIT.some((k) => k.href === toolHref(t)))
-                      .map((t) => (
-                        <SheetClose asChild key={t.slug}>
-                          <Link href={toolHref(t)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-200 hover:bg-muted">
-                            <t.icon aria-hidden="true" className="size-4 text-primary" />
-                            {t.name}
-                          </Link>
-                        </SheetClose>
-                      ))}
-                  </div>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
+              <Preview id={open} onPick={() => setOpen(null)} />
+            </div>
+          )}
+          <div className="ml-auto flex items-center gap-1.5">
+            <SiteSearch />
+            <ModeSwitch />
+            <Sheet>
+              <SheetTrigger className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-[15px] font-medium md:hidden" aria-label="Open menu">
+                <Menu className="size-4" aria-hidden="true" /> Menu
+              </SheetTrigger>
+              <SheetContent>
+                <SheetTitle>Sections</SheetTitle>
+                <nav aria-label="All sections" className="flex flex-col gap-2 pt-2">
+                  {[...barSections(), ...moreSections()].map((s) => (
+                    <SheetClose asChild key={s.id}>
+                      <Link href={sectionLink(s)} className="flex items-start gap-3 rounded-xl bg-muted p-3">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-card">
+                          <s.icon className="size-5" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <b className="block font-semibold">{s.name}</b>
+                          <span className="text-[13px] text-muted-foreground">
+                            {s.line} {liveItemsOf(s).length} tools.
+                          </span>
+                        </span>
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
-        <NavigationMenuViewport />
-      </NavigationMenu>
-    </header>
+      </header>
+      {open && <div aria-hidden="true" className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/20 backdrop-blur-[3px] dark:bg-black/45" onPointerEnter={hide} onClick={() => setOpen(null)} />}
+    </>
   );
 }
