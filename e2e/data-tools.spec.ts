@@ -97,6 +97,65 @@ test("Data tools section page lists the CSV tools", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/data-tools");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data tools");
-  for (const name of ["CSV studio", "CSV to JSON", "CSV to SQL"]) await expect(page.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  for (const name of ["CSV studio", "JSON studio", "CSV to JSON", "JSON to TypeScript", "CSV to SQL"]) await expect(page.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("JSON studio: tree, search, paths and a table as CSV", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/json-studio");
+  await page.getByRole("button", { name: "Try a sample" }).click();
+  await expect(page.getByRole("region", { name: "Your data" })).toContainText("Valid JSON");
+  const tree = page.getByRole("tree", { name: "JSON tree" });
+  await expect(tree.getByRole("treeitem", { name: "orders", exact: true })).toBeVisible();
+  // Level 3 starts folded.
+  await expect(tree.getByText("Lisbon")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "orders · 3" }).click();
+  const sel = page.getByRole("region", { name: "Selected value" });
+  await expect(page.getByLabel("Path", { exact: true })).toHaveText("data.orders");
+  await expect(sel).toContainText("3 rows · 7 columns");
+  await expect(sel.getByRole("columnheader", { name: "customer.city" })).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), sel.getByRole("button", { name: "Download CSV" }).click()]);
+  expect(download.suggestedFilename()).toBe("orders.csv");
+  const csv = readFileSync(await download.path(), "utf8");
+  expect(csv.split("\r\n")[0]).toBe("\ufeffid,customer.name,customer.city,total,paid,items,note");
+  expect(csv).toContain('1043,Chen Li,Shanghai,67.25,true,"[""Ulysses"",""Middlemarch"",""Kindred""]",Gift wrap');
+
+  await page.getByLabel("Search keys and values").fill("gift");
+  const results = page.getByRole("list", { name: "Search results" });
+  await results.getByRole("button", { name: /data\.orders\[2\]\.note/ }).click();
+  await expect(page.getByLabel("Path", { exact: true })).toHaveText("data.orders[2].note");
+  await expect(page.getByLabel("Value", { exact: true })).toHaveText('"Gift wrap"');
+  await page.getByLabel("Search keys and values").fill("");
+  await expect(tree.getByRole("treeitem", { name: "note", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("JSON studio: shows where invalid JSON breaks", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/json-studio");
+  await page.getByLabel("Or paste JSON").fill('{"a": 1,}');
+  await page.getByRole("button", { name: "Use pasted text" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "valid JSON" })).toContainText("Line 1, column 9: Remove the comma before }");
+  expect(errors).toEqual([]);
+});
+
+test("JSON to TypeScript: names, optional keys and options", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/json-to-typescript");
+  await page.getByRole("button", { name: "Try a sample" }).click();
+  const out = page.getByLabel("TypeScript types");
+  await expect(out).toContainText("export interface Root {");
+  await expect(out).toContainText("items: Item[];");
+  await expect(out).toContainText("gift?: boolean;");
+  await expect(out).toContainText("coupon: null;");
+  await page.getByLabel("Name", { exact: true }).fill("order");
+  await page.getByRole("button", { name: "type", exact: true }).click();
+  await page.getByLabel("Add export").click();
+  await expect(out).toContainText("type Order = {");
+  await expect(out).not.toContainText("export");
+  await page.getByRole("textbox", { name: "Your JSON" }).fill("[1, 2,]");
+  await expect(page.getByRole("alert").filter({ hasText: "Line 1" })).toContainText("Remove the comma before ]");
   expect(errors).toEqual([]);
 });

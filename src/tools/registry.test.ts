@@ -52,13 +52,15 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 48 tools", () => {
+  it("ships the current set of 50 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
         "csv-studio",
         "csv-to-json",
         "csv-to-sql",
+        "json-studio",
+        "json-to-typescript",
         "resize-image",
         "crop-image",
         "convert-to-jpg",

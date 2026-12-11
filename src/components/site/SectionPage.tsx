@@ -52,7 +52,9 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
     first: "Tool",
     rows: [
       ["CSV studio", "A CSV to look through or tidy up", "Sort, search, remove repeats"],
+      ["JSON studio", "A big JSON file or API reply to explore", "Tree, search, paths, CSV"],
       ["CSV to JSON", "Data for an app, an API or a chart", "Numbers kept exactly"],
+      ["JSON to TypeScript", "Types for an API you call", "Optional keys and unions"],
       ["CSV to SQL", "Rows to load into a database", "PostgreSQL, MySQL or SQLite"],
     ],
   },
