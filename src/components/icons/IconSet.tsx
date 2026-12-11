@@ -1,16 +1,15 @@
 "use client";
 
-import { Download, ListChecks, X } from "lucide-react";
+import { Check, Download, ListChecks, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CopyButton, highlight } from "@/components/ui-library/Code";
 import { downloadBlob } from "@/lib/image/process";
 import type { Icon } from "@/lib/icons/library";
 import { LEGACY_NAMES } from "@/lib/icons/legacy-names";
-import { allPicks, findIcon, newLines, pickedFile, pickedIcons, plainNames, type Picks } from "@/lib/icons/picks";
+import { findIcon, iconsByName, libraryIcons, newLines, pickedFile, pickedIcons, type Picks } from "@/lib/icons/picks";
 import { PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
 import { WEIGHT_LABELS, phosphorName } from "@/lib/icons/phosphor";
-import { Seg } from "@/components/theme-builder/controls";
-import { SPRITE_FILE } from "@/lib/icons/sprite";
+import { SPRITE_FILE, spriteFile } from "@/lib/icons/sprite";
 import { ICON_COMPONENT_SOURCE } from "@/lib/ui-theme/components/icon-source";
 import { cn } from "@/lib/utils";
 import { IconSvg } from "./shared";
@@ -46,10 +45,15 @@ export function Steps({ step, onChange }: { step: Step; onChange: (s: Step) => v
 export const countText = (n: number) => (n === 1 ? "1 icon ticked" : `${n.toLocaleString()} icons ticked`);
 
 /** The size of the file as it would download. */
+function fileSize(file: string) {
+  const kb = new Blob([file]).size / 1024;
+  return kb < 1024 ? `${kb.toFixed(1)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+}
+
 export function useFile(picks: Picks, icons: Icon[]) {
   return useMemo(() => {
     const file = pickedFile(picks, icons);
-    return { file, size: `${(new Blob([file]).size / 1024).toFixed(1)} KB`, count: pickedIcons(picks, icons).length };
+    return { file, size: fileSize(file), count: pickedIcons(picks, icons).length };
   }, [picks, icons]);
 }
 
@@ -80,18 +84,32 @@ function Block({ code, label }: { code: string; label?: string }) {
 
 const choiceButton = "flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-3.5 text-left hover:border-primary/60";
 
+/** The icon shown beside each name in the export dialog. */
+const SAMPLE = "floppy-disk";
+
 /**
- * Export icons: pick your own, or take the whole library in one weight. `icons` is everything
- * loaded, in any weights. The file holds the chosen weight under the plain names (heart, not
- * heart-bold), so the components that ask for heart draw it in that weight.
+ * Export icons: pick your own, or take the whole library in one weight or several. `icons` is
+ * everything loaded, in any weights. Each icon is in the file under its own name: heart is regular,
+ * and the other weights say which they are (heart-fill).
  */
-export function ExportDialog({ icons, weight, setWeight, builtIn, choose, howTo, close }: { icons: Icon[]; weight: PhosphorWeight; setWeight: (w: PhosphorWeight) => void; builtIn: string[]; choose: () => void; howTo: () => void; close: () => void }) {
+export function ExportDialog({ icons, weights, setWeights, builtIn, choose, howTo, close }: { icons: Icon[]; weights: PhosphorWeight[]; setWeights: (w: PhosphorWeight[]) => void; builtIn: string[]; choose: () => void; howTo: () => void; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [done, setDone] = useState(false);
-  const inWeight = useMemo(() => plainNames(icons.filter((i) => i.name === phosphorName(i.base!, weight))), [icons, weight]);
-  const all = useFile(useMemo(() => allPicks(inWeight, [...builtIn, ...Object.keys(LEGACY_NAMES)]), [inWeight, builtIn]), inWeight);
-  /** The weight chosen is still loading. */
-  const loading = inWeight.length === 0;
+  const lists = useMemo(() => weights.map((w) => icons.filter((i) => i.name === phosphorName(i.base!, w))), [icons, weights]);
+  /** A chosen weight is still loading. */
+  const loading = lists.some((l) => l.length === 0);
+  const all = useMemo(() => {
+    const regular = icons.filter((i) => i.name === i.base);
+    const file = spriteFile(libraryIcons(lists.flat(), regular, [...builtIn, ...Object.keys(LEGACY_NAMES)]));
+    return { file, size: fileSize(file), count: regular.length };
+  }, [icons, lists, builtIn]);
+  const toggleWeight = (w: PhosphorWeight) => {
+    const next = PHOSPHOR_WEIGHTS.filter((x) => (x === w ? !weights.includes(w) : weights.includes(x)));
+    // A file needs at least one weight.
+    if (!next.length) return;
+    setWeights(next);
+    setDone(false);
+  };
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
@@ -118,8 +136,42 @@ export function ExportDialog({ icons, weight, setWeight, builtIn, choose, howTo,
           </span>
         </button>
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-muted-foreground">Weight for the whole library</span>
-          <Seg<PhosphorWeight> label="Weight for the whole library" full value={weight} options={PHOSPHOR_WEIGHTS.map((w) => [w, WEIGHT_LABELS[w]])} onChange={(w) => { setWeight(w); setDone(false); }} />
+          <span className="text-[13px] font-medium text-muted-foreground">Or take the whole library. Choose one weight or more.</span>
+          <div role="group" aria-label="Weights for the whole library" className="grid grid-cols-3 gap-1.5">
+            {PHOSPHOR_WEIGHTS.map((w) => {
+              const on = weights.includes(w);
+              return (
+                <button
+                  key={w}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleWeight(w)}
+                  className={cn("flex h-9 min-w-0 items-center gap-1.5 rounded-lg border px-2 text-[13px] font-medium", on ? "border-primary bg-accent text-foreground" : "border-border bg-surface text-muted-foreground hover:border-primary/60 hover:text-foreground")}
+                >
+                  <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on ? "border-primary bg-primary text-primary-foreground" : "border-zinc-600 text-transparent")}>
+                    <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                  </span>
+                  {WEIGHT_LABELS[w]}
+                </button>
+              );
+            })}
+          </div>
+          <div className="rounded-lg border border-border bg-surface px-3 py-2">
+            <p className="text-xs text-muted-foreground">Names you&apos;ll write</p>
+            <ul aria-label="Names you'll write" className="mt-1.5 flex flex-col gap-1.5">
+              {weights.map((w) => {
+                const name = phosphorName(SAMPLE, w);
+                const icon = findIcon(icons, name);
+                return (
+                  <li key={w} className="flex items-center gap-2 text-[12px]">
+                    <span className="grid size-4.5 place-items-center">{icon && <IconSvg icon={icon} size={18} />}</span>
+                    <code className="font-mono">{name}</code>
+                    <span className="ml-auto text-muted-foreground">{WEIGHT_LABELS[w]}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
           <button
             type="button"
             disabled={loading}
@@ -131,8 +183,12 @@ export function ExportDialog({ icons, weight, setWeight, builtIn, choose, howTo,
           >
             <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              <b className="block font-semibold">Download all {inWeight.length.toLocaleString()} icons</b>
-              <span className="text-[13px] text-muted-foreground">{loading ? "Loading the icons…" : `One file with every icon in the ${WEIGHT_LABELS[weight].toLowerCase()} weight, ${all.size}. The names stay plain (heart), so your pages show that weight.`}</span>
+              <b className="block font-semibold">
+                Download all {all.count.toLocaleString()} icons{weights.length > 1 && ` in ${weights.length} weights`}
+              </b>
+              <span className="text-[13px] text-muted-foreground">
+                {loading ? "Loading the icons…" : `One file, ${all.size}.${weights.includes("regular") ? "" : " It also has the regular icons the components use."}`}
+              </span>
             </span>
           </button>
         </div>
@@ -152,18 +208,20 @@ export function ExportDialog({ icons, weight, setWeight, builtIn, choose, howTo,
 }
 
 export function GetFile({ picks, icons, builtIn, add, remove, next }: { picks: Picks; icons: Icon[]; builtIn: string[]; add: (names: string[]) => void; remove: (name: string) => void; next: () => void }) {
-  const missing = builtIn.filter((n) => !picks.names.includes(n));
+  const ticked = useMemo(() => new Set(picks.names), [picks.names]);
+  const byName = useMemo(() => iconsByName(icons), [icons]);
+  const missing = builtIn.filter((n) => !ticked.has(n));
   const { file, size, count } = useFile(picks, icons);
   const lines = useMemo(() => newLines(picks, icons), [picks, icons]);
   const [done, setDone] = useState(false);
   const opened = Object.keys(picks.kept).length + picks.others.length > 0;
-  const removed = Object.keys(picks.kept).some((n) => !picks.names.includes(n));
+  const removed = Object.keys(picks.kept).some((n) => !ticked.has(n));
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <Card title={countText(count)}>
         <ul className="flex max-h-96 flex-wrap gap-1.5 overflow-y-auto">
           {picks.names.map((name) => {
-            const icon = findIcon(icons, name);
+            const icon = byName.get(name);
             return (
               <li key={name}>
                 <button type="button" aria-label={`Remove ${name}`} onClick={() => remove(name)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 font-mono text-[11.5px] hover:border-primary/60">

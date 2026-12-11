@@ -5,10 +5,10 @@ import { ICON_DATA } from "@/lib/ui-theme/icon-data";
 import { LEGACY_NAMES } from "./legacy-names";
 import { buttonCode, iconCode, searchIcons } from "./library";
 import { builtInIcons } from "../ui-theme/component-files";
-import { allPicks, findIcon, pickedFile, plainNames, startPicks } from "./picks";
+import { findIcon, libraryIcons, openFile, pickedFile, startPicks } from "./picks";
 import { parsePhosphorName, phosphorName, readPhosphor, type PhosphorNames, type PhosphorWeightFile } from "./phosphor";
 import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS } from "./phosphor-meta";
-import { SPRITE_LIMIT, symbolFor } from "./sprite";
+import { SPRITE_LIMIT, spriteFile, symbolFor } from "./sprite";
 
 const read = <T>(url: string) => JSON.parse(readFileSync(join(process.cwd(), "public", url), "utf8")) as T;
 const meta = read<PhosphorNames>(PHOSPHOR_LIBRARY.file);
@@ -76,22 +76,39 @@ describe("older Lucide names", () => {
     }
   });
 
+  /** Every name the export has to answer to. */
+  const needed = [...builtInIcons(), ...Object.keys(LEGACY_NAMES)];
+  const symbol = (text: string, id: string) => new RegExp(`<symbol id="ui-i-${id}"[^>]*>(.*?)</symbol>`).exec(text)?.[1];
+  const drawing = (list: typeof regular, n: string) => find(list, n).inner.replaceAll(" />", "/>");
+
   it("make one file of every icon, and every name the components draw", () => {
-    const names = builtInIcons();
-    const text = pickedFile(allPicks(regular, names), regular);
-    for (const name of [...regular.map((i) => i.name), ...names]) expect(text.includes(`id="ui-i-${name}"`), name).toBe(true);
+    const text = spriteFile(libraryIcons(regular, regular, needed));
+    for (const name of [...regular.map((i) => i.name), ...needed]) expect(text.includes(`id="ui-i-${name}"`), name).toBe(true);
     expect(text.length).toBeLessThan(SPRITE_LIMIT);
   });
 
-  it("make one file of the whole library in any weight, under plain names", () => {
-    for (const w of PHOSPHOR_WEIGHTS) {
-      const icons = plainNames(byWeight[w]);
-      const text = pickedFile(allPicks(icons, [...builtInIcons(), ...Object.keys(LEGACY_NAMES)]), icons);
-      expect(text.length, w).toBeLessThan(SPRITE_LIMIT);
-      for (const n of [...regular.map((i) => i.name), "trash-2"]) expect(text.includes(`id="ui-i-${n}"`), `${w} ${n}`).toBe(true);
-      expect(text.includes('id="ui-i-heart-bold"') || text.includes('id="ui-i-heart-fill"'), w).toBe(false);
-      expect(text.includes(find(byWeight[w], phosphorName("heart", w)).inner.replaceAll(" />", "/>")), w).toBe(true);
-    }
+  it("make one file of several weights, each icon under its own name", () => {
+    const text = spriteFile(libraryIcons([...regular, ...byWeight.fill], regular, needed));
+    expect(symbol(text, "heart")).toBe(drawing(regular, "heart"));
+    expect(symbol(text, "heart-fill")).toBe(drawing(byWeight.fill, "heart-fill"));
+    expect(symbol(text, "heart-bold")).toBeUndefined();
+  });
+
+  it("keep the components' names regular when regular isn't chosen", () => {
+    const text = spriteFile(libraryIcons(byWeight.fill, regular, needed));
+    expect(symbol(text, "heart-fill")).toBe(drawing(byWeight.fill, "heart-fill"));
+    for (const n of needed) expect(symbol(text, n), n).toBe(drawing(regular, findIcon(regular, n)!.name));
+    expect(symbol(text, "trash-2")).toBe(drawing(regular, "trash"));
+    // Only those: not the whole regular weight as well.
+    expect(text.match(/<symbol /g)!.length).toBeLessThan(byWeight.fill.length + needed.length + 1);
+  });
+
+  it("make a file of all six weights that opens again", () => {
+    const icons = libraryIcons(PHOSPHOR_WEIGHTS.flatMap((w) => byWeight[w]), regular, needed);
+    expect(new Set(icons.map((i) => i.name)).size).toBe(icons.length);
+    const text = spriteFile(icons);
+    expect(Buffer.byteLength(text)).toBeLessThan(SPRITE_LIMIT);
+    expect(openFile(text)!.names).toEqual(icons.map((i) => i.name));
   });
 
   it("are found by search in every weight, and written to the icon file only for regular", () => {

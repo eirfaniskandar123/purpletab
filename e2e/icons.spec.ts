@@ -190,26 +190,44 @@ test("export: download the whole library", async ({ page }) => {
   await expect(dialog).toHaveCount(0);
 });
 
-test("export: the whole library in the weight you choose, under plain names", async ({ page }) => {
+test("export: several weights in one file, each icon under its own name", async ({ page }) => {
+  const errors = watchErrors(page);
   await page.goto("/icons");
   await page.getByRole("button", { name: "Export icons" }).click();
   const dialog = page.getByRole("dialog", { name: "Export icons" });
+  const weight = (name: string) => dialog.getByRole("group", { name: "Weights for the whole library" }).getByRole("button", { name, exact: true });
+  const names = dialog.getByRole("list", { name: "Names you'll write" }).locator("code");
   const symbol = (text: string, id: string) => new RegExp(`<symbol id="ui-i-${id}"[^>]*>(.*?)</symbol>`).exec(text)?.[1];
   const download = async () => {
-    const [file] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: /^Download all 1,512 icons/ }).click()]);
+    const button = dialog.getByRole("button", { name: /^Download all 1,512 icons/ });
+    await expect(button).toBeEnabled();
+    const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
     return readFileSync((await file.path())!, "utf8");
   };
+  await expect(weight("Regular")).toHaveAttribute("aria-pressed", "true");
+  await expect(names).toHaveText(["floppy-disk"]);
+  // The last weight can't be turned off.
+  await weight("Regular").click();
+  await expect(weight("Regular")).toHaveAttribute("aria-pressed", "true");
   const regular = await download();
-  await dialog.getByRole("button", { name: "Bold", exact: true }).click();
-  await expect(dialog.getByText(/in the bold weight/)).toBeVisible();
-  const bold = await download();
-  // The same plain names, drawn in bold, and the older names too.
-  expect(bold.match(/<symbol /g)!.length).toBe(regular.match(/<symbol /g)!.length);
-  expect(bold).not.toContain('id="ui-i-heart-bold"');
-  expect(bold).toContain('id="ui-i-trash-2"');
-  expect(symbol(bold, "heart")).toBeTruthy();
-  expect(symbol(bold, "heart")).not.toBe(symbol(regular, "heart"));
-  expect(symbol(bold, "trash-2")).toBe(symbol(bold, "trash"));
+
+  await weight("Fill").click();
+  await expect(names).toHaveText(["floppy-disk", "floppy-disk-fill"]);
+  await expect(dialog.getByRole("button", { name: /^Download all 1,512 icons in 2 weights/ })).toContainText(/\d+\.\d MB/);
+  const both = await download();
+  expect(symbol(both, "heart")).toBe(symbol(regular, "heart"));
+  expect(symbol(both, "heart-fill")).toBeTruthy();
+  expect(symbol(both, "heart-fill")).not.toBe(symbol(both, "heart"));
+
+  // Fill alone: the icons say fill, and the names the components use are still there.
+  await weight("Regular").click();
+  await expect(names).toHaveText(["floppy-disk-fill"]);
+  await expect(dialog.getByText("It also has the regular icons the components use.")).toBeVisible();
+  const fill = await download();
+  expect(symbol(fill, "heart-fill")).toBe(symbol(both, "heart-fill"));
+  expect(symbol(fill, "trash-2")).toBe(symbol(regular, "trash"));
+  expect(fill.length).toBeLessThan(both.length);
+  expect(errors).toEqual([]);
 });
 
 test("the file for your icons can include the ones the components draw", async ({ page }) => {
