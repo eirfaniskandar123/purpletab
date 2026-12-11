@@ -24,7 +24,7 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 
 **About the LGPL-3.0 component.** heic-to is not linked into PurpleTab's own code. It is loaded as a separate, unmodified JavaScript file only when someone adds a HEIC photo, so it can be replaced with another version. Its source code and licence are available from the links above. The rest of PurpleTab stays under the MIT License.
 
-Fonts: [Geist and Geist Mono](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), self-hosted through `next/font`.
+Fonts: [Onest](https://github.com/simpals/onest) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font License 1.1), self-hosted through `next/font`. Text on image also draws them into the pictures you download, which the licence allows.
 
 Preview files in `public/vendor` (copied from npm by `npm run vendor`, each with its licence file next to it): [Bootstrap 5.3](https://github.com/twbs/bootstrap) CSS (MIT), [DataTables 2](https://datatables.net) and its Responsive extension's Bootstrap 5 CSS (MIT, for the previews on `/components/datatables`), and the Figtree, Nunito, Inter, Geist, DM Sans, Plus Jakarta Sans and IBM Plex Sans fonts (SIL Open Font License 1.1, via Fontsource). The icons in the component library and on the Icons page are from [Lucide](https://lucide.dev) (ISC); the Icons page's data is in `public/lucide`, with Lucide's licence next to it. The Icons page also has the [Phosphor](https://phosphoricons.com) icons (MIT), in `public/phosphor` with Phosphor's licence next to it. The ui.css files Theme Builder makes don't include Bootstrap; the page layout components load it from jsDelivr.
 

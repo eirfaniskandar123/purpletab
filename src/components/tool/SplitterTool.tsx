@@ -3,24 +3,30 @@
 import { Download, LoaderCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Segmented } from "@/components/ui/segmented";
 import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
 import { canvasToBlob, fileToCanvas } from "@/lib/image/decode";
-import { gridTiles, postOrder } from "@/lib/image/grid";
+import { gridTiles, postOrder, TILE_SHAPES, type TileShape } from "@/lib/image/grid";
 import { downloadBlob, zipFiles } from "@/lib/image/process";
 import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
 import { FileBar, ImageIntake, baseName, outputFormat, useSingleImage } from "./SingleImage";
 
-const PRESETS: { label: string; cols: number; rows: number; square: boolean }[] = [
-  { label: "3 across", cols: 3, rows: 1, square: false },
-  { label: "3 × 3", cols: 3, rows: 3, square: true },
-  { label: "2 × 2", cols: 2, rows: 2, square: false },
-  { label: "3 × 2", cols: 3, rows: 2, square: true },
+// "3 across" is a carousel (slides up to 4:5); the grids match a profile, which shows posts as 3:4.
+const PRESETS: { label: string; cols: number; rows: number; shape: TileShape }[] = [
+  { label: "3 across", cols: 3, rows: 1, shape: "4:5" },
+  { label: "3 × 3", cols: 3, rows: 3, shape: "3:4" },
+  { label: "2 × 2", cols: 2, rows: 2, shape: "any" },
+  { label: "3 × 2", cols: 3, rows: 2, shape: "3:4" },
 ];
+
+const SHAPE_HINT: Record<TileShape, string> = {
+  any: "Keeps the whole photo. Tiles take whatever shape the grid gives.",
+  square: "Every tile is square. The edges outside are cut off.",
+  "4:5": "The tallest shape a carousel slide shows without cropping.",
+  "3:4": "The shape a profile grid shows, so the tiles line up there.",
+};
 
 export function SplitterTool() {
   const accept = getTool("image-splitter")!.accept!;
@@ -30,7 +36,7 @@ export function SplitterTool() {
   const [loadError, setLoadError] = useState("");
   const [cols, setCols] = useState(3);
   const [rows, setRows] = useState(3);
-  const [square, setSquare] = useState(true);
+  const [shape, setShape] = useState<TileShape>("3:4");
   const [order, setOrder] = useState<"reading" | "posting">("reading");
   const [saving, setSaving] = useState(false);
 
@@ -54,7 +60,7 @@ export function SplitterTool() {
     return () => URL.revokeObjectURL(u);
   }, [file]);
 
-  const grid = useMemo(() => (base ? gridTiles(base.width, base.height, cols, rows, square) : null), [base, cols, rows, square]);
+  const grid = useMemo(() => (base ? gridTiles(base.width, base.height, cols, rows, TILE_SHAPES[shape]) : null), [base, cols, rows, shape]);
   const numbers = order === "posting" ? postOrder(cols * rows) : Array.from({ length: cols * rows }, (_, i) => i + 1);
 
   const save = async () => {
@@ -135,7 +141,7 @@ export function SplitterTool() {
           <Section title="Grid">
             <div className="grid grid-cols-4 gap-2" role="group" aria-label="Common grids">
               {PRESETS.map((p) => {
-                const on = p.cols === cols && p.rows === rows && p.square === square;
+                const on = p.cols === cols && p.rows === rows && p.shape === shape;
                 return (
                   <button
                     key={p.label}
@@ -144,7 +150,7 @@ export function SplitterTool() {
                     onClick={() => {
                       setCols(p.cols);
                       setRows(p.rows);
-                      setSquare(p.square);
+                      setShape(p.shape);
                     }}
                     className={cn("h-9 rounded-md border text-sm font-medium tabular-nums", on ? "border-primary bg-accent" : "border-border hover:bg-muted")}
                   >
@@ -167,12 +173,20 @@ export function SplitterTool() {
                 <Slider aria-label={label} min={1} max={8} step={1} value={[v]} onValueChange={([n]) => set(n)} />
               </div>
             ))}
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex flex-col gap-0.5">
-                <Label htmlFor="split-square">Square tiles</Label>
-                <span className="text-xs text-muted-foreground">Crops the edges so every tile is square</span>
-              </span>
-              <Switch id="split-square" checked={square} onCheckedChange={setSquare} />
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Tile shape</span>
+              <Segmented<TileShape>
+                label="Tile shape"
+                value={shape}
+                options={[
+                  { value: "any", label: "Any" },
+                  { value: "square", label: "1:1" },
+                  { value: "4:5", label: "4:5" },
+                  { value: "3:4", label: "3:4" },
+                ]}
+                onChange={setShape}
+              />
+              <span className="text-xs text-muted-foreground">{SHAPE_HINT[shape]}</span>
             </div>
           </Section>
           <Section title="Numbering" hint={order === "posting" ? "Post tile 1 first. A profile grid shows the newest post first, so the picture comes out the right way round." : "Left to right, top to bottom. Good for carousels and prints."}>

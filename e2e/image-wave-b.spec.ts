@@ -31,11 +31,11 @@ test("Photo filters: black and white on every image", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Image splitter: 3 × 3 square tiles in a zip, numbered for posting", async ({ page }) => {
+test("Image splitter: 3 × 3 tiles in the profile grid shape, numbered for posting", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/image-splitter");
   await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("view.png", 1200, 900)]);
-  await expect(page.getByRole("status").filter({ hasText: "tiles" })).toHaveText("9 tiles of 300 × 300 pixels. The dimmed edges are cut off.");
+  await expect(page.getByRole("status").filter({ hasText: "tiles" })).toHaveText("9 tiles of 225 × 300 pixels. The dimmed edges are cut off.");
   await page.getByRole("button", { name: "Posting order" }).click();
   await expect(page.getByRole("list", { name: "Tiles" }).getByRole("listitem").first()).toHaveText("9");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download 9 tiles" }).click()]);
@@ -45,7 +45,7 @@ test("Image splitter: 3 × 3 square tiles in a zip, numbered for posting", async
   const names = Object.keys(zip.files).sort();
   expect(names).toEqual(Array.from({ length: 9 }, (_, i) => `view-${i + 1}.png`));
   const first = readPng(await zip.file("view-1.png")!.async("nodebuffer"));
-  expect([first.width, first.height]).toEqual([300, 300]);
+  expect([first.width, first.height]).toEqual([225, 300]);
   expect(errors).toEqual([]);
 });
 

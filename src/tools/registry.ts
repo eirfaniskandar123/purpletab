@@ -1023,7 +1023,7 @@ const ALL_TOOLS: ToolDef[] = [
     details: [
       "A split photo turns a profile grid or a carousel into one big picture. 3 across makes a swipeable panorama, and 3 × 3 fills three rows of a profile.",
       "A profile shows the newest post first, so the last tile has to go up first. Pick Posting order and the tiles are numbered for you: post tile 1, then 2, and so on.",
-      "Square tiles crops the edges a little so every tile is the same square, which suits most grids. Turn it off to keep the whole photo.",
+      "Tiles get the shape each place shows. A profile grid shows posts as 3:4, so 3 × 3 makes 3:4 tiles that line up there. Carousel slides can be up to 4:5, so 3 across uses that. Pick Any to keep the whole photo.",
     ],
     faq: [
       { q: "In which order do I post the tiles?", a: "Pick Posting order, then post the files from number 1 upwards. The picture then lines up on your profile." },
