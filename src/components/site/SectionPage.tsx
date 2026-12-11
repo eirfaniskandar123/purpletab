@@ -46,9 +46,19 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["JSON formatter", "API replies and config files", "Shows the line of a mistake"],
     ],
   },
+  data: {
+    h: "Which data tool to use",
+    p: "Pick by what you need to do with your file.",
+    first: "Tool",
+    rows: [
+      ["CSV studio", "A CSV to look through or tidy up", "Sort, search, remove repeats"],
+      ["CSV to JSON", "Data for an app, an API or a chart", "Numbers kept exactly"],
+      ["CSV to SQL", "Rows to load into a database", "PostgreSQL, MySQL or SQLite"],
+    ],
+  },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
 };
-const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "pdf"], design: ["image", "bootstrap"] };
+const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], design: ["image", "bootstrap"] };
 
 export const Ad = () => (
   <div aria-label="Advertisement" className="grid min-h-20 place-items-center rounded-xl border border-border bg-muted text-xs text-muted-foreground">

@@ -124,8 +124,8 @@ const RAW: Raw[] = [
     line: "Look at, clean and convert CSV and JSON files.",
     popular: ["CSV studio", "JSON studio", "CSV to JSON"],
     groups: [
-      ["View & clean", ["CSV studio", "JSON studio"]],
-      ["Convert", ["CSV to JSON", "JSON to TypeScript", "CSV to SQL"]],
+      ["View & clean", ["csv-studio", "JSON studio"]],
+      ["Convert", ["csv-to-json", "JSON to TypeScript", "csv-to-sql"]],
       ["Make", ["Charts from CSV", "Mock data"]],
     ],
   },

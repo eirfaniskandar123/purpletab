@@ -18,8 +18,9 @@ const NAMES: Record<string, string> = {
   "application/pdf": "PDF",
 };
 
+/** "JPG, PNG" for MIME types; extensions like ".csv" show as "CSV". */
 export function acceptLabel(accept: string[]) {
-  return accept.map((a) => NAMES[a] ?? a).join(", ");
+  return [...new Set(accept.map((a) => NAMES[a] ?? (a.startsWith(".") ? a.slice(1).toUpperCase() : a)))].join(", ");
 }
 
 /** File picker with drag and drop and paste (Ctrl/Cmd + V). */
@@ -32,6 +33,7 @@ export function Dropzone({
   multiple = true,
   title = "Drop images here",
   noun = ["an image", "images"],
+  hint,
 }: {
   accept: string[];
   onFiles: (files: File[]) => void;
@@ -43,6 +45,8 @@ export function Dropzone({
   title?: string;
   /** What the button picks: one, then many. */
   noun?: [string, string];
+  /** Replaces the line of accepted types and size limits. */
+  hint?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -93,7 +97,7 @@ export function Dropzone({
         {pick}
         {art && <span className="dropart">{art}</span>}
         <b>{title}</b>
-        <small>{multiple ? "Up to 50 files, 50 MB each. You can also paste." : "One file, up to 50 MB. You can also paste."}</small>
+        <small>{hint ?? (multiple ? "Up to 50 files, 50 MB each. You can also paste." : "One file, up to 50 MB. You can also paste.")}</small>
         <button type="button" className="mb" onClick={() => input.current?.click()}>
           Choose {multiple ? noun[1] : noun[0]}
         </button>
@@ -137,7 +141,7 @@ export function Dropzone({
           </span>
           <p className="text-lg font-semibold">{title}</p>
           <p className="text-sm text-muted-foreground">
-            {acceptLabel(accept)} · {multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"} · or paste with Ctrl + V
+            {hint ?? `${acceptLabel(accept)} · ${multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"} · or paste with Ctrl + V`}
           </p>
           <Button className="mt-2" onClick={() => input.current?.click()}>
             Choose {multiple ? noun[1] : noun[0]}

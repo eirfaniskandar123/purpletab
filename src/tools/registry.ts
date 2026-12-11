@@ -8,6 +8,7 @@ import {
   Combine,
   Contrast,
   Crop,
+  Database,
   Droplet,
   EyeOff,
   FileCode,
@@ -48,10 +49,11 @@ import {
   Smile,
   Smartphone,
   SwatchBook,
+  Table2,
   ZoomIn,
 } from "lucide-react";
 
-export type Category = "optimize" | "convert" | "edit" | "create" | "text" | "code";
+export type Category = "optimize" | "convert" | "edit" | "create" | "text" | "data" | "code";
 
 export interface Faq {
   q: string;
@@ -90,6 +92,7 @@ export const CATEGORIES: { id: Category; label: string; blurb: string }[] = [
   { id: "edit", label: "Fix & edit", blurb: "Quick fixes without a photo editor." },
   { id: "create", label: "Make graphics", blurb: "New pictures from your images." },
   { id: "text", label: "Words & text", blurb: "Count, change and make text." },
+  { id: "data", label: "Data & files", blurb: "Open, clean and convert data, and pack and check files." },
   { id: "code", label: "For developers", blurb: "Themes, components, icons and code." },
 ];
 
@@ -109,6 +112,11 @@ const PDF = ["application/pdf"];
 const PDF_PRIVACY_FAQ: Faq = {
   q: "Are my PDFs uploaded?",
   a: "No. PurpleTab works on your PDFs in your browser. Nothing is sent to a server, so private documents stay on your device.",
+};
+
+const DATA_PRIVACY_FAQ: Faq = {
+  q: "Is my data uploaded?",
+  a: "No. The file is read in your browser, so customer lists and other private data stay on your device.",
 };
 
 const TEXT_PRIVACY_FAQ: Faq = {
@@ -1328,6 +1336,78 @@ const ALL_TOOLS: ToolDef[] = [
       PRIVACY_FAQ,
     ],
     next: ["svg-to-png", "compress-image"],
+  },
+
+  // ---------- Data ----------
+  {
+    slug: "csv-studio",
+    name: "CSV studio",
+    short: "Open, sort, search and clean a CSV. Save as CSV or JSON.",
+    category: "data",
+    icon: Table2,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "CSV viewer and cleaner online: sort, search, remove duplicates",
+    description: "Open a CSV file as a table. Sort, search, trim spaces, remove repeated rows and pick columns, then download a clean CSV or JSON. Nothing is uploaded.",
+    howTo: ["Drop a CSV file, or paste rows from a spreadsheet.", "Sort, search and clean the rows, and pick the columns to keep.", "Download a clean CSV or JSON file."],
+    details: [
+      "CSV studio opens a CSV file as a table, without Excel or Google Sheets. It finds the separator by itself, whether that's a comma, a semicolon, a tab or a pipe. Files saved by Excel on Windows keep their accented letters.",
+      "Cleaning is one switch each: trim extra spaces, remove empty rows and remove repeated rows. The tool tells you how many rows each step removed. Click a column name to sort. Numbers sort by value, so 9 comes before 10.",
+      "For Excel, turn on Made for Excel before you download, so letters like é and ñ show correctly. If your Excel uses a comma for decimals, pick Semicolon as the separator.",
+    ],
+    faq: [
+      { q: "Why does my CSV look wrong in Excel?", a: "Excel often guesses the wrong encoding or separator. Download with Made for Excel turned on, and pick Semicolon if your Excel uses commas for decimals." },
+      { q: "How big a file can it open?", a: "Up to 50 MB. The table shows the first 200 rows so the page stays fast. The download has every row." },
+      DATA_PRIVACY_FAQ,
+    ],
+    next: ["csv-to-json", "csv-to-sql"],
+  },
+  {
+    slug: "csv-to-json",
+    name: "CSV to JSON",
+    short: "Turn CSV rows into JSON objects or arrays.",
+    category: "data",
+    icon: Braces,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "CSV to JSON converter: free, keeps numbers exact",
+    description: "Convert a CSV file or pasted rows to JSON objects or arrays. Numbers keep every digit and ZIP codes keep their leading zeros. Nothing is uploaded.",
+    howTo: ["Drop a CSV file, or paste rows from a spreadsheet.", "Pick objects or arrays, and whether numbers become JSON numbers.", "Copy the JSON or download it."],
+    details: [
+      "Each row becomes an object, with the column names as keys. Or pick arrays for a smaller file, with the column names as the first array.",
+      "Many converters change your data without saying so. ZIP codes like 01100 lose their leading zero, and long ID numbers get rounded. This one keeps those as text, and writes every other number exactly as it is in the file.",
+    ],
+    faq: [
+      { q: "Why is my ZIP code still in quotes?", a: "It starts with a zero. As a JSON number it would lose that zero, so it stays text. The same goes for phone numbers and IDs that start with a zero." },
+      { q: "What happens to empty cells?", a: "They become null when numbers and true/false are turned into values. With that switch off, every cell stays text and empty cells become empty text." },
+      DATA_PRIVACY_FAQ,
+    ],
+    next: ["csv-studio", "json-formatter"],
+  },
+  {
+    slug: "csv-to-sql",
+    name: "CSV to SQL",
+    short: "Make CREATE TABLE and INSERT statements from a CSV.",
+    category: "data",
+    icon: Database,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "CSV to SQL: INSERT statements for PostgreSQL, MySQL and SQLite",
+    description: "Convert a CSV file to SQL. Get a CREATE TABLE with column types and INSERT statements for PostgreSQL, MySQL or SQLite, with quotes escaped safely.",
+    howTo: ["Drop a CSV file, or paste rows from a spreadsheet.", "Pick your database and name the table.", "Copy the SQL or download it, then run it in your database."],
+    details: [
+      "The tool reads every value in a column to pick its type: whole numbers, decimals, true/false, dates or text. Values that start with a zero, like ZIP codes, stay text so they keep the zero.",
+      "Quotes in your data are escaped for the database you pick, so a name like O'Neil doesn't break the statement. For MySQL, backslashes are escaped too. Rows are grouped 500 to a statement, which loads much faster than one statement per row.",
+    ],
+    faq: [
+      { q: "Which database should I pick?", a: "The one you'll run the SQL in. They quote names differently and have different column types, so SQL made for one may fail in another." },
+      { q: "Can I add rows to a table I already have?", a: "Yes. Turn off Add CREATE TABLE, and make the table name and column names match your table." },
+      DATA_PRIVACY_FAQ,
+    ],
+    next: ["csv-to-json", "csv-studio"],
   },
 ];
 
