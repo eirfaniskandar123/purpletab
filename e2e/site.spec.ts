@@ -120,8 +120,8 @@ test("no links to the source code or open-source claims", async ({ page }) => {
 test("planned tools are not on the tools page and don't open", async ({ page }) => {
   await page.goto("/tools");
   await expect(page.locator("#tools").getByText("Soon", { exact: true })).toHaveCount(0);
-  await expect(page.locator("#tools").getByText("Collage")).toHaveCount(0);
-  const res = await page.request.get("/collage");
+  await expect(page.locator("#tools").getByText("Upscale image")).toHaveCount(0);
+  const res = await page.request.get("/upscale-image");
   expect(res.status()).toBe(404);
 });
 

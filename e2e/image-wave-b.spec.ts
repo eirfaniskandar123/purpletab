@@ -94,3 +94,42 @@ test("Screenshot mockups: browser frame size, then a transparent phone", async (
   expect(phone.rgba[3]).toBe(0);
   expect(errors).toEqual([]);
 });
+
+/** Width and height from a JPG's frame header. */
+function jpegSize(b: Buffer) {
+  for (let i = 2; i < b.length; ) {
+    const marker = b[i + 1];
+    if (marker >= 0xc0 && marker <= 0xc2) return { width: b.readUInt16BE(i + 7), height: b.readUInt16BE(i + 5) };
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+test("Collage: 3 photos in a 9:16 story", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/collage");
+  await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("a.png", 600, 400), pngWithBox("b.png", 400, 600), pngWithBox("c.png", 500, 500)]);
+  await expect(page.getByRole("button", { name: "1 big and 2 small" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "9:16" }).click();
+  await page.getByRole("button", { name: "Move a.png later" }).click();
+  await expect(page.getByRole("list", { name: "Images in order" }).getByRole("listitem").first()).toContainText("b.png");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download collage" }).click()]);
+  expect(dl.suggestedFilename()).toBe("collage.jpg");
+  expect(jpegSize(readFileSync(await dl.path()))).toEqual({ width: 1125, height: 2000 });
+  expect(errors).toEqual([]);
+});
+
+test("GIF maker: 3 pictures become a looping GIF", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/gif-maker");
+  await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("1.png", 1200, 800), pngWithBox("2.png", 1200, 800, [0, 0, 0]), pngWithBox("3.png", 800, 800)]);
+  await expect(page.getByText("3 frames, 0.5 s each.")).toBeVisible();
+  await page.getByRole("button", { name: "Make GIF" }).click();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download GIF" }).click({ timeout: 30_000 })]);
+  const gif = readFileSync(await dl.path());
+  expect(gif.subarray(0, 6).toString("latin1")).toBe("GIF89a");
+  expect([gif.readUInt16LE(6), gif.readUInt16LE(8)]).toEqual([480, 320]);
+  expect(gif.includes(Buffer.from("NETSCAPE2.0"))).toBe(true);
+  await expect(page.getByRole("img", { name: "Your finished GIF" })).toBeVisible();
+  expect(errors).toEqual([]);
+});

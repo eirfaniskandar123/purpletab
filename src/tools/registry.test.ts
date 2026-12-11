@@ -31,7 +31,7 @@ describe("tool registry", () => {
 
   it("never shows planned tools on the site", () => {
     expect(TOOLS.every((t) => t.status === "live")).toBe(true);
-    expect(PLANNED_TOOLS.map((t) => t.slug).sort()).toEqual(["add-border", "adjust-quality", "collage", "svg-optimizer", "upscale-image"]);
+    expect(PLANNED_TOOLS.map((t) => t.slug).sort()).toEqual(["add-border", "adjust-quality", "svg-optimizer", "upscale-image"]);
     for (const p of PLANNED_TOOLS) expect(getTool(p.slug)).toBeUndefined();
   });
 
@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 43 tools", () => {
+  it("ships the current set of 45 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -89,6 +89,8 @@ describe("tool registry", () => {
         "image-splitter",
         "text-on-image",
         "screenshot-mockups",
+        "collage",
+        "gif-maker",
         "remove-background",
         "pixel-profile-maker",
         "social-media-sizes",
