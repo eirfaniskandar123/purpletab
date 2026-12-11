@@ -1,5 +1,6 @@
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
+import { BUTTON } from "./components/button";
 import { TOOLTIP, TOOLTIP_LOOK, tooltipCode, tooltipColors, tooltipPreview } from "./components/tooltip";
 import { uiCss } from "./css";
 import { DARK_INK } from "./scale";
@@ -47,6 +48,17 @@ describe("the tooltip's choices", () => {
   it("measure the two colours on screen", () => {
     expect(tooltipColors(TOOLTIP_LOOK, DEFAULT_UI, "light").ratio).toBeGreaterThan(15);
     expect(tooltipColors({ ...TOOLTIP_LOOK, background: "light", textColor: "white" }, DEFAULT_UI, "light").ratio).toBe(1);
+  });
+
+  it("are what a button with only an icon shows, in place of the browser's own hint", () => {
+    const icon = BUTTON.examples.find((e) => e.id === "icon-only")!;
+    expect(icon.html).toContain('class="ui-btn ui-btn-ghost ui-btn-icon ui-tooltip" aria-label="Edit" data-tooltip="Edit"');
+    expect(icon.html).not.toContain("title=");
+    expect(BUTTON.source).toContain('@if ($tip) data-tooltip="{{ $label }}" @else title="{{ $label }}" @endif');
+  });
+
+  it("stay in ui.css for icon buttons when the Tooltip component is left out", () => {
+    expect(uiCss({ ...DEFAULT_UI, leaveOut: ["tooltip"] })).toContain(".ui-tooltip::after");
   });
 
   it("give no colour class to a colour of your own that has the name of a side", () => {

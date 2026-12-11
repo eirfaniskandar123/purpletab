@@ -12,7 +12,7 @@ const nf = new Intl.NumberFormat("en-US");
 
 interface ChartData {
   type: "line" | "column" | "bar" | "pie";
-  /** A pie's own slice colours, by label. */
+  /** Own colours by label: a pie's slices, or single bars and columns. */
   colors?: Record<string, string>;
   title: string;
   note?: string;
@@ -56,12 +56,12 @@ function chartBlade(c: ChartData): string {
   const tag = `x-pt.${c.type}-chart`;
   const names = Object.keys(c.series);
   const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
+  const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
   if (c.type === "bar" || c.type === "pie") {
-    const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
     return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]"${colors} />`;
   }
   const series = names.length === 1 ? `    :series="['${names[0]}' => ${php(c.series[names[0]])}]"` : `    :series="[\n${names.map((n) => `        '${n}' => ${php(c.series[n])},`).join("\n")}\n    ]"`;
-  return `${top}\n    :labels="${php(c.labels)}"\n${series} />`;
+  return `${top}\n    :labels="${php(c.labels)}"\n${series}${colors} />`;
 }
 
 const example = (id: string, title: string, text: string, c: ChartData, minHeight = 380): UiExample => ({ id, title, text, column: true, minHeight, html: chartHtml(c), blade: chartBlade(c) });
@@ -75,7 +75,7 @@ function chartSource(type: "line" | "column" | "bar"): string {
       : `<x-pt.${type}-chart title="Sales" :labels="$months" :series="['Sales' => $totals]" />`;
   const props =
     type === "bar"
-      ? `@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'color' => null, 'prefix' => null, 'suffix' => null, 'height' => null])`
+      ? `@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'color' => null, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null])`
       : `@props(['title' => null, 'note' => null, 'labels' => [], 'series' => [], 'head' => '', 'colors' => []${type === "column" ? ", 'stacked' => false" : ""}, 'prefix' => null, 'suffix' => null, 'height' => null])`;
   const prep =
     type === "bar"
@@ -86,12 +86,16 @@ function chartSource(type: "line" | "column" | "bar"): string {
     }
     $labels = $data->keys();
     $series = collect([$name => $data->values()]);
+    $barColors = $colors;
     $colors = $color ? [$name => $color] : [];
 @endphp`
       : `@php
     $labels = collect($labels)->values();
     $series = collect($series)->map(fn ($values) => collect($values)->values());
 @endphp`;
+  // Where a row looks up its own colour. A line has no bars to colour.
+  const own = type === "bar" ? "$barColors[$label]" : "$colors[$label]";
+  const rowAttr = type === "line" ? "" : ` @isset(${own}) data-color="{{ ${own} }}" @endisset`;
   return `{{-- ${name}: ${call}. Needs ui.js once per page. Docs: /components/${type}-chart --}}
 ${props}
 
@@ -119,7 +123,7 @@ ${prep}
         <tbody>
             @foreach ($labels as $i => $label)
                 <tr>
-                    <th scope="row">{{ $label }}</th>
+                    <th scope="row"${rowAttr}>{{ $label }}</th>
                     @foreach ($series as $values)
                         <td>{{ $values->get($i) }}</td>
                     @endforeach
@@ -144,7 +148,12 @@ const CHART_OPTIONS = (type: "line" | "column"): [string, string, string][] => [
   ["labels", "required", type === "line" ? "The names along the bottom, like months or days." : "The names under the columns, like days or months."],
   ["series", "required", "One list of numbers per series, in the order of the labels: <code>['Online' => [...], 'In store' => [...]]</code>. One series is fine."],
   ...(type === "column" ? ([["stacked", "false", "Stacks the series, so the column's height is the total."]] as [string, string, string][]) : []),
-  ["colors", "chart colours", "Another colour for a series: <code>['Online' => 'indigo']</code>, a theme colour or a hex code."],
+  [
+    "colors",
+    "chart colours",
+    "Another colour for a series: <code>['Online' => 'indigo']</code>, a theme colour or a hex code." +
+      (type === "column" ? " With one series, you can also colour single columns by their label: <code>['Mar' => 'danger']</code>." : ""),
+  ],
   ["prefix / suffix", "none", "Text around the numbers in tooltips and labels, like <code>RM </code> or <code> sold</code>."],
   ["head", "empty", "The heading of the label column in the table, like <code>Month</code>."],
   ["height", "260", "Height of the drawing, in pixels."],
@@ -225,6 +234,16 @@ export const COLUMN_CHART: UiComponent = {
       labels: MONTHS.slice(0, 6),
       series: { Profit: [1200, 800, -400, 600, 1500, 2100] },
     }),
+    example("colours", "Your own colours", "With one series, <code>colors</code> sets a colour for a column by its label, a theme colour or a hex code. The others keep your main colour. Here the loss and the best month stand out.", {
+      type: "column",
+      title: "Profit by month",
+      note: "RM, first half of 2026",
+      head: "Month",
+      prefix: "RM ",
+      labels: MONTHS.slice(0, 6),
+      series: { Profit: [1200, 800, -400, 600, 1500, 2100] },
+      colors: { Mar: "danger", Jun: "success" },
+    }),
   ],
   options: CHART_OPTIONS("column"),
   a11y: CHART_A11Y,
@@ -255,6 +274,21 @@ export const BAR_CHART: UiComponent = {
       },
       340,
     ),
+    example(
+      "colours",
+      "A colour for each bar",
+      "<code>colors</code> sets a colour for a bar by its name, a theme colour or a hex code. Use it when the colour means something, like a status. A bar you leave out keeps the main colour.",
+      {
+        type: "bar",
+        title: "Orders by status",
+        note: "This month",
+        head: "Status",
+        labels: ["Paid", "Pending", "Refunded", "Overdue"],
+        series: { Orders: [182, 61, 34, 28] },
+        colors: { Paid: "success", Pending: "warning", Refunded: "#8b5cf6", Overdue: "danger" },
+      },
+      260,
+    ),
   ],
   options: [
     ["title", "none", "The chart's name. It shows above the chart, and screen readers read it first."],
@@ -262,7 +296,8 @@ export const BAR_CHART: UiComponent = {
     ["data", "required", "A name and a number per bar: <code>['Batik shirt' => 182, ...]</code>. Use positive numbers."],
     ["sort", "true", 'Puts the largest first. <code>:sort="false"</code> keeps your order, for things like age groups.'],
     ["name", "Value", "What the numbers are, for the tooltip and the table, like <code>Sold</code>."],
-    ["color", "primary", "Another colour for the bars: a theme colour or a hex code."],
+    ["color", "primary", "Another colour for all the bars: a theme colour or a hex code."],
+    ["colors", "none", "A colour for single bars, by name: <code>['Paid' => 'success', 'Refunded' => '#8b5cf6']</code>. The others use <code>color</code>."],
     ["prefix / suffix", "none", "Text around the numbers, like <code>RM </code> or <code> sold</code>."],
     ["head", "empty", "The heading of the name column in the table, like <code>Product</code>."],
     ["height", "36 per bar", "Height of the drawing, in pixels."],

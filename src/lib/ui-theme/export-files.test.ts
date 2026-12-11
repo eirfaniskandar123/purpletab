@@ -23,9 +23,9 @@ describe("export files", () => {
   });
 
   it("keeps every component in the preview, whatever the file leaves out", () => {
-    const s = cleanSettings({ ...DEFAULT_UI, leaveOut: ["tooltip"] });
-    expect(uiCss(s)).not.toContain(".ui-tooltip");
-    expect(previewCss(s)).toContain(".ui-tooltip");
+    const s = cleanSettings({ ...DEFAULT_UI, leaveOut: ["breadcrumb"] });
+    expect(uiCss(s)).not.toContain(".ui-breadcrumb");
+    expect(previewCss(s)).toContain(".ui-breadcrumb");
   });
 
   it("writes sizes in KB", () => {

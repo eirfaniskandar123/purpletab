@@ -68,7 +68,7 @@ export const LAYOUT: UiComponent = {
       title: "A page",
       text: "Wrap each page in it. It loads Bootstrap, ui.css and ui.js, and the light/dark switch remembers the choice. Links go in the <code>nav</code> slot, and everything else is the page.",
       blade: `<x-pt.layout title="Orders">\n    <x-slot:nav>\n        <x-pt.nav-link href="/orders">Orders</x-pt.nav-link>\n        <x-pt.nav-link href="/customers">Customers</x-pt.nav-link>\n    </x-slot:nav>\n\n    <x-pt.page-header title="Orders" />\n    <x-pt.card title="Order #1042" description="3 items · RM 248.00" />\n</x-pt.layout>`,
-      html: `<div class="ui-shell">\n  <nav class="navbar navbar-expand-md ui-navbar">\n    <div class="container">\n      <a class="navbar-brand" href="/">Order desk</a>\n      <div class="navbar-nav me-auto gap-1">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n      </div>\n      ${btnHtml({ label: "Switch light and dark", icon: "moon", iconOnly: true, variant: "ghost" })}\n    </div>\n  </nav>\n  <main class="container py-4">\n    <div class="ui-page-header"><div><h1 class="ui-page-title">Orders</h1></div></div>\n    <div class="ui-card">\n      <h3 class="ui-card-title">Order #1042</h3>\n      <p class="ui-card-text">3 items · RM 248.00</p>\n    </div>\n  </main>\n</div>`,
+      html: `<div class="ui-shell">\n  <nav class="navbar navbar-expand-md ui-navbar">\n    <div class="container">\n      <a class="navbar-brand" href="/">Order desk</a>\n      <div class="navbar-nav me-auto gap-1">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n      </div>\n      ${btnHtml({ label: "Switch light and dark", icon: "moon", iconOnly: true, variant: "ghost", tip: "bottom" })}\n    </div>\n  </nav>\n  <main class="container py-4">\n    <div class="ui-page-header"><div><h1 class="ui-page-title">Orders</h1></div></div>\n    <div class="ui-card">\n      <h3 class="ui-card-title">Order #1042</h3>\n      <p class="ui-card-text">3 items · RM 248.00</p>\n    </div>\n  </main>\n</div>`,
     },
   ],
   options: [
@@ -91,7 +91,7 @@ ${HEAD}
         {{ $nav }}
         <x-slot:actions>
             {{ $actions }}
-            <x-pt.button variant="ghost" icon="moon" label="Switch light and dark"
+            <x-pt.button variant="ghost" icon="moon" label="Switch light and dark" class="ui-tooltip-bottom"
                 onclick="const d = document.documentElement; d.dataset.bsTheme = d.dataset.bsTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', d.dataset.bsTheme)" />
         </x-slot:actions>
     </x-pt.navbar>
@@ -171,8 +171,8 @@ export const OFFCANVAS: UiComponent = {
       title: "Filters",
       text: 'For filters or a phone menu. Point a button at its <code>id</code> with <code>data-bs-toggle="offcanvas"</code>. The preview draws it open, in place.',
       blade: `<x-pt.button variant="outline" color="secondary" icon="sliders-horizontal" data-bs-toggle="offcanvas" data-bs-target="#filters">Filters</x-pt.button>\n\n<x-pt.offcanvas id="filters" title="Filters">\n    <x-pt.select name="status" label="Status" :options="['paid' => 'Paid', 'pending' => 'Pending']" />\n</x-pt.offcanvas>`,
-      html: `${btnHtml({ label: "Filters", variant: "outline", color: "secondary", icon: "sliders-horizontal", attrs: 'data-bs-toggle="offcanvas" data-bs-target="#filters"' })}\n\n<div class="offcanvas offcanvas-end ui-panel" tabindex="-1" id="filters" aria-labelledby="filters-title">\n  <div class="offcanvas-header">\n    <h2 class="ui-panel-title" id="filters-title">Filters</h2>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", attrs: 'data-bs-dismiss="offcanvas"' }).replace('class="ui-btn', 'class="ms-auto ui-btn')}\n  </div>\n  <div class="offcanvas-body">…</div>\n</div>`,
-      preview: `<div class="offcanvas offcanvas-end ui-panel show position-static" style="visibility: visible; transform: none; height: auto; max-width: 22rem; width: 100%">\n  <div class="offcanvas-header">\n    <h2 class="ui-panel-title">Filters</h2>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm" }).replace('class="ui-btn', 'class="ms-auto ui-btn')}\n  </div>\n  <div class="offcanvas-body">\n    <div class="ui-field"><label for="status" class="ui-label">Status</label><select id="status" class="ui-input"><option>Paid</option><option>Pending</option></select></div>\n  </div>\n</div>`,
+      html: `${btnHtml({ label: "Filters", variant: "outline", color: "secondary", icon: "sliders-horizontal", attrs: 'data-bs-toggle="offcanvas" data-bs-target="#filters"' })}\n\n<div class="offcanvas offcanvas-end ui-panel" tabindex="-1" id="filters" aria-labelledby="filters-title">\n  <div class="offcanvas-header">\n    <h2 class="ui-panel-title" id="filters-title">Filters</h2>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", tip: "left", attrs: 'data-bs-dismiss="offcanvas"' }).replace('class="ui-btn', 'class="ms-auto ui-btn')}\n  </div>\n  <div class="offcanvas-body">…</div>\n</div>`,
+      preview: `<div class="offcanvas offcanvas-end ui-panel show position-static" style="visibility: visible; transform: none; height: auto; max-width: 22rem; width: 100%">\n  <div class="offcanvas-header">\n    <h2 class="ui-panel-title">Filters</h2>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", tip: "left" }).replace('class="ui-btn', 'class="ms-auto ui-btn')}\n  </div>\n  <div class="offcanvas-body">\n    <div class="ui-field"><label for="status" class="ui-label">Status</label><select id="status" class="ui-input"><option>Paid</option><option>Pending</option></select></div>\n  </div>\n</div>`,
     },
   ],
   options: [
@@ -187,7 +187,7 @@ export const OFFCANVAS: UiComponent = {
 <div tabindex="-1" id="{{ $id }}" aria-labelledby="{{ $id }}-title" {{ $attributes->class(['offcanvas offcanvas-' . $placement . ' ui-panel']) }}>
     <div class="offcanvas-header">
         <h2 class="ui-panel-title" id="{{ $id }}-title">{{ $title }}</h2>
-        <x-pt.button variant="ghost" size="sm" icon="x" label="Close" class="ms-auto" data-bs-dismiss="offcanvas" />
+        <x-pt.button variant="ghost" size="sm" icon="x" label="Close" class="ms-auto ui-tooltip-left" data-bs-dismiss="offcanvas" />
     </div>
     <div class="offcanvas-body">
         {{ $slot }}

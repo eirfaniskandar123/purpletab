@@ -16,7 +16,7 @@ export const NAVBAR: UiComponent = {
       title: "With links and a button",
       text: "Links go in the slot, and buttons in <code>actions</code>. From the <code>expand</code> width up they sit in a row; below it they fold into a menu button, using Bootstrap's JavaScript.",
       blade: `<x-pt.navbar brand="Order desk">\n    <x-pt.nav-link href="/orders" active>Orders</x-pt.nav-link>\n    <x-pt.nav-link href="/customers">Customers</x-pt.nav-link>\n    <x-pt.nav-link href="/reports">Reports</x-pt.nav-link>\n    <x-slot:actions>\n        <x-pt.button size="sm" icon="plus">New order</x-pt.button>\n    </x-slot:actions>\n</x-pt.navbar>`,
-      html: `<nav class="navbar navbar-expand-md ui-navbar">\n  <div class="container">\n    <a class="navbar-brand" href="/">Order desk</a>\n    ${btnHtml({ label: "Open the menu", icon: "list", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"' }).replace('class="ui-btn', 'class="d-md-none ui-btn')}\n    <div class="collapse navbar-collapse" id="main-nav">\n      <div class="navbar-nav me-auto gap-1 py-2 py-md-0">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n        <a href="/reports" class="ui-nav-link">Reports</a>\n      </div>\n      <div class="d-flex align-items-center gap-2 pb-2 pb-md-0">\n        ${btnHtml({ label: "New order", size: "sm", icon: "plus" })}\n      </div>\n    </div>\n  </div>\n</nav>`,
+      html: `<nav class="navbar navbar-expand-md ui-navbar">\n  <div class="container">\n    <a class="navbar-brand" href="/">Order desk</a>\n    ${btnHtml({ label: "Open the menu", icon: "list", iconOnly: true, variant: "ghost", tip: "bottom", attrs: 'data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"' }).replace('class="ui-btn', 'class="d-md-none ui-btn')}\n    <div class="collapse navbar-collapse" id="main-nav">\n      <div class="navbar-nav me-auto gap-1 py-2 py-md-0">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n        <a href="/reports" class="ui-nav-link">Reports</a>\n      </div>\n      <div class="d-flex align-items-center gap-2 pb-2 pb-md-0">\n        ${btnHtml({ label: "New order", size: "sm", icon: "plus" })}\n      </div>\n    </div>\n  </div>\n</nav>`,
     },
   ],
   options: [
@@ -34,7 +34,7 @@ export const NAVBAR: UiComponent = {
 <nav {{ $attributes->except('id')->class(['navbar navbar-expand-' . $expand . ' ui-navbar']) }}>
     <div class="container">
         <a class="navbar-brand" href="{{ $href }}">{{ $brand }}</a>
-        <x-pt.button variant="ghost" icon="list" label="Open the menu" class="d-{{ $expand }}-none"
+        <x-pt.button variant="ghost" icon="list" label="Open the menu" class="ui-tooltip-bottom d-{{ $expand }}-none"
             data-bs-toggle="collapse" data-bs-target="#{{ $id }}" aria-controls="{{ $id }}" aria-expanded="false" />
         <div class="collapse navbar-collapse" id="{{ $id }}">
             <div class="navbar-nav me-auto gap-1 py-2 py-{{ $expand }}-0">{{ $slot }}</div>

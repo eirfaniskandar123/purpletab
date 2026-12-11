@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 10;
+export const UI_VERSION = 12;
 /** The version people see. */
-export const UI_RELEASE = "2.9.0";
+export const UI_RELEASE = "2.11.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,31 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 12,
+    version: "2.11.0",
+    date: "December 2026",
+    title: "Tooltips on icon buttons",
+    adds: "themed tooltips on buttons with only an icon",
+    items: [
+      { text: "A button with only an icon now shows its label as a tooltip in your theme's style, on hover and keyboard focus. Before, it was the browser's own hint, which took a second to appear.", href: "/components/button#icon-only", isNew: true },
+      { text: "Download ui.css again and copy the new x-pt.button. If you use them, copy the new x-pt.row-actions, x-pt.navbar, x-pt.layout and x-pt.offcanvas too.", href: "/components/row-actions" },
+    ],
+    highlights: [["Icon buttons", "A tooltip in your theme", "/components/button#icon-only"]],
+  },
+  {
+    level: 11,
+    version: "2.10.0",
+    date: "December 2026",
+    title: "A colour for each bar, and arrows that turn",
+    adds: "dropdown arrows that turn and a colour for each bar in charts, which also needs the new ui.js",
+    items: [
+      { text: "The arrow on a dropdown menu and a select menu now turns when it opens, and turns back when it closes. For the dropdown menu, copy the new x-pt.dropdown too.", href: "/components/dropdown" },
+      { text: "Give each bar its own colour with the colors option, like green for Paid and red for Overdue.", href: "/components/bar-chart", isNew: true },
+      { text: "A column chart with one series can colour single columns too. Copy the new x-pt.bar-chart or x-pt.column-chart, and download ui.js again.", href: "/components/column-chart", isNew: true },
+    ],
+    highlights: [["Bar and column chart", "A colour for each bar", "/components/bar-chart"], ["Dropdown menu", "The arrow turns", "/components/dropdown"]],
+  },
   {
     level: 10,
     version: "2.9.0",

@@ -83,7 +83,7 @@ const check = (label: string, attrs: string) => `<label class="ui-check"><input 
 const person = (o: Pick<Order, "name" | "email">) =>
   `<div class="ui-person"><span class="ui-avatar ui-avatar-sm" aria-hidden="true">${initials(o.name)}</span><span class="ui-person-text"><b>${o.name}</b><small>${o.email}</small></span></div>`;
 const rowMenu = (o: Order) =>
-  `<details class="ui-dt-menu ui-dt-menu-end" data-ui-menu>\n  <summary class="${btnClasses({ label: "", variant: "ghost", color: "secondary", size: "sm", iconOnly: true })}" aria-label="Actions for order #${o.n}" title="Actions for order #${o.n}">${svg("dots-three")}</summary>\n  <div class="ui-dt-pop">\n    <a href="/orders/${o.n}" class="ui-dt-item">${svg("eye")}View</a>\n    <a href="/orders/${o.n}/edit" class="ui-dt-item">${svg("pencil")}Edit</a>\n    <a href="/orders/${o.n}/receipt" class="ui-dt-item">${svg("paper-plane-tilt")}Send receipt</a>\n    <hr>\n    <a href="/orders/${o.n}/cancel" class="ui-dt-item ui-dt-item-danger">${svg("trash")}Cancel order</a>\n  </div>\n</details>`;
+  `<details class="ui-dt-menu ui-dt-menu-end" data-ui-menu>\n  <summary class="${btnClasses({ label: "", variant: "ghost", color: "secondary", size: "sm", iconOnly: true, tip: "left" })}" aria-label="Actions for order #${o.n}" data-tooltip="Actions for order #${o.n}">${svg("dots-three")}</summary>\n  <div class="ui-dt-pop">\n    <a href="/orders/${o.n}" class="ui-dt-item">${svg("eye")}View</a>\n    <a href="/orders/${o.n}/edit" class="ui-dt-item">${svg("pencil")}Edit</a>\n    <a href="/orders/${o.n}/receipt" class="ui-dt-item">${svg("paper-plane-tilt")}Send receipt</a>\n    <hr>\n    <a href="/orders/${o.n}/cancel" class="ui-dt-item ui-dt-item-danger">${svg("trash")}Cancel order</a>\n  </div>\n</details>`;
 
 /** A column heading that sorts: its link, and the arrow for the sort in use. */
 export function sortLink(key: TableView["sort"], label: string, v: TableView = START): string {
@@ -756,15 +756,15 @@ export const ROW_ACTIONS: UiComponent = {
     },
   ],
   options: [
-    ["label", "Actions", "What screen readers say for the button, like Actions for order #1052."],
+    ["label", "Actions", "The button's name, like Actions for order #1052. It shows as a tooltip, and screen readers read it."],
     ["slot", "required", "The items."],
   ],
-  a11y: ["<b>Keyboard.</b> The ⋯ button has a label. The menu opens with Enter or Space, and ui.js closes it with Escape."],
+  a11y: ["<b>Keyboard.</b> The ⋯ button has a label, which shows as a tooltip. The menu opens with Enter or Space, and ui.js closes it with Escape."],
   source: `{{-- The ⋯ menu at the end of a row. ui.js keeps it on screen and closes it. Docs: /components/row-actions --}}
 @props(['label' => 'Actions'])
 
 <details {{ $attributes->class(['ui-dt-menu', 'ui-dt-menu-end']) }} data-ui-menu>
-    <summary class="ui-btn ui-btn-ghost ui-btn-secondary ui-btn-sm ui-btn-icon" aria-label="{{ $label }}" title="{{ $label }}"><x-pt.icon name="dots-three" /></summary>
+    <summary class="ui-btn ui-btn-ghost ui-btn-secondary ui-btn-sm ui-btn-icon ui-tooltip ui-tooltip-left" aria-label="{{ $label }}" data-tooltip="{{ $label }}"><x-pt.icon name="dots-three" /></summary>
     <div class="ui-dt-pop">
         {{ $slot }}
     </div>

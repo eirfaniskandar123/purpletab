@@ -80,7 +80,7 @@ export function uiCharts(root) {
     }
     return {
       labels: rows.map((r) => (r.cells[0] ? r.cells[0].textContent.trim() : "")),
-      // A pie colours its rows, not its columns.
+      // One row's own colour: a pie's slice, or a single bar or column.
       rowColours: rows.map((r) => (r.cells[0] ? colourOf(r.cells[0].getAttribute("data-color")) : "")),
       series,
     };
@@ -135,6 +135,10 @@ export function uiCharts(root) {
       const d = read(table);
       const n = d.series.length;
       const colour = (i) => d.series[i].colour || (n === 1 ? "var(--ui-primary)" : `var(--ui-chart-${(i % 8) + 1})`);
+      // A bar can have its own colour, and so can a column when there's one series. With more, the
+      // colour says which series it is, so row colours are ignored.
+      const own = type === "bar" || (type === "column" && n === 1);
+      const fill = (i, j) => (own && d.rowColours[j]) || colour(i);
       legend.replaceChildren();
       const slice = (j) => d.rowColours[j] || `var(--ui-chart-${(j % 8) + 1})`;
       const named = type === "pie" ? d.labels.map((label, j) => [label, slice(j)]) : d.series.map((s, i) => [s.name, colour(i)]);
@@ -209,7 +213,7 @@ export function uiCharts(root) {
           while (shown.length > 1 && measure(shown, 13) > nameW - 12) shown = shown.slice(0, -2) + "…";
           text(root, 0, by + bh / 2 + 4.5, shown, "fill:var(--ui-text);font-size:13px");
           const w = Math.max(vals[j] ? 2 : 0, (vals[j] / max) * pw);
-          bars.push(svg("path", { d: bar(nameW, by, w, bh, 4, "right"), style: `fill:${colour(0)};transition:opacity .12s` }, root));
+          bars.push(svg("path", { d: bar(nameW, by, w, bh, 4, "right"), style: `fill:${fill(0, j)};transition:opacity .12s` }, root));
           text(root, nameW + w + 8, by + bh / 2 + 4.5, full(s.values[j]), "fill:var(--ui-text);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums");
         });
         svg("line", { x1: nameW, x2: nameW, y1: 0, y2: H, style: "stroke:var(--ui-chart-axis);stroke-width:1", "shape-rendering": "crispEdges" }, root);
@@ -217,7 +221,7 @@ export function uiCharts(root) {
         const show = (j, spoken) => {
           at = j;
           bars.forEach((b, i) => (b.style.opacity = i === j ? "1" : ".55"));
-          showTip(d.labels[j], [{ colour: colour(0), value: full(s.values[j]), name: s.name }], nameW + (vals[j] / max) * pw, 4 + rowH * j - 4, spoken);
+          showTip(d.labels[j], [{ colour: fill(0, j), value: full(s.values[j]), name: s.name }], nameW + (vals[j] / max) * pw, 4 + rowH * j - 4, spoken);
         };
         const hide = () => {
           at = -1;
@@ -376,12 +380,12 @@ export function uiCharts(root) {
               const top = d.series.slice(i + 1).every((o) => !(o.values[j] > 0));
               const yTop = y0(base + v);
               const h = y0(base) - yTop - (base > 0 ? gap : 0);
-              if (h > 0) svg("path", { d: bar(left, yTop, bw, h, 4, top ? "top" : "none"), style: `fill:${colour(i)}` }, marks);
+              if (h > 0) svg("path", { d: bar(left, yTop, bw, h, 4, top ? "top" : "none"), style: `fill:${fill(i, j)}` }, marks);
               base += v;
             } else {
               const a = y0(Math.max(v, 0));
               const h = Math.abs(y0(v) - y0(0));
-              svg("path", { d: bar(left, a, bw, h, 4, v > 0 ? "top" : "bottom"), style: `fill:${colour(i)}` }, marks);
+              svg("path", { d: bar(left, a, bw, h, 4, v > 0 ? "top" : "bottom"), style: `fill:${fill(i, j)}` }, marks);
             }
           });
         });
@@ -407,7 +411,7 @@ export function uiCharts(root) {
           glow.setAttribute("x", round(L + band * j));
           glow.style.opacity = ".05";
         }
-        const rows = d.series.map((s, i) => ({ colour: colour(i), value: full(s.values[j]), name: s.name }));
+        const rows = d.series.map((s, i) => ({ colour: fill(i, j), value: full(s.values[j]), name: s.name }));
         if (stacked && n > 1) rows.push({ colour: "transparent", value: full(totals[j]), name: "Total" });
         showTip(d.labels[j], rows, x(j), T, spoken);
       };

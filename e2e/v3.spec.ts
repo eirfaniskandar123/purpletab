@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { BUTTON_GROUP, DROPDOWN } from "../src/lib/ui-theme/components/actions";
+import { BUTTON } from "../src/lib/ui-theme/components/button";
 import { BAR_CHART, COLUMN_CHART, LINE_CHART, METER_LIST, PIE_CHART, SEGMENTED_BAR, SPARKLINE } from "../src/lib/ui-theme/components/charts";
+import { SELECT_MENU } from "../src/lib/ui-theme/components/forms-v2";
 import type { UiComponent } from "../src/lib/ui-theme/components/types";
 import { UI_RELEASE, UI_VERSION } from "../src/lib/ui-theme/versions";
 import { watchErrors } from "./helpers";
@@ -130,6 +133,98 @@ test("column and bar charts: stacked columns with a total, ranked bars with valu
   const march = (await negative.locator("svg path").nth(2).boundingBox())!;
   const svgTop = (await negative.locator("svg").boundingBox())!.y;
   expect(march.y - svgTop).toBeGreaterThanOrEqual(axisY - 1);
+  expect(errors).toEqual([]);
+});
+
+test("single bars and columns can have their own colour, but not when there are several series", async ({ page }) => {
+  const errors = watchErrors(page);
+  // The stacked example with a colour on a row: it has three series, so the colour is ignored.
+  const several = ex(COLUMN_CHART, "stacked").replace('<th scope="row">Jul', '<th scope="row" data-color="#ff0000">Jul');
+  await realPage(page, ex(BAR_CHART, "colours") + ex(COLUMN_CHART, "colours") + several);
+  const [bars, columns, stacked] = [0, 1, 2].map((i) => page.locator("figure.ui-chart").nth(i));
+  const fills = (fig: typeof bars) => fig.locator("svg path").evaluateAll((ps) => ps.map((p) => getComputedStyle(p).fill));
+
+  await expect(bars.locator("svg path")).toHaveCount(4);
+  const bar = await fills(bars);
+  expect(new Set(bar).size).toBe(4);
+  expect(bar[2]).toBe("rgb(139, 92, 246)");
+
+  // Only March and June have their own; the other four share the main colour.
+  await expect(columns.locator("svg path")).toHaveCount(6);
+  const col = await fills(columns);
+  expect(new Set([col[0], col[1], col[3], col[4]]).size).toBe(1);
+  expect(new Set([col[0], col[2], col[5]]).size).toBe(3);
+
+  // The tooltip's key matches the bar.
+  await bars.locator("svg").focus();
+  await page.keyboard.press("End");
+  expect(await bars.locator(".ui-chart-tip-key").evaluate((k) => getComputedStyle(k).backgroundColor)).toBe(bar[3]);
+
+  expect(await fills(stacked)).not.toContain("rgb(255, 0, 0)");
+  expect(errors).toEqual([]);
+});
+
+test("dropdown arrows turn while the menu is open, and turn back when it closes", async ({ page }) => {
+  const errors = watchErrors(page);
+  await realPage(page, DROPDOWN.examples.find((e) => e.id === "basic")!.html + `<div style="width: 16rem; margin-top: 12rem">${SELECT_MENU.examples[0].html}</div>`);
+  await page.addScriptTag({ path: "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" });
+  const turned = "matrix(-1, 0, 0, -1, 0, 0)";
+  const angle = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).transform.replace(/-?[\d.]+e-\d+/g, "0");
+
+  const button = page.locator(".ui-btn-caret");
+  const arrow = button.locator("svg");
+  expect(await arrow.evaluate(angle)).toBe("none");
+  await button.click();
+  await expect.poll(() => arrow.evaluate(angle)).toBe(turned);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => arrow.evaluate(angle)).toBe("none");
+
+  const select = page.locator(".ui-select-button").first();
+  expect(await select.evaluate(angle, "::after")).toBe("none");
+  await select.click();
+  await expect.poll(() => select.evaluate(angle, "::after")).toBe(turned);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => select.evaluate(angle, "::after")).toBe("none");
+  expect(errors).toEqual([]);
+});
+
+test("a button with only an icon shows its label as a tooltip, on hover and from the keyboard", async ({ page }) => {
+  const errors = watchErrors(page);
+  const space = (html: string) => `<div style="padding: 4rem 6rem 2rem">${html}</div>`;
+  await realPage(page, space(ex(BUTTON, "icon-only")) + space(ex(BUTTON_GROUP, "toolbar")) + space(ex(DROPDOWN, "icon")));
+  await page.addScriptTag({ path: "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" });
+  const hint = (name: string) => page.getByRole("button", { name, exact: true }).first().evaluate((b) => {
+    const s = getComputedStyle(b, "::after");
+    return s.display === "none" || s.opacity === "0" ? "" : s.content.replace(/"/g, "");
+  });
+  const away = () => page.mouse.move(0, 0);
+
+  await expect(page.locator(".ui-btn-icon[title]")).toHaveCount(0);
+  expect(await hint("Edit")).toBe("");
+  await page.getByRole("button", { name: "Edit", exact: true }).first().hover();
+  await expect.poll(() => page.getByRole("button", { name: "Edit", exact: true }).first().evaluate((b) => getComputedStyle(b, "::after").opacity)).toBe("1");
+
+  // A click doesn't leave it behind once the pointer moves away.
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await away();
+  await expect.poll(() => hint("Add")).toBe("");
+
+  // The keyboard shows it.
+  await page.keyboard.press("Shift+Tab");
+  await expect.poll(() => hint("More")).toBe("More");
+
+  // In a group the buttons still join up.
+  const corners = await page.locator(".ui-btn-group > .ui-btn").evaluateAll((bs) => bs.map((b) => getComputedStyle(b).borderTopLeftRadius));
+  expect(corners[0]).not.toBe("0px");
+  expect(corners.slice(1)).toEqual(["0px", "0px"]);
+
+  // A button with a menu: the menu still opens, and the tooltip gets out of its way.
+  const more = page.getByRole("button", { name: "More actions" });
+  await more.hover();
+  await expect.poll(() => hint("More actions")).toBe("More actions");
+  await more.click();
+  await expect(page.getByRole("link", { name: "Print" })).toBeVisible();
+  await expect.poll(() => hint("More actions")).toBe("");
   expect(errors).toEqual([]);
 });
 

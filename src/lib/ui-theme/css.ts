@@ -449,7 +449,10 @@ function others(s: UiSettings): string[] {
     rule(".ui-select", ["position: relative;", "display: block;", "width: 100%;"]),
     rule(".ui-select [hidden]", ["display: none !important;"]),
     rule(".ui-select-native", ["position: absolute;", "inset: 0;", "width: 100%;", "height: 100%;", "opacity: 0;", "pointer-events: none;"]),
-    rule(".ui-select-button", ["display: flex;", "align-items: center;", "gap: .5em;", "text-align: left;", "cursor: pointer;", "padding-right: 2.25em;", `background-image: ${chevron};`, "background-repeat: no-repeat;", "background-position: right .75em center;", "background-size: 1em;"]),
+    rule(".ui-select-button", ["position: relative;", "display: flex;", "align-items: center;", "gap: .5em;", "text-align: left;", "cursor: pointer;", "padding-right: 2.25em;"]),
+    // The arrow is its own box, not the button's background, so it can turn.
+    rule(".ui-select-button::after", ['content: "";', "position: absolute;", "top: calc(50% - .5em);", "right: .75em;", "width: 1em;", "height: 1em;", `background: ${chevron} center / contain no-repeat;`, T(["transform"], "base")]),
+    rule('.ui-select-button[aria-expanded="true"]::after', ["transform: rotate(180deg);"]),
     rule(".ui-select-value", ["flex: 1;", "min-width: 0;", "overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;"]),
     rule(".ui-select-value.is-placeholder", ["color: var(--ui-muted);"]),
     rule(".ui-select-dot", ["width: .625em;", "height: .625em;", "border-radius: 50%;", "flex: none;"]),
@@ -782,6 +785,14 @@ function tooltip(s: UiSettings): string[] {
     rule(".ui-tooltip-light.ui-tooltip-right::before", ["border-width: 0 0 1px 1px;"]),
     rule(".ui-tooltip-no-arrow::before", ["content: none;"]),
 
+    "/* On a button with only an icon, the button is its own tooltip. A click doesn't leave it behind, and it hides while the button's menu is open. */",
+    rule(
+      [".ui-btn.ui-tooltip:focus:not(:focus-visible, :hover)", '.ui-btn.ui-tooltip[aria-expanded="true"]', "details[open] > summary.ui-tooltip"].map(both).join(",\n"),
+      ["display: none;", "opacity: 0;"],
+    ),
+    "/* Inside a tooltip of your own, only yours shows. */",
+    rule(both(".ui-tooltip > .ui-btn.ui-tooltip"), ["content: none;"]),
+
     "/* How it arrives: it slides away from the trigger unless you say otherwise. */",
     rule(".ui-tooltip-fade", ["--ui-tip-from: 0 0;"]),
     rule(".ui-tooltip-grow", ["--ui-tip-from: 0 0;", "--ui-tip-scale: .8;"]),
@@ -840,6 +851,9 @@ function more(s: UiSettings): string[] {
     rule(".ui-menu .dropdown-item > svg", ["width: 1.1em;", "height: 1.1em;", "flex: none;", "color: var(--ui-muted);"]),
     rule(".ui-menu .ui-menu-danger,\n.ui-menu .ui-menu-danger > svg", ["color: var(--ui-danger-text);"]),
     rule(".ui-menu .ui-menu-danger:hover", ["color: var(--ui-danger-text);", "background-color: color-mix(in srgb, var(--ui-danger) 10%, transparent);"]),
+    // The button's arrow turns while its menu is open. Bootstrap's JavaScript sets aria-expanded.
+    rule(".ui-btn-caret > svg:last-child", [T(["transform"], "base")]),
+    rule('.ui-btn-caret[aria-expanded="true"] > svg:last-child', ["transform: rotate(180deg);"]),
 
     heading("Pop-up and side panel", "Bootstrap modals and offcanvas: add ui-modal or ui-panel next to .modal or .offcanvas."),
     rule(".modal.ui-modal", [
