@@ -42,7 +42,7 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
     return (
       <div className="p-4">
         <p className="font-semibold">More sections</p>
-        <p className="mt-1 text-sm text-muted-foreground">A section with fewer than 3 tools waits here until it grows.</p>
+        <p className="mt-1 text-sm text-muted-foreground">The other sections, kept here so the bar stays short.</p>
         <div className="mt-3 flex flex-col gap-1">
           {moreSections().map((s) => (
             <Link key={s.id} href={sectionLink(s)} onClick={onPick} className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted">

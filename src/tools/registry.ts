@@ -10,6 +10,7 @@ import {
   Crop,
   Database,
   Droplet,
+  FileArchive,
   EyeOff,
   FileCode,
   FileDown,
@@ -19,6 +20,7 @@ import {
   FileImage,
   FileText,
   Film,
+  Fingerprint,
   Frame,
   Grid2x2,
   Grid3x3,
@@ -29,6 +31,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LetterText,
+  LockKeyhole,
   ListTree,
   type LucideIcon,
   Type,
@@ -118,6 +121,11 @@ const PDF_PRIVACY_FAQ: Faq = {
 const DATA_PRIVACY_FAQ: Faq = {
   q: "Is my data uploaded?",
   a: "No. The file is read in your browser, so customer lists and other private data stay on your device.",
+};
+
+const FILE_PRIVACY_FAQ: Faq = {
+  q: "Are my files uploaded?",
+  a: "No. Everything happens in your browser, so your files never leave your device.",
 };
 
 const TEXT_PRIVACY_FAQ: Faq = {
@@ -1456,6 +1464,79 @@ const ALL_TOOLS: ToolDef[] = [
       DATA_PRIVACY_FAQ,
     ],
     next: ["json-studio", "json-formatter"],
+  },
+  // ---------- Files ----------
+  {
+    slug: "zip-files",
+    name: "ZIP maker & opener",
+    short: "Zip files together, or open a ZIP and save what you need.",
+    category: "data",
+    icon: FileArchive,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Zip and unzip files online: free, nothing uploaded",
+    description: "Make a ZIP from any files, or open a ZIP and save the files you need. Everything happens in your browser, so nothing is uploaded.",
+    howTo: ["Drop the files to zip, or drop one ZIP to open it.", "Name the ZIP, or find the files you need in the ZIP.", "Download the ZIP, or save each file."],
+    details: [
+      "Zip several files to send them as one attachment, or open a ZIP someone sent you without installing anything. It works on phones too, and on computers where you can't install apps.",
+      "Photos, videos and other files that are already compressed are stored as they are, so zipping is fast. Text, documents and spreadsheets are compressed and get smaller.",
+      "Old ZIPs made on Windows sometimes show broken letters in file names. This tool reads those names the way Windows wrote them.",
+    ],
+    faq: [
+      { q: "Can it open ZIPs with a password?", a: "Not yet. The tool tells you when a ZIP is locked with a password. Open it with 7-Zip or the app that made it." },
+      { q: "Does it open RAR or 7z files?", a: "No, only ZIP files." },
+      FILE_PRIVACY_FAQ,
+    ],
+    next: ["encrypt-file", "file-hash"],
+  },
+  {
+    slug: "file-hash",
+    name: "File hash",
+    short: "Get MD5 and SHA-256 checksums and check a download.",
+    category: "data",
+    icon: Fingerprint,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "File checksum online: MD5, SHA-1, SHA-256 and SHA-512",
+    description: "Get the MD5, SHA-1, SHA-256 and SHA-512 checksums of any file, and compare them with the one on a download page. Files up to 1 GB, never uploaded.",
+    howTo: ["Drop any file.", "Paste the checksum from the download page, if you have one.", "See if it matches, or copy the checksum you need."],
+    details: [
+      "A checksum is a short code worked out from every byte of a file. If even one byte changes, the code changes completely. Download pages list them so you can check that a file arrived complete and unchanged.",
+      "Paste the checksum from the page and the tool compares it for you, so you don't have to read 64 characters. It works out the kind from its length, ignores capitals and spaces, and takes lines copied from SHA256SUMS files.",
+    ],
+    faq: [
+      { q: "Which checksum should I use?", a: "The one the download page gives. If you can choose, use SHA-256. MD5 and SHA-1 still spot a broken download, but they are too old to prove that nobody changed the file on purpose." },
+      { q: "Why is there a 1 GB limit?", a: "The file is read into your browser's memory to work out the checksums. Larger files can make the tab crash, especially on phones." },
+      FILE_PRIVACY_FAQ,
+    ],
+    next: ["zip-files", "encrypt-file"],
+  },
+  {
+    slug: "encrypt-file",
+    name: "Encrypt a file",
+    short: "Lock any file with a password, and unlock it again.",
+    category: "data",
+    icon: LockKeyhole,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Encrypt a file with a password: free AES-256, in your browser",
+    description: "Lock any file with a password using AES-256 encryption, then unlock it here again. Your file and your password never leave your device.",
+    howTo: ["Drop the file you want to lock.", "Type a password twice.", "Download the locked file. To open it, drop it here and type the password."],
+    details: [
+      "Locking a file makes it unreadable to anyone without the password. Use it before you put private documents in cloud storage, on a USB stick or in an email.",
+      "The file is encrypted with AES-256-GCM. The key is made from your password with 600,000 rounds of PBKDF2, which makes guessing passwords very slow. The file name is locked inside too.",
+      "Only this tool can unlock the file, and only with the password. There is no reset link and no copy of your password anywhere, so keep it somewhere safe.",
+    ],
+    faq: [
+      { q: "What if I forget the password?", a: "The file can't be recovered. Nobody can open it without the password, including us. That's what keeps it safe." },
+      { q: "How do I open a locked file?", a: "Come back to this page, drop the .locked file and type the password. You get the original file back, with its name." },
+      { q: "How big a file can I lock?", a: "Up to 500 MB. The whole file is locked in your browser's memory, so larger files can crash the tab." },
+      FILE_PRIVACY_FAQ,
+    ],
+    next: ["file-hash", "protect-pdf"],
   },
 ];
 

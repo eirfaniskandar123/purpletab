@@ -152,9 +152,9 @@ const RAW: Raw[] = [
     line: "ZIP, check, rename and lock any file.",
     popular: ["ZIP maker & opener", "File hash", "Encrypt a file"],
     groups: [
-      ["Archives", ["ZIP maker & opener", "Batch rename"]],
-      ["Check", ["File hash", "What is this file?", "Duplicate finder"]],
-      ["Secure", ["Encrypt a file"]],
+      ["Archives", ["zip-files", "Batch rename"]],
+      ["Check", ["file-hash", "What is this file?", "Duplicate finder"]],
+      ["Secure", ["encrypt-file"]],
     ],
   },
   {
