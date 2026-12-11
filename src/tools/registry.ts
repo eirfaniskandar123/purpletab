@@ -2,15 +2,18 @@ import {
   ArrowLeftRight,
   Blocks,
   Braces,
+  Combine,
   Crop,
   Droplet,
   EyeOff,
   FileCode,
+  FileDown,
   FileImage,
   FileText,
   Frame,
   Grid3x3,
   Image as ImageIcon,
+  Images,
   LayoutDashboard,
   LayoutGrid,
   type LucideIcon,
@@ -79,6 +82,13 @@ const PHOTOS = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp
 const PRIVACY_FAQ: Faq = {
   q: "Are my images uploaded?",
   a: "No. PurpleTab processes every file in your browser. Nothing is sent to a server, and files are cleared when you close the tab.",
+};
+
+const PDF = ["application/pdf"];
+
+const PDF_PRIVACY_FAQ: Faq = {
+  q: "Are my PDFs uploaded?",
+  a: "No. PurpleTab works on your PDFs in your browser. Nothing is sent to a server, so private documents stay on your device.",
 };
 
 const ALL_TOOLS: ToolDef[] = [
@@ -343,6 +353,81 @@ const ALL_TOOLS: ToolDef[] = [
       PRIVACY_FAQ,
     ],
     next: ["compress-image", "heic-to-jpg"],
+  },
+
+  // ---------- PDF ----------
+  {
+    slug: "merge-pdf",
+    name: "Merge PDF",
+    short: "Join PDFs into one file, in the order you choose.",
+    category: "edit",
+    icon: Combine,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    accept: PDF,
+    title: "Merge PDF files online, free and private",
+    description: "Join several PDFs into one file in the order you choose. Pages keep their text and links. Nothing is uploaded.",
+    howTo: ["Drop the PDFs you want to join.", "Use the arrows to put them in order.", "Merge them and download one PDF."],
+    details: [
+      "Merging is handy when a form, a contract and its attachments arrive as separate files, or when you scan pages one at a time. You get one PDF that is easy to send, print or upload.",
+      "Pages are copied as they are, so text stays selectable and links keep working. Each page keeps its own size, so an A4 letter and a Letter-size form can sit in the same file.",
+    ],
+    faq: [
+      { q: "How many PDFs can I merge?", a: "Up to 50 files at once, each up to 50 MB." },
+      { q: "Can I merge a PDF that has a password?", a: "Not yet. Open it in your PDF reader, save a copy without the password, then merge that copy." },
+      PDF_PRIVACY_FAQ,
+    ],
+    next: ["compress-pdf", "pdf-to-jpg"],
+  },
+  {
+    slug: "compress-pdf",
+    name: "Compress PDF",
+    short: "Shrink the pictures inside a PDF. Text stays sharp.",
+    category: "optimize",
+    icon: FileDown,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    accept: PDF,
+    title: "Compress PDF online, free: smaller files, sharp text",
+    description: "Make PDFs smaller for email and upload forms. Pictures are shrunk and text stays sharp and searchable. Nothing is uploaded.",
+    howTo: ["Drop one or more PDFs.", "Pick how small: Smallest, Balanced or Light.", "Compress and download the smaller files."],
+    details: [
+      "Most of a large PDF is usually its pictures: scans, photos and screenshots. This tool makes those pictures smaller and saves them again, which often cuts the file to a fraction of its size.",
+      "Text, fonts, links and drawings are copied as they are, so the words stay sharp and you can still select and search them. If a PDF has no large pictures, it is already about as small as it can get.",
+    ],
+    faq: [
+      { q: "Why didn't my PDF get smaller?", a: "PDFs made of text and drawings are already small. This tool shrinks pictures, so it helps most with scans and PDFs full of photos." },
+      { q: "Will my text still be searchable?", a: "Yes. Only pictures are changed. Text stays text, so you can still select, copy and search it." },
+      { q: "Which level should I pick?", a: "Balanced suits email and upload forms. Pick Smallest if a site has a strict size limit, or Light if you plan to print." },
+      PDF_PRIVACY_FAQ,
+    ],
+    next: ["merge-pdf", "pdf-to-jpg"],
+  },
+  {
+    slug: "pdf-to-jpg",
+    name: "PDF to JPG",
+    short: "Turn PDF pages into JPG or PNG images.",
+    category: "convert",
+    icon: Images,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    accept: PDF,
+    title: "Convert PDF to JPG or PNG online, free",
+    description: "Save every page of a PDF, or just the ones you pick, as JPG or PNG images. Choose screen or print size. Nothing is uploaded.",
+    howTo: ["Drop a PDF.", "Pick the pages, the format and the size.", "Convert and download the images."],
+    details: [
+      "Images are easier to post, paste into slides or send in a chat app than a PDF. Each page becomes one picture, named with its page number so they stay in order.",
+      "Pick JPG for small files or PNG for sharp text and lines. Screen size suits phones and websites. Print size gives 300 pixels per inch, enough to print the page again.",
+    ],
+    faq: [
+      { q: "Can I convert only some pages?", a: "Yes. Every page is picked at first. Click a page to leave it out." },
+      { q: "How do I get all the images?", a: "One page downloads as an image. Several pages come in one ZIP file." },
+      PDF_PRIVACY_FAQ,
+    ],
+    next: ["compress-image", "merge-pdf"],
   },
 
   // ---------- Edit ----------

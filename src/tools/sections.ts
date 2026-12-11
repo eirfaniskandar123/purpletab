@@ -84,9 +84,9 @@ const RAW: Raw[] = [
     line: "Merge, split, sign and convert PDFs without uploading them.",
     popular: ["Merge PDF", "Compress PDF", "Sign PDF"],
     groups: [
-      ["Organise", ["Merge PDF", "Split PDF", "Organise pages", "Crop & resize pages"]],
-      ["Convert", ["image-to-pdf", "PDF to JPG", "PDF to text"]],
-      ["Edit & compress", ["Compress PDF", "Add page numbers", "Watermark PDF"]],
+      ["Organise", ["merge-pdf", "Split PDF", "Organise pages", "Crop & resize pages"]],
+      ["Convert", ["image-to-pdf", "pdf-to-jpg", "PDF to text"]],
+      ["Edit & compress", ["compress-pdf", "Add page numbers", "Watermark PDF"]],
       ["Sign & protect", ["Sign PDF", "Protect & unlock PDF", "Redact PDF"]],
     ],
   },

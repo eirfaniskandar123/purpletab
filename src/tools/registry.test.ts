@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 22 tools", () => {
+  it("ships the current set of 25 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -69,6 +69,9 @@ describe("tool registry", () => {
         "image-to-base64",
         "heic-to-jpg",
         "image-to-pdf",
+        "merge-pdf",
+        "compress-pdf",
+        "pdf-to-jpg",
         "add-watermark",
         "blur-image",
         "remove-background",

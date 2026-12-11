@@ -15,6 +15,7 @@ const NAMES: Record<string, string> = {
   "image/svg+xml": "SVG",
   "image/heic": "HEIC",
   "image/heif": "HEIF",
+  "application/pdf": "PDF",
 };
 
 export function acceptLabel(accept: string[]) {
@@ -30,6 +31,7 @@ export function Dropzone({
   art,
   multiple = true,
   title = "Drop images here",
+  noun = ["an image", "images"],
 }: {
   accept: string[];
   onFiles: (files: File[]) => void;
@@ -39,6 +41,8 @@ export function Dropzone({
   art?: React.ReactNode;
   multiple?: boolean;
   title?: string;
+  /** What the button picks: one, then many. */
+  noun?: [string, string];
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -60,7 +64,7 @@ export function Dropzone({
       tabIndex={-1}
       aria-hidden="true"
       multiple={multiple}
-      accept={[...accept, ...(accept.includes("image/svg+xml") ? [".svg"] : []), ...(accept.includes("image/heic") ? [".heic", ".heif"] : [])].join(",")}
+      accept={[...accept, ...(accept.includes("image/svg+xml") ? [".svg"] : []), ...(accept.includes("image/heic") ? [".heic", ".heif"] : []), ...(accept.includes("application/pdf") ? [".pdf"] : [])].join(",")}
       onChange={(e) => {
         const files = Array.from(e.target.files ?? []);
         if (files.length) onFiles(files);
@@ -91,7 +95,7 @@ export function Dropzone({
         <b>{title}</b>
         <small>{multiple ? "Up to 50 files, 50 MB each. You can also paste." : "One file, up to 50 MB. You can also paste."}</small>
         <button type="button" className="mb" onClick={() => input.current?.click()}>
-          Choose {multiple ? "images" : "an image"}
+          Choose {multiple ? noun[1] : noun[0]}
         </button>
       </div>
     );
@@ -136,7 +140,7 @@ export function Dropzone({
             {acceptLabel(accept)} · {multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"} · or paste with Ctrl + V
           </p>
           <Button className="mt-2" onClick={() => input.current?.click()}>
-            Choose {multiple ? "images" : "an image"}
+            Choose {multiple ? noun[1] : noun[0]}
           </Button>
         </>
       )}

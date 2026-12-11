@@ -1,0 +1,98 @@
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { concatTransformationMatrix, drawObject, PageSizes, PDFDocument, PDFName, popGraphicsState, pushGraphicsState } from "pdf-lib";
+import { watchErrors } from "./helpers";
+
+async function textPdf(name: string, sizes: [number, number][]) {
+  const doc = await PDFDocument.create();
+  sizes.forEach((s, i) => doc.addPage(s).drawText(`${name} page ${i + 1}`, { x: 50, y: 700 }));
+  return { name, mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) };
+}
+
+/** A PDF with one big noisy photo stored as raw pixels, plus a line of text. */
+async function photoPdf() {
+  const doc = await PDFDocument.create();
+  const w = 1600;
+  const h = 1200;
+  const px = new Uint8Array(w * h * 3);
+  let seed = 7;
+  for (let i = 0; i < px.length; i++) {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    px[i] = (seed >> 16) & 255;
+  }
+  const ref = doc.context.register(doc.context.flateStream(px, { Type: "XObject", Subtype: "Image", Width: w, Height: h, ColorSpace: "DeviceRGB", BitsPerComponent: 8 }));
+  const page = doc.addPage(PageSizes.A4);
+  page.node.newXObject("Photo", ref);
+  page.pushOperators(pushGraphicsState(), concatTransformationMatrix(400, 0, 0, 300, 50, 400), drawObject(PDFName.of("Photo")), popGraphicsState());
+  page.drawText("Searchable text", { x: 50, y: 200 });
+  return { name: "photo.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) };
+}
+
+test("Merge PDF: files join in the order you set", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/merge-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await textPdf("a.pdf", [PageSizes.A4, PageSizes.A4]), await textPdf("b.pdf", [PageSizes.Letter])]);
+  await expect(page.getByText("3 pages in total")).toBeVisible();
+  await expect(page.getByLabel("Files").locator("img")).toHaveCount(2, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Move b.pdf earlier" }).click();
+  await page.getByRole("button", { name: "Merge PDFs" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your PDF is ready." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("merged.pdf");
+  const doc = await PDFDocument.load(readFileSync(await dl.path()));
+  expect(doc.getPages().map((p) => Math.round(p.getWidth()))).toEqual([612, 595, 595]);
+  expect(errors).toEqual([]);
+});
+
+test("Merge PDF: a file that isn't a PDF is skipped with a reason", async ({ page }) => {
+  await page.goto("/merge-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([{ name: "broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("not really a pdf") }]);
+  await expect(page.getByText("broken.pdf: it doesn't open as a PDF")).toBeVisible();
+});
+
+test("Compress PDF: pictures shrink and the text stays", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/compress-pdf");
+  const input = await photoPdf();
+  await page.locator('input[type="file"]').first().setInputFiles([input]);
+  await page.getByRole("radio", { name: "Smallest" }).or(page.getByRole("button", { name: "Smallest" })).first().click();
+  await page.getByRole("button", { name: "Compress PDF" }).click();
+  await expect(page.getByRole("heading", { name: /^Done\. \d+% smaller\.$/ })).toBeVisible({ timeout: 60_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("photo-compressed.pdf");
+  const out = readFileSync(await dl.path());
+  expect(out.length).toBeLessThan(input.buffer.length / 2);
+  const doc = await PDFDocument.load(out);
+  expect(doc.getPageCount()).toBe(1);
+  expect(out.toString("latin1")).toContain("/DCTDecode");
+  expect(errors).toEqual([]);
+});
+
+test("PDF to JPG: pick pages and download them as a ZIP", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/pdf-to-jpg");
+  await page.locator('input[type="file"]').first().setInputFiles([await textPdf("notes.pdf", [PageSizes.A4, PageSizes.A4, PageSizes.A4])]);
+  await expect(page.getByText("3 of 3 pages picked")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByLabel("Pages").locator("img")).toHaveCount(3, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Page 2", exact: true }).click();
+  await expect(page.getByText("2 of 3 pages picked")).toBeVisible();
+  await page.getByRole("button", { name: "Convert 2 pages" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your images are ready." })).toBeVisible({ timeout: 60_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ZIP" }).click()]);
+  expect(dl.suggestedFilename()).toBe("notes-jpg.zip");
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(readFileSync(await dl.path()));
+  expect(Object.keys(zip.files).sort()).toEqual(["notes-page-1.jpg", "notes-page-3.jpg"]);
+  const first = await zip.file("notes-page-1.jpg")!.async("uint8array");
+  expect([first[0], first[1]]).toEqual([0xff, 0xd8]);
+  expect(errors).toEqual([]);
+});
+
+test("PDF section: has its own page and a navbar item", async ({ page }) => {
+  await page.goto("/pdf-tools");
+  await expect(page.getByRole("heading", { level: 1, name: "PDF tools" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "PDF", exact: true })).toBeVisible();
+  const side = page.getByRole("complementary", { name: "PDF tools" });
+  await side.getByRole("link", { name: "Merge PDF" }).click();
+  await expect(page).toHaveURL(/\/merge-pdf$/);
+});

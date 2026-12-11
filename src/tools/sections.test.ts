@@ -11,14 +11,15 @@ describe("sections", () => {
   });
 
   it("follows the 3-tool rule for the bar, More and section pages", () => {
-    expect(barSections().map((s) => s.id)).toEqual(["image", "bootstrap", "design"]);
-    expect(moreSections().map((s) => s.id)).toEqual(["pdf", "text"]);
-    expect(SECTIONS.filter(hasPage).map((s) => s.id)).toEqual(["image", "bootstrap", "design"]);
+    expect(barSections().map((s) => s.id)).toEqual(["image", "pdf", "bootstrap", "design"]);
+    expect(moreSections().map((s) => s.id)).toEqual(["text"]);
+    expect(SECTIONS.filter(hasPage).map((s) => s.id)).toEqual(["image", "pdf", "bootstrap", "design"]);
   });
 
   it("finds a tool's section by its address", () => {
     expect(sectionOfHref("/heic-to-jpg")?.id).toBe("image");
     expect(sectionOfHref("/image-to-pdf")?.id).toBe("pdf");
+    expect(sectionOfHref("/merge-pdf")?.id).toBe("pdf");
     expect(sectionOfHref("/bootstrap")?.id).toBe("bootstrap");
   });
 

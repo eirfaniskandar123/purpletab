@@ -5,7 +5,7 @@ import { hasPage, liveItemsOf, popularOf, type Section, SECTIONS, type SectionId
 import { SectionLayout } from "./SectionLayout";
 
 /** Draft content: the guides and questions are placeholders until each section page is written. */
-const GUIDE: Partial<Record<SectionId, { h: string; p: string; rows?: [string, string, string][] }>> = {
+const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; rows?: [string, string, string][] }>> = {
   image: {
     h: "Which image format to use",
     p: "Each format suits a different job. Pick by where the picture will go.",
@@ -17,9 +17,20 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; rows?: [string, s
       ["SVG", "Icons and logos that scale", "Stays sharp at any size"],
     ],
   },
+  pdf: {
+    h: "Which PDF tool to use",
+    first: "Tool",
+    p: "Pick by what you need to do with the file.",
+    rows: [
+      ["Merge PDF", "Several files that belong together", "Keeps text and links"],
+      ["Compress PDF", "A file too big to email or upload", "Shrinks pictures, keeps text sharp"],
+      ["PDF to JPG", "A page to post, paste or share", "One image per page"],
+      ["Image to PDF", "Photos or scans to send as one file", "Pick page size and margins"],
+    ],
+  },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
 };
-const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], design: ["image", "bootstrap"] };
+const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], design: ["image", "bootstrap"] };
 
 export const Ad = () => (
   <div aria-label="Advertisement" className="grid min-h-20 place-items-center rounded-xl border border-border bg-muted text-xs text-muted-foreground">
@@ -131,7 +142,7 @@ export function SectionPage({ id }: { id: SectionId }) {
                 <table className="w-full text-[14.5px]">
                   <thead>
                     <tr className="text-left text-[13px] text-muted-foreground">
-                      <th className="px-4 py-2.5 font-medium">Format</th>
+                      <th className="px-4 py-2.5 font-medium">{guide.first ?? "Format"}</th>
                       <th className="px-4 py-2.5 font-medium">Best for</th>
                       <th className="px-4 py-2.5 font-medium">Good to know</th>
                     </tr>

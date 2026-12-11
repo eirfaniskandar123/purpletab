@@ -19,8 +19,10 @@ test("navbar: hovering a section previews it and blurs the page; clicking opens 
   const preview = page.getByRole("region", { name: "Section preview" });
   await expect(preview.getByText("Image tools", { exact: true })).toBeVisible();
   await expect(preview.getByRole("link", { name: "Remove background" })).toBeVisible();
+  await bar.getByRole("link", { name: "PDF", exact: true }).hover();
+  await expect(preview.getByText("PDF tools", { exact: true })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Merge PDF" })).toBeVisible();
   await bar.getByRole("button", { name: "More" }).hover();
-  await expect(preview.getByText("PDF", { exact: true })).toBeVisible();
   await expect(preview.getByText("Text & code", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await bar.getByRole("link", { name: "Design", exact: true }).click();
