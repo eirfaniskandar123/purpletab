@@ -109,8 +109,8 @@ const RAW: Raw[] = [
     line: "Colours, CSS effects, favicons and graphics.",
     popular: ["Color palette", "Icon Refactor", "Pixel Profile Maker"],
     groups: [
-      ["Colour", ["color-palette", "Contrast checker", "Color blindness check"]],
-      ["CSS", ["Gradient generator", "Shadow generator", "CSS effects", "Type scale & fluid sizes"]],
+      ["Colour", ["color-palette", "contrast-checker", "Color blindness check"]],
+      ["CSS", ["gradient-generator", "shadow-generator", "CSS effects", "Type scale & fluid sizes"]],
       ["Icons & favicons", ["icon-refactor", "SVG optimizer"]],
       ["Graphics", ["pixel-profile-maker", "Patterns & backgrounds", "Link preview image"]],
     ],

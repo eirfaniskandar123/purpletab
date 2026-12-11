@@ -22,7 +22,7 @@ describe("tool registry", () => {
 
   it("names the groups for what people want to do", () => {
     expect(CATEGORIES.map((c) => c.label)).toEqual(["Make smaller", "Change format", "Fix & edit", "Make graphics", "Words & text", "For developers"]);
-    expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["json-formatter", "theme-builder", "components", "icons", "color-palette", "image-to-base64"]);
+    expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["json-formatter", "theme-builder", "components", "icons", "color-palette", "contrast-checker", "gradient-generator", "shadow-generator", "image-to-base64"]);
   });
 
   it("only suggests live tools in Continue with", () => {
@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 36 tools", () => {
+  it("ships the current set of 39 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -89,6 +89,9 @@ describe("tool registry", () => {
         "pixel-profile-maker",
         "social-media-sizes",
         "color-palette",
+        "contrast-checker",
+        "gradient-generator",
+        "shadow-generator",
         "icons",
         "components",
       ].sort(),
