@@ -1,8 +1,8 @@
 "use client";
 
 import { FileText, LoaderCircle, ShieldCheck, X } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { isPdf, MAX_PDF_BYTES } from "@/lib/pdf/open";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { isPdf, MAX_PDF_BYTES, openPdf, PdfOpenError } from "@/lib/pdf/open";
 import { thumbnail } from "@/lib/pdf/render";
 import { clearHandoff, readHandoff } from "@/lib/store/handoff";
 import { cn } from "@/lib/utils";
@@ -78,7 +78,7 @@ export function LocalNote() {
 }
 
 /** A drawn page of a PDF, with a spinner while it draws. */
-export function PdfThumb({ file, page = 1, className }: { file: File; page?: number; className?: string }) {
+export function PdfThumb({ file, page = 1, className, turn = 0 }: { file: File; page?: number; className?: string; /** Extra turn shown, in degrees. */ turn?: number }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -111,7 +111,12 @@ export function PdfThumb({ file, page = 1, className }: { file: File; page?: num
     <div ref={box} className={cn("grid aspect-[3/4] place-items-center bg-white p-2", className)}>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="max-h-full max-w-full object-contain shadow-sm ring-1 ring-black/10" />
+        <img
+          src={url}
+          alt=""
+          style={turn ? { transform: `rotate(${turn}deg) scale(${turn % 180 ? 0.74 : 1})` } : undefined}
+          className="max-h-full max-w-full object-contain shadow-sm ring-1 ring-black/10 transition-transform duration-300 ease-smooth"
+        />
       ) : failed ? (
         <FileText aria-hidden="true" className="size-8 text-zinc-400" />
       ) : (
@@ -145,4 +150,32 @@ export function Done({ title, line, children, icon }: { title: string; line: Rea
       <div className="motion-enter flex flex-wrap justify-center gap-3">{children}</div>
     </div>
   );
+}
+
+/** One PDF at a time: checks the file, counts its pages and keeps its bytes for the tool. */
+export function usePdfFile() {
+  const [file, setFile] = useState<File | null>(null);
+  const [pages, setPages] = useState(0);
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const add = useCallback((files: File[]) => {
+    const { ok, bad } = sortFiles(files);
+    if (ok.length > 1) bad.push(`One PDF at a time, so ${ok.length - 1} ${ok.length === 2 ? "was" : "were"} skipped`);
+    setSkipped(bad);
+    const f = ok[0];
+    if (!f) return;
+    f.arrayBuffer()
+      .then((buf) => openPdf(new Uint8Array(buf)))
+      .then((doc) => {
+        setFile(f);
+        setPages(doc.getPageCount());
+      })
+      .catch((e) => setSkipped((s) => [...s, `${f.name}: ${e instanceof PdfOpenError ? e.message : "couldn't read this file"}`]));
+  }, []);
+  useHandoff(add);
+  const reset = useCallback(() => {
+    setFile(null);
+    setPages(0);
+    setSkipped([]);
+  }, []);
+  return { file, pages, skipped, add, reset };
 }

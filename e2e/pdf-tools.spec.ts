@@ -96,3 +96,53 @@ test("PDF section: has its own page and a navbar item", async ({ page }) => {
   await side.getByRole("link", { name: "Merge PDF" }).click();
   await expect(page).toHaveURL(/\/merge-pdf$/);
 });
+
+/** Pages that differ in width by 1 point each, so their order can be read back. */
+async function numberedPdf(name: string, n: number) {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < n; i++) doc.addPage([595 + i, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700, size: 30 });
+  return { name, mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) };
+}
+const order = (d: PDFDocument) => d.getPages().map((p) => Math.round(p.getWidth()) - 594);
+
+test("Split PDF: typed ranges become separate files in a ZIP", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/split-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("book.pdf", 6)]);
+  await page.getByLabel("Page ranges").fill("1-2, 9");
+  await expect(page.getByText('This PDF has 6 pages, so "9" is too far')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Split PDF" })).toBeDisabled();
+  await page.getByLabel("Page ranges").fill("1-2, 5-");
+  await expect(page.getByText("2 files")).toBeVisible();
+  await page.getByRole("button", { name: "Split PDF" }).click();
+  await expect(page.getByRole("heading", { name: "Done. 2 PDFs are ready." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ZIP" }).click()]);
+  expect(dl.suggestedFilename()).toBe("book-split.zip");
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(readFileSync(await dl.path()));
+  expect(Object.keys(zip.files).sort()).toEqual(["book-pages-1-2.pdf", "book-pages-5-6.pdf"]);
+  const second = await PDFDocument.load(await zip.file("book-pages-5-6.pdf")!.async("uint8array"));
+  expect(order(second)).toEqual([5, 6]);
+  expect(errors).toEqual([]);
+});
+
+test("Organise pages: move, turn and delete, then save", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/organize-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("scan.pdf", 4)]);
+  await expect(page.getByText("4 of 4 pages")).toBeVisible();
+  await page.getByRole("button", { name: "Move page 3 earlier" }).click();
+  await page.getByRole("button", { name: "Turn page 1 right" }).click();
+  await page.getByRole("button", { name: "Delete page 4" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Delete page 4" }).click();
+  await expect(page.getByText("3 of 4 pages")).toBeVisible();
+  await page.getByRole("button", { name: "Save PDF" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your PDF is ready." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("scan-organised.pdf");
+  const doc = await PDFDocument.load(readFileSync(await dl.path()));
+  expect(order(doc)).toEqual([1, 3, 2]);
+  expect(doc.getPages().map((p) => p.getRotation().angle)).toEqual([90, 0, 0]);
+  expect(errors).toEqual([]);
+});
