@@ -66,3 +66,30 @@ test("Text & code section: has its own page and sits under More", async ({ page 
   await side.getByRole("link", { name: "JSON formatter" }).click();
   await expect(page).toHaveURL(/\/json-formatter$/);
 });
+
+test("QR code generator: Wi-Fi code, colour warning, PNG and SVG", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/qr-code-generator");
+  await expect(page.getByRole("img", { name: "QR code for https://example.com" })).toBeVisible();
+  await page.getByRole("button", { name: "Wi-Fi" }).click();
+  await page.getByLabel("Network name").fill("Home");
+  await page.getByLabel("Password").fill("secret");
+  await expect(page.getByRole("img", { name: "QR code to join the Wi-Fi network Home" })).toBeVisible();
+
+  const [svg] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download SVG" }).click()]);
+  expect(svg.suggestedFilename()).toBe("wifi-qr-code.svg");
+  const text = readFileSync(await svg.path(), "utf8");
+  const n = Number(text.match(/viewBox="0 0 (\d+) \1"/)![1]);
+  expect(n).toBeGreaterThanOrEqual(29); // 21 modules plus the 4-module quiet zone on each side
+
+  const [png] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PNG" }).click()]);
+  const bytes = readFileSync(await png.path());
+  const width = bytes.readUInt32BE(16);
+  expect(width % n).toBe(0); // whole pixels per module
+  expect(Math.abs(width - 1024)).toBeLessThanOrEqual(n);
+
+  await page.getByLabel("Code colour code").fill("#dddddd");
+  await page.getByLabel("Code colour code").press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "too close" })).toBeVisible();
+  expect(errors).toEqual([]);
+});

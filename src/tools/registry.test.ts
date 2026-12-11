@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 35 tools", () => {
+  it("ships the current set of 36 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -81,6 +81,7 @@ describe("tool registry", () => {
         "word-counter",
         "case-converter",
         "password-generator",
+        "qr-code-generator",
         "json-formatter",
         "add-watermark",
         "blur-image",

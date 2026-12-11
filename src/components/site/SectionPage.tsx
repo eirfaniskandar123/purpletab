@@ -41,6 +41,7 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
     rows: [
       ["Word counter", "Essays, posts and forms with a limit", "Counts as you type"],
       ["Case converter", "Text typed in caps, or code names", "Title Case to snake_case"],
+      ["QR code generator", "Links, menus and Wi-Fi for guests", "PNG or SVG, never expires"],
       ["Password generator", "A new account or a password change", "Secure random, never saved"],
       ["JSON formatter", "API replies and config files", "Shows the line of a mistake"],
     ],
