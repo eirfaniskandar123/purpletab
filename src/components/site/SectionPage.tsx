@@ -34,9 +34,20 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Image to PDF", "Photos or scans to send as one file", "Pick page size and margins"],
     ],
   },
+  text: {
+    h: "Which text tool to use",
+    p: "Pick by what you need to do with your text.",
+    first: "Tool",
+    rows: [
+      ["Word counter", "Essays, posts and forms with a limit", "Counts as you type"],
+      ["Case converter", "Text typed in caps, or code names", "Title Case to snake_case"],
+      ["Password generator", "A new account or a password change", "Secure random, never saved"],
+      ["JSON formatter", "API replies and config files", "Shows the line of a mistake"],
+    ],
+  },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
 };
-const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], design: ["image", "bootstrap"] };
+const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "pdf"], design: ["image", "bootstrap"] };
 
 export const Ad = () => (
   <div aria-label="Advertisement" className="grid min-h-20 place-items-center rounded-xl border border-border bg-muted text-xs text-muted-foreground">

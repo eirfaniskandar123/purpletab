@@ -13,7 +13,7 @@ describe("sections", () => {
   it("follows the 3-tool rule for the bar, More and section pages", () => {
     expect(barSections().map((s) => s.id)).toEqual(["image", "pdf", "bootstrap", "design"]);
     expect(moreSections().map((s) => s.id)).toEqual(["text"]);
-    expect(SECTIONS.filter(hasPage).map((s) => s.id)).toEqual(["image", "pdf", "bootstrap", "design"]);
+    expect(SECTIONS.filter(hasPage).map((s) => s.id)).toEqual(["image", "pdf", "bootstrap", "design", "text"]);
   });
 
   it("finds a tool's section by its address", () => {

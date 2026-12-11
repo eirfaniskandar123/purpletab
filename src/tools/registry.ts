@@ -2,12 +2,14 @@ import {
   ArrowLeftRight,
   Blocks,
   Braces,
+  CaseSensitive,
   Combine,
   Crop,
   Droplet,
   EyeOff,
   FileCode,
   FileDown,
+  FileJson,
   FileLock,
   FileStack,
   FileImage,
@@ -17,8 +19,10 @@ import {
   Hash,
   Image as ImageIcon,
   Images,
+  KeyRound,
   LayoutDashboard,
   LayoutGrid,
+  LetterText,
   type LucideIcon,
   Maximize2,
   Minimize2,
@@ -38,7 +42,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 
-export type Category = "optimize" | "convert" | "edit" | "create" | "code";
+export type Category = "optimize" | "convert" | "edit" | "create" | "text" | "code";
 
 export interface Faq {
   q: string;
@@ -76,6 +80,7 @@ export const CATEGORIES: { id: Category; label: string; blurb: string }[] = [
   { id: "convert", label: "Change format", blurb: "Open and share files anywhere." },
   { id: "edit", label: "Fix & edit", blurb: "Quick fixes without a photo editor." },
   { id: "create", label: "Make graphics", blurb: "New pictures from your images." },
+  { id: "text", label: "Words & text", blurb: "Count, change and make text." },
   { id: "code", label: "For developers", blurb: "Themes, components, icons and code." },
 ];
 
@@ -95,6 +100,11 @@ const PDF = ["application/pdf"];
 const PDF_PRIVACY_FAQ: Faq = {
   q: "Are my PDFs uploaded?",
   a: "No. PurpleTab works on your PDFs in your browser. Nothing is sent to a server, so private documents stay on your device.",
+};
+
+const TEXT_PRIVACY_FAQ: Faq = {
+  q: "Is my text uploaded?",
+  a: "No. Everything happens in your browser, so your text never leaves your device.",
 };
 
 const ALL_TOOLS: ToolDef[] = [
@@ -578,6 +588,98 @@ const ALL_TOOLS: ToolDef[] = [
       PDF_PRIVACY_FAQ,
     ],
     next: ["compress-image", "merge-pdf"],
+  },
+
+  // ---------- Text & code ----------
+  {
+    slug: "word-counter",
+    name: "Word counter",
+    short: "Count words, characters, sentences and reading time.",
+    category: "text",
+    icon: LetterText,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Word counter: count words and characters online, free",
+    description: "Count words, characters, sentences and paragraphs as you type, with reading and speaking time. Your text stays in your browser.",
+    howTo: ["Type or paste your text.", "Read the counts as you type.", "Check the most used words to spot repeats."],
+    details: [
+      "Essays, cover letters, product listings and social posts often have a word or character limit. The counts update as you type, so you can trim to the limit without guessing.",
+      "Reading time assumes 238 words a minute and speaking time 140, which helps when you plan a talk or a video script. Words joined by a hyphen count as one, like in word processors, and languages written without spaces are counted properly too.",
+    ],
+    faq: [
+      { q: "Do spaces count as characters?", a: "The Characters count includes spaces. Without spaces shows the count without them, which some forms ask for." },
+      { q: "Is \"well-known\" one word or two?", a: "One, the same as in Word and Google Docs." },
+      TEXT_PRIVACY_FAQ,
+    ],
+    next: ["case-converter", "password-generator"],
+  },
+  {
+    slug: "case-converter",
+    name: "Case converter",
+    short: "Change text to UPPER, lower, Title, camelCase and more.",
+    category: "text",
+    icon: CaseSensitive,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Case converter: change text to upper, lower, title or camel case",
+    description: "Change text to sentence case, Title Case, UPPER or lower case, or to code names like camelCase, snake_case and kebab-case. Free and private.",
+    howTo: ["Type or paste your text.", "Pick the case you want.", "Copy the result."],
+    details: [
+      "Fix text typed with Caps Lock on, turn a heading into Title Case, or make a sentence out of shouting. Each line is changed on its own, so lists keep their lines.",
+      "For code, names like userId, user_id and user-id convert into each other. Acronyms split properly, so XMLHttpRequest becomes xml-http-request.",
+    ],
+    faq: [
+      { q: "Which words stay small in Title Case?", a: "Short words such as a, and, of, the and to stay lower case unless they start the line, as most style guides suggest." },
+      { q: "What's the difference between camelCase and PascalCase?", a: "camelCase starts with a small letter (userName). PascalCase starts with a capital (UserName)." },
+      TEXT_PRIVACY_FAQ,
+    ],
+    next: ["word-counter", "json-formatter"],
+  },
+  {
+    slug: "password-generator",
+    name: "Password generator",
+    short: "Make strong random passwords on your device.",
+    category: "text",
+    icon: KeyRound,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Password generator: strong random passwords, free",
+    description: "Make strong random passwords with your browser's secure random numbers. Pick the length and characters. Nothing is saved or sent.",
+    howTo: ["Pick the length and the kinds of characters.", "Press New password until you like one.", "Copy it into your password manager."],
+    details: [
+      "A long random password is the best protection for an account, and a password manager remembers it for you. This one uses your browser's secure random numbers, the same kind banks' websites use.",
+      "The strength bar shows how many guesses an attacker would need. At least one character of each kind you pick is always included, so the password fits sites that demand a number or a symbol.",
+    ],
+    faq: [
+      { q: "Is it safe to make a password on a website?", a: "This one is made in your browser and never leaves it. It isn't saved, logged or sent anywhere." },
+      { q: "How long should a password be?", a: "At least 16 characters for accounts that matter. Longer is better, since your password manager types it for you." },
+    ],
+    next: ["protect-pdf", "word-counter"],
+  },
+  {
+    slug: "json-formatter",
+    name: "JSON formatter",
+    short: "Format, check and minify JSON. Errors show the line.",
+    category: "code",
+    icon: FileJson,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "JSON formatter and validator online, free",
+    description: "Format, check and minify JSON. Mistakes show their line and column. Numbers and keys stay exactly as written. Nothing is uploaded.",
+    howTo: ["Paste your JSON.", "Pick the layout: 2 spaces, 4 spaces, tabs or one line.", "Copy or download the result."],
+    details: [
+      "Formatting makes JSON from an API or a log readable, and one line makes it small for a config or a request. If the JSON has a mistake, such as a missing comma or single quotes, you see the line and column with a plain explanation.",
+      "Many formatters change your data without saying so. Large numbers get rounded and repeated keys disappear. This one keeps every number and key exactly as written, and warns you about repeated keys.",
+    ],
+    faq: [
+      { q: "Is my JSON sent to a server?", a: "No. It is checked and formatted in your browser, so API keys and private data stay on your device." },
+      { q: "Why does it keep 1.0 instead of 1?", a: "So the output matches your input. Only spaces and line breaks change, plus the key order if you turn on sorting." },
+    ],
+    next: ["case-converter", "image-to-base64"],
   },
 
   // ---------- Edit ----------

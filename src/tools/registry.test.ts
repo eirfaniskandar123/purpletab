@@ -21,8 +21,8 @@ describe("tool registry", () => {
   });
 
   it("names the groups for what people want to do", () => {
-    expect(CATEGORIES.map((c) => c.label)).toEqual(["Make smaller", "Change format", "Fix & edit", "Make graphics", "For developers"]);
-    expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["theme-builder", "components", "icons", "color-palette", "image-to-base64"]);
+    expect(CATEGORIES.map((c) => c.label)).toEqual(["Make smaller", "Change format", "Fix & edit", "Make graphics", "Words & text", "For developers"]);
+    expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["json-formatter", "theme-builder", "components", "icons", "color-palette", "image-to-base64"]);
   });
 
   it("only suggests live tools in Continue with", () => {
@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 31 tools", () => {
+  it("ships the current set of 35 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -78,6 +78,10 @@ describe("tool registry", () => {
         "watermark-pdf",
         "protect-pdf",
         "sign-pdf",
+        "word-counter",
+        "case-converter",
+        "password-generator",
+        "json-formatter",
         "add-watermark",
         "blur-image",
         "remove-background",
