@@ -22,7 +22,8 @@ const ADS_CONNECT = ["https://*.google.com", "https://*.googlesyndication.com", 
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${ADS_SCRIPT}`,
+  // 'wasm-unsafe-eval' lets WebAssembly run (qpdf in Protect & unlock PDF, PDF.js decoders). It doesn't allow JavaScript eval.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} ${ADS_SCRIPT}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
@@ -49,6 +50,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  webpack(config, { isServer }) {
+    // qpdf's loader (Protect & unlock PDF) mentions Node's fs, path and crypto for running outside a browser. The browser build doesn't need them.
+    if (!isServer) config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false };
+    return config;
+  },
   async redirects() {
     return [
       // Theme Studio became Theme Builder.

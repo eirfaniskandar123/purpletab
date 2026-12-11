@@ -14,7 +14,7 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocument> {
   try {
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (e) {
-    if (e instanceof EncryptedPDFError) throw new PdfOpenError("it's locked with a password");
+    if (e instanceof EncryptedPDFError) throw new PdfOpenError("it's locked with a password. Unlock it first with Protect & unlock PDF");
     throw new PdfOpenError("it doesn't open as a PDF");
   }
 }

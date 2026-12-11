@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 29 tools", () => {
+  it("ships the current set of 31 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -76,6 +76,8 @@ describe("tool registry", () => {
         "organize-pdf",
         "add-page-numbers",
         "watermark-pdf",
+        "protect-pdf",
+        "sign-pdf",
         "add-watermark",
         "blur-image",
         "remove-background",

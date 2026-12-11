@@ -29,6 +29,8 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Watermark PDF", "Drafts and confidential copies", "Diagonal, straight or repeated"],
       ["Compress PDF", "A file too big to email or upload", "Shrinks pictures, keeps text sharp"],
       ["PDF to JPG", "A page to post, paste or share", "One image per page"],
+      ["Sign PDF", "Forms and letters that need your signature", "Draw it or upload a photo"],
+      ["Protect & unlock PDF", "Private files, or a password you're tired of typing", "AES-256 lock, or a copy without it"],
       ["Image to PDF", "Photos or scans to send as one file", "Pick page size and margins"],
     ],
   },

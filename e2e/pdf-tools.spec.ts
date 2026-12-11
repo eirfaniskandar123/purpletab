@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { concatTransformationMatrix, drawObject, PageSizes, PDFDocument, PDFName, popGraphicsState, pushGraphicsState } from "pdf-lib";
+import { concatTransformationMatrix, drawObject, PageSizes, PDFDict, PDFDocument, PDFName, popGraphicsState, pushGraphicsState } from "pdf-lib";
 import { watchErrors } from "./helpers";
 
 async function textPdf(name: string, sizes: [number, number][]) {
@@ -196,5 +196,73 @@ test("Watermark PDF: text on every page, and a clear message for other scripts",
   const texts = await pageTexts(readFileSync(await dl.path()));
   expect(texts).toHaveLength(2);
   for (const t of texts) expect(t).toContain("DRAFT COPY");
+  expect(errors).toEqual([]);
+});
+
+test("Protect & unlock PDF: lock with a password, then unlock the same file", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/protect-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("payslip.pdf", 2)]);
+  await expect(page.getByText("This PDF has no password.")).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("New password").fill("abc");
+  await expect(page.getByText("Use at least 6 characters.")).toBeVisible();
+  await page.getByLabel("New password").fill("tea-time-42");
+  await page.getByLabel("Type it again").fill("tea-time-42");
+  await page.getByRole("button", { name: "Protect PDF" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your PDF is locked." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("payslip-protected.pdf");
+  const locked = readFileSync(await dl.path());
+  await expect(PDFDocument.load(locked)).rejects.toThrow();
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.locator('input[type="file"]').first().setInputFiles([{ name: "payslip-protected.pdf", mimeType: "application/pdf", buffer: locked }]);
+  await expect(page.getByText("This PDF is locked.")).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("Password", { exact: true }).fill("wrong");
+  await page.getByLabel("Password", { exact: true }).press("Enter");
+  await expect(page.getByText("That password doesn't open this PDF.")).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill("tea-time-42");
+  await page.getByRole("button", { name: "Unlock PDF" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your PDF is unlocked." })).toBeVisible({ timeout: 30_000 });
+  const [dl2] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl2.suggestedFilename()).toBe("payslip-protected-unlocked.pdf");
+  expect((await PDFDocument.load(readFileSync(await dl2.path()))).getPageCount()).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+/** Names of the images drawn on each page. */
+function imagesOn(doc: PDFDocument) {
+  return doc.getPages().map((p) => {
+    const xo = p.node.Resources()?.lookupMaybe(PDFName.of("XObject"), PDFDict);
+    return xo ? xo.keys().map((k) => k.asString()) : [];
+  });
+}
+
+test("Sign PDF: draw a signature and place it on page 2", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/sign-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("form.pdf", 2)]);
+  await expect(page.getByRole("img", { name: "Page 1" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Sign page 1" })).toBeDisabled();
+  const pad = page.getByRole("img", { name: /Signature pad/ });
+  const b = (await pad.boundingBox())!;
+  await page.mouse.move(b.x + b.width * 0.15, b.y + b.height * 0.6);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(b.x + b.width * (0.15 + i * 0.05), b.y + b.height * (0.6 - Math.sin(i) * 0.25));
+  await page.mouse.up();
+  const sig = page.getByRole("button", { name: /^Signature\. Drag to move it/ });
+  await expect(sig).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByRole("img", { name: "Page 2" })).toBeVisible({ timeout: 20_000 });
+  await sig.focus();
+  await page.keyboard.press("ArrowUp");
+  await page.getByRole("button", { name: "Sign page 2" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your PDF is signed." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("form-signed.pdf");
+  const doc = await PDFDocument.load(readFileSync(await dl.path()));
+  const imgs = imagesOn(doc);
+  expect(imgs[0]).toHaveLength(0);
+  expect(imgs[1]).toHaveLength(1);
   expect(errors).toEqual([]);
 });

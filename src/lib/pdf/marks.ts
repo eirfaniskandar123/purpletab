@@ -147,3 +147,30 @@ export function hexToRgb(hex: string): [number, number, number] {
   const n = m ? parseInt(m[1], 16) : 0;
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
+
+/** A box on the page as you see it, as shares of its width and height, measured from the top-left corner. */
+export interface SeenBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Where to draw an image so it fills a seen box upright: its bottom-left corner, size and turn (pdf-lib's drawImage options). */
+export function boxToPage(f: PageFrame, b: SeenBox) {
+  const { w, h } = seenSize(f);
+  const at = toPage(f, b.left * w, (1 - b.top - b.height) * h);
+  return { x: at.x, y: at.y, width: b.width * w, height: b.height * h, rotate: f.rotate };
+}
+
+/** Put a PNG (a signature) on one page (counted from 0), filling a box as you see that page. */
+export async function addImage(input: Uint8Array, png: Uint8Array, pageIndex: number, box: SeenBox): Promise<Uint8Array> {
+  const { degrees } = await import("pdf-lib");
+  const doc = await openPdf(input);
+  const page = doc.getPage(pageIndex);
+  const img = await doc.embedPng(png);
+  const at = boxToPage(frameOf(page), box);
+  page.drawImage(img, { x: at.x, y: at.y, width: at.width, height: at.height, rotate: degrees(at.rotate) });
+  stamp(doc);
+  return doc.save();
+}
