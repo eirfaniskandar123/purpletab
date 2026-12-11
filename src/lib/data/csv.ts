@@ -117,7 +117,9 @@ export function parseCsv(text: string, opts: { delimiter?: Delimiter; header?: b
   const delimiter = opts.delimiter ?? detectDelimiter(text);
   const all = parseRows(text, delimiter);
   const header = opts.header ?? true;
-  const width = Math.max(0, ...all.map((r) => r.length));
+  // A loop, not Math.max(...rows): spreading hundreds of thousands of rows overflows the stack.
+  let width = 0;
+  for (const r of all) if (r.length > width) width = r.length;
   const first = header ? (all[0] ?? []) : [];
   const body = header ? all.slice(1) : all;
   const { headers, renamed } = cleanHeaders(Array.from({ length: width }, (_, i) => first[i] ?? ""));
@@ -144,7 +146,11 @@ export function writeCsv(t: Table, opts: { delimiter?: Delimiter; bom?: boolean;
  * Reads a file's text. Most CSVs are UTF-8, but Excel's plain "CSV" on Windows is Windows-1252,
  * so a file that isn't valid UTF-8 is read that way instead of showing broken letters.
  */
-export function decodeText(buf: ArrayBuffer | Uint8Array): { text: string; encoding: "UTF-8" | "Windows-1252" } {
+export function decodeText(buf: ArrayBuffer | Uint8Array): { text: string; encoding: "UTF-8" | "UTF-16" | "Windows-1252" } {
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  // Excel’s "Unicode Text" export is UTF-16 with a byte order mark.
+  if (b[0] === 0xff && b[1] === 0xfe) return { text: new TextDecoder("utf-16le").decode(b), encoding: "UTF-16" };
+  if (b[0] === 0xfe && b[1] === 0xff) return { text: new TextDecoder("utf-16be").decode(b), encoding: "UTF-16" };
   try {
     return { text: new TextDecoder("utf-8", { fatal: true }).decode(buf), encoding: "UTF-8" };
   } catch {

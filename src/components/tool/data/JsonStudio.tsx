@@ -60,8 +60,8 @@ function Row({ label, node, parts, depth, selected, onSelect }: { label: string;
       </div>
       {kids.length > 0 && (
         <ul role="group">
-          {kids.slice(0, shown).map(([l, v, p]) => (
-            <Row key={`${String(p)}`} label={l} node={v} parts={[...parts, p]} depth={depth + 1} selected={selected} onSelect={onSelect} />
+          {kids.slice(0, shown).map(([l, v, p], i) => (
+            <Row key={i} label={l} node={v} parts={[...parts, p]} depth={depth + 1} selected={selected} onSelect={onSelect} />
           ))}
           {kids.length > shown && (
             <li style={{ paddingLeft: (depth + 1) * 16 + 28 }}>

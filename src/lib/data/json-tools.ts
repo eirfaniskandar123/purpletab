@@ -98,8 +98,9 @@ export function searchJson(node: JsonNode, query: string, limit = 100): { matche
 export function findTables(node: JsonNode, limit = 12): { parts: PathPart[]; rows: number }[] {
   const out: { parts: PathPart[]; rows: number }[] = [];
   const stack: [JsonNode, PathPart[], number][] = [[node, [], 0]];
-  while (stack.length && out.length < limit) {
-    const [n, parts, d] = stack.shift()!;
+  // A queue read by index (shift() is slow on long queues), and a cap so huge files stay quick.
+  for (let i = 0; i < stack.length && i < 20_000 && out.length < limit; i++) {
+    const [n, parts, d] = stack[i];
     if (n.t === "arr" && n.items.some((x) => x.t === "obj")) out.push({ parts, rows: n.items.length });
     if (d > 6) continue;
     if (n.t === "obj") for (const [k, v] of n.entries) stack.push([v, [...parts, unquote(k)], d + 1]);

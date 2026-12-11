@@ -53,6 +53,9 @@ export function Dropzone({
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
+      // Text pasted into a field stays text. Spreadsheets also put a picture of the cells on the clipboard.
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable) && e.clipboardData?.types.includes("text/plain")) return;
       const files = Array.from(e.clipboardData?.files ?? []);
       if (files.length) onFiles(files);
     };

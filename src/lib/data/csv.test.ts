@@ -161,3 +161,19 @@ describe("CSV to SQL", () => {
     expect(tableNameFrom("!!.csv")).toBe("my_table");
   });
 });
+
+describe("large files", () => {
+  it("reads a million rows without overflowing the stack", () => {
+    const t = parseCsv("a,b\n" + "1,2\n".repeat(1_000_000));
+    expect(t.headers).toEqual(["a", "b"]);
+    expect(t.rows).toHaveLength(1_000_000);
+    expect(t.rows[999_999]).toEqual(["1", "2"]);
+  });
+
+  it("reads UTF-16 text from Excel's Unicode Text export", () => {
+    const le = new Uint8Array([0xff, 0xfe, ...Array.from("Name\tCafé").flatMap((c) => [c.charCodeAt(0), 0])]);
+    expect(decodeText(le)).toEqual({ text: "\ufeffName\tCafé".slice(1), encoding: "UTF-16" });
+    const be = new Uint8Array([0xfe, 0xff, ...Array.from("Hi").flatMap((c) => [0, c.charCodeAt(0)])]);
+    expect(decodeText(be)).toEqual({ text: "Hi", encoding: "UTF-16" });
+  });
+});

@@ -102,3 +102,13 @@ type DataItem = {
     expect(jsonToTs(parseJson('{"user":{"a":1},"users":[{"b":2}]}'), { root: "Root", style: "interface", exported: false })).toContain("users: User2[];");
   });
 });
+
+describe("large JSON", () => {
+  it("finds tables quickly in an object with many keys", () => {
+    const big = parseJson(`{${Array.from({ length: 50_000 }, (_, i) => `"k${i}": ${i}`).join(",")}, "rows": [{"a": 1}]}`);
+    const start = performance.now();
+    findTables(big);
+    expect(performance.now() - start).toBeLessThan(2000);
+    expect(arrayToTable(parseJson(`[${Array.from({ length: 200_000 }, (_, i) => `{"n": ${i}}`).join(",")}]`))!.rows).toHaveLength(200_000);
+  });
+});

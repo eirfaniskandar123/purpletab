@@ -159,3 +159,22 @@ test("JSON to TypeScript: names, optional keys and options", async ({ page }) =>
   await expect(page.getByRole("alert").filter({ hasText: "Line 1" })).toContainText("Remove the comma before ]");
   expect(errors).toEqual([]);
 });
+
+test("A 200,000-row CSV opens, previews and converts", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = watchErrors(page);
+  const big = Buffer.from("id,name,score\n" + Array.from({ length: 200_000 }, (_, i) => `${i + 1},Person ${i + 1},${i % 100}`).join("\n"));
+  await page.goto("/csv-studio");
+  await page.locator('input[type="file"]').setInputFiles({ name: "big.csv", mimeType: "text/csv", buffer: big });
+  await expect(page.getByRole("region", { name: "Your data" })).toContainText("200,000 rows · 3 columns");
+  await expect(page.getByText("Showing the first 200 of 200,000 rows.")).toBeVisible();
+  await page.getByRole("region", { name: "Table" }).getByRole("button", { name: "score" }).click();
+  await expect(page.getByRole("region", { name: "Table" }).getByRole("row").nth(1)).toContainText("0");
+
+  await page.goto("/csv-to-json");
+  await page.locator('input[type="file"]').setInputFiles({ name: "big.csv", mimeType: "text/csv", buffer: big });
+  await expect(page.getByText(/The preview shows the start\. The download has all/)).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download JSON" }).click()]);
+  expect(JSON.parse(readFileSync(await download.path(), "utf8"))).toHaveLength(200_000);
+  expect(errors).toEqual([]);
+});
