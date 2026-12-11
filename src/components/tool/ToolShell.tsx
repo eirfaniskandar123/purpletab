@@ -223,7 +223,7 @@ export function ToolShell({ slug }: { slug: string }) {
         {(fellBack || kept > 0 || over > 0 || failed.length > 0) && (
           <ul style={stagger(1)} className="motion-enter flex flex-col gap-2 text-sm">
             {fellBack && (
-              <li className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-200">
+              <li className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-800 dark:text-amber-200">
                 <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 This browser can&apos;t create WebP files, so they were saved as PNG. Chrome, Edge and Firefox can create WebP.
               </li>
@@ -235,13 +235,13 @@ export function ToolShell({ slug }: { slug: string }) {
               </li>
             )}
             {over > 0 && (
-              <li className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-200">
+              <li className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-800 dark:text-amber-200">
                 <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 {over} {over === 1 ? "file is" : "files are"} still over the target size. Try WebP, or resize the image first.
               </li>
             )}
             {failed.map((f) => (
-              <li key={f.id} className="flex gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">
+              <li key={f.id} className="flex gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-700 dark:text-red-200">
                 <FileWarning aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 {f.original.name}: {f.error}
               </li>
@@ -328,7 +328,7 @@ export function ToolShell({ slug }: { slug: string }) {
   return (
     <div className="flex flex-col gap-4">
       {rejected.length > 0 && (
-        <ul className="flex flex-col gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <ul className="flex flex-col gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
           {rejected.map((r) => (
             <li key={r}>{r}</li>
           ))}
@@ -353,7 +353,7 @@ export function ToolShell({ slug }: { slug: string }) {
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
               {items.map((it, i) => (
                 <li key={it.id} style={stagger(i)} className="motion-pop overflow-hidden rounded-xl border border-border bg-background">
-                  <div className="relative grid aspect-[4/3] place-items-center bg-[conic-gradient(#2a2933_25%,#1c1b22_0_50%,#2a2933_0_75%,#1c1b22_0)] bg-[length:16px_16px]">
+                  <div className="relative grid aspect-[4/3] place-items-center bg-checker">
                     {it.url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={it.url} alt="" className="max-h-full max-w-full object-contain" />
@@ -388,7 +388,7 @@ export function ToolShell({ slug }: { slug: string }) {
                           <span className="text-xs text-success">No hidden data found</span>
                         ) : (
                           it.meta.map((m) => (
-                            <span key={m} className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-200">
+                            <span key={m} className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-800 dark:text-amber-200">
                               {m === "GPS location" && <MapPin aria-hidden="true" className="size-3" />}
                               {m}
                             </span>

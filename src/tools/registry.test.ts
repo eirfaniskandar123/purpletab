@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 39 tools", () => {
+  it("ships the current set of 41 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -85,6 +85,8 @@ describe("tool registry", () => {
         "json-formatter",
         "add-watermark",
         "blur-image",
+        "photo-filters",
+        "image-splitter",
         "remove-background",
         "pixel-profile-maker",
         "social-media-sizes",

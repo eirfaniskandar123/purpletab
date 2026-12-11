@@ -129,13 +129,13 @@ export function BlurTool() {
     <div className="flex flex-col gap-6">
       <FileBar file={file} detail={base ? `${base.width} × ${base.height}` : "Opening…"} onReset={reset} />
       {loadError && (
-        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-200">
           {loadError}
         </p>
       )}
       <div className="flex flex-wrap items-start gap-6">
         <section aria-label="Image" className="motion-enter flex min-w-0 flex-[999_1_560px] flex-col gap-3">
-          <div className="grid min-h-64 place-items-center overflow-hidden rounded-2xl border border-border bg-[conic-gradient(#2a2933_25%,#1c1b22_0_50%,#2a2933_0_75%,#1c1b22_0)] bg-[length:16px_16px]">
+          <div className="grid min-h-64 place-items-center overflow-hidden rounded-2xl border border-border bg-checker">
             {base ? (
               <canvas
                 ref={view}

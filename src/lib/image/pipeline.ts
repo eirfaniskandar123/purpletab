@@ -1,5 +1,6 @@
 import UPNG from "upng-js";
-import type { ImageJob, JobResult, MarkPosition, OutMime, Watermark } from "./types";
+import { applyFilter, isNoFilter } from "./filters";
+import type { CropShape, ImageJob, JobResult, MarkPosition, OutMime, Watermark } from "./types";
 
 /**
  * The image pipeline. It only uses canvas APIs, so the same code runs on the main thread
@@ -27,6 +28,8 @@ function ctx(c: AnyCanvas): Ctx {
 const LOSSY: OutMime[] = ["image/jpeg", "image/webp"];
 
 export function resolveMime(job: ImageJob, srcMime: string): OutMime {
+  // A shape needs transparent corners, which JPG can't store.
+  if (job.shape && (job.format === "image/jpeg" || (job.format === "same" && srcMime === "image/jpeg"))) return "image/png";
   if (job.format !== "same") return job.format;
   if (srcMime === "image/jpeg" || srcMime === "image/png" || srcMime === "image/webp") return srcMime;
   return "image/png";
@@ -244,12 +247,46 @@ export async function drawWatermark(c: AnyCanvas, wm: Watermark): Promise<void> 
   x.restore();
 }
 
+/** Keep only the inside of the shape; the rest becomes transparent. */
+export function shapePath(x: Ctx, w: number, h: number, shape: CropShape) {
+  x.beginPath();
+  if (shape === "circle") {
+    x.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+  } else {
+    const r = Math.min(w, h) * 0.12;
+    x.moveTo(r, 0);
+    x.arcTo(w, 0, w, h, r);
+    x.arcTo(w, h, 0, h, r);
+    x.arcTo(0, h, 0, 0, r);
+    x.arcTo(0, 0, w, 0, r);
+  }
+  x.closePath();
+}
+
+function cutShape(c: AnyCanvas, shape: CropShape) {
+  const x = ctx(c);
+  x.save();
+  x.globalCompositeOperation = "destination-in";
+  shapePath(x, c.width, c.height, shape);
+  x.fillStyle = "#000";
+  x.fill();
+  x.restore();
+}
+
 export async function runJob(src: Source, srcMime: string, job: ImageJob, env: CanvasEnv, vector = false): Promise<JobResult> {
   const mime = resolveMime(job, srcMime);
   const g = planGeometry(src.width, src.height, job);
   const scaled = scaleRegion(env, src, g, vector);
   const background = job.background ?? (mime === "image/jpeg" ? "#FFFFFF" : null);
   const out = orient(env, scaled, job, g, background);
+  if (job.filter && !isNoFilter(job.filter)) {
+    // `out` is always a fresh canvas (scaleRegion makes one), so the decoded image is never changed.
+    const x = ctx(out);
+    const d = x.getImageData(0, 0, out.width, out.height);
+    applyFilter(d.data, out.width, out.height, job.filter);
+    x.putImageData(d, 0, 0);
+  }
+  if (job.shape) cutShape(out, job.shape);
   if (job.watermark) await drawWatermark(out, job.watermark);
   const enc = await encode(env, out, mime, job);
   return { ...enc, width: out.width, height: out.height, mime: enc.mime, qualityUsed: LOSSY.includes(mime) ? enc.qualityUsed : undefined };

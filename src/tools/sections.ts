@@ -71,8 +71,8 @@ const RAW: Raw[] = [
     groups: [
       ["Make smaller", ["compress-image", "resize-image", "crop-image"]],
       ["Change format", ["convert-to-jpg", "convert-to-png", "convert-to-webp", "heic-to-jpg", "svg-to-png"]],
-      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "Add border", "Text on image & memes", "Photo filters & effects", "Image compare"]],
-      ["Make graphics", ["social-media-sizes", "Collage", "GIF maker", "Image splitter", "Screenshot mockups"]],
+      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "Add border", "Text on image & memes", "photo-filters", "Image compare"]],
+      ["Make graphics", ["social-media-sizes", "Collage", "GIF maker", "image-splitter", "Screenshot mockups"]],
     ],
   },
   {

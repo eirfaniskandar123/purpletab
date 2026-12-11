@@ -183,14 +183,14 @@ export function ImageToPdf() {
   return (
     <div className="flex flex-col gap-4">
       {rejected.length > 0 && (
-        <ul className="flex flex-col gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <ul className="flex flex-col gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
           {rejected.map((r) => (
             <li key={r}>{r}</li>
           ))}
         </ul>
       )}
       {error && (
-        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-200">
           {error}
         </p>
       )}

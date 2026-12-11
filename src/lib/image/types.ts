@@ -1,3 +1,5 @@
+import type { PhotoFilter } from "./filters";
+
 export type OutMime = "image/jpeg" | "image/png" | "image/webp";
 
 export type MarkPosition = "tl" | "tc" | "tr" | "ml" | "mc" | "mr" | "bl" | "bc" | "br" | "tile";
@@ -17,7 +19,10 @@ export interface Watermark {
   logo?: Blob | null;
 }
 
-/** One recipe that covers every standard image tool. Steps run in this order: crop, resize, rotate/flip, watermark, encode. */
+/** Cut the corners away after cropping. The outside becomes transparent, so a JPG is saved as PNG. */
+export type CropShape = "circle" | "rounded";
+
+/** One recipe that covers every standard image tool. Steps run in this order: crop, resize, rotate/flip, filter, shape, watermark, encode. */
 export interface ImageJob {
   /** Crop to an aspect ratio (width / height). Anchor 0–1 picks which part is kept (0.5 = centre). */
   crop?: { ratio: number; anchorX: number; anchorY: number } | null;
@@ -42,6 +47,8 @@ export interface ImageJob {
   /** PNG palette size: 0 or undefined = lossless canvas PNG, 2–256 = quantised (smaller). */
   pngColors?: number;
   watermark?: Watermark | null;
+  shape?: CropShape | null;
+  filter?: PhotoFilter | null;
 }
 
 export interface JobResult {

@@ -121,7 +121,7 @@ export function RemoveBgTool() {
     <div className="flex flex-col gap-6">
       <FileBar file={file} detail={src ? `${src.w} × ${src.h}` : "Opening…"} onReset={reset} />
       {loadError && (
-        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-200">
           {loadError}
         </p>
       )}
@@ -159,7 +159,7 @@ export function RemoveBgTool() {
             </Button>
           </div>
           {warn && (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
               {cut!.removed < 0.02
                 ? "Almost nothing was removed. Raise the tolerance, or click the background in the preview."
                 : "Almost everything was removed. Lower the tolerance, or turn off Remove this colour everywhere."}

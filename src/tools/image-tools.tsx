@@ -8,6 +8,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { fileToCanvas } from "@/lib/image/decode";
+import { applyFilter, NO_FILTER, type PhotoFilter, PRESETS as FILTER_PRESETS } from "@/lib/image/filters";
 import { drawWatermark } from "@/lib/image/pipeline";
 import type { ImageJob, MarkPosition, OutMime, Watermark } from "@/lib/image/types";
 import { cn } from "@/lib/utils";
@@ -287,18 +288,34 @@ const resize: ImageToolConfig<ResizeOpts> = {
 interface CropOpts {
   ratio: string;
   anchor: [number, number];
+  shape: "rectangle" | "circle" | "rounded";
 }
 const RATIOS = ["1:1", "4:5", "3:4", "2:3", "9:16", "16:9", "4:3", "3:2"];
 const crop: ImageToolConfig<CropOpts> = {
-  defaults: { ratio: "1:1", anchor: [0.5, 0.5] },
+  defaults: { ratio: "1:1", anchor: [0.5, 0.5], shape: "rectangle" },
   action: "Crop",
   suffix: "-cropped",
   job: (o) => {
     const [a, b] = o.ratio.split(":").map(Number);
-    return { format: "same", quality: 0.92, crop: { ratio: a / b, anchorX: o.anchor[0], anchorY: o.anchor[1] } };
+    return { format: "same", quality: 0.92, crop: { ratio: a / b, anchorX: o.anchor[0], anchorY: o.anchor[1] }, shape: o.shape === "rectangle" ? null : o.shape };
   },
   Options: ({ value: o, onChange }) => (
     <>
+      <Section
+        title="Shape"
+        hint={o.shape === "rectangle" ? undefined : `The corners become transparent, so JPG photos are saved as PNG.${o.shape === "circle" && o.ratio !== "1:1" ? " Pick 1:1 for a perfect circle." : ""}`}
+      >
+        <Segmented
+          label="Shape"
+          value={o.shape}
+          options={[
+            { value: "rectangle", label: "Rectangle" },
+            { value: "circle", label: "Circle" },
+            { value: "rounded", label: "Rounded" },
+          ]}
+          onChange={(shape) => onChange({ ...o, shape, ratio: shape === "circle" ? "1:1" : o.ratio })}
+        />
+      </Section>
       <Section title="Aspect ratio">
         <div className="grid grid-cols-4 gap-2" role="group" aria-label="Aspect ratio">
           {RATIOS.map((r) => (
@@ -547,7 +564,7 @@ function WatermarkPreview({ file, wm }: { file?: File; wm: Watermark }) {
 
   if (!file) return null;
   return (
-    <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-[conic-gradient(#2a2933_25%,#1c1b22_0_50%,#2a2933_0_75%,#1c1b22_0)] bg-[length:16px_16px]">
+    <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-checker">
       <canvas ref={view} aria-label="Preview of the watermark on your first image" className="max-h-64 max-w-full" />
     </div>
   );
@@ -607,7 +624,7 @@ function WatermarkOptions({ value: o, onChange, files }: { value: WatermarkOpts;
                 e.target.value = "";
               }}
             />
-            <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-[conic-gradient(#2a2933_25%,#1c1b22_0_50%,#2a2933_0_75%,#1c1b22_0)] bg-[length:10px_10px]">
+            <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-checker [--checker-size:10px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {logoUrl ? <img src={logoUrl} alt="" className="max-h-full max-w-full object-contain" /> : null}
             </span>
@@ -683,8 +700,114 @@ const watermark: ImageToolConfig<WatermarkOpts> = {
   Options: WatermarkOptions,
 };
 
+// ---------- Photo filters ----------
+const ADJUST: { key: "brightness" | "contrast" | "saturation" | "warmth" | "vignette"; label: string; min: number }[] = [
+  { key: "brightness", label: "Brightness", min: -100 },
+  { key: "contrast", label: "Contrast", min: -100 },
+  { key: "saturation", label: "Saturation", min: -100 },
+  { key: "warmth", label: "Warmth", min: -100 },
+  { key: "vignette", label: "Dark corners", min: 0 },
+];
+
+/** The first image, small, drawn with the same pixel code as the export. */
+function useSmallCanvas(file: File | undefined, side: number) {
+  const [base, setBase] = useState<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setBase(null);
+    if (file)
+      fileToCanvas(file, side)
+        .then((c) => alive && setBase(c))
+        .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [file, side]);
+  return base;
+}
+
+function FilteredCanvas({ base, filter, label, className }: { base: HTMLCanvasElement; filter: PhotoFilter; label: string; className?: string }) {
+  const view = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const out = view.current;
+    if (!out) return;
+    out.width = base.width;
+    out.height = base.height;
+    const x = out.getContext("2d", { willReadFrequently: true })!;
+    x.drawImage(base, 0, 0);
+    const d = x.getImageData(0, 0, out.width, out.height);
+    applyFilter(d.data, out.width, out.height, filter);
+    x.putImageData(d, 0, 0);
+  }, [base, filter]);
+  return <canvas ref={view} aria-label={label || undefined} aria-hidden={label ? undefined : true} className={className} />;
+}
+
+function FilterOptions({ value: o, onChange, files }: { value: PhotoFilter; onChange: (v: PhotoFilter) => void; files: File[] }) {
+  const big = useSmallCanvas(files[0], 640);
+  const thumb = useSmallCanvas(files[0], 120);
+  return (
+    <>
+      {big && (
+        <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-checker">
+          <FilteredCanvas base={big} filter={o} label="Preview of the filter on your first image" className="max-h-64 max-w-full" />
+        </div>
+      )}
+      <Section title="Look">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Look">
+          {FILTER_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={o.preset === p.id}
+              onClick={() => onChange({ ...o, preset: p.id })}
+              className={cn(
+                "flex flex-col items-center gap-1 rounded-lg border p-1.5 text-xs font-medium transition",
+                o.preset === p.id ? "border-primary bg-accent" : "border-transparent hover:bg-muted",
+              )}
+            >
+              {thumb ? (
+                <FilteredCanvas base={thumb} filter={{ ...NO_FILTER, preset: p.id }} label="" className="aspect-square w-full rounded-md object-cover" />
+              ) : (
+                <span className="aspect-square w-full rounded-md bg-muted" />
+              )}
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </Section>
+      <Section
+        title="Adjust"
+        aside={
+          <button type="button" className="text-xs font-medium text-muted-foreground hover:text-foreground" onClick={() => onChange({ ...NO_FILTER, preset: o.preset })}>
+            Reset
+          </button>
+        }
+      >
+        {ADJUST.map((a) => (
+          <div key={a.key} className="flex flex-col gap-1">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium">{a.label}</span>
+              <Value>{o[a.key] > 0 && a.min < 0 ? `+${o[a.key]}` : o[a.key]}</Value>
+            </div>
+            <Slider aria-label={a.label} min={a.min} max={100} step={1} value={[o[a.key]]} onValueChange={([v]) => onChange({ ...o, [a.key]: v })} />
+          </div>
+        ))}
+      </Section>
+    </>
+  );
+}
+
+const photoFilters: ImageToolConfig<PhotoFilter> = {
+  defaults: { ...NO_FILTER, preset: "vivid" },
+  action: "Apply filter to",
+  suffix: "-filtered",
+  job: (o) => ({ format: "same", quality: 0.92, filter: o }),
+  Options: FilterOptions,
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const IMAGE_TOOLS: Record<string, ImageToolConfig<any>> = {
+  "photo-filters": photoFilters,
   "compress-image": compress,
   "resize-image": resize,
   "crop-image": crop,

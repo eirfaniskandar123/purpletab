@@ -54,7 +54,7 @@ export function ImageIntake({ accept, onFiles, error, title = "Drop an image her
   return (
     <div className="flex flex-col gap-3">
       {error && (
-        <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
           {error}
         </p>
       )}

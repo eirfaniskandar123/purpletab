@@ -35,6 +35,7 @@
   --cta: #f25a18;
   --cta-hover: #ff6b2c;
   --cta-foreground: #0f1115;
+  --checker: #dfe3e8;
 }
 
 .dark {
@@ -63,6 +64,7 @@
   --cta: #ff6b2c;
   --cta-hover: #ff8150;
   --cta-foreground: #0f1115;
+  --checker: #262a31;
 }
 
 @theme inline {
@@ -445,4 +447,9 @@
   .group:hover .pt-draw .hi {
     transform: none;
   }
+}
+
+/* Checkerboard behind images, so transparent parts show. Works in light and dark. */
+@utility bg-checker {
+  background: repeating-conic-gradient(var(--checker) 0 25%, var(--surface) 0 50%) 0 0 / var(--checker-size, 16px) var(--checker-size, 16px);
 }

@@ -18,7 +18,7 @@ export function BeforeAfter({ before, after, name }: { before: Blob; after: Blob
         <span className="font-semibold">Before and after · {name}</span>
         <span className="text-xs text-muted-foreground">Drag the slider to compare</span>
       </div>
-      <div className="relative grid max-h-[420px] place-items-center overflow-hidden rounded-lg bg-[conic-gradient(#2a2933_25%,#1c1b22_0_50%,#2a2933_0_75%,#1c1b22_0)] bg-[length:16px_16px]">
+      <div className="relative grid max-h-[420px] place-items-center overflow-hidden rounded-lg bg-checker">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={urls.b} alt="Result" className="max-h-[420px] w-auto max-w-full object-contain" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
