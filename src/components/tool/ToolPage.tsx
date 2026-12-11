@@ -5,6 +5,8 @@ import { ToolTile } from "@/components/site/ToolTile";
 import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/lib/site";
 import { CATEGORIES, getTool, toolsIn, type ToolDef } from "@/tools/registry";
+import { SectionLayout } from "@/components/site/SectionLayout";
+import { hasPage, sectionOfHref } from "@/tools/sections";
 import { RecentTracker } from "./RecentTracker";
 
 function jsonLd(tool: ToolDef) {
@@ -162,11 +164,14 @@ export function ToolPage({
         .filter((t) => t.slug !== slug && t.status === "live")
         .slice(0, 3);
 
-  return (
+  const section = sectionOfHref(`/${slug}`);
+  // Tools in a section get its sidebar. Bootstrap+ tools keep their own wide layouts for now.
+  const docs = !compact && !!section && section.id !== "bootstrap";
+  const page = (
     <div className="relative">
       <div aria-hidden="true" className="glow-top opacity-60" />
       <div
-        className={`relative mx-auto flex flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 ${wide ? "max-w-7xl" : "max-w-6xl"}`}
+        className={`relative mx-auto flex flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 ${docs ? "max-w-5xl" : wide ? "max-w-7xl" : "max-w-6xl"}`}
       >
         {!compact && (
           <>
@@ -175,12 +180,16 @@ export function ToolPage({
               className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
             >
               <Link href="/" className="hover:text-foreground">
-                All tools
+                Home
               </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/tools" className="hover:text-foreground">
-                {cat.label}
-              </Link>
+              {section && hasPage(section) ? (
+                <Link href={section.href} className="hover:text-foreground">
+                  {section.title}
+                </Link>
+              ) : (
+                <span>{section?.title ?? cat.label}</span>
+              )}
               <span aria-hidden="true">/</span>
               <span aria-current="page" className="text-foreground">
                 {tool.name}
@@ -226,5 +235,12 @@ export function ToolPage({
       </div>
       <RecentTracker slug={slug} />
     </div>
+  );
+  return docs ? (
+    <SectionLayout section={section.id} current={`/${slug}`}>
+      {page}
+    </SectionLayout>
+  ) : (
+    page
   );
 }
