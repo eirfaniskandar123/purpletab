@@ -175,21 +175,3 @@ test("About, Contact, app manifest, offline support and share images", async ({ 
   await page.goto("/remove-background");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/remove-background$/);
 });
-
-test("recently used tools appear on the home page", async ({ page }) => {
-  await page.goto("/compress-image");
-  await page.goto("/color-palette");
-  await page.goto("/");
-  const recent = page.getByRole("region", { name: "Recently used" }).or(page.locator("section[aria-labelledby='recent-heading']"));
-  await expect(recent.first().getByRole("link", { name: "Color palette" })).toBeVisible();
-  await expect(recent.first().getByRole("link", { name: "Compress image" })).toBeVisible();
-  await recent.first().getByRole("button", { name: "Clear" }).click();
-  await expect(page.locator("#recent-heading")).toHaveCount(0);
-});
-
-test("home drop zone offers one-image tools for a single file", async ({ page }) => {
-  await page.goto("/");
-  await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("one.png")]);
-  await expect(page.getByRole("button", { name: "Remove background" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Image to PDF" })).toBeVisible();
-});
