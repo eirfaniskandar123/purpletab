@@ -17,7 +17,7 @@
   --h-ok: var(--success);
   --h-warn: #fbbf24;
   --h-bad: var(--destructive);
-  --h-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --h-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   position: relative;
   overflow-x: clip;
 }

@@ -47,12 +47,14 @@ test("home: a colour picked on the page re-themes the page but not the navbar", 
   await page.goto("/");
   const accent = page.locator(".hero h1 em");
   const before = await accent.evaluate((el) => getComputedStyle(el).color);
+  const navbarColour = () => page.getByRole("banner").evaluate((el) => getComputedStyle(el).getPropertyValue("--primary").trim());
+  const navbarBefore = await navbarColour();
   await page.locator(".wall").getByRole("button", { name: "Teal" }).click();
   await expect.poll(() => accent.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(45, 212, 191)");
   expect(before).not.toBe("rgb(45, 212, 191)");
   // The same colour is picked in the Theme Builder picture too.
   await expect(page.locator("#theme").getByRole("button", { name: "Teal" })).toHaveAttribute("aria-pressed", "true");
-  expect(await page.getByRole("banner").evaluate((el) => getComputedStyle(el).getPropertyValue("--primary").trim())).toBe("#a78bfa");
+  expect(await navbarColour()).toBe(navbarBefore);
 });
 
 test("home: click an icon to copy it, and open a question", async ({ page, context }) => {

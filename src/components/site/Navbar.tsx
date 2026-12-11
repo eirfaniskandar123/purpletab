@@ -9,6 +9,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { cn } from "@/lib/utils";
 import { CATEGORIES, toolHref, toolsIn } from "@/tools/registry";
 import { Logo } from "./Logo";
+import { ModeSwitch } from "./ModeSwitch";
 import { SiteSearch } from "./SiteSearch";
 
 const stagger = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
@@ -80,6 +81,7 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-2">
           <SiteSearch />
+          <ModeSwitch />
           <Sheet>
             <SheetTrigger
               className="grid size-11 place-items-center rounded-lg border border-border text-foreground transition-colors duration-200 hover:bg-muted active:scale-95 md:hidden"

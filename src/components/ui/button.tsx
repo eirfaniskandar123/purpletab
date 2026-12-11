@@ -8,8 +8,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_70%,transparent),0_8px_28px_-6px_var(--glow)] hover:brightness-110",
+        // The main action on a screen: the only orange button.
+        default: "bg-cta font-semibold text-cta-foreground hover:bg-cta-hover",
         outline: "border border-border bg-card text-foreground hover:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",

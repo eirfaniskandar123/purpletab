@@ -3,116 +3,66 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PurpleTab theme tokens (shadcn/ui names).
- * The site always renders with <html class="dark">, so Midnight is what visitors see.
- * The other presets are kept for later: set data-theme on <html> to try them.
+ * Site colours: carbon and orange (docs/REVAMP.md). Light is the base, .dark is the dark mode.
+ * The mode follows the device until someone picks one with the switch (see ModeSwitch).
+ * "primary" is the text colour, used for selected things and outlines. Orange is "cta",
+ * kept for the one main button on a screen.
  */
-
-/* Violet (light) */
 :root {
-  --radius: 0.75rem;
-  --background: #ffffff;
-  --foreground: #09090b;
+  --radius: 0.625rem;
+  --background: #f4f5f7;
+  --foreground: #0f1115;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0f1115;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --surface: #fafafa;
-  --primary: #7c3aed;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #09090b;
-  --muted: #f4f4f5;
-  --muted-foreground: #62626b;
-  --accent: #f3eeff;
-  --accent-foreground: #5b21b6;
-  --destructive: #dc2626;
-  --success: #15803d;
+  --popover-foreground: #0f1115;
+  --surface: #eef0f3;
+  --primary: #0f1115;
+  --primary-foreground: #f4f5f7;
+  --secondary: #eef0f3;
+  --secondary-foreground: #0f1115;
+  --muted: #eef0f3;
+  --muted-foreground: #555c67;
+  --accent: #e4e8ed;
+  --accent-foreground: #0f1115;
+  --destructive: #b91c1c;
+  --success: #166534;
   --success-background: #dcfce7;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #7c3aed;
-  --glow: rgb(124 58 237 / 0.22);
+  --border: #dfe3e8;
+  --input: #80878f;
+  --ring: #0f1115;
+  --glow: transparent;
+  --cta: #f25a18;
+  --cta-hover: #ff6b2c;
+  --cta-foreground: #0f1115;
 }
 
-/* Midnight (dark, default) */
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #121117;
-  --card-foreground: #fafafa;
-  --popover: #121117;
-  --popover-foreground: #fafafa;
-  --surface: #0e0d12;
-  --primary: #a78bfa;
-  --primary-foreground: #1e1338;
-  --secondary: #1c1b22;
-  --secondary-foreground: #fafafa;
-  --muted: #1c1b22;
-  --muted-foreground: #a1a1aa;
-  --accent: #211a36;
-  --accent-foreground: #c4b5fd;
-  --destructive: #f87171;
-  --success: #4ade80;
+  --background: #0f1115;
+  --foreground: #f4f5f7;
+  --card: #1a1d23;
+  --card-foreground: #f4f5f7;
+  --popover: #1a1d23;
+  --popover-foreground: #f4f5f7;
+  --surface: #15171c;
+  --primary: #f4f5f7;
+  --primary-foreground: #0f1115;
+  --secondary: #22262d;
+  --secondary-foreground: #f4f5f7;
+  --muted: #1d2026;
+  --muted-foreground: #a3a9b3;
+  --accent: #2e333c;
+  --accent-foreground: #f4f5f7;
+  --destructive: #fca5a5;
+  --success: #6ee7a8;
   --success-background: #0f2a1a;
-  --border: #27262e;
-  --input: #27262e;
-  --ring: #a78bfa;
-  --glow: rgb(139 92 246 / 0.38);
-}
-
-/* Royal (dark) */
-.dark[data-theme="royal"] {
-  --background: #140a2b;
-  --foreground: #f5f3ff;
-  --card: #1c1038;
-  --card-foreground: #f5f3ff;
-  --popover: #1c1038;
-  --popover-foreground: #f5f3ff;
-  --surface: #180d33;
-  --primary: #c4b5fd;
-  --primary-foreground: #1e1048;
-  --secondary: #261a4a;
-  --secondary-foreground: #f5f3ff;
-  --muted: #261a4a;
-  --muted-foreground: #b9afd8;
-  --accent: #2d1f5c;
-  --accent-foreground: #ddd6fe;
-  --border: #382a63;
-  --input: #382a63;
-  --ring: #c4b5fd;
-  --glow: rgb(167 139 250 / 0.4);
-}
-
-/* Lavender (light) */
-[data-theme="lavender"]:not(.dark) {
-  --background: #fbf9ff;
-  --foreground: #1e1433;
-  --surface: #f5f0ff;
-  --muted: #f1ecfb;
-  --muted-foreground: #5e566f;
-  --border: #e4daf5;
-  --input: #e4daf5;
-  --primary: #6d28d9;
-  --accent: #ede4ff;
-  --accent-foreground: #4c1d95;
-  --ring: #6d28d9;
-  --glow: rgb(109 40 217 / 0.2);
-}
-
-/* Plum (light) */
-[data-theme="plum"]:not(.dark) {
-  --foreground: #1c1917;
-  --surface: #fafaf9;
-  --muted: #f5f5f4;
-  --muted-foreground: #655d57;
-  --border: #e7e5e4;
-  --input: #e7e5e4;
-  --primary: #86198f;
-  --accent: #fae8ff;
-  --accent-foreground: #701a75;
-  --ring: #86198f;
-  --glow: rgb(134 25 143 / 0.2);
+  --border: #2e333c;
+  --input: #6b7280;
+  --ring: #f4f5f7;
+  --glow: transparent;
+  --cta: #ff6b2c;
+  --cta-hover: #ff8150;
+  --cta-foreground: #0f1115;
 }
 
 @theme inline {
@@ -138,12 +88,15 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-glow: var(--glow);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+  --color-cta-foreground: var(--cta-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease-smooth: var(--motion-ease-out);
 }
 
@@ -152,6 +105,9 @@
     border-color: var(--border);
   }
   html {
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
   body {
@@ -169,7 +125,7 @@
   }
 }
 
-/* Soft purple light behind the top of a page. Decorative only. */
+/* Soft light behind the top of a page. Off in the carbon look (--glow is transparent). */
 .glow-top {
   pointer-events: none;
   position: absolute;
