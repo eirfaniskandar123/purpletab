@@ -2,6 +2,8 @@
 // <span data-ui-sparkline="3,5,4,8"> as a tiny trend line. The table stays in the page: screen
 // readers read it, "Show as table" shows it, and without the script it's what people see. When the
 // table's numbers change (Livewire, your own code), the chart redraws itself.
+// A long chart comes in pages: its table, a bar chart's bars, and the list beside a pie chart with
+// data-design="list". Turn that off with data-paginate="false" (ui.css 2.12 or later, feature number 13).
 export function uiCharts(root) {
   const doc = root.ownerDocument || root;
   const win = doc.defaultView || window;
@@ -82,6 +84,8 @@ export function uiCharts(root) {
       labels: rows.map((r) => (r.cells[0] ? r.cells[0].textContent.trim() : "")),
       // One row's own colour: a pie's slice, or a single bar or column.
       rowColours: rows.map((r) => (r.cells[0] ? colourOf(r.cells[0].getAttribute("data-color")) : "")),
+      // A line of text about a row, for the pie chart's list.
+      rowNotes: rows.map((r) => (r.cells[0] ? r.cells[0].getAttribute("data-note") || "" : "")),
       series,
     };
   }
@@ -96,6 +100,28 @@ export function uiCharts(root) {
     const figure = table.closest("figure");
     const caption = (figure && figure.querySelector("figcaption")) || table.caption;
     const name = caption ? caption.childNodes[0].textContent.trim() || caption.textContent.trim() : "Chart";
+    // An older ui.css has no styles for pages or the list design. (0: no ui.css, or not loaded yet.)
+    const css = parseFloat(win.getComputedStyle(doc.documentElement).getPropertyValue("--ui-version")) || 0;
+    const recent = !css || css >= 13;
+    const list = recent && type === "pie" && table.getAttribute("data-design") === "list";
+    // Pages: 5 rows at first, and visitors can pick another number.
+    const paged = recent && table.getAttribute("data-paginate") !== "false";
+    const asked = parseInt(table.getAttribute("data-per-page"), 10);
+    let per = asked > 0 ? asked : 5;
+    const choices = (table.hasAttribute("data-per-page-options") ? table.getAttribute("data-per-page-options") : "5,10,20")
+      .split(",")
+      .map((c) => parseInt(c, 10))
+      .filter((c) => c > 0);
+    const sizes = choices.length ? [...new Set([...choices, per])].sort((a, b) => a - b) : [];
+    const smallest = Math.min(per, ...sizes);
+    let page = 0;
+    const pageCount = (total) => (paged ? Math.max(1, Math.ceil(total / per)) : 1);
+    // The rows on the current page: from the first number up to, not including, the second.
+    const span = (total) => {
+      if (!paged) return [0, total];
+      page = Math.max(0, Math.min(page, pageCount(total) - 1));
+      return [page * per, Math.min(total, (page + 1) * per)];
+    };
 
     const view = el("div", "ui-chart-view");
     const head = el("div", "ui-chart-head", view);
@@ -116,20 +142,118 @@ export function uiCharts(root) {
       box.appendChild(table);
     }
     box.classList.add("ui-chart-sr");
+    const pager = paged ? makePager() : null;
 
     toggle.addEventListener("click", () => {
       const showTable = box.classList.contains("ui-chart-sr");
       box.classList.toggle("ui-chart-sr", !showTable);
       plot.hidden = showTable;
-      legend.hidden = showTable || legend.children.length < 2;
+      legend.hidden = showTable || list || legend.children.length < 2;
       toggle.textContent = showTable ? "Show as chart" : "Show as table";
-      if (!showTable) draw();
+      draw();
     });
+
+    // The bar under the table: rows per page (the site's select menu), where you are, and the pages.
+    function makePager() {
+      const nav = el("nav", "ui-chart-pages");
+      nav.setAttribute("aria-label", `Pages of ${name}`);
+      nav.hidden = true;
+      if (sizes.length) {
+        const group = el("div", "ui-chart-per", nav);
+        const label = el("label", "", group);
+        label.textContent = "Rows per page";
+        const select = el("select", "ui-input ui-input-sm", group);
+        select.id = `ui-chart-per-${Math.random().toString(36).slice(2, 8)}`;
+        label.htmlFor = select.id;
+        select.setAttribute("data-ui-select", "");
+        for (const size of sizes) {
+          const o = el("option", "", select);
+          o.value = String(size);
+          o.textContent = String(size);
+        }
+        select.value = String(per);
+        select.addEventListener("change", () => {
+          per = Number(select.value);
+          turn(0);
+        });
+      }
+      const count = el("span", "ui-chart-count", nav);
+      const links = el("ul", "ui-pagination", nav);
+      box.parentNode.insertBefore(nav, box.nextSibling);
+      return { nav, count, links };
+    }
+
+    function turn(to) {
+      page = to;
+      draw();
+    }
+
+    function updatePager(total) {
+      if (!pager) return;
+      const count = pageCount(total);
+      const [from, to] = span(total);
+      // Only when what's on screen is split: the table, a bar chart's bars or a pie chart's list.
+      pager.nav.hidden = !((plot.hidden || type === "bar" || list) && total > smallest);
+      pager.count.textContent = total ? `${nf.format(from + 1)}–${nf.format(to)} of ${nf.format(total)}` : "";
+      const focused = pager.links.contains(doc.activeElement) ? doc.activeElement.getAttribute("aria-label") : "";
+      pager.links.replaceChildren();
+      pager.links.hidden = count < 2;
+      const button = (label, content, target, off) => {
+        const b = el("button", "ui-page", el("li", "", pager.links));
+        b.type = "button";
+        b.textContent = content;
+        b.setAttribute("aria-label", label);
+        if (off) b.setAttribute("aria-disabled", "true");
+        else b.addEventListener("click", () => turn(target));
+        return b;
+      };
+      button("Previous page", "‹", page - 1, page === 0);
+      let before = -1;
+      for (let i = 0; i < count; i++) {
+        // Many pages: the first, the last, and the ones around this one.
+        if (count > 7 && i && i < count - 1 && Math.abs(i - page) > 1) continue;
+        if (i - before > 1) el("span", "ui-page ui-page-gap", el("li", "", pager.links)).textContent = "…";
+        const b = button(`Page ${i + 1}`, String(i + 1), i, false);
+        if (i === page) b.setAttribute("aria-current", "page");
+        before = i;
+      }
+      button("Next page", "›", page + 1, page === count - 1);
+      // The buttons are new: keep the keyboard where it was.
+      if (focused) {
+        const same = [...pager.links.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === focused);
+        if (same) same.focus();
+      }
+    }
+
+    // Splits the table into pages while it's on screen. Out of sight, every row stays, for screen readers.
+    function showRows() {
+      const rows = table.tBodies[0] ? [...table.tBodies[0].rows] : [];
+      const [from, to] = span(rows.length);
+      const split = plot.hidden;
+      rows.forEach((tr, i) => {
+        if (split && (i < from || i >= to)) {
+          tr.hidden = true;
+          tr.setAttribute("data-ui-off", "");
+        } else if (tr.hasAttribute("data-ui-off")) {
+          tr.hidden = false;
+          tr.removeAttribute("data-ui-off");
+        }
+      });
+      box.style.minHeight = "";
+      // A half-filled last page stays as tall as the others.
+      const missing = split && pageCount(rows.length) > 1 ? per - (to - from) : 0;
+      if (missing > 0 && rows[from]) box.style.minHeight = `${box.offsetHeight + missing * rows[from].offsetHeight}px`;
+      updatePager(rows.length);
+    }
 
     let width = 0;
     let pending = 0;
+    let listHeight = 0;
+    // Set when the arrow keys went past a bar chart's page: 1 forwards, -1 back.
+    let carried = 0;
     function draw() {
       pending = 0;
+      showRows();
       width = plot.clientWidth;
       if (!width || plot.hidden) return;
       const d = read(table);
@@ -148,7 +272,7 @@ export function uiCharts(root) {
         key.style.setProperty("--c", c);
         el("span", "", li).textContent = label;
       }
-      legend.hidden = named.length < 2;
+      legend.hidden = list || named.length < 2;
       plot.replaceChildren();
       if (!n || !d.labels.length) return;
       const font = win.getComputedStyle(plot).fontFamily;
@@ -158,7 +282,9 @@ export function uiCharts(root) {
         return ctx.measureText(s).width;
       };
       const W = width;
-      const H = Number(table.getAttribute("data-height")) || (type === "bar" ? d.labels.length * 36 + 8 : 260);
+      // A bar chart in pages stays as tall as a full page.
+      const slots = pageCount(d.labels.length) > 1 ? per : d.labels.length;
+      const H = Number(table.getAttribute("data-height")) || (type === "bar" ? slots * 36 + 8 : 260);
       const root = svg("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": `${name}. Use the arrow keys to read each value.` }, plot);
       const tip = el("div", "ui-chart-tip", plot);
       tip.hidden = true;
@@ -181,11 +307,12 @@ export function uiCharts(root) {
         tip.style.top = `${round(Math.max(0, Math.min(y, H - tip.offsetHeight)))}px`;
         if (spoken) live.textContent = `${title}: ${rows.map((r) => `${r.name} ${r.value}`).join(", ")}`;
       };
-      const keys = (count, show, hide) => {
+      const keys = (count, show, hide, beyond) => {
         root.addEventListener("keydown", (e) => {
           const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
           if (step) {
             e.preventDefault();
+            if (beyond && at >= 0 && (at + step < 0 || at + step >= count)) return void beyond(step);
             show(at < 0 ? (step > 0 ? 0 : count - 1) : Math.max(0, Math.min(count - 1, at + step)), true);
           } else if (e.key === "Home" || e.key === "End") {
             e.preventDefault();
@@ -199,16 +326,19 @@ export function uiCharts(root) {
         // Horizontal bars: names on the left, each value at the end of its bar.
         const s = d.series[0];
         const vals = s.values.map((v) => Math.max(0, v || 0));
-        const m = d.labels.length;
-        const rowH = (H - 8) / m;
+        // This page's bars. The widths and the scale come from all of them, so pages compare.
+        const [first, end] = span(d.labels.length);
+        const m = end - first;
+        const rowH = (H - 8) / slots;
         const nameW = Math.min(W * 0.4, 12 + Math.max(...d.labels.map((l) => measure(l, 13))));
         const valueW = 10 + Math.max(...vals.map((v) => measure(full(v), 12.5, 600)));
         const pw = Math.max(20, W - nameW - valueW);
         const max = Math.max(...vals) || 1;
         const bars = [];
-        d.labels.forEach((label, j) => {
+        d.labels.slice(first, end).forEach((label, k) => {
+          const j = first + k;
           const bh = Math.min(22, rowH - 10);
-          const by = 4 + rowH * j + (rowH - bh) / 2;
+          const by = 4 + rowH * k + (rowH - bh) / 2;
           let shown = label;
           while (shown.length > 1 && measure(shown, 13) > nameW - 12) shown = shown.slice(0, -2) + "…";
           text(root, 0, by + bh / 2 + 4.5, shown, "fill:var(--ui-text);font-size:13px");
@@ -218,10 +348,11 @@ export function uiCharts(root) {
         });
         svg("line", { x1: nameW, x2: nameW, y1: 0, y2: H, style: "stroke:var(--ui-chart-axis);stroke-width:1", "shape-rendering": "crispEdges" }, root);
         const hit = svg("rect", { x: 0, y: 0, width: W, height: H, style: "fill:transparent" }, root);
-        const show = (j, spoken) => {
-          at = j;
-          bars.forEach((b, i) => (b.style.opacity = i === j ? "1" : ".55"));
-          showTip(d.labels[j], [{ colour: fill(0, j), value: full(s.values[j]), name: s.name }], nameW + (vals[j] / max) * pw, 4 + rowH * j - 4, spoken);
+        const show = (k, spoken) => {
+          at = k;
+          const j = first + k;
+          bars.forEach((b, i) => (b.style.opacity = i === k ? "1" : ".55"));
+          showTip(d.labels[j], [{ colour: fill(0, j), value: full(s.values[j]), name: s.name }], nameW + (vals[j] / max) * pw, 4 + rowH * k - 4, spoken);
         };
         const hide = () => {
           at = -1;
@@ -230,7 +361,110 @@ export function uiCharts(root) {
         };
         hit.addEventListener("pointermove", (e) => show(Math.max(0, Math.min(m - 1, Math.floor((e.clientY - root.getBoundingClientRect().top - 4) / rowH)))));
         hit.addEventListener("pointerleave", hide);
-        keys(m, show, hide);
+        // Past the last bar, the arrow keys go on to the next page.
+        keys(m, show, hide, (step) => {
+          if (page + step < 0 || page + step >= pageCount(vals.length)) return;
+          carried = step;
+          turn(page + step);
+        });
+        if (carried) {
+          const k = carried > 0 ? 0 : m - 1;
+          carried = 0;
+          root.focus();
+          show(k, true);
+        }
+        return;
+      }
+
+      if (list) {
+        // A doughnut with the total in the middle, and the names beside it. Pointing at either one
+        // lights up both.
+        const s = d.series[0];
+        const vals = s.values.map((v) => Math.max(0, v || 0));
+        const total = vals.reduce((a, v) => a + v, 0);
+        const m = d.labels.length;
+        const mid = 95;
+        const outer = 94;
+        const inner = 64;
+        const split = el("div", "ui-chart-split", plot);
+        const donut = el("div", "ui-chart-donut", split);
+        donut.appendChild(root);
+        tip.remove();
+        root.setAttribute("width", 2 * mid);
+        root.setAttribute("height", 2 * mid);
+        root.setAttribute("viewBox", `0 0 ${2 * mid} ${2 * mid}`);
+        const middle = el("div", "ui-chart-centre", donut);
+        const big = el("b", "", middle);
+        const under = el("span", "", middle);
+        const items = el("ul", "ui-chart-items", split);
+        // The table already says all this to screen readers.
+        items.setAttribute("aria-hidden", "true");
+        const point = (turned, far) => [round(mid + far * Math.sin(turned * 2 * Math.PI)), round(mid - far * Math.cos(turned * 2 * Math.PI))];
+        const circle = (far, way) => `M${mid},${mid - far}A${far},${far} 0 1 ${way} ${mid},${mid + far}A${far},${far} 0 1 ${way} ${mid},${mid - far}Z`;
+        if (!total) svg("circle", { cx: mid, cy: mid, r: (outer + inner) / 2, style: `fill:none;stroke:var(--ui-chart-grid);stroke-width:${outer - inner}` }, root);
+        let start = 0;
+        const slices = vals.map((v, j) => {
+          const part = total ? v / total : 0;
+          const to = start + part;
+          const large = part > 0.5 ? 1 : 0;
+          const path = !part
+            ? ""
+            : part > 0.9999
+              ? circle(outer, 1) + circle(inner, 0)
+              : `M${point(start, outer)}A${outer},${outer} 0 ${large} 1 ${point(to, outer)}L${point(to, inner)}A${inner},${inner} 0 ${large} 0 ${point(start, inner)}Z`;
+          start = to;
+          return svg("path", { d: path, "data-slice": j, style: `fill:${slice(j)};stroke:var(--ui-bg);stroke-width:1.5;stroke-linejoin:round;transition:opacity .12s` }, root);
+        });
+        const number = (v) => {
+          const long = `${prefix}${nf.format(v)}`;
+          return long.length > 8 ? `${prefix}${short.format(v)}` : long;
+        };
+        const share = (j) => `${total ? Math.round((vals[j] / total) * 100) : 0}%`;
+        let lines = [];
+        const fillList = () => {
+          const [from, to] = span(m);
+          items.replaceChildren();
+          items.style.minHeight = "";
+          lines = [];
+          for (let j = from; j < to; j++) {
+            const li = el("li", "ui-chart-item", items);
+            el("span", "ui-chart-key", li).style.setProperty("--c", slice(j));
+            el("span", "", li).textContent = d.labels[j];
+            el("b", "", li).textContent = full(s.values[j]);
+            if (d.rowNotes[j]) el("small", "", li).textContent = d.rowNotes[j];
+            // Moving, not entering: a list that turns under a resting pointer doesn't take over from the keyboard.
+            li.addEventListener("pointermove", () => at !== j && mark(j));
+            lines[j] = li;
+          }
+          // A half-filled last page stays as tall as a full one.
+          if (pageCount(m) > 1) {
+            if (to - from === per) listHeight = items.offsetHeight;
+            else items.style.minHeight = `${listHeight}px`;
+          }
+        };
+        const mark = (j) => {
+          at = j;
+          // A slice whose name is on another page turns the list to it.
+          if (j >= 0 && paged && !lines[j]) {
+            page = Math.floor(j / per);
+            fillList();
+            updatePager(m);
+          }
+          lines.forEach((li, i) => li.classList.toggle("is-active", i === j));
+          slices.forEach((p, i) => (p.style.opacity = j < 0 || i === j ? "1" : ".35"));
+          big.textContent = number(j < 0 ? total : vals[j]);
+          under.textContent = j < 0 ? table.getAttribute("data-total-label") || "Total" : `${share(j)} of total`;
+        };
+        fillList();
+        mark(-1);
+        slices.forEach((p, j) => p.addEventListener("pointermove", () => at !== j && mark(j)));
+        root.addEventListener("pointerleave", () => mark(-1));
+        items.addEventListener("pointerleave", () => mark(-1));
+        const speak = (j, spoken) => {
+          mark(j);
+          if (spoken) live.textContent = `${d.labels[j]}: ${full(s.values[j])}, ${share(j)} of the total`;
+        };
+        keys(m, speak, () => mark(-1));
         return;
       }
 
@@ -436,7 +670,7 @@ export function uiCharts(root) {
     };
     if (win.ResizeObserver) new win.ResizeObserver(() => plot.clientWidth !== width && later()).observe(plot);
     else win.addEventListener("resize", later);
-    if (win.MutationObserver) new win.MutationObserver(later).observe(table, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-color"] });
+    if (win.MutationObserver) new win.MutationObserver(later).observe(table, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-color", "data-note"] });
     draw();
   }
 

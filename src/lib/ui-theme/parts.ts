@@ -101,10 +101,11 @@ export const COMPONENT_STYLES: Partial<Record<ComponentId, readonly ComponentId[
   "row-actions": ["button"],
   // Rows per page is a select menu.
   "table-footer": ["select-menu"],
-  "line-chart": ["table"],
-  "column-chart": ["table"],
-  "bar-chart": ["table"],
-  "pie-chart": ["table"],
+  // A long chart gets pages: the page buttons, and the select menu for rows per page.
+  "line-chart": ["table", "pagination", "select-menu"],
+  "column-chart": ["table", "pagination", "select-menu"],
+  "bar-chart": ["table", "pagination", "select-menu"],
+  "pie-chart": ["table", "pagination", "select-menu"],
   "auth-layout": ["card"],
 };
 
@@ -233,10 +234,10 @@ export const SCRIPT_NEEDS: Partial<Record<ComponentId, readonly ("core" | Script
   "column-picker": ["uiDataTables"],
   "row-actions": ["uiDataTables"],
   "table-footer": ["core", "uiDataTables"],
-  "line-chart": ["uiCharts"],
-  "column-chart": ["uiCharts"],
-  "bar-chart": ["uiCharts"],
-  "pie-chart": ["uiCharts"],
+  "line-chart": ["core", "uiCharts"],
+  "column-chart": ["core", "uiCharts"],
+  "bar-chart": ["core", "uiCharts"],
+  "pie-chart": ["core", "uiCharts"],
   sparkline: ["uiCharts"],
 };
 

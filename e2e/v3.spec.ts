@@ -113,14 +113,14 @@ test("column and bar charts: stacked columns with a total, ranked bars with valu
   await realPage(page, ex(COLUMN_CHART, "stacked") + ex(BAR_CHART, "ranked") + ex(COLUMN_CHART, "negative"));
   const [stacked, bars, negative] = [0, 1, 2].map((i) => page.locator("figure.ui-chart").nth(i));
   // 6 months × 3 series, each its own shape.
-  await expect(stacked.locator("svg path")).toHaveCount(18);
-  const box = (await stacked.locator("svg").boundingBox())!;
+  await expect(stacked.locator(".ui-chart-plot svg path")).toHaveCount(18);
+  const box = (await stacked.locator(".ui-chart-plot > svg").boundingBox())!;
   await page.mouse.move(box.x + box.width - 30, box.y + 120);
   const tip = stacked.locator(".ui-chart-tip");
   await expect(tip.locator(".ui-chart-tip-head")).toHaveText("Dec");
   await expect(tip).toContainText("648Total");
 
-  await expect(bars.locator("svg path")).toHaveCount(6);
+  await expect(bars.locator(".ui-chart-plot svg path")).toHaveCount(5);
   await expect(bars.locator("svg text").first()).toHaveText("Batik shirt");
   await expect(bars.locator("svg text").filter({ hasText: "182 sold" })).toHaveCount(1);
   // One series: no legend.
@@ -130,8 +130,8 @@ test("column and bar charts: stacked columns with a total, ranked bars with valu
   const zero = await negative.locator("svg line").evaluateAll((ls) => ls.map((l) => (l as SVGLineElement).getAttribute("style") ?? "").findIndex((s) => s.includes("--ui-chart-axis")));
   expect(zero).toBeGreaterThanOrEqual(0);
   const axisY = Number(await negative.locator("svg line").nth(zero).getAttribute("y1"));
-  const march = (await negative.locator("svg path").nth(2).boundingBox())!;
-  const svgTop = (await negative.locator("svg").boundingBox())!.y;
+  const march = (await negative.locator(".ui-chart-plot svg path").nth(2).boundingBox())!;
+  const svgTop = (await negative.locator(".ui-chart-plot > svg").boundingBox())!.y;
   expect(march.y - svgTop).toBeGreaterThanOrEqual(axisY - 1);
   expect(errors).toEqual([]);
 });
@@ -142,21 +142,21 @@ test("single bars and columns can have their own colour, but not when there are 
   const several = ex(COLUMN_CHART, "stacked").replace('<th scope="row">Jul', '<th scope="row" data-color="#ff0000">Jul');
   await realPage(page, ex(BAR_CHART, "colours") + ex(COLUMN_CHART, "colours") + several);
   const [bars, columns, stacked] = [0, 1, 2].map((i) => page.locator("figure.ui-chart").nth(i));
-  const fills = (fig: typeof bars) => fig.locator("svg path").evaluateAll((ps) => ps.map((p) => getComputedStyle(p).fill));
+  const fills = (fig: typeof bars) => fig.locator(".ui-chart-plot svg path").evaluateAll((ps) => ps.map((p) => getComputedStyle(p).fill));
 
-  await expect(bars.locator("svg path")).toHaveCount(4);
+  await expect(bars.locator(".ui-chart-plot svg path")).toHaveCount(4);
   const bar = await fills(bars);
   expect(new Set(bar).size).toBe(4);
   expect(bar[2]).toBe("rgb(139, 92, 246)");
 
   // Only March and June have their own; the other four share the main colour.
-  await expect(columns.locator("svg path")).toHaveCount(6);
+  await expect(columns.locator(".ui-chart-plot svg path")).toHaveCount(6);
   const col = await fills(columns);
   expect(new Set([col[0], col[1], col[3], col[4]]).size).toBe(1);
   expect(new Set([col[0], col[2], col[5]]).size).toBe(3);
 
   // The tooltip's key matches the bar.
-  await bars.locator("svg").focus();
+  await bars.locator(".ui-chart-plot > svg").focus();
   await page.keyboard.press("End");
   expect(await bars.locator(".ui-chart-tip-key").evaluate((k) => getComputedStyle(k).backgroundColor)).toBe(bar[3]);
 
