@@ -25,6 +25,8 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Merge PDF", "Several files that belong together", "Keeps text and links"],
       ["Split PDF", "One part of a long PDF", "Pick pages or cut every few"],
       ["Organise pages", "Scans out of order or sideways", "Reorder, turn and delete pages"],
+      ["Add page numbers", "Reports, theses and booklets", "Pick the corner and first number"],
+      ["Watermark PDF", "Drafts and confidential copies", "Diagonal, straight or repeated"],
       ["Compress PDF", "A file too big to email or upload", "Shrinks pictures, keeps text sharp"],
       ["PDF to JPG", "A page to post, paste or share", "One image per page"],
       ["Image to PDF", "Photos or scans to send as one file", "Pick page size and margins"],

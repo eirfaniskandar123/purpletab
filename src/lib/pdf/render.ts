@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { PDFJS_ASSETS } from "./pdfjs-assets";
 
 let lib: Promise<typeof import("pdfjs-dist")> | null = null;
 
@@ -24,7 +25,7 @@ const docs = new WeakMap<File, Promise<PDFDocumentProxy>>();
 export function openForRender(file: File): Promise<PDFDocumentProxy> {
   let p = docs.get(file);
   if (!p) {
-    p = file.arrayBuffer().then(async (buf) => (await pdfjs()).getDocument({ data: new Uint8Array(buf) }).promise);
+    p = file.arrayBuffer().then(async (buf) => (await pdfjs()).getDocument({ data: new Uint8Array(buf), standardFontDataUrl: `${PDFJS_ASSETS}/standard_fonts/`, wasmUrl: `${PDFJS_ASSETS}/wasm/` }).promise);
     docs.set(file, p);
   }
   return p;

@@ -16,7 +16,7 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 | [exifr](https://github.com/MikeKovarik/exifr) | MIT | Reading photo metadata in Remove metadata |
 | [@vercel/analytics](https://github.com/vercel/analytics) | MIT | Cookieless visitor statistics |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT | Creating and changing PDFs in Image to PDF, Merge PDF and Compress PDF |
-| [pdfjs-dist](https://github.com/mozilla/pdf.js) (Mozilla PDF.js) | Apache-2.0 | Drawing PDF pages for thumbnails and PDF to JPG. Its worker file is loaded only on the PDF tools |
+| [pdfjs-dist](https://github.com/mozilla/pdf.js) (Mozilla PDF.js) | Apache-2.0 | Drawing PDF pages for thumbnails, previews and PDF to JPG. Its worker file is loaded only on the PDF tools. Its standard fonts (Foxit, BSD-3-Clause; Liberation Sans, SIL Open Font License 1.1) and image decoders (OpenJPEG, BSD-2-Clause; JBIG2 from PDFium, BSD-3-Clause) are in `public/vendor/pdfjs`, each with its licence next to it |
 | [heic-to](https://github.com/hoppergee/heic-to), which bundles [libheif](https://github.com/strukturag/libheif) and [libde265](https://github.com/strukturag/libde265) | **LGPL-3.0** | Opening iPhone (HEIC) photos in browsers that can't open them natively |
 
 **About the LGPL-3.0 component.** heic-to is not linked into PurpleTab's own code. It is loaded as a separate, unmodified JavaScript file only when someone adds a HEIC photo, so it can be replaced with another version. Its source code and licence are available from the links above. The rest of PurpleTab stays under the MIT License.

@@ -2,7 +2,7 @@
 // loads them from PurpleTab itself (the site's security policy allows no outside CSS or fonts).
 // Also DataTables' Bootstrap 5 CSS (its own and Responsive's), for the DataTables previews on /components/datatables.
 // Run after updating bootstrap, datatables.net-bs5 or the @fontsource-variable packages: node scripts/copy-vendor.mjs
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -49,3 +49,14 @@ for (const [id, family, weights] of fonts) {
 }
 writeFileSync(out("fonts", "fonts.css"), `/* ${fonts.map((f) => f[1]).join(", ")} (SIL Open Font License 1.1), latin, from @fontsource-variable. */\n${faces.join("\n")}\n`);
 console.log(`Copied Bootstrap ${version}, DataTables ${dtVersion} CSS and ${fonts.length} fonts to public/vendor`);
+
+// PDF.js (Apache-2.0): the standard PDF fonts and the image decoders (JPEG 2000, JBIG2), with their licences.
+// The PDF tools draw pages with these; the version folder keeps old copies from being cached after an update.
+const pdfjsVersion = JSON.parse(readFileSync(nm("pdfjs-dist", "package.json"), "utf8")).version;
+for (const dir of ["standard_fonts", "wasm"]) {
+  mkdirSync(out("pdfjs", pdfjsVersion, dir), { recursive: true });
+  for (const f of readdirSync(nm("pdfjs-dist", dir))) if (dir === "standard_fonts" || /^(jbig2|openjpeg)|^LICENSE_(PDFJS_)?(JBIG2|OPENJPEG)/.test(f)) copyFileSync(nm("pdfjs-dist", dir, f), out("pdfjs", pdfjsVersion, dir, f));
+}
+copyFileSync(nm("pdfjs-dist", "LICENSE"), out("pdfjs", pdfjsVersion, "LICENSE.txt"));
+writeFileSync(join(root, "src", "lib", "pdf", "pdfjs-assets.ts"), `// Written by scripts/copy-vendor.mjs. Where PDF.js finds its fonts and decoders in public/vendor.\nexport const PDFJS_ASSETS = "/vendor/pdfjs/${pdfjsVersion}";\n`);
+console.log(`Copied PDF.js ${pdfjsVersion} fonts and decoders`);

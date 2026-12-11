@@ -86,7 +86,7 @@ const RAW: Raw[] = [
     groups: [
       ["Organise", ["merge-pdf", "split-pdf", "organize-pdf", "Crop & resize pages"]],
       ["Convert", ["image-to-pdf", "pdf-to-jpg", "PDF to text"]],
-      ["Edit & compress", ["compress-pdf", "Add page numbers", "Watermark PDF"]],
+      ["Edit & compress", ["compress-pdf", "add-page-numbers", "watermark-pdf"]],
       ["Sign & protect", ["Sign PDF", "Protect & unlock PDF", "Redact PDF"]],
     ],
   },

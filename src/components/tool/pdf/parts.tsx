@@ -3,6 +3,7 @@
 import { FileText, LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { isPdf, MAX_PDF_BYTES, openPdf, PdfOpenError } from "@/lib/pdf/open";
+import { extractParts } from "@/lib/pdf/pages";
 import { thumbnail } from "@/lib/pdf/render";
 import { clearHandoff, readHandoff } from "@/lib/store/handoff";
 import { cn } from "@/lib/utils";
@@ -178,4 +179,65 @@ export function usePdfFile() {
     setSkipped([]);
   }, []);
   return { file, pages, skipped, add, reset };
+}
+
+const onePageCache = new WeakMap<File, Map<number, Promise<Uint8Array>>>();
+
+/** One page of a file as its own small PDF, kept so previews don't reread the whole file. */
+function onePage(file: File, page: number): Promise<Uint8Array> {
+  let m = onePageCache.get(file);
+  if (!m) onePageCache.set(file, (m = new Map()));
+  let p = m.get(page);
+  if (!p) {
+    p = file.arrayBuffer().then(async (buf) => (await extractParts(new Uint8Array(buf), [[page]]))[0]);
+    m.set(page, p);
+  }
+  return p;
+}
+
+/**
+ * The real result on one page, redrawn a moment after the settings change.
+ * `make` turns the one-page PDF into the marked one; `settings` names what it depends on.
+ */
+export function MarkPreview({ file, page, make, settings, label }: { file: File; page: number; make: (pdf: Uint8Array) => Promise<Uint8Array>; settings: string; label: string }) {
+  const [url, setUrl] = useState("");
+  const [problem, setProblem] = useState("");
+  const latest = useRef(make);
+  latest.current = make;
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(async () => {
+      try {
+        const out = await latest.current(await onePage(file, page));
+        const u = await thumbnail(new File([out as BlobPart], "preview.pdf", { type: "application/pdf" }), 1, 520);
+        if (!live) return URL.revokeObjectURL(u);
+        setUrl((old) => {
+          if (old) URL.revokeObjectURL(old);
+          return u;
+        });
+        setProblem("");
+      } catch (e) {
+        if (live) setProblem(e instanceof Error ? e.message : "Couldn't draw the preview.");
+      }
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [file, page, settings]);
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="relative grid aspect-[3/4] place-items-center overflow-hidden rounded-xl border border-border bg-muted">
+        {problem ? (
+          <p className="px-4 text-center text-sm text-zinc-700">{problem}</p>
+        ) : url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt={label} className="absolute inset-3 size-[calc(100%-1.5rem)] object-contain drop-shadow-md" />
+        ) : (
+          <LoaderCircle aria-label="Drawing the preview" className="size-5 animate-spin text-zinc-500" />
+        )}
+      </div>
+      <figcaption className="text-center text-xs text-muted-foreground">Preview of page {page}</figcaption>
+    </figure>
+  );
 }

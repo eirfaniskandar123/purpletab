@@ -146,3 +146,55 @@ test("Organise pages: move, turn and delete, then save", async ({ page }) => {
   expect(doc.getPages().map((p) => p.getRotation().angle)).toEqual([90, 0, 0]);
   expect(errors).toEqual([]);
 });
+
+/** The text on each page, read back with PDF.js. */
+async function pageTexts(bytes: Uint8Array) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;
+  const out: string[] = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const c = await (await doc.getPage(i)).getTextContent();
+    out.push(c.items.map((it) => ("str" in it ? it.str : "")).join(" "));
+  }
+  return out;
+}
+
+test("Add page numbers: Page n of N from page 2, with a live preview", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/add-page-numbers");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("thesis.pdf", 4)]);
+  await expect(page.getByRole("img", { name: "The page with its number" })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Top right" }).click();
+  await page.getByLabel("Leave out the first page").click();
+  await page.getByRole("combobox", { name: "Format" }).click();
+  await page.getByRole("option", { name: "Page 1 of 3" }).click();
+  await expect(page.getByText("Preview of page 2")).toBeVisible();
+  await page.getByRole("button", { name: "Add page numbers" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your pages are numbered." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("thesis-numbered.pdf");
+  const texts = await pageTexts(readFileSync(await dl.path()));
+  expect(texts[0]).not.toContain(" of 3");
+  expect(texts[1]).toContain("Page 1 of 3");
+  expect(texts[3]).toContain("Page 3 of 3");
+  expect(errors).toEqual([]);
+});
+
+test("Watermark PDF: text on every page, and a clear message for other scripts", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/watermark-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("offer.pdf", 2)]);
+  await expect(page.getByRole("img", { name: "The first page with the watermark" })).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("Watermark text").fill("草稿");
+  await expect(page.getByText("Some letters can't be shown with the PDF font yet.")).toBeVisible();
+  await page.getByLabel("Watermark text").fill("DRAFT COPY");
+  await page.getByRole("button", { name: "Repeated" }).click();
+  await page.getByRole("button", { name: "Add watermark" }).click();
+  await expect(page.getByRole("heading", { name: "Done. Your watermark is on every page." })).toBeVisible({ timeout: 30_000 });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
+  expect(dl.suggestedFilename()).toBe("offer-watermarked.pdf");
+  const texts = await pageTexts(readFileSync(await dl.path()));
+  expect(texts).toHaveLength(2);
+  for (const t of texts) expect(t).toContain("DRAFT COPY");
+  expect(errors).toEqual([]);
+});
