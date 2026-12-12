@@ -49,12 +49,16 @@ const IDLE: Record<RecordMode, string> = {
 function reloadForRules(): boolean {
   const policy = (document as Document & { featurePolicy?: { allowsFeature: (f: string) => boolean } }).featurePolicy;
   const key = "pt-recorder-reload";
-  if (!policy || policy.allowsFeature("microphone")) {
-    sessionStorage.removeItem(key);
-    return false;
+  try {
+    if (!policy || policy.allowsFeature("microphone")) {
+      sessionStorage.removeItem(key);
+      return false;
+    }
+    if (sessionStorage.getItem(key)) return false; // once is enough: something else blocks it, and the error will say so
+    sessionStorage.setItem(key, "1");
+  } catch {
+    return false; // Storage is blocked, so a reload couldn't be counted and might never stop.
   }
-  if (sessionStorage.getItem(key)) return false; // once is enough: something else blocks it, and the error will say so
-  sessionStorage.setItem(key, "1");
   location.reload();
   return true;
 }
@@ -293,7 +297,7 @@ export function Recorder() {
                       <Icon className="size-7" aria-hidden="true" />
                     </span>
                     <p className="text-sm text-muted-foreground">
-                      {phase === "asking" ? "Waiting for your browser…" : phase === "finishing" ? "Finishing the recording…" : live ? "Recording your microphone." : IDLE[mode]}
+                      {!can ? "Getting the recorder ready…" : phase === "asking" ? "Waiting for your browser…" : phase === "finishing" ? "Finishing the recording…" : live ? "Recording your microphone." : IDLE[mode]}
                     </p>
                   </div>
                 )}

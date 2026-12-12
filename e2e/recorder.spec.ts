@@ -119,3 +119,16 @@ test("cancels before it starts, and says so when nothing was shared", async ({ p
   await page.getByRole("button", { name: "Start recording" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Nothing was shared" })).toBeVisible();
 });
+
+test("still works when the browser blocks site storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get() {
+        throw new DOMException("Access is denied for this document.", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/screen-recorder");
+  await page.getByRole("button", { name: "Voice", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Start recording" })).toBeEnabled();
+});
