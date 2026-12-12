@@ -21,8 +21,11 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 | [uqr](https://github.com/unjs/uqr) | MIT | Making QR codes in the QR code generator |
 | [gifenc](https://github.com/mattdesl/gifenc) | MIT | Making animated GIFs in the GIF maker |
 | [heic-to](https://github.com/hoppergee/heic-to), which bundles [libheif](https://github.com/strukturag/libheif) and [libde265](https://github.com/strukturag/libde265) | **LGPL-3.0** | Opening iPhone (HEIC) photos in browsers that can't open them natively |
+| [mediabunny](https://github.com/Vanilagy/mediabunny) | **MPL-2.0** | Reading and writing video and sound files in the media tools. Used unmodified and loaded only when someone opens a file there |
+| [@mediabunny/mp3-encoder](https://github.com/Vanilagy/mediabunny/tree/main/packages/mp3-encoder), which bundles [LAME](https://lame.sourceforge.io) | MPL-2.0 (wrapper), **LGPL-2.0-or-later** (LAME) | Making MP3 files, which browsers can't do on their own |
+| [@mediabunny/aac-encoder](https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder), which bundles [FFmpeg](https://ffmpeg.org)'s AAC encoder | MPL-2.0 (wrapper), **LGPL-2.1-or-later** (FFmpeg) | Making AAC sound in browsers that can't, such as Firefox |
 
-**About the LGPL-3.0 component.** heic-to is not linked into PurpleTab's own code. It is loaded as a separate, unmodified JavaScript file only when someone adds a HEIC photo, so it can be replaced with another version. Its source code and licence are available from the links above. The rest of PurpleTab stays under the MIT License.
+**About the LGPL components.** heic-to, LAME and FFmpeg's AAC encoder are not linked into PurpleTab's own code. Each is loaded as a separate, unmodified JavaScript file only when it's needed: when someone adds a HEIC photo, makes an MP3, or makes AAC sound in a browser that can't. So each can be replaced with another version. Their source code and licences are available from the links above. Mediabunny's source code is available from its link too, as the MPL-2.0 asks. The rest of PurpleTab stays under the MIT License.
 
 Fonts: [Onest](https://github.com/simpals/onest) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font License 1.1), self-hosted through `next/font`. Text on image also draws them into the pictures you download, which the licence allows.
 

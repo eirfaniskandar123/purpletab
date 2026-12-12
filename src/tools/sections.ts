@@ -167,7 +167,7 @@ const RAW: Raw[] = [
     popular: ["Video to GIF", "Compress video", "Extract audio"],
     groups: [
       ["Video", ["Video to GIF", "Compress video", "Trim video & audio"]],
-      ["Audio", ["Extract audio", "Audio converter"]],
+      ["Audio", ["extract-audio", "audio-converter"]],
       ["Record", ["Screen & voice recorder"]],
     ],
   },

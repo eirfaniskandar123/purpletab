@@ -26,6 +26,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} ${ADS_SCRIPT}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
+  // The media tools play your own videos and sounds back to you.
+  "media-src 'self' blob:",
   "font-src 'self'",
   `connect-src 'self' data: blob: ${ADS_CONNECT}`,
   `frame-src ${ADS_FRAME}`,

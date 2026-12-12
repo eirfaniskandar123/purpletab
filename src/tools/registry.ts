@@ -1,6 +1,7 @@
 import {
   AppWindow,
   ArrowLeftRight,
+  AudioLines,
   Blocks,
   Braces,
   Blend,
@@ -34,6 +35,7 @@ import {
   LockKeyhole,
   ListTree,
   type LucideIcon,
+  Music,
   Type,
   Wand,
   Maximize2,
@@ -57,7 +59,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 
-export type Category = "optimize" | "convert" | "edit" | "create" | "text" | "data" | "code";
+export type Category = "optimize" | "convert" | "edit" | "create" | "text" | "media" | "data" | "code";
 
 export interface Faq {
   q: string;
@@ -96,6 +98,7 @@ export const CATEGORIES: { id: Category; label: string; blurb: string }[] = [
   { id: "edit", label: "Fix & edit", blurb: "Quick fixes without a photo editor." },
   { id: "create", label: "Make graphics", blurb: "New pictures from your images." },
   { id: "text", label: "Words & text", blurb: "Count, change and make text." },
+  { id: "media", label: "Video & audio", blurb: "Trim, shrink, convert and record." },
   { id: "data", label: "Data & files", blurb: "Open, clean and convert data, and pack and check files." },
   { id: "code", label: "For developers", blurb: "Themes, components, icons and code." },
 ];
@@ -121,6 +124,16 @@ const PDF_PRIVACY_FAQ: Faq = {
 const DATA_PRIVACY_FAQ: Faq = {
   q: "Is my data uploaded?",
   a: "No. The file is read in your browser, so customer lists and other private data stay on your device.",
+};
+
+const MEDIA_PRIVACY_FAQ: Faq = {
+  q: "Are my videos and recordings uploaded?",
+  a: "No. Your browser does all the work on your device. That also means there's no wait for an upload.",
+};
+
+const MEDIA_BROWSER_FAQ: Faq = {
+  q: "Which browsers does it work in?",
+  a: "The newest Chrome, Edge and Firefox on a computer, Chrome on Android, and Safari 26 or later on a Mac, iPhone or iPad. The tool uses your browser's own video support, so a file that won't open in one browser may open in another.",
 };
 
 const FILE_PRIVACY_FAQ: Faq = {
@@ -1537,6 +1550,58 @@ const ALL_TOOLS: ToolDef[] = [
       FILE_PRIVACY_FAQ,
     ],
     next: ["file-hash", "protect-pdf"],
+  },
+  // ---------- Video & audio ----------
+  {
+    slug: "extract-audio",
+    name: "Extract audio",
+    short: "Save the sound of a video as MP3, M4A or WAV.",
+    category: "media",
+    icon: AudioLines,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Extract audio from a video: MP4 to MP3, free, no upload",
+    description: "Save the sound of a video as an MP3, M4A or WAV file. Works with MP4, MOV, WebM and MKV, many files at once, and nothing is uploaded.",
+    howTo: ["Drop one video, or several.", "Pick MP3, M4A or WAV, and a quality.", "Download the sound. Several files come as one ZIP."],
+    details: [
+      "Keep the sound of a talk, a lesson or a song you filmed, without the picture. The file gets much smaller and plays in any music app.",
+      "Most phones and cameras record sound as AAC. If you pick M4A for such a video, the sound is copied over exactly as it is. It takes a second and loses nothing.",
+      "Pick MP3 when you need a file that plays everywhere, also on older car stereos and players. Pick WAV to edit the sound in another program.",
+    ],
+    faq: [
+      { q: "Is MP3 or M4A better?", a: "M4A sounds a little better at the same size. MP3 works on more old devices. On a phone or computer from the last ten years, both play fine." },
+      { q: "Can I get the sound of a YouTube video?", a: "Not from a link. The tool works on video files that are on your device." },
+      { q: "How do I take only a part of the sound?", a: "Use Trim video & audio first or after. It cuts both videos and sound files." },
+      MEDIA_PRIVACY_FAQ,
+      MEDIA_BROWSER_FAQ,
+    ],
+    next: ["audio-converter"],
+  },
+  {
+    slug: "audio-converter",
+    name: "Audio converter",
+    short: "Turn WhatsApp voice messages, WAV and FLAC into MP3.",
+    category: "media",
+    icon: Music,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Audio converter: OGG, Opus, M4A, WAV and FLAC to MP3",
+    description: "Convert sound files to MP3, M4A or WAV. Opens OGG, Opus, FLAC and WhatsApp voice messages, up to 50 files at once, without uploading them.",
+    howTo: ["Drop your sound files.", "Pick MP3, M4A or WAV, and a quality.", "Download the files. Several come as one ZIP."],
+    details: [
+      "Some sound files won't open where you need them. WhatsApp voice messages are Opus files, recorders save WAV and music collections are often FLAC. An MP3 opens in all of these places.",
+      "The quality choice sets how much space a minute of sound takes. Small is fine for speech, Good suits most music, and Best is for music you care about.",
+      "The song's title and artist are kept where the new format has room for them.",
+    ],
+    faq: [
+      { q: "Does converting to a higher quality make it sound better?", a: "No. What an earlier format threw away doesn't come back. A higher setting only avoids losing more." },
+      { q: "Why does my file come out larger?", a: "The original was packed more tightly. Voice messages use very little space, and MP3 needs more for the same sound. Pick Small for speech." },
+      MEDIA_PRIVACY_FAQ,
+      MEDIA_BROWSER_FAQ,
+    ],
+    next: ["extract-audio"],
   },
 ];
 

@@ -21,7 +21,7 @@ describe("tool registry", () => {
   });
 
   it("names the groups for what people want to do", () => {
-    expect(CATEGORIES.map((c) => c.label)).toEqual(["Make smaller", "Change format", "Fix & edit", "Make graphics", "Words & text", "Data & files", "For developers"]);
+    expect(CATEGORIES.map((c) => c.label)).toEqual(["Make smaller", "Change format", "Fix & edit", "Make graphics", "Words & text", "Video & audio", "Data & files", "For developers"]);
     expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["json-formatter", "theme-builder", "components", "icons", "color-palette", "contrast-checker", "gradient-generator", "shadow-generator", "image-to-base64"]);
   });
 
@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 53 tools", () => {
+  it("ships the current set of 55 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -64,6 +64,8 @@ describe("tool registry", () => {
         "zip-files",
         "file-hash",
         "encrypt-file",
+        "extract-audio",
+        "audio-converter",
         "resize-image",
         "crop-image",
         "convert-to-jpg",
