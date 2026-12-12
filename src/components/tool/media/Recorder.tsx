@@ -44,20 +44,22 @@ const IDLE: Record<RecordMode, string> = {
 /**
  * Every other page tells the browser to keep the camera and microphone off. Links on this site change the page
  * without loading a new one, so the old page's rule can still be in force here. Loading the page once lifts it.
+ * Returns true when that is about to happen.
  */
-function useFreshRules() {
-  useEffect(() => {
-    const policy = (document as Document & { featurePolicy?: { allowsFeature: (f: string) => boolean } }).featurePolicy;
-    const key = "pt-recorder-reload";
-    if (!policy || policy.allowsFeature("microphone")) return sessionStorage.removeItem(key);
-    if (sessionStorage.getItem(key)) return; // once is enough: something else blocks it, and the error will say so
-    sessionStorage.setItem(key, "1");
-    location.reload();
-  }, []);
+function reloadForRules(): boolean {
+  const policy = (document as Document & { featurePolicy?: { allowsFeature: (f: string) => boolean } }).featurePolicy;
+  const key = "pt-recorder-reload";
+  if (!policy || policy.allowsFeature("microphone")) {
+    sessionStorage.removeItem(key);
+    return false;
+  }
+  if (sessionStorage.getItem(key)) return false; // once is enough: something else blocks it, and the error will say so
+  sessionStorage.setItem(key, "1");
+  location.reload();
+  return true;
 }
 
 export function Recorder() {
-  useFreshRules();
   const [can, setCan] = useState<Can | null>(null);
   const [mode, setMode] = useState<RecordMode>("screen");
   const [mic, setMic] = useState(true);
@@ -80,8 +82,11 @@ export function Recorder() {
   const spent = useRef({ before: 0, since: 0 });
   const tick = useRef<ReturnType<typeof setInterval>>(undefined);
   const gone = useRef(false);
+  /** Has anything been captured yet, and did someone press Stop before that? */
+  const caught = useRef({ any: false, stopping: false });
 
   useEffect(() => {
+    if (reloadForRules()) return;
     const media = navigator.mediaDevices;
     const now: Can = {
       record: !!media?.getUserMedia && typeof MediaRecorder !== "undefined",
@@ -136,7 +141,13 @@ export function Recorder() {
     const parts: Blob[] = [];
     let cut = false;
     recorder.current = r;
-    r.ondataavailable = (e) => e.data.size && parts.push(e.data);
+    caught.current = { any: false, stopping: false };
+    r.ondataavailable = (e) => {
+      if (!e.data.size) return;
+      parts.push(e.data);
+      caught.current.any = true;
+      if (caught.current.stopping && r.state !== "inactive") r.stop();
+    };
     r.onerror = () => {
       cut = true; // Firefox stops when a recorded window changes size. What came before is still good.
     };
@@ -213,7 +224,13 @@ export function Recorder() {
   };
   const stop = () => {
     clearInterval(tick.current);
-    if (recorder.current && recorder.current.state !== "inactive") recorder.current.stop();
+    const r = recorder.current;
+    if (!r || r.state === "inactive") return;
+    // A busy computer can take seconds to make the first frame. Stopping before that would leave an empty file.
+    if (caught.current.any || r.state === "paused") return r.stop();
+    caught.current.stopping = true;
+    setPhase("finishing");
+    setTimeout(() => r.state !== "inactive" && r.stop(), 8000);
   };
   const pause = () => {
     const r = recorder.current!;
@@ -311,7 +328,8 @@ export function Recorder() {
 
         <aside aria-label="Recorder settings" className="motion-enter flex min-w-0 flex-[1_1_320px] flex-col overflow-hidden rounded-2xl border border-border bg-card">
           {phase !== "done" && !live && (
-            <fieldset disabled={locked} className="contents">
+            // Locked until the page is ready, so a choice made too early isn't lost without a word.
+            <fieldset disabled={locked || !can} className="contents">
               <Section title="Record" hint={HINT[mode]}>
                 <Segmented<RecordMode>
                   label="Record"

@@ -9,6 +9,8 @@ const expect = check.configure({ timeout: 20_000 });
 // A made-up camera and microphone, and a browser that says yes to every question.
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-select-desktop-capture-source=Entire screen"] } });
 
+test.beforeEach(() => test.slow());
+
 async function download(page: Page, button: string) {
   const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: button }).click()]);
   const input = new Input({ source: new BufferSource(new Uint8Array(readFileSync(await d.path()))), formats: ALL_FORMATS });
@@ -23,6 +25,19 @@ test("only the recorder page may use the camera, microphone and screen", async (
 
 test("records the camera with sound, pauses, and saves an MP4", async ({ page }) => {
   const errors = watchErrors(page);
+  // Notes how long the recorder was told to run. Its own events can arrive seconds late on a busy computer.
+  await page.addInitScript(() => {
+    const ran = { total: 0, since: 0 };
+    Object.assign(window, { ran });
+    for (const name of ["start", "resume", "pause", "stop"] as const) {
+      const real = MediaRecorder.prototype[name];
+      MediaRecorder.prototype[name] = function (this: MediaRecorder, slice?: number) {
+        if (ran.since) ran.total += (performance.now() - ran.since) / 1000;
+        ran.since = name === "start" || name === "resume" ? performance.now() : 0;
+        real.call(this, slice);
+      };
+    }
+  });
   // Coming from another page without a fresh load, the old page's rules would still block the camera.
   await page.goto("/media-tools");
   await page.getByRole("main").getByRole("link", { name: /Screen & voice recorder/ }).first().click();
@@ -33,10 +48,10 @@ test("records the camera with sound, pauses, and saves an MP4", async ({ page })
   await page.getByRole("button", { name: "Start recording" }).click();
   await expect(page.getByText("Get ready")).toBeVisible();
   const box = page.getByRole("region", { name: "Recording" });
-  await expect(box.getByText("0:02")).toBeVisible({ timeout: 15_000 });
+  await expect(box.getByText(/^0:(0[2-9]|[1-5]\d)$/)).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(box).toContainText("Paused");
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(3000);
   await page.getByRole("button", { name: "Carry on" }).click();
   await page.waitForTimeout(700);
   await page.getByRole("button", { name: "Stop" }).click();
@@ -44,9 +59,10 @@ test("records the camera with sound, pauses, and saves an MP4", async ({ page })
   const mp4 = await download(page, "Download MP4");
   expect(mp4.name).toMatch(/^camera-\d{4}-\d\d-\d\d-\d{4}\.mp4$/);
   expect(mp4).toMatchObject({ video: "avc", audio: "aac" });
-  // The pause isn't in the file.
-  expect(mp4.seconds).toBeGreaterThan(2);
-  expect(mp4.seconds).toBeLessThan(4.3);
+  // The three seconds of pause aren't in the file.
+  const ran = await page.evaluate(() => (window as unknown as { ran: { total: number } }).ran.total);
+  expect(ran).toBeGreaterThan(2);
+  expect(Math.abs(mp4.seconds - ran)).toBeLessThan(1.5);
   await expect(page.getByText("Saved to your downloads.")).toBeVisible();
   expect((await download(page, "Download WebM")).video).toBe("vp8");
   expect(errors).toEqual([]);
@@ -57,7 +73,7 @@ test("records a voice note and saves an MP3", async ({ page }) => {
   await page.goto("/screen-recorder");
   await page.getByRole("button", { name: "Voice", exact: true }).click();
   await page.getByRole("button", { name: "Start recording" }).click();
-  await expect(page.getByRole("region", { name: "Recording" }).getByText("0:02")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("region", { name: "Recording" }).getByText(/^0:(0[2-9]|[1-5]\d)$/)).toBeVisible();
   await page.getByRole("button", { name: "Stop" }).click();
   expect(await download(page, "Download MP3")).toMatchObject({ video: null, audio: "mp3" });
   expect(errors).toEqual([]);
@@ -66,9 +82,27 @@ test("records a voice note and saves an MP3", async ({ page }) => {
 test("records the screen and mixes in the voice", async ({ page }) => {
   await page.goto("/screen-recorder");
   await page.getByRole("button", { name: "Start recording" }).click();
-  await expect(page.getByRole("region", { name: "Recording" }).getByText("0:01")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("region", { name: "Recording" }).getByText(/^0:(0[1-9]|[1-5]\d)$/)).toBeVisible();
   await page.getByRole("button", { name: "Stop" }).click();
   expect(await download(page, "Download MP4")).toMatchObject({ video: "avc", audio: "aac" });
+});
+
+test("keeps a short recording when the first frame comes late", async ({ page }) => {
+  await page.goto("/screen-recorder");
+  await page.evaluate(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const c = document.createElement("canvas");
+      const x = c.getContext("2d")!;
+      const stream = c.captureStream(30);
+      const began = performance.now();
+      setInterval(() => performance.now() - began > 7000 && (x.fillRect(Math.random() * 200, 0, 20, 20), 0), 33);
+      return stream;
+    };
+  });
+  await page.getByRole("button", { name: "Start recording" }).click();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByText("Finishing the recording…")).toBeVisible();
+  expect((await download(page, "Download WebM")).video).toBe("vp8");
 });
 
 test("cancels before it starts, and says so when nothing was shared", async ({ page }) => {
