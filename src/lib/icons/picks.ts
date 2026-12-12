@@ -26,6 +26,15 @@ export function cleanPicks(raw: Partial<Picks>): Picks {
 
 export const findIcon = (icons: Icon[], name: string): Icon | undefined => icons.find((i) => i.name === name) ?? icons.find((i) => i.aliases.includes(name));
 
+/** The same lookup as a map, for many names at once: six weights are about 9,000 icons. */
+export function iconsByName(icons: Icon[]): Map<string, Icon> {
+  const map = new Map<string, Icon>();
+  for (const i of icons) for (const a of i.aliases) map.set(a, i);
+  // An icon's own name wins over another's older name.
+  for (const i of icons) map.set(i.name, i);
+  return map;
+}
+
 export const isTicked = (ticked: Set<string>, icon: Icon) => ticked.has(icon.name) || icon.aliases.some((a) => ticked.has(a));
 
 export function toggle(p: Picks, icon: Icon): Picks {
@@ -35,15 +44,20 @@ export function toggle(p: Picks, icon: Icon): Picks {
 
 export const add = (p: Picks, names: string[]): Picks => ({ ...p, names: [...new Set([...p.names, ...names])] });
 
-/** The whole library, plus any older names to keep (the components call some icons by those). */
-export const allPicks = (icons: Icon[], extra: string[]): Picks => add(startPicks(icons.map((i) => i.name)), extra);
-
 /**
- * Icons of one weight under their plain names, for a file that holds the whole library in that
- * weight. heart-bold is written as heart, so the pages that already ask for heart show it in bold.
- * The older (Lucide) names point at it too.
+ * The whole library in the weights you chose, each icon under its own name (heart, heart-fill).
+ * `needed` are names the components draw, plain or older (trash-2). They mean the regular drawing,
+ * so they go in even when you didn't choose regular.
  */
-export const plainNames = (icons: Icon[]): Icon[] => icons.map((i) => ({ ...i, name: i.base ?? i.name, aliases: i.legacy ?? i.aliases }));
+export function libraryIcons(chosen: Icon[], regular: Icon[], needed: string[]): SpriteIcon[] {
+  const byName = iconsByName(regular);
+  const file = new Map(chosen.map((i) => [i.name, symbolFor(i.name, i.inner, true)]));
+  for (const name of needed) {
+    const icon = byName.get(name);
+    if (icon && !file.has(name)) file.set(name, symbolFor(name, icon.inner, true));
+  }
+  return [...file.values()];
+}
 
 /** The ticks become what the file holds. Null if it isn't an icon file. */
 export function openFile(text: string): Picks | null {
@@ -54,9 +68,10 @@ export function openFile(text: string): Picks | null {
 
 /** The ticked icons that can be drawn: from the opened file first, then from the library. */
 export function pickedIcons(p: Picks, icons: Icon[]): SpriteIcon[] {
+  const byName = iconsByName(icons);
   return p.names.flatMap((name) => {
     if (Object.hasOwn(p.kept, name)) return [{ name, symbol: p.kept[name] }];
-    const icon = findIcon(icons, name);
+    const icon = byName.get(name);
     return icon ? [symbolFor(name, icon.inner, true)] : [];
   });
 }

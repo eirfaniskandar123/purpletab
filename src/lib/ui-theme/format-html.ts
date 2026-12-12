@@ -25,7 +25,7 @@ const NO_SPACE_TAGS = new Set(["svg", "g", "table", "thead", "tbody", "tfoot", "
 /** ui.css classes that are flex or grid containers (a test keeps this in step with ui.css). */
 export const UI_FLEX = [
   "ui-accordion-button", "ui-alert", "ui-auth", "ui-auth-box", "ui-avatar", "ui-avatar-group", "ui-badge", "ui-breadcrumb", "ui-btn",
-  "ui-btn-block", "ui-btn-group", "ui-card", "ui-card-footer", "ui-card-header", "ui-chart", "ui-chart-head", "ui-chart-legend", "ui-chart-tip-row", "ui-chart-title", "ui-chart-view", "ui-check", "ui-colour", "ui-colour-swatches", "ui-details-row", "ui-divider", "ui-empty",
+  "ui-btn-block", "ui-btn-group", "ui-card", "ui-card-footer", "ui-card-header", "ui-chart", "ui-chart-centre", "ui-chart-head", "ui-chart-item", "ui-chart-items", "ui-chart-legend", "ui-chart-pages", "ui-chart-per", "ui-chart-split", "ui-chart-tip-row", "ui-chart-title", "ui-chart-view", "ui-check", "ui-colour", "ui-colour-swatches", "ui-details-row", "ui-divider", "ui-empty",
   "ui-empty-icon", "ui-field", "ui-input-addon", "ui-input-group", "ui-list", "ui-list-item", "ui-main", "ui-meters", "ui-nav-link", "ui-page",
   "ui-page-actions", "ui-page-header", "ui-table-more", "ui-chip", "ui-dt", "ui-dt-actions", "ui-dt-bulk", "ui-dt-chips", "ui-dt-count",
   "ui-dt-foot", "ui-dt-item", "ui-dt-options", "ui-dt-per", "ui-dt-toolbar", "ui-person", "ui-person-text", "ui-pager", "ui-pagination", "ui-row", "ui-row-lg", "ui-search", "ui-seg", "ui-seg-list", "ui-sidebar", "ui-spread",

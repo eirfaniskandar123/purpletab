@@ -1204,7 +1204,7 @@ const ALL_TOOLS: ToolDef[] = [
       "Search 1,500+ free Phosphor icons in six weights, then export the ones you need as one file. Call each by name in Blade or HTML. The icon maker makes app icons.",
     howTo: [
       "Search for an icon, or pick a category, and choose a weight: thin, light, regular, bold, fill or duotone. Everyday words work too: delete finds the bin, edit finds the pencil.",
-      "Press Export icons. Choose the icons you need, or download all of them in one weight as ui-icons.min.svg.",
+      "Press Export icons. Choose the icons you need, or download all of them, in one weight or several, as ui-icons.min.svg.",
       "Save the file in your public folder and call an icon by its name. Size and colour can differ on each one.",
       "For an app icon or a feature icon, open it in the icon maker, pick a shape and colours, and download a PNG or SVG.",
     ],

@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 12;
+export const UI_VERSION = 13;
 /** The version people see. */
-export const UI_RELEASE = "2.11.0";
+export const UI_RELEASE = "2.12.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,19 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 13,
+    version: "2.12.0",
+    date: "December 2026",
+    title: "Pages for long charts, and a pie chart with a list",
+    adds: "pages for long charts and the pie chart with a list, which also need the new ui.js",
+    items: [
+      { text: "A long chart now comes in pages, five rows at first, and visitors can pick 5, 10 or 20. It covers the table of every chart, the bars of a bar chart and the list of a pie chart. :paginate=\"false\" shows everything.", href: "/components/bar-chart#pages", isNew: true },
+      { text: "The pie chart has a new design: a doughnut with the total in the middle and a list beside it, with an optional description under each name.", href: "/components/pie-chart#list", isNew: true },
+      { text: "Download ui.css and ui.js again, and copy the new chart components. Pages are on by default, so a chart with more than five rows gets them as soon as you update." },
+    ],
+    highlights: [["Pie chart", "Doughnut with a list", "/components/pie-chart#list"], ["Charts", "Long ones come in pages", "/components/bar-chart#pages"]],
+  },
   {
     level: 12,
     version: "2.11.0",

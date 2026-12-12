@@ -1,5 +1,5 @@
-/*! ui.js · PurpleTab · version 2.11.0 · the script for ui.css: https://purple-tab.vercel.app/components/whats-new */
-// Feature number 12 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
+/*! ui.js · PurpleTab · version 2.12.0 · the script for ui.css: https://purple-tab.vercel.app/components/whats-new */
+// Feature number 13 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
 // One script for every component that needs one: select menus (<select data-ui-select>), colour fields
 // (data-ui-colour), charts (<table data-ui-chart>, data-ui-sparkline), tables on phones (data-ui-mobile) and
 // data tables (data-ui-dt: menus, ticking rows, the column picker, search and sort in the browser). It only adds to what's in the
@@ -315,9 +315,10 @@ export function uiEnhance(root) {
   }
 
   const scope = root.querySelectorAll ? root : doc;
+  // Charts first: a long one adds a "Rows per page" select, which gets the menu below.
+  uiCharts(root);
   for (const s of scope.querySelectorAll("select[data-ui-select]:not([data-ui-ready])")) selectMenu(s);
   for (const c of scope.querySelectorAll("[data-ui-colour]:not([data-ui-ready])")) colourField(c);
-  uiCharts(root);
   uiTables(root);
   uiDataTables(root);
 }

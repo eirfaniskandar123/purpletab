@@ -23,12 +23,17 @@ interface ChartData {
   prefix?: string;
   suffix?: string;
   stacked?: boolean;
+  /** A pie chart as a doughnut with a list beside it. */
+  design?: "list";
+  totalLabel?: string;
+  /** A line of text under a name in that list. */
+  notes?: Record<string, string>;
 }
 
 /** The HTML: a figure with the title, and the numbers in a table. */
 export function chartHtml(c: ChartData): string {
   const names = Object.keys(c.series);
-  const attrs = [`data-ui-chart="${c.type}"`, c.stacked && "data-stacked", c.prefix && `data-prefix="${esc(c.prefix)}"`, c.suffix && `data-suffix="${esc(c.suffix)}"`].filter(Boolean).join(" ");
+  const attrs = [`data-ui-chart="${c.type}"`, c.stacked && "data-stacked", c.design && `data-design="${c.design}"`, c.totalLabel && `data-total-label="${esc(c.totalLabel)}"`, c.prefix && `data-prefix="${esc(c.prefix)}"`, c.suffix && `data-suffix="${esc(c.suffix)}"`].filter(Boolean).join(" ");
   return [
     `<figure class="ui-chart">`,
     `  <figcaption class="ui-chart-title">`,
@@ -40,7 +45,7 @@ export function chartHtml(c: ChartData): string {
     `      <tr><th scope="col">${esc(c.head)}</th>${names.map((n) => `<th scope="col">${esc(n)}</th>`).join("")}</tr>`,
     `    </thead>`,
     `    <tbody>`,
-    ...c.labels.map((l, j) => `      <tr><th scope="row"${attr("data-color", c.colors?.[l])}>${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
+    ...c.labels.map((l, j) => `      <tr><th scope="row"${attr("data-color", c.colors?.[l])}${attr("data-note", c.notes?.[l])}>${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
     `    </tbody>`,
     `  </table>`,
     `</figure>`,
@@ -55,16 +60,27 @@ const attr = (k: string, v?: string) => (v ? ` ${k}="${esc(v)}"` : "");
 function chartBlade(c: ChartData): string {
   const tag = `x-pt.${c.type}-chart`;
   const names = Object.keys(c.series);
-  const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
+  const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("design", c.design)}${attr("total-label", c.totalLabel)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
   const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
   if (c.type === "bar" || c.type === "pie") {
-    return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]"${colors} />`;
+    const notes = c.notes ? `\n    :notes="[\n${Object.entries(c.notes).map(([l, v]) => `        '${l}' => '${v}',`).join("\n")}\n    ]"` : "";
+    return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]"${colors}${notes} />`;
   }
   const series = names.length === 1 ? `    :series="['${names[0]}' => ${php(c.series[names[0]])}]"` : `    :series="[\n${names.map((n) => `        '${n}' => ${php(c.series[n])},`).join("\n")}\n    ]"`;
   return `${top}\n    :labels="${php(c.labels)}"\n${series}${colors} />`;
 }
 
 const example = (id: string, title: string, text: string, c: ChartData, minHeight = 380): UiExample => ({ id, title, text, column: true, minHeight, html: chartHtml(c), blade: chartBlade(c) });
+
+/** Every chart splits a long list into pages. These are its settings in Blade, and what they write on the table. */
+const PAGE_PROPS = "'paginate' => true, 'perPage' => 5, 'perPageOptions' => [5, 10, 20]";
+const PAGE_ATTRS = `@if (! $paginate) data-paginate="false" @endif @if ($perPage != 5) data-per-page="{{ $perPage }}" @endif
+        @if ($perPageOptions !== [5, 10, 20]) data-per-page-options="{{ implode(',', (array) $perPageOptions) }}" @endif`;
+const PAGE_OPTIONS: [string, string, string][] = [
+  ["paginate", "true", 'Splits a long chart into pages. <code>:paginate="false"</code> shows everything at once.'],
+  ["per-page", "5", "How many rows a page has."],
+  ["per-page-options", "[5, 10, 20]", 'The numbers visitors can pick under "Rows per page". <code>:per-page-options="[]"</code> hides that menu.'],
+];
 
 /** The Blade file behind line, column and bar charts: it writes the table, ui.js draws it. */
 function chartSource(type: "line" | "column" | "bar"): string {
@@ -75,8 +91,8 @@ function chartSource(type: "line" | "column" | "bar"): string {
       : `<x-pt.${type}-chart title="Sales" :labels="$months" :series="['Sales' => $totals]" />`;
   const props =
     type === "bar"
-      ? `@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'color' => null, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null])`
-      : `@props(['title' => null, 'note' => null, 'labels' => [], 'series' => [], 'head' => '', 'colors' => []${type === "column" ? ", 'stacked' => false" : ""}, 'prefix' => null, 'suffix' => null, 'height' => null])`;
+      ? `@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'color' => null, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null, ${PAGE_PROPS}])`
+      : `@props(['title' => null, 'note' => null, 'labels' => [], 'series' => [], 'head' => '', 'colors' => []${type === "column" ? ", 'stacked' => false" : ""}, 'prefix' => null, 'suffix' => null, 'height' => null, ${PAGE_PROPS}])`;
   const prep =
     type === "bar"
       ? `@php
@@ -111,7 +127,8 @@ ${prep}
         </figcaption>
     @endif
     <table class="ui-table" data-ui-chart="${type}"${type === "column" ? " @if ($stacked) data-stacked @endif" : ""}
-        @if ($prefix) data-prefix="{{ $prefix }}" @endif @if ($suffix) data-suffix="{{ $suffix }}" @endif @if ($height) data-height="{{ $height }}" @endif>
+        @if ($prefix) data-prefix="{{ $prefix }}" @endif @if ($suffix) data-suffix="{{ $suffix }}" @endif @if ($height) data-height="{{ $height }}" @endif
+        ${PAGE_ATTRS}>
         <thead>
             <tr>
                 <th scope="col">{{ $head }}</th>
@@ -141,6 +158,7 @@ const CHART_A11Y = [
   "<b>Keyboard.</b> Tab to the chart, then move through it with the arrow keys, Home and End. The tooltip follows, and the values are read out.",
   "<b>Not only colour.</b> Two or more series get a legend, so colour is never the only way to tell them apart.",
 ];
+const PAGES_A11Y = "<b>Pages.</b> The page buttons and the Rows per page menu work from the keyboard. While the chart shows, screen readers still get the whole table.";
 
 const CHART_OPTIONS = (type: "line" | "column"): [string, string, string][] => [
   ["title", "none", "The chart's name. It shows above the chart, and screen readers read it first."],
@@ -157,6 +175,7 @@ const CHART_OPTIONS = (type: "line" | "column"): [string, string, string][] => [
   ["prefix / suffix", "none", "Text around the numbers in tooltips and labels, like <code>RM </code> or <code> sold</code>."],
   ["head", "empty", "The heading of the label column in the table, like <code>Month</code>."],
   ["height", "260", "Height of the drawing, in pixels."],
+  ...PAGE_OPTIONS,
 ];
 
 const SALES: ChartData = {
@@ -195,7 +214,7 @@ export const LINE_CHART: UiComponent = {
     example("several", "Several lines", "Two or more series get the chart colours in order, a legend, and a label at the end of each line when there's room. The tooltip lists every series for that month. Keep it to four lines; split more into separate charts.", CHANNELS),
   ],
   options: CHART_OPTIONS("line"),
-  a11y: CHART_A11Y,
+  a11y: [...CHART_A11Y, PAGES_A11Y],
   source: chartSource("line"),
 };
 
@@ -246,7 +265,7 @@ export const COLUMN_CHART: UiComponent = {
     }),
   ],
   options: CHART_OPTIONS("column"),
-  a11y: CHART_A11Y,
+  a11y: [...CHART_A11Y, PAGES_A11Y],
   source: chartSource("column"),
 };
 
@@ -269,11 +288,29 @@ export const BAR_CHART: UiComponent = {
         note: "Units sold",
         head: "Product",
         suffix: " sold",
-        labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug", "Wau kite"],
-        series: { Sold: [182, 147, 121, 96, 74, 52] },
+        labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug"],
+        series: { Sold: [182, 147, 121, 96, 74] },
       },
-      340,
+      300,
     ),
+    {
+      ...example(
+        "pages",
+        "A long list, in pages",
+        'More than five bars come in pages, so the chart stays the same height. Every page uses the same scale. Visitors can pick 5, 10 or 20 rows, and <code>:paginate="false"</code> shows them all.',
+        {
+          type: "bar",
+          title: "Units sold by product",
+          note: "This year",
+          head: "Product",
+          suffix: " sold",
+          labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug", "Wau kite", "Tote bag", "Sambal, 3 jars", "Woven mat", "Keychain", "Notebook", "Postcard set"],
+          series: { Sold: [1820, 1470, 1210, 960, 740, 520, 480, 390, 310, 260, 180, 90] },
+        },
+        360,
+      ),
+      since: 13,
+    },
     example(
       "colours",
       "A colour for each bar",
@@ -301,8 +338,9 @@ export const BAR_CHART: UiComponent = {
     ["prefix / suffix", "none", "Text around the numbers, like <code>RM </code> or <code> sold</code>."],
     ["head", "empty", "The heading of the name column in the table, like <code>Product</code>."],
     ["height", "36 per bar", "Height of the drawing, in pixels."],
+    ...PAGE_OPTIONS,
   ],
-  a11y: CHART_A11Y.slice(0, 3),
+  a11y: [...CHART_A11Y.slice(0, 3), PAGES_A11Y],
   source: chartSource("bar"),
 };
 
@@ -318,7 +356,8 @@ const pie = (title: string, rest: Partial<ChartData>, parts: [string, number][],
 });
 
 const PIE_SOURCE = `{{-- Pie chart: <x-pt.pie-chart title="Orders" :data="['Online' => 590, 'In store' => 398]" />. Needs ui.js once per page. Docs: /components/pie-chart --}}
-@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null])
+@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null,
+    'design' => null, 'notes' => [], 'totalLabel' => null, ${PAGE_PROPS}])
 
 @php
     $data = collect($data);
@@ -337,7 +376,9 @@ const PIE_SOURCE = `{{-- Pie chart: <x-pt.pie-chart title="Orders" :data="['Onli
         </figcaption>
     @endif
     <table class="ui-table" data-ui-chart="pie"
-        @if ($prefix) data-prefix="{{ $prefix }}" @endif @if ($suffix) data-suffix="{{ $suffix }}" @endif @if ($height) data-height="{{ $height }}" @endif>
+        @if ($design === 'list') data-design="list" @endif @if ($totalLabel) data-total-label="{{ $totalLabel }}" @endif
+        @if ($prefix) data-prefix="{{ $prefix }}" @endif @if ($suffix) data-suffix="{{ $suffix }}" @endif @if ($height) data-height="{{ $height }}" @endif
+        ${PAGE_ATTRS}>
         <thead>
             <tr>
                 <th scope="col">{{ $head }}</th>
@@ -347,7 +388,7 @@ const PIE_SOURCE = `{{-- Pie chart: <x-pt.pie-chart title="Orders" :data="['Onli
         <tbody>
             @foreach ($data as $label => $value)
                 <tr>
-                    <th scope="row" @isset($colors[$label]) data-color="{{ $colors[$label] }}" @endisset>{{ $label }}</th>
+                    <th scope="row" @isset($colors[$label]) data-color="{{ $colors[$label] }}" @endisset @isset($notes[$label]) data-note="{{ $notes[$label] }}" @endisset>{{ $label }}</th>
                     <td>{{ $value }}</td>
                 </tr>
             @endforeach
@@ -377,19 +418,71 @@ export const PIE_CHART: UiComponent = {
       "<code>colors</code> sets a colour for a slice, so a status keeps the same colour everywhere.",
       pie("Invoices", { note: "This month", colors: { Paid: "success", Pending: "warning", Overdue: "danger" } }, [["Paid", 182], ["Pending", 61], ["Overdue", 28]], "Invoices", "Status"),
     ),
+    {
+      ...example(
+        "list",
+        "Doughnut with a list",
+        '<code>design="list"</code> puts the total in the middle and every name beside it with its number. Point at a name or a slice and both light up. On a phone the list moves underneath.',
+        pie(
+          "Licences",
+          { design: "list", totalLabel: "Licences", colors: { "Over a year left": "success", Expired: "danger", "Under 6 months": "warning", "Over 6 months": "info", "No end date": "#94a3b8" } },
+          [["Over a year left", 94], ["Expired", 60], ["Under 6 months", 47], ["Over 6 months", 33], ["No end date", 1]],
+          "Licences",
+          "Time left",
+        ),
+        400,
+      ),
+      since: 13,
+    },
+    {
+      ...example(
+        "notes",
+        "With a description under each name",
+        "<code>notes</code> adds a line of text to a name, for what the number alone doesn't say.",
+        pie(
+          "Orders by delivery",
+          { design: "list", totalLabel: "Orders", notes: { "Standard post": "Arrives in 3 to 5 working days", Courier: "Arrives the next working day", "Pick up in store": "Ready after 2 hours" } },
+          [["Standard post", 202], ["Courier", 28], ["Pick up in store", 5]],
+          "Orders",
+          "Delivery",
+        ),
+        340,
+      ),
+      since: 13,
+    },
+    {
+      ...example(
+        "long",
+        "A long list, in pages",
+        "The doughnut shows every part; the list comes five at a time. Pointing at a slice turns the list to its page.",
+        pie(
+          "Staff by branch",
+          { design: "list", totalLabel: "Staff" },
+          [["Kuala Lumpur", 42], ["Johor Bahru", 35], ["George Town", 30], ["Ipoh", 25], ["Kuching", 22], ["Kota Kinabalu", 19], ["Melaka", 17], ["Shah Alam", 14], ["Seremban", 11], ["Kuantan", 9], ["Alor Setar", 7], ["Kangar", 4]],
+          "Staff",
+          "Branch",
+        ),
+        420,
+      ),
+      since: 13,
+    },
   ],
   options: [
     ["title", "none", "The chart's name. It shows above the chart, and screen readers read it first."],
     ["note", "none", "Small text under the title, like the period."],
-    ["data", "required", "A name and a number per slice: <code>['Online' => 590, 'In store' => 398]</code>. Keep it to six, and put the rest in <code>Other</code>."],
+    ["data", "required", "A name and a number per slice: <code>['Online' => 590, 'In store' => 398]</code>. As a plain pie, keep it to six and put the rest in <code>Other</code>."],
+    ["design", "pie", '<code>list</code> draws a doughnut with the names and numbers listed beside it.'],
+    ["total-label", "Total", 'With <code>design="list"</code>: the words under the total in the middle, like <code>Orders</code>.'],
+    ["notes", "none", "With <code>design=\"list\"</code>: a line of text under a name: <code>['Courier' => 'Arrives the next working day']</code>."],
     ["sort", "true", 'Puts the largest first. <code>:sort="false"</code> keeps your order.'],
     ["name", "Value", "What the numbers are, for the tooltip and the table, like <code>Orders</code>."],
     ["colors", "chart colours", "Another colour for a slice: <code>['Paid' => 'success']</code>, a theme colour or a hex code."],
     ["prefix / suffix", "none", "Text around the numbers, like <code>RM </code> or <code> sold</code>."],
     ["head", "empty", "The heading of the name column in the table, like <code>Method</code>."],
-    ["height", "260", "Height of the drawing, in pixels."],
+    ["height", "260", "Height of the plain pie, in pixels."],
+    ...PAGE_OPTIONS,
   ],
-  a11y: [...CHART_A11Y.slice(0, 3), "<b>Not only colour.</b> The legend names every slice, and the table lists every number."],
+  a11y: [...CHART_A11Y.slice(0, 3), "<b>Not only colour.</b> The legend, or the list, names every slice, and the table lists every number.", PAGES_A11Y],
   source: PIE_SOURCE,
 };
 

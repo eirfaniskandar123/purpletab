@@ -57,17 +57,17 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   /** Null is the plain library. A step means you are exporting. */
   const [step, setStep] = useState<Step | null>(null);
   const [asking, setAsking] = useState(false);
-  /** The weight "download all" writes. */
-  const [exportWeight, setExportWeight] = useState<PhosphorWeight>("regular");
+  /** The weights "download all" writes. */
+  const [exportWeights, setExportWeights] = useState<PhosphorWeight[]>(["regular"]);
 
-  // The weight you look at, the regular one (older names point at it), the export weight while that dialog is open, and any weight a ticked icon is in.
+  // The weight you look at, the regular one (older names point at it), the export weights while that dialog is open, and any weight a ticked icon is in.
   const weights = useMemo(() => {
     const w = new Set<PhosphorWeight>(["regular", prefs.weight]);
     if (tab === "maker") w.add(maker.weight);
-    if (asking) w.add(exportWeight);
+    if (asking) for (const x of exportWeights) w.add(x);
     for (const n of picks.names) w.add(parsePhosphorName(n)?.weight ?? "regular");
     return PHOSPHOR_WEIGHTS.filter((x) => w.has(x));
-  }, [prefs.weight, picks.names, tab, maker.weight, asking, exportWeight]);
+  }, [prefs.weight, picks.names, tab, maker.weight, asking, exportWeights]);
   const phosphor = usePhosphorIcons(weights);
   /** Everything loaded: what the ticked icons are looked up in. */
   const all = phosphor.icons;
@@ -200,8 +200,8 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
       {asking && ready && (
         <ExportDialog
           icons={all}
-          weight={exportWeight}
-          setWeight={setExportWeight}
+          weights={exportWeights}
+          setWeights={setExportWeights}
           builtIn={builtIn}
           close={() => setAsking(false)}
           choose={() => {

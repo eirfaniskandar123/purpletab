@@ -5,8 +5,8 @@
  */
 export const SPRITE_FILE = "ui-icons.min.svg";
 export const SYMBOL_PREFIX = "ui-i-";
-/** Bigger than all of Lucide. Anything over it isn't an icon file. */
-export const SPRITE_LIMIT = 4_000_000;
+/** Bigger than all of Phosphor in all six weights. Anything over it isn't an icon file. */
+export const SPRITE_LIMIT = 12_000_000;
 
 const NOTICE =
   "<!-- ui-icons · PurpleTab. Icons by Lucide (ISC licence, © Lucide Icons and Contributors), some from Feather (MIT licence, © Cole Bemis). https://purple-tab.vercel.app/lucide/LICENSE.txt -->";
