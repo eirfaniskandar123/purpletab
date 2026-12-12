@@ -58,6 +58,7 @@ import {
   Table2,
   Video,
   Clapperboard,
+  MonitorUp,
   ZoomIn,
 } from "lucide-react";
 
@@ -1682,6 +1683,31 @@ const ALL_TOOLS: ToolDef[] = [
       MEDIA_BROWSER_FAQ,
     ],
     next: ["trim-video", "extract-audio"],
+  },
+  {
+    slug: "screen-recorder",
+    name: "Screen & voice recorder",
+    short: "Record your screen, camera or voice and save an MP4 or MP3.",
+    category: "media",
+    icon: MonitorUp,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Screen recorder online: free, no install, no watermark, no time limit",
+    description: "Record a tab, a window or your whole screen with your voice, or just the camera or microphone. Save an MP4 or MP3. Nothing is uploaded.",
+    howTo: ["Pick screen, camera or voice, and press Start recording.", "Let your browser use it, and choose what to share.", "Press Stop, play it back, then download the MP4 or MP3."],
+    details: [
+      "Show a colleague how something works, record a bug, or save a voice note. There's nothing to install and no account to make.",
+      "For a screen recording you choose what others will see: one browser tab, one window or everything. Sharing a single tab keeps your other tabs and notifications out of the video.",
+      "Recordings stay in this page until you download them. They aren't sent anywhere, and closing the page deletes them. There's no time limit, but a very long recording needs a lot of memory.",
+    ],
+    faq: [
+      { q: "Can I record the computer's sound?", a: "Yes, in Chrome and Edge. Turn on sharing audio in the window where you pick what to share. On a Mac this usually works for tabs only. Firefox and Safari record just your microphone." },
+      { q: "Can I record my phone's screen?", a: "Not from a website. iPhones and most Android phones have a screen recorder in their quick settings. Camera and voice recording do work on phones." },
+      { q: "Why does my browser ask for permission?", a: "No website can see your screen, camera or microphone until you allow it. The browser shows a sign for as long as recording goes on, and everything is turned off when you stop." },
+      MEDIA_PRIVACY_FAQ,
+    ],
+    next: ["trim-video", "compress-video"],
   },
 ];
 

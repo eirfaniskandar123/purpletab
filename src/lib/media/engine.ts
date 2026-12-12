@@ -415,3 +415,17 @@ export async function finishRecording(blob: Blob): Promise<{ blob: Blob; ext: st
   const fixed = await convert(blob, info.ext, { copy: { mode: "forced", shiftTolerance: Infinity } }, {}, "either");
   return { blob: fixed, ext: info.ext, duration: info.duration };
 }
+
+/**
+ * Turns a recording into an MP4 that opens everywhere. The frame size stays the one it started with:
+ * when a recorded window was resized partway, the new shape is fitted inside it.
+ */
+export async function recordingToMp4(blob: Blob, job: Job = {}): Promise<Blob> {
+  const info = await readMedia(blob);
+  if (!info.video) throw new MediaError("This recording has no picture.");
+  const even = (n: number) => Math.max(2, Math.floor(n / 2) * 2);
+  const quality = new Quality("high");
+  if (info.audio) await ensureAudioEncoder("aac", { numberOfChannels: Math.min(2, info.audio.channels), sampleRate: 48000, quality });
+  const video = { codec: "avc" as const, width: even(info.video.width), height: even(info.video.height), fit: "contain" as const, quality, forceTranscode: true };
+  return convert(blob, "mp4", { video, audio: info.audio ? { codec: "aac", quality, numberOfChannels: Math.min(2, info.audio.channels), sampleRate: 48000 } : undefined }, job, info.audio ? "either" : "video");
+}

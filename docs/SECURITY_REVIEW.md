@@ -132,3 +132,13 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Theme Studio preview | Menus, pop-ups and toasts in the preview are opened by Theme Studio's own page, which only adds and removes classes in the frame. The frame still runs no scripts |
 | Component library | Static pages. The "Show in" theme comes from themes saved in this browser and goes through `withKit` (every value checked) before it becomes CSS |
 | Look and Motion | New settings are allow-listed (`look`, `motion`) or booleans in `withKit`; the CSS they produce only uses theme variables and fixed values |
+
+## Update: 12 December 2026 (media tools)
+
+| Item | Result |
+| --- | --- |
+| CSP | Added `media-src 'self' blob:`, so the pages can play the visitor's own files. No other site can serve video or sound to the page |
+| Permissions-Policy | Camera and microphone stay off on every page except `/screen-recorder`, which allows them and screen capture for the site itself (`self`). Ad frames on that page still can't use them. A browser test checks both headers |
+| Recordings | Started only by a click, and only after the browser's own question. Every track is stopped when recording ends, is cancelled, or the visitor leaves the page. Recordings are held in memory and never sent |
+| Untrusted input | Video and sound files are read by Mediabunny (JavaScript) and the browser's own codecs. Files over 2 GB are turned down. Titles and tags are never put on the page |
+| Hidden data | Videos lose their tags, including the place they were filmed. A fast trim can keep a few seconds from before the start mark inside the file. The page says so next to the choice |

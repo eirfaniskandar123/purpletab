@@ -78,6 +78,7 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Video to GIF", "A short moment for a chat or a guide", "Shows the size before you make it"],
       ["Extract audio", "The sound of a talk, lesson or song", "MP3, M4A or WAV"],
       ["Audio converter", "Voice messages and sounds that won't open", "Up to 50 files at once"],
+      ["Screen & voice recorder", "Showing how something works, or a voice note", "Screen, camera or microphone"],
     ],
   },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },

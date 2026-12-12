@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 58 tools", () => {
+  it("ships the current set of 59 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -67,6 +67,7 @@ describe("tool registry", () => {
         "video-to-gif",
         "compress-video",
         "trim-video",
+        "screen-recorder",
         "extract-audio",
         "audio-converter",
         "resize-image",

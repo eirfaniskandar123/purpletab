@@ -40,6 +40,10 @@ export default function Privacy() {
             iPhone photos (HEIC) are decoded by a converter that is part of PurpleTab and runs in your browser. Remove background,
             Color palette, Blur &amp; pixelate, Image to PDF and the other tools work the same way: on your device only.
           </li>
+          <li>
+            Screen &amp; voice recorder uses your screen, camera or microphone only after you allow it in your browser, and only while you
+            record. Recordings stay in the open page until you download them. They are not uploaded, and closing the page deletes them.
+          </li>
         </ul>
       </section>
 

@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // The recorder is the only page that may ask for the camera, microphone and screen. Ads on it still can't.
+      { source: "/screen-recorder", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=(), interest-cohort=()" }] },
       // The service worker must be re-checked on every visit so updates arrive straight away.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       // The icon data's file names have the Phosphor version in them, so they never change.

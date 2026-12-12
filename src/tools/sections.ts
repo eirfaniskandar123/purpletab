@@ -168,7 +168,7 @@ const RAW: Raw[] = [
     groups: [
       ["Video", ["video-to-gif", "compress-video", "trim-video"]],
       ["Audio", ["extract-audio", "audio-converter"]],
-      ["Record", ["Screen & voice recorder"]],
+      ["Record", ["screen-recorder"]],
     ],
   },
 ];

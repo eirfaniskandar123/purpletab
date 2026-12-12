@@ -82,6 +82,18 @@ One-image tools share `useSingleImage`, `ImageIntake`, `FileBar` and `ContinueWi
 
 `decode()` in `src/lib/image/decode.ts` tries the browser first (Safari opens HEIC natively), then loads `heic-to/csp` on demand. That build needs no `eval` or WebAssembly, so the CSP did not need loosening. `fileType()` recognises HEIC by extension too, because Windows and Android often report an empty type. `inspect()` makes a small JPG preview for thumbnails.
 
+## Video and audio (the media tools)
+
+The screens are in `src/components/tool/media/`. The work is done by `src/lib/media/engine.ts` on top of Mediabunny, which uses the browser's own video and audio codecs (WebCodecs). It is a large import, so screens load it with `import()` when a file is opened.
+
+- `plan.ts` holds the sums (target sizes, time ranges, GIF frames) and is unit tested without a browser.
+- Browsers can't make MP3s, and Firefox can't make AAC. `ensureAudioEncoder` then loads LAME or FFmpeg's AAC encoder. Both are separate files, loaded only when needed.
+- Every failure becomes a `MediaError`, whose message is ready to show.
+- `record.ts` records WebM where it can, even though Chrome also offers MP4. Chrome's MP4 recordings break when a recorded window changes size. `recordingToMp4` makes the MP4 afterwards.
+- Only `/screen-recorder` may ask for the camera, microphone and screen. Links on the site keep the old page's rules in force, so the recorder loads itself once more when they still block it.
+
+Test files are in `e2e/fixtures`. The browser tests read the results back with Mediabunny to check their length, size and codecs.
+
 ## Offline and install (PWA)
 
 `src/app/manifest.ts` and `public/icons/` make the site installable. `public/sw.js` (registered by `InstallApp` in the footer, production only) caches PurpleTab's own pages network-first and `/_next/static` files cache-first. It ignores other origins (ads, analytics) and never sees user images, which are never fetched. `/sw.js` is served with `no-cache` so updates arrive straight away. Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).

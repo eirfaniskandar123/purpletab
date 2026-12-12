@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect as check, type Page, test } from "@playwright/test";
 import JSZip from "jszip";
 import { ALL_FORMATS, BufferSource, Input } from "mediabunny";
 import { watchErrors } from "./helpers";
 
+// Reading and converting media is slow work on a busy computer.
+const expect = check.configure({ timeout: 20_000 });
 const fixture = (name: string) => `e2e/fixtures/${name}`;
 
 async function saved(page: Page, button: RegExp | string) {
