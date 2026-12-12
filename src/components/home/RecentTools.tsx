@@ -1,14 +1,13 @@
 "use client";
 
-import { History, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ToolTile } from "@/components/site/ToolTile";
-import { stagger } from "@/lib/motion";
+import { Button } from "@/components/ui/button";
 import { clearRecent, readRecent } from "@/lib/store/recent";
 import { getTool, type ToolDef } from "@/tools/registry";
 
-/** Tools opened before in this browser. Nothing is shown on a first visit. */
+/** Tools opened before in this browser, newest first. Nothing is shown on a first visit. */
 export function RecentTools() {
   const [tools, setTools] = useState<ToolDef[]>([]);
 
@@ -18,36 +17,33 @@ export function RecentTools() {
 
   if (!tools.length) return null;
   return (
-    <section aria-labelledby="recent-heading" className="sec recent motion-enter flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-sm">
-        <History aria-hidden="true" className="size-4 text-muted-foreground" />
-        <h2 id="recent-heading" className="font-semibold">
-          Recently used
+    <section aria-labelledby="recent-heading" className="motion-enter">
+      <div className="mb-3 mt-10 flex items-center justify-between gap-3">
+        <h2 id="recent-heading" className="text-xl font-semibold tracking-tight">
+          Your recent tools
         </h2>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             clearRecent();
             setTools([]);
           }}
-          className="ml-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <X aria-hidden="true" className="size-3" /> Clear
-        </button>
+          <X /> Clear
+        </Button>
       </div>
       <ul className="flex flex-wrap gap-2">
-        {tools.map((t, i) => (
-          <li key={t.slug} style={stagger(i)} className="motion-pop">
-            <Link
-              href={`/${t.slug}`}
-              className="motion-lift flex items-center gap-2.5 rounded-xl border border-border bg-card py-1.5 pl-1.5 pr-4 text-sm font-medium"
-            >
-              <ToolTile icon={t.icon} size="sm" />
+        {tools.map((t) => (
+          <li key={t.slug}>
+            <Link href={`/${t.slug}`} className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-muted-foreground">
+              <t.icon className="size-4 text-muted-foreground" aria-hidden="true" />
               {t.name}
             </Link>
           </li>
         ))}
       </ul>
+      <p className="mt-2 text-[13px] text-muted-foreground">This list is kept in this browser only.</p>
     </section>
   );
 }

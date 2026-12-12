@@ -12,6 +12,28 @@ test("home: drop zone first, popular tools, sections and the Bootstrap+ band", a
   expect(errors).toEqual([]);
 });
 
+test("home: recent tools are the ones really opened, newest first, and can be cleared", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/");
+  await page.getByRole("heading", { name: "Popular tools" }).waitFor();
+  const recent = page.getByRole("region", { name: "Your recent tools" });
+  await expect(recent).toHaveCount(0);
+  // The note is made once the page is running, so each visit waits for it.
+  for (const slug of ["merge-pdf", "components", "icon-refactor", "merge-pdf"]) {
+    await page.goto(`/${slug}`);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("purpletab:recent-tools") ?? "[]")[0])).toBe(slug);
+  }
+  await page.goto("/");
+  await expect(recent.getByRole("link")).toHaveText(["Merge PDF", "Icon Refactor", "Components"]);
+  await expect(recent.getByRole("link").first()).toHaveAttribute("href", "/merge-pdf");
+  await recent.getByRole("button", { name: "Clear" }).click();
+  await expect(recent).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("heading", { name: "Popular tools" }).waitFor();
+  await expect(recent).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("navbar: hovering a section previews it and blurs the page; clicking opens the section", async ({ page }) => {
   await page.goto("/");
   const bar = page.getByRole("banner");

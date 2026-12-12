@@ -1,5 +1,6 @@
-import { ArrowRight, Blocks, History, LayoutGrid, ShieldCheck, Smile, Stamp, SwatchBook, UserX } from "lucide-react";
+import { ArrowRight, Blocks, LayoutGrid, ShieldCheck, Smile, Stamp, SwatchBook, UserX } from "lucide-react";
 import Link from "next/link";
+import { RecentTools } from "@/components/home/RecentTools";
 import { FileStart } from "@/components/site/FileStart";
 import { SearchField } from "@/components/site/SearchField";
 import { Ad, Faq, H2 } from "@/components/site/SectionPage";
@@ -49,18 +50,7 @@ export default function Home() {
         ))}
       </div>
 
-      <H2>Your recent tools</H2>
-      <div className="flex flex-wrap items-center gap-2">
-        {popular.slice(0, 2).map((t) => (
-          <Link key={t.slug} href={`/${t.slug}`} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium hover:bg-muted">
-            <t.icon className="size-4 text-muted-foreground" aria-hidden="true" />
-            {t.name}
-          </Link>
-        ))}
-        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-          <History className="size-4" aria-hidden="true" /> Sample. Kept in this browser only.
-        </span>
-      </div>
+      <RecentTools />
 
       <div className="mb-3 mt-10 flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-semibold tracking-tight">Every tool, by section</h2>

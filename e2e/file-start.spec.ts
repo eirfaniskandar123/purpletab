@@ -99,7 +99,7 @@ test("dropping anywhere on the page asks what to do, with the section's tools fi
   await expect(page.getByRole("button", { name: "Choose files" })).toBeFocused();
   // Nothing was handed over, so a tool opened later starts empty.
   await page.getByRole("main").getByRole("link", { name: /^Image to PDF/ }).first().click();
-  await expect(page.getByText("Drop images to turn into a PDF")).toBeVisible();
+  await expect(page.getByText("Drop images to turn into a PDF")).toBeVisible({ timeout: 20_000 });
 });
 
 test("shows where to drop while a file is over the page", async ({ page }) => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RecentTracker } from "@/components/tool/RecentTracker";
 import { ComponentGrid, MovedSections, ThemeBuilderCard } from "@/components/ui-library/ComponentGrid";
 import { Sidebar } from "@/components/ui-library/Nav";
 import { ogImage } from "@/lib/seo";
@@ -29,6 +30,7 @@ export default function Page() {
         <ThemeBuilderCard />
         <ComponentGrid />
       </main>
+      <RecentTracker slug="components" />
     </div>
   );
 }
