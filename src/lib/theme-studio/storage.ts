@@ -11,7 +11,7 @@ export interface SavedTheme extends ThemeInput {
 const KEY = "purpletab:themes";
 
 export const STARTERS: SavedTheme[] = [
-  { id: "starter-purpletab", name: "PurpleTab", brand: "#7c3aed", neutral: "zinc", radius: 0.5, font: "figtree", updatedAt: 0 },
+  { id: "starter-purpletab", name: "Violet", brand: "#7c3aed", neutral: "zinc", radius: 0.5, font: "figtree", updatedAt: 0 },
   { id: "starter-ocean", name: "Ocean dashboard", brand: "#2563eb", neutral: "slate", radius: 0.375, font: "inter", updatedAt: 0 },
   { id: "starter-forest", name: "Forest shop", brand: "#0d9488", neutral: "stone", radius: 0.25, font: "nunito", updatedAt: 0 },
 ];

@@ -1,6 +1,6 @@
 # Third-party notices
 
-PurpleTab ships with the following runtime dependencies. Each is used under its own licence.
+LocalTab ships with the following runtime dependencies. Each is used under its own licence.
 
 | Package | Licence | Used for |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ PurpleTab ships with the following runtime dependencies. Each is used under its 
 | [@mediabunny/mp3-encoder](https://github.com/Vanilagy/mediabunny/tree/main/packages/mp3-encoder), which bundles [LAME](https://lame.sourceforge.io) | MPL-2.0 (wrapper), **LGPL-2.0-or-later** (LAME) | Making MP3 files, which browsers can't do on their own |
 | [@mediabunny/aac-encoder](https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder), which bundles [FFmpeg](https://ffmpeg.org)'s AAC encoder | MPL-2.0 (wrapper), **LGPL-2.1-or-later** (FFmpeg) | Making AAC sound in browsers that can't, such as Firefox |
 
-**About the LGPL components.** heic-to, LAME and FFmpeg's AAC encoder are not linked into PurpleTab's own code. Each is loaded as a separate, unmodified JavaScript file only when it's needed: when someone adds a HEIC photo, makes an MP3, or makes AAC sound in a browser that can't. So each can be replaced with another version. Their source code and licences are available from the links above. Mediabunny's source code is available from its link too, as the MPL-2.0 asks. The rest of PurpleTab stays under the MIT License.
+**About the LGPL components.** heic-to, LAME and FFmpeg's AAC encoder are not linked into LocalTab's own code. Each is loaded as a separate, unmodified JavaScript file only when it's needed: when someone adds a HEIC photo, makes an MP3, or makes AAC sound in a browser that can't. So each can be replaced with another version. Their source code and licences are available from the links above. Mediabunny's source code is available from its link too, as the MPL-2.0 asks. The rest of LocalTab stays under the MIT License.
 
 Fonts: [Onest](https://github.com/simpals/onest) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font License 1.1), self-hosted through `next/font`. Text on image also draws them into the pictures you download, which the licence allows.
 
@@ -35,6 +35,6 @@ Third-party services loaded at runtime (not bundled): **Google AdSense** (advert
 
 Build and test only (not shipped to users): TypeScript (Apache-2.0), Tailwind CSS (MIT), PostCSS (MIT), Sass (MIT), ESLint (MIT), Vitest (MIT), Playwright (Apache-2.0), and DataTables' and jQuery's JavaScript (MIT, for the DataTables browser tests).
 
-The PurpleTab round-table logo, the sample logo (`public/samples/sample-logo.svg`) and the ten Pixel Profile Maker characters (`src/lib/pixel/templates.ts`) are original artwork for this project, covered by the project's MIT License.
+The LocalTab logo, the sample logo (`public/samples/sample-logo.svg`) and the ten Pixel Profile Maker characters (`src/lib/pixel/templates.ts`) are original artwork for this project, covered by the project's MIT License.
 
-Names such as Apple, iPhone, iOS, Xcode, Android, Instagram, Facebook, X, YouTube, LinkedIn, TikTok, Pinterest, WhatsApp, Discord, Google Play, Tailwind CSS and Bootstrap are trademarks of their respective owners. They are used only to describe compatibility. PurpleTab is not affiliated with or endorsed by them.
+Names such as Apple, iPhone, iOS, Xcode, Android, Instagram, Facebook, X, YouTube, LinkedIn, TikTok, Pinterest, WhatsApp, Discord, Google Play, Tailwind CSS and Bootstrap are trademarks of their respective owners. They are used only to describe compatibility. LocalTab is not affiliated with or endorsed by them.

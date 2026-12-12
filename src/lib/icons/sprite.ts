@@ -9,7 +9,7 @@ export const SYMBOL_PREFIX = "ui-i-";
 export const SPRITE_LIMIT = 12_000_000;
 
 const NOTICE =
-  "<!-- ui-icons · PurpleTab. Icons by Lucide (ISC licence, © Lucide Icons and Contributors), some from Feather (MIT licence, © Cole Bemis). https://purple-tab.vercel.app/lucide/LICENSE.txt -->";
+  "<!-- ui-icons · LocalTab. Icons by Lucide (ISC licence, © Lucide Icons and Contributors), some from Feather (MIT licence, © Cole Bemis). https://purple-tab.vercel.app/lucide/LICENSE.txt -->";
 
 /** One icon in the file: its name (the symbol's id without ui-i-) and the whole <symbol>. */
 export interface SpriteIcon {
@@ -26,7 +26,7 @@ export function symbolFor(name: string, inner: string, fill = false): SpriteIcon
   return { name, symbol: `<symbol id="${SYMBOL_PREFIX}${name}" ${head}>${inner.replace(/ \/>/g, "/>")}</symbol>` };
 }
 
-const PHOSPHOR_NOTICE = "<!-- ui-icons · PurpleTab. Icons by Phosphor (MIT licence, © Phosphor Icons). https://purple-tab.vercel.app/phosphor/LICENSE.txt -->";
+const PHOSPHOR_NOTICE = "<!-- ui-icons · LocalTab. Icons by Phosphor (MIT licence, © Phosphor Icons). https://purple-tab.vercel.app/phosphor/LICENSE.txt -->";
 const isPhosphor = (i: SpriteIcon) => i.symbol.includes('viewBox="0 0 256 256"');
 
 /** The file. `others` are symbols of your own that came in with an opened file: they stay as they are. */

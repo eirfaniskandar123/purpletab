@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/components/datatables" },
-  openGraph: { title, description, url: "/components/datatables", images: [ogImage("theme-builder", "Using DataTables · PurpleTab components")] },
+  openGraph: { title, description, url: "/components/datatables", images: [ogImage("theme-builder", "Using DataTables · LocalTab components")] },
   twitter: { card: "summary_large_image", title, description },
 };
 

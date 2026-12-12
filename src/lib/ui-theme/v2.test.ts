@@ -65,7 +65,7 @@ describe("ui.css versions", () => {
     const s = readSettings(old)!;
     expect(s).toMatchObject({ name: "Wind shop", breakpointPreset: "custom", breakpoints: { sm: 640, md: 768, lg: 1024, xl: 1280, xxl: 1536 } });
     const css = uiCss(s);
-    expect(css.split("\n")[0]).toBe(`/*! ui.css · Wind shop · version ${UI_RELEASE} · made with PurpleTab Theme Builder`);
+    expect(css.split("\n")[0]).toBe(`/*! ui.css · Wind shop · version ${UI_RELEASE} · made with LocalTab Theme Builder`);
     expect(css).not.toContain("@theme");
     expect(css).toContain("@media (min-width: 1024px)");
   });

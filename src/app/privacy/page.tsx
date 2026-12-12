@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How PurpleTab handles your files and data: processed in your browser, never uploaded.",
+  description: "How LocalTab handles your files and data: processed in your browser, never uploaded.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -14,8 +14,8 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        PurpleTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small
-        amount of data involved in hosting the website, measuring visits and showing the advertising that keeps PurpleTab free.
+        LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small
+        amount of data involved in hosting the website, measuring visits and showing the advertising that keeps LocalTab free.
       </p>
 
       <section>
@@ -37,7 +37,7 @@ export default function Privacy() {
             not stored or sent anywhere.
           </li>
           <li>
-            iPhone photos (HEIC) are decoded by a converter that is part of PurpleTab and runs in your browser. Remove background,
+            iPhone photos (HEIC) are decoded by a converter that is part of LocalTab and runs in your browser. Remove background,
             Color palette, Blur &amp; pixelate, Image to PDF and the other tools work the same way: on your device only.
           </li>
           <li>
@@ -64,7 +64,7 @@ export default function Privacy() {
             quickly. You can clear this list on the home page.
           </li>
           <li>
-            For <strong>offline use</strong> and the installable app, your browser keeps a copy of PurpleTab&apos;s own pages, code and
+            For <strong>offline use</strong> and the installable app, your browser keeps a copy of LocalTab&apos;s own pages, code and
             icons. Your images are never part of this copy.
           </li>
         </ul>
@@ -102,7 +102,7 @@ export default function Privacy() {
       <section>
         <h2>4. Advertising (Google AdSense)</h2>
         <p>
-          PurpleTab shows ads from <strong>Google AdSense</strong> to fund the free service. Ads appear only in clearly labelled
+          LocalTab shows ads from <strong>Google AdSense</strong> to fund the free service. Ads appear only in clearly labelled
           &quot;Advertisement&quot; spaces.
         </p>
         <ul>
@@ -134,7 +134,7 @@ export default function Privacy() {
             certified consent message before personalised ads or ad cookies are used, and can change their choice at any time.
           </li>
         </ul>
-        <p>Ad providers never receive your files or anything you make with PurpleTab.</p>
+        <p>Ad providers never receive your files or anything you make with LocalTab.</p>
       </section>
 
       <section>
@@ -160,7 +160,7 @@ export default function Privacy() {
 
       <section>
         <h2>7. Children</h2>
-        <p>PurpleTab is not directed at children under 13 and does not knowingly collect personal information from them.</p>
+        <p>LocalTab is not directed at children under 13 and does not knowingly collect personal information from them.</p>
       </section>
 
       <section>

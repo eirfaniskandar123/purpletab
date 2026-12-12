@@ -127,7 +127,7 @@ test("legal pages mention analytics and advertising", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Vercel Web Analytics/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Google AdSense/ })).toBeVisible();
   await page.goto("/terms");
-  await expect(page.getByText(/use of PurpleTab/)).toBeVisible();
+  await expect(page.getByText(/use of LocalTab/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "4. Code you copy" })).toBeVisible();
 });
 

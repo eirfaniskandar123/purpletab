@@ -21,7 +21,7 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocument> {
 
 /** Mark a PDF as made here, without touching its title or author. */
 export function stamp(doc: PDFDocument) {
-  doc.setProducer("PurpleTab");
+  doc.setProducer("LocalTab");
   doc.setModificationDate(new Date());
 }
 

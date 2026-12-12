@@ -10,7 +10,7 @@ test("compress: two images, ZIP download", async ({ page }) => {
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   await expect(page.getByRole("heading", { name: /^Done\./ })).toBeVisible({ timeout: 30_000 });
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download all (ZIP)" }).click()]);
-  expect(dl.suggestedFilename()).toBe("purpletab-compress-image.zip");
+  expect(dl.suggestedFilename()).toBe("localtab-compress-image.zip");
   expect(errors).toEqual([]);
 });
 

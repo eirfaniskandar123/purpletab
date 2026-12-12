@@ -114,14 +114,14 @@ const PHOTOS = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp
 
 const PRIVACY_FAQ: Faq = {
   q: "Are my images uploaded?",
-  a: "No. PurpleTab processes every file in your browser. Nothing is sent to a server, and files are cleared when you close the tab.",
+  a: "No. LocalTab processes every file in your browser. Nothing is sent to a server, and files are cleared when you close the tab.",
 };
 
 const PDF = ["application/pdf"];
 
 const PDF_PRIVACY_FAQ: Faq = {
   q: "Are my PDFs uploaded?",
-  a: "No. PurpleTab works on your PDFs in your browser. Nothing is sent to a server, so private documents stay on your device.",
+  a: "No. LocalTab works on your PDFs in your browser. Nothing is sent to a server, so private documents stay on your device.",
 };
 
 const DATA_PRIVACY_FAQ: Faq = {
@@ -171,12 +171,12 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     details: [
       "Big images slow down websites, fill up phone storage and bounce off email size limits. Compressing re-saves each image with settings that remove detail your eyes can't see, so a 4 MB photo often becomes 600 KB and still looks the same.",
-      "JPG and WebP are re-encoded at the quality you choose. PNG keeps its transparency and is reduced to a smaller colour palette, which suits logos, screenshots and illustrations. If a file is already well optimized, PurpleTab keeps the original so nothing ever gets bigger.",
+      "JPG and WebP are re-encoded at the quality you choose. PNG keeps its transparency and is reduced to a smaller colour palette, which suits logos, screenshots and illustrations. If a file is already well optimized, LocalTab keeps the original so nothing ever gets bigger.",
     ],
     faq: [
       {
         q: "How much smaller will my images get?",
-        a: "Photos usually shrink by 50–80% at the Recommended level. Images that are already well optimized may not shrink; PurpleTab then keeps the original so a file never gets bigger.",
+        a: "Photos usually shrink by 50–80% at the Recommended level. Images that are already well optimized may not shrink; LocalTab then keeps the original so a file never gets bigger.",
       },
       {
         q: "How is PNG compressed?",
@@ -184,7 +184,7 @@ const ALL_TOOLS: ToolDef[] = [
       },
       {
         q: "Can I make every file fit under a size limit?",
-        a: "Yes. Turn on Target file size and enter a limit, for example 200 KB for a form upload. PurpleTab lowers the quality step by step until each file fits.",
+        a: "Yes. Turn on Target file size and enter a limit, for example 200 KB for a form upload. LocalTab lowers the quality step by step until each file fits.",
       },
       PRIVACY_FAQ,
     ],
@@ -330,7 +330,7 @@ const ALL_TOOLS: ToolDef[] = [
       { q: "Do all browsers support WebP?", a: "All current browsers can show WebP images." },
       {
         q: "Why did I get PNG files?",
-        a: "Safari can't create WebP files yet, so PurpleTab saves PNG instead and tells you. Chrome, Edge and Firefox create WebP.",
+        a: "Safari can't create WebP files yet, so LocalTab saves PNG instead and tells you. Chrome, Edge and Firefox create WebP.",
       },
       PRIVACY_FAQ,
     ],
@@ -379,7 +379,7 @@ const ALL_TOOLS: ToolDef[] = [
     howTo: ["Drop your SVG files.", "Pick a scale or an exact width.", "Download sharp PNGs."],
     details: [
       "SVG is a vector format: shapes are stored as maths, so they stay sharp at any size. Some apps, documents and social sites don't accept SVG, so you need a PNG.",
-      "PurpleTab draws the SVG directly at the size you choose instead of stretching a small picture, so a 4x export is as crisp as the original.",
+      "LocalTab draws the SVG directly at the size you choose instead of stretching a small picture, so a 4x export is as crisp as the original.",
     ],
     faq: [
       { q: "Will the PNG be blurry?", a: "No. The SVG is drawn directly at the size you pick, so edges stay sharp." },
@@ -602,7 +602,7 @@ const ALL_TOOLS: ToolDef[] = [
       "Unlocking saves a copy without the password, so you don't have to type it every time or so another tool can work with the file. Some PDFs open freely but block printing or copying. Those can be unlocked without a password.",
     ],
     faq: [
-      { q: "What if I forget the password?", a: "The file can't be opened without it, not even by PurpleTab. Keep the password somewhere safe, or keep an unlocked copy on your own device." },
+      { q: "What if I forget the password?", a: "The file can't be opened without it, not even by LocalTab. Keep the password somewhere safe, or keep an unlocked copy on your own device." },
       { q: "Can this crack a PDF password?", a: "No. To unlock a PDF that asks for a password, you need to know it. Files that only block printing or copying can be unlocked without one." },
       { q: "Is my password sent anywhere?", a: "No. The locking runs in your browser, so the file and the password stay on your device." },
     ],
@@ -764,12 +764,12 @@ const ALL_TOOLS: ToolDef[] = [
     howTo: ["Drop your images.", "Pick a rotation and flip.", "Download the fixed images."],
     details: [
       "Phones often save photos sideways and store the correct rotation as a hidden note in the file. Some apps read that note and some don't, so the same photo can look right on your phone and sideways on a website.",
-      "PurpleTab turns the pixels themselves, so the photo looks right everywhere. Flipping mirrors the image, which is handy for selfies and scanned documents.",
+      "LocalTab turns the pixels themselves, so the photo looks right everywhere. Flipping mirrors the image, which is handy for selfies and scanned documents.",
     ],
     faq: [
       {
         q: "My photo shows sideways in some apps but not others. Why?",
-        a: "Phones store rotation as hidden metadata that some apps ignore. PurpleTab bakes the rotation into the pixels, so it looks right everywhere.",
+        a: "Phones store rotation as hidden metadata that some apps ignore. LocalTab bakes the rotation into the pixels, so it looks right everywhere.",
       },
       PRIVACY_FAQ,
     ],
@@ -879,13 +879,13 @@ const ALL_TOOLS: ToolDef[] = [
     title: "Remove EXIF and GPS data from photos, free",
     description: "See and remove hidden photo data such as GPS location, camera and date before you share. Free and private.",
     howTo: [
-      "Drop your photos. PurpleTab shows what hidden data each one has.",
+      "Drop your photos. LocalTab shows what hidden data each one has.",
       "Click Remove metadata.",
       "Download clean copies that are safe to share.",
     ],
     details: [
       "Photos carry hidden data called EXIF: the camera and phone model, the date and time, and often the exact GPS location where the photo was taken. Anyone who gets the original file can read it.",
-      "Removing it before you sell something online, send a photo to a stranger or post a picture of your home keeps where you live private. PurpleTab shows what each photo contains first, then saves a clean copy.",
+      "Removing it before you sell something online, send a photo to a stranger or post a picture of your home keeps where you live private. LocalTab shows what each photo contains first, then saves a clean copy.",
     ],
     faq: [
       {
@@ -915,7 +915,7 @@ const ALL_TOOLS: ToolDef[] = [
       "Make the background of logos, product photos and screenshots transparent. Works best on plain or single-colour backgrounds. Free and private.",
     howTo: [
       "Drop an image with a plain background, such as a logo on white or a product on a single colour.",
-      "PurpleTab finds the background colour and removes it. Adjust the tolerance, or click any spot that's left.",
+      "LocalTab finds the background colour and removes it. Adjust the tolerance, or click any spot that's left.",
       "Download a PNG with a transparent background, or with a new colour.",
     ],
     details: [
@@ -958,7 +958,7 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     faq: [
       { q: "Which size should I draw at?", a: "16 × 16 is quick and bold. 32 × 32 gives room for eyes, hair and small details." },
-      { q: "Can I use the characters for my profile?", a: "Yes. They were drawn for PurpleTab and you may use and change them freely." },
+      { q: "Can I use the characters for my profile?", a: "Yes. They were drawn for LocalTab and you may use and change them freely." },
       { q: "Which download size should I pick?", a: "512 px suits every profile picture. 1024 px is good for printing stickers." },
       { q: "Is my drawing saved?", a: "Yes, in this browser only. It isn't uploaded. Clearing the site's data removes it." },
     ],
@@ -1155,7 +1155,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Theme Builder: one ui.css theme file for Laravel and Bootstrap components",
     description:
-      "Pick your colours, font, corners, hover and focus states and motion in six short steps, with a live preview. Download one ui.css file, and every component in the PurpleTab library takes on your theme.",
+      "Pick your colours, font, corners, hover and focus states and motion in six short steps, with a live preview. Download one ui.css file, and every component in the LocalTab library takes on your theme.",
     howTo: [
       "Start from what you have: plain Bootstrap, a Bootstrap template's CSS, your own CSS, or a ui.css you made before.",
       "Choose your colours (each gets shades from 50 to 950), text, shape and screen sizes, and how things react to hover, focus and taps. The preview shows a real page at phone, tablet and desktop width.",
@@ -1256,7 +1256,7 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     details: [
       "A colour palette is the small set of colours that gives an image its look. Designers pull palettes from photos to match a brand, a website or a presentation to a picture they like.",
-      "PurpleTab groups similar colours and sorts them by how much of the image they cover, so the first colour is the most common. Copy codes one by one, export the whole palette for CSS, SCSS or JSON, or send a colour to Theme Builder to build a full theme from it.",
+      "LocalTab groups similar colours and sorts them by how much of the image they cover, so the first colour is the most common. Copy codes one by one, export the whole palette for CSS, SCSS or JSON, or send a colour to Theme Builder to build a full theme from it.",
     ],
     faq: [
       { q: "Why don't I see a small accent colour?", a: "Small areas get grouped with nearby colours. Choose more colours, for example 12, to bring them out." },

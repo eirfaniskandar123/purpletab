@@ -4,22 +4,22 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The terms for using PurpleTab, a free set of image tools and developer resources.",
+  description: "The terms for using LocalTab, a free set of image tools and developer resources.",
   alternates: { canonical: "/terms" },
 };
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of Use" updated="3 December 2026">
+    <LegalPage title="Terms of Use" updated="12 December 2026">
       <p>
-        These terms apply to your use of PurpleTab (&quot;the Service&quot;), a free set of image tools and developer resources
-        made by Eirfan. By using the Service you agree to these terms. If you do not agree, do not use it.
+        These terms apply to your use of LocalTab (&quot;the Service&quot;), a free set of image tools and developer resources.
+        By using the Service you agree to these terms. If you do not agree, do not use it.
       </p>
 
       <section>
         <h2>1. What the Service does</h2>
         <p>
-          PurpleTab provides tools that work on files you choose: compressing, resizing, cropping, converting and cleaning images,
+          LocalTab provides tools that work on files you choose: compressing, resizing, cropping, converting and cleaning images,
           making icons, and generating colour themes as code. All processing happens in your own web browser. Your files are not
           uploaded to or stored on our servers. See the{" "}
           <Link href="/privacy">Privacy Policy</Link>.
@@ -61,7 +61,7 @@ export default function Terms() {
         <h2>5. Trademarks</h2>
         <p>
           Apple, iOS, iPadOS and Xcode are trademarks of Apple Inc. Android and Google Play are trademarks of Google LLC.
-          Other names may be trademarks of their respective owners. PurpleTab is not affiliated with, endorsed or
+          Other names may be trademarks of their respective owners. LocalTab is not affiliated with, endorsed or
           sponsored by any of them, nor by the makers of Bootstrap. Platform names are used only to describe compatibility.
         </p>
       </section>
@@ -88,7 +88,7 @@ export default function Terms() {
       <section>
         <h2>8. Limitation of liability</h2>
         <p>
-          To the maximum extent permitted by law, PurpleTab and its maker are not liable for any
+          To the maximum extent permitted by law, LocalTab and its maker are not liable for any
           indirect, incidental or consequential damages, or for any loss of data, revenue or business, arising from your
           use of or inability to use the Service or the files it produces.
         </p>

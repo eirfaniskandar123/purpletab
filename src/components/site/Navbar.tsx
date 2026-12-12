@@ -123,7 +123,7 @@ export function Navbar() {
     <>
       <header className="relative z-40 border-b border-border bg-card">
         <div ref={bar} className="relative mx-auto flex h-16 max-w-7xl items-center gap-1 px-4 sm:px-6" onPointerLeave={hide}>
-          <Link href="/" aria-label="PurpleTab by Eirfan, home" className="mr-4 rounded-lg">
+          <Link href="/" aria-label="LocalTab, home" className="mr-4 rounded-lg">
             <Logo />
           </Link>
           <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">

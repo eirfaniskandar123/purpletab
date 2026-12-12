@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to get in touch about PurpleTab, and what to know before you write.",
+  description: "How to get in touch about LocalTab, and what to know before you write.",
   alternates: { canonical: "/contact" },
 };
 

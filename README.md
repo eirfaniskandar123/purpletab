@@ -1,8 +1,8 @@
-# PurpleTab
+# LocalTab
 
-**Every image tool you need, in one tab.**
+**Free tools that work right here in this tab.**
 
-PurpleTab is a free library of simple tools in the style of iLovePDF: compress, resize, crop, convert and clean images, make app icons and favicons, and build colour themes for your code. Every tool runs in the browser, so files never leave the visitor's device.
+LocalTab is a free library of simple tools in the style of iLovePDF: compress, resize, crop, convert and clean images, make app icons and favicons, and build colour themes for your code. Every tool runs in the browser, so files never leave the visitor's device.
 
 | Home | Mega menu |
 | --- | --- |
@@ -30,10 +30,10 @@ Every image tool handles up to 50 files at once, shows a before/after comparison
 
 - **Pixel Profile Maker**: a 16 × 16 or 32 × 32 pixel editor with mirror drawing, five palettes, undo, ten original starter characters and PNG export at 512 or 1024 px (square or round).
 - **Remove background** works by colour, not AI: it finds the background colour at the edges and clears it, with tolerance, soft edges and click-to-remove. It suits logos, products and screenshots, not busy photos.
-- **Installable and offline**: PurpleTab is a PWA. Tools you have opened keep working without a connection.
+- **Installable and offline**: LocalTab is a PWA. Tools you have opened keep working without a connection.
 - Each tool page has how-to steps, an About section and an FAQ, plus a share image (`/og/<slug>`) for links.
 
-The logo is a round table with seven chairs around it, which also reads as a paw. Motion follows a small set of rules (quick, eased, staggered, and off when the system asks for reduced motion); see [docs/MOTION.md](docs/MOTION.md). Site text follows [docs/WRITING.md](docs/WRITING.md): plain and direct, one idea per sentence.
+The logo is a letter L with an orange tab in its corner. Motion follows a small set of rules (quick, eased, staggered, and off when the system asks for reduced motion); see [docs/MOTION.md](docs/MOTION.md). Site text follows [docs/WRITING.md](docs/WRITING.md): plain and direct, one idea per sentence.
 
 **Components and Theme Builder**: `/components` has 63 components (charts and a data table included) and utility classes for Laravel and Bootstrap (Blade `<x-pt.*>` and plain HTML) that only use `ui-` classes from one file, `ui.css` (plus `ui.js` for select menus, colour fields, charts and the data table), so existing pages don't change. **Theme Builder** makes your own `ui.css` in six steps, and the last one can leave out the components you don't use and minify the files (`ui.min.css`, `ui.min.js`). **Icons** (`/icons`): every Phosphor icon in six weights, to download as one small file of your own (`ui-icons.min.svg`) or copy as HTML, Blade or SVG, and an icon maker for app and feature icons. See [docs/UI_CSS.md](docs/UI_CSS.md), [docs/THEME_BUILDER.md](docs/THEME_BUILDER.md) and [docs/ICONS.md](docs/ICONS.md).
 
@@ -90,7 +90,7 @@ src/
     theme-studio/         palette, template reader, old Theme Studio themes
     icon-refactor/        Icon Refactor engine
 e2e/                      Playwright tests and the screenshot script
-scripts/make-icons.mjs    regenerates favicon.ico and apple-icon.png from src/app/icon.svg
+scripts/make-icons.mjs    regenerates favicon.ico, apple-icon.png and the app icons in public/icons
 ```
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [Adding a tool](docs/ADDING_A_TOOL.md) · [Build plan](docs/PURPLETAB_PLAN.md) · [Icon Refactor docs](docs/icon-refactor/USER_GUIDE.md)
@@ -99,7 +99,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [Adding a tool](doc
 
 - shadcn/ui-style components and colour names, dark by default (the **Midnight** theme) with a purple glow.
 - Four more presets (Royal, Violet, Lavender, Plum) are defined in `src/app/globals.css`. There is no theme switch on the site.
-- Logo: a round table (`src/components/site/Logo.tsx`, `src/app/icon.svg`).
+- Logo: a letter L with an orange tab in its corner (`src/lib/logo.ts`, `src/app/icon.svg`).
 
 ## Privacy, security and legal
 

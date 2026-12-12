@@ -1,5 +1,5 @@
 // Copies the files Theme Studio's Bootstrap preview needs into public/vendor, so the preview
-// loads them from PurpleTab itself (the site's security policy allows no outside CSS or fonts).
+// loads them from LocalTab itself (the site's security policy allows no outside CSS or fonts).
 // Also DataTables' Bootstrap 5 CSS (its own and Responsive's), for the DataTables previews on /components/datatables.
 // Run after updating bootstrap, datatables.net-bs5 or the @fontsource-variable packages: node scripts/copy-vendor.mjs
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";

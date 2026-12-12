@@ -14,7 +14,7 @@ import { duplicateKeys, formatJson, JsonError, jsonSummary, parseJson } from "@/
 
 type Indent = "2" | "4" | "tab" | "min";
 
-const SAMPLE = '{"name":"PurpleTab","tools":["Word counter","JSON formatter"],"free":true,"version":1.0}';
+const SAMPLE = '{"name":"LocalTab","tools":["Word counter","JSON formatter"],"free":true,"version":1.0}';
 
 export function JsonFormatter() {
   const [text, setText] = useState("");

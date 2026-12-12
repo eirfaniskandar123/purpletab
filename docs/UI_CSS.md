@@ -1,6 +1,6 @@
 # ui.css
 
-`ui.css` is the one theme file behind PurpleTab's component library. It holds `--ui-*` variables and `ui-` classes, nothing else, so adding it to a Bootstrap page changes nothing that is already there. Pages adopt `ui-` components one at a time.
+`ui.css` is the one theme file behind LocalTab's component library. It holds `--ui-*` variables and `ui-` classes, nothing else, so adding it to a Bootstrap page changes nothing that is already there. Pages adopt `ui-` components one at a time.
 
 - Default file: `/ui.css` (route: `src/app/ui.css/route.ts`). It loads no font and needs no setup.
 - Generator: `src/lib/ui-theme/css.ts` (`uiCss(settings)`), settings in `settings.ts`, colour scales in `scale.ts`.

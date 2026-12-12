@@ -1,62 +1,51 @@
-// Regenerate src/app/favicon.ico (16/32/48), src/app/apple-icon.png and the app icons in public/icons from src/app/icon.svg.
-// Usage: node scripts/make-icons.mjs src/app/icon.svg src/app
+// Regenerate src/app/favicon.ico (16/32/48), src/app/apple-icon.png and the app icons in public/icons.
+// The mark is the one in src/lib/logo.ts and src/app/icon.svg, light on a carbon tile so it shows on any background.
+// Usage: node scripts/make-icons.mjs. Bump VERSION in public/sw.js after, so people who installed the app get the new icons.
 import { chromium } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const [, , svgPath, outDir] = process.argv;
-const svg = readFileSync(svgPath, "utf8");
+const outDir = "src/app";
+const CARBON = "#0f1115";
+// Cropped to the mark itself (5 to 29 across, 3 to 28 down), so it sits in the middle of the tile.
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="4.5 3 25 25">
+  <path d="M8 6V19.5A5.5 5.5 0 0 0 13.5 25H26" fill="none" stroke="#f4f5f7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="15" y="4.5" width="13" height="13" rx="4" fill="#ff6b2c"/>
+</svg>`;
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 const page = await browser.newPage();
-const pngs = await page.evaluate(async (svg) => {
-  const img = new Image();
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  await img.decode();
-  const out = {};
-  for (const size of [16, 32, 48]) {
-    const c = document.createElement("canvas");
-    c.width = c.height = size;
-    c.getContext("2d").drawImage(img, 0, 0, size, size);
-    out[size] = c.toDataURL("image/png").split(",")[1];
-  }
-  // Apple touch icon: full-bleed dark background (iOS rounds the corners itself), table centred with a soft glow.
-  const c = document.createElement("canvas");
-  c.width = c.height = 180;
-  const x = c.getContext("2d");
-  x.fillStyle = "#09090b";
-  x.fillRect(0, 0, 180, 180);
-  const g = x.createRadialGradient(90, 80, 10, 90, 80, 110);
-  g.addColorStop(0, "rgba(139,92,246,0.45)");
-  g.addColorStop(1, "rgba(139,92,246,0)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 180, 180);
-  x.drawImage(img, 26, 26, 128, 128);
-  out[180] = c.toDataURL("image/png").split(",")[1];
-  // App icons (installed PWA). "any": dark rounded tile. "maskable": full bleed, logo inside the 80% safe zone.
-  const tile = (size, maskable) => {
-    const t = document.createElement("canvas");
-    t.width = t.height = size;
-    const y = t.getContext("2d");
-    y.fillStyle = "#09090b";
-    if (maskable) y.fillRect(0, 0, size, size);
-    else {
-      y.beginPath();
-      y.roundRect(0, 0, size, size, size * 0.22);
-      y.fill();
-    }
-    const gl = y.createRadialGradient(size / 2, size * 0.45, size * 0.05, size / 2, size * 0.45, size * 0.62);
-    gl.addColorStop(0, "rgba(139,92,246,0.45)");
-    gl.addColorStop(1, "rgba(139,92,246,0)");
-    y.fillStyle = gl;
-    y.fillRect(0, 0, size, size);
-    const logo = size * (maskable ? 0.56 : 0.7);
-    y.drawImage(img, (size - logo) / 2, (size - logo) / 2, logo, logo);
-    return t.toDataURL("image/png").split(",")[1];
-  };
-  out.icon192 = tile(192, false);
-  out.icon512 = tile(512, false);
-  out.mask512 = tile(512, true);
-  return out;
-}, svg);
+const pngs = await page.evaluate(
+  async ({ svg, CARBON }) => {
+    const img = new Image();
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    /** A carbon tile with the mark centred. radius 0 is full bleed; share is how much of the tile the mark fills. */
+    const tile = (size, radius, share) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const x = c.getContext("2d");
+      x.fillStyle = CARBON;
+      x.beginPath();
+      x.roundRect(0, 0, size, size, size * radius);
+      x.fill();
+      const mark = Math.round(size * share);
+      const at = Math.round((size - mark) / 2);
+      x.drawImage(img, at, at, mark, mark);
+      return c.toDataURL("image/png").split(",")[1];
+    };
+    return {
+      16: tile(16, 0.2, 0.75),
+      32: tile(32, 0.2, 0.72),
+      48: tile(48, 0.2, 0.7),
+      // iOS rounds the corners itself.
+      180: tile(180, 0, 0.56),
+      icon192: tile(192, 0.22, 0.58),
+      icon512: tile(512, 0.22, 0.58),
+      // Android may crop this one to a circle: the mark stays inside the 80% safe zone.
+      mask512: tile(512, 0, 0.48),
+    };
+  },
+  { svg, CARBON },
+);
 await browser.close();
 
 const buf = (k) => Buffer.from(pngs[k], "base64");

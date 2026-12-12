@@ -377,21 +377,6 @@
   }
 }
 
-/* Logo: chairs hop in turn on hover. */
-.logo-chair {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.logo:hover .logo-chair {
-  animation: chair-hop 520ms var(--motion-ease-out);
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-@keyframes chair-hop {
-  40% {
-    transform: translateY(-2px) scale(1.12);
-  }
-}
-
 /* Drop zones: the icon floats up while a file is over it or on hover. */
 .dropzone .drop-icon {
   transition: transform var(--motion-panel) var(--motion-ease-out), box-shadow var(--motion-panel) var(--motion-ease-out);

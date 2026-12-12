@@ -1,5 +1,5 @@
 /**
- * Starter characters for the Pixel Profile Maker, drawn for PurpleTab (free to use and change).
+ * Starter characters for the Pixel Profile Maker, drawn for LocalTab (free to use and change).
  * Each is 16 × 16. "." is the background colour; every other letter maps to a colour in `map`.
  */
 export interface PixelTemplate {
@@ -262,7 +262,7 @@ export function templatePixels(t: PixelTemplate): string[] {
 }
 
 export const PALETTES: Record<string, string[]> = {
-  PurpleTab: ["#0f0b1a", "#2b2238", "#4c3a75", "#6d4fc2", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ede9fe", "#ffffff", "#ff9cbc", "#ff6b8a", "#ffb84d", "#ffe066", "#7ee0a1", "#7ef0ff", "#5aa9ff"],
+  Violet: ["#0f0b1a", "#2b2238", "#4c3a75", "#6d4fc2", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ede9fe", "#ffffff", "#ff9cbc", "#ff6b8a", "#ffb84d", "#ffe066", "#7ee0a1", "#7ef0ff", "#5aa9ff"],
   Pastel: ["#ffffff", "#fde2e4", "#fad2e1", "#ffb3cf", "#ffd6a5", "#fdffb6", "#caffbf", "#b9fbc0", "#a3f7e8", "#9bf6ff", "#a0c4ff", "#cddafd", "#bdb2ff", "#e0c3fc", "#ffc6ff", "#e2ece9"],
   "Retro 16": ["#0f0b1a", "#2d2240", "#5a3d7a", "#9b5de5", "#f15bb5", "#ff5d73", "#ff9f45", "#fee440", "#7bd389", "#1f6f50", "#00f5d4", "#00bbf9", "#3a86ff", "#8d6e63", "#c7c3d1", "#ffffff"],
   "Skin & hair": ["#fde7d6", "#f6cfae", "#e8b48c", "#d39a6a", "#b97a4b", "#8d5a3b", "#6b3f2a", "#4a2a1c", "#1e1a1d", "#4b3226", "#8a5a3c", "#c98a4b", "#f2d06b", "#e86f4f", "#b8b8c8", "#c58bff"],

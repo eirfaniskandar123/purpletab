@@ -1,6 +1,6 @@
-# PurpleTab architecture
+# LocalTab architecture
 
-PurpleTab is a statically built Next.js app. There is no server code: every tool runs in the visitor's browser. Icon Refactor has its own engine, described in [icon-refactor/ARCHITECTURE.md](icon-refactor/ARCHITECTURE.md).
+LocalTab is a statically built Next.js app. There is no server code: every tool runs in the visitor's browser. Icon Refactor has its own engine, described in [icon-refactor/ARCHITECTURE.md](icon-refactor/ARCHITECTURE.md).
 
 ## Pages
 
@@ -98,7 +98,7 @@ Test files are in `e2e/fixtures`. The browser tests read the results back with M
 
 ## Offline and install (PWA)
 
-`src/app/manifest.ts` and `public/icons/` make the site installable. `public/sw.js` (registered by `InstallApp` in the footer, production only) caches PurpleTab's own pages network-first and `/_next/static` files cache-first. It ignores other origins (ads, analytics) and never sees user images, which are never fetched. `/sw.js` is served with `no-cache` so updates arrive straight away. Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
+`src/app/manifest.ts` and `public/icons/` make the site installable. `public/sw.js` (registered by `InstallApp` in the footer, production only) caches LocalTab's own pages network-first and `/_next/static` files cache-first. It ignores other origins (ads, analytics) and never sees user images, which are never fetched. `/sw.js` is served with `no-cache` so updates arrive straight away. Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
 
 ## Theme Builder
 

@@ -171,7 +171,7 @@ export function ToolShell({ slug }: { slug: string }) {
     if (totals.ok.length === 1) return downloadBlob(totals.ok[0].blob, totals.ok[0].name);
     setZipping(true);
     try {
-      downloadBlob(await zipFiles(totals.ok.map((r) => ({ name: r.name, blob: r.blob }))), `purpletab-${slug}.zip`);
+      downloadBlob(await zipFiles(totals.ok.map((r) => ({ name: r.name, blob: r.blob }))), `localtab-${slug}.zip`);
     } finally {
       setZipping(false);
     }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const LEGAL_UPDATED = "30 November 2026";
+export const LEGAL_UPDATED = "12 December 2026";
 
 /** `updated`: show the "Last updated" line; a date string shows that date instead of the shared one. */
 export function LegalPage({ title, children, updated = true }: { title: string; children: ReactNode; updated?: boolean | string }) {

@@ -25,7 +25,7 @@ test("/ui.js is the one script, in the current version", async ({ request }) => 
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("javascript");
   const js = await res.text();
-  expect(js.split("\n")[0]).toContain(`ui.js · PurpleTab · version ${UI_RELEASE} ·`);
+  expect(js.split("\n")[0]).toContain(`ui.js · LocalTab · version ${UI_RELEASE} ·`);
   for (const part of ["function uiCharts", "function selectMenu", "function colourField", "window.uiEnhance = uiEnhance"]) expect(js).toContain(part);
 });
 

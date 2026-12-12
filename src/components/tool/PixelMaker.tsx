@@ -151,7 +151,7 @@ export function PixelMaker() {
   const [mirror, setMirror] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [colour, setColour] = useState("#8b5cf6");
-  const [palette, setPalette] = useState("PurpleTab");
+  const [palette, setPalette] = useState("Violet");
   const [recent, setRecent] = useState<string[]>([]);
   const [template, setTemplate] = useState<string | null>("cat");
   const [size, setSize] = useState<"512" | "1024">("512");
@@ -571,7 +571,7 @@ export function PixelMaker() {
           <h2 id="starters-heading" className="text-xl font-semibold">
             Start from a cute profile
           </h2>
-          <p className="text-sm text-muted-foreground">Ten characters drawn for PurpleTab. Pick one, then recolour it or draw over it.</p>
+          <p className="text-sm text-muted-foreground">Ten characters drawn for LocalTab. Pick one, then recolour it or draw over it.</p>
         </div>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-3">
           {TEMPLATES.map((t, i) => (

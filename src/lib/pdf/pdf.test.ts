@@ -35,7 +35,7 @@ describe("PDF tools", () => {
     const doc = await PDFDocument.load(out, { updateMetadata: false });
     expect(doc.getPageCount()).toBe(3);
     expect(doc.getPages().map((p) => Math.round(p.getWidth()))).toEqual([595, 595, 612]);
-    expect(doc.getProducer()).toBe("PurpleTab");
+    expect(doc.getProducer()).toBe("LocalTab");
   });
 
   it("explains a file that isn't a PDF", async () => {

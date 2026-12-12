@@ -1,4 +1,4 @@
-# Writing for PurpleTab
+# Writing for LocalTab
 
 How the text on the site should read: component pages, Theme Builder, tools, What's new. The tone is **plain and direct**, and the page structure follows shadcn/ui's docs.
 

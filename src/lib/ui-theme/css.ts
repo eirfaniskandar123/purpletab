@@ -1400,7 +1400,7 @@ export function uiCss(input: UiSettings): string {
         : 'Dark inside data-bs-theme="dark" or data-theme="dark", the same switch Bootstrap uses.';
   const parts: string[] = [
     [
-      `/*! ui.css · ${s.name} · version ${UI_RELEASE} · made with PurpleTab Theme Builder`,
+      `/*! ui.css · ${s.name} · version ${UI_RELEASE} · made with LocalTab Theme Builder`,
       " *  Only --ui-* variables and ui- classes, so it never changes your existing Bootstrap styles.",
       s.font === "custom" && s.customFont ? ` *  Your font: save its files in a fonts folder next to this file (${s.customFont.faces.map((f) => `fonts/${f.file}`).join(", ")}).` : "",
       ` *  Components to copy: ${SITE_URL}/components`,

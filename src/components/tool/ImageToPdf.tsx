@@ -7,6 +7,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { canvasToBlob, fileToCanvas, fileType, inspect, isHeic } from "@/lib/image/decode";
 import { downloadBlob } from "@/lib/image/process";
 import { stagger } from "@/lib/motion";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { layoutPage, type Margin, type Orientation, type PageSize } from "@/lib/pdf/layout";
 import { clearHandoff, readHandoff } from "@/lib/store/handoff";
 import { formatBytes } from "@/lib/utils";
@@ -130,8 +131,8 @@ export function ImageToPdf() {
     try {
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.create();
-      doc.setProducer("PurpleTab");
-      doc.setCreator("PurpleTab (purple-tab.vercel.app)");
+      doc.setProducer(SITE_NAME);
+      doc.setCreator(`${SITE_NAME} (${new URL(SITE_URL).host})`);
       const maxSide = quality === "small" ? 2000 : 5000;
       const jpgQuality = quality === "small" ? 0.8 : 0.92;
       for (let i = 0; i < items.length; i++) {
@@ -146,7 +147,7 @@ export function ImageToPdf() {
         setBusy({ done: i + 1, total: items.length });
       }
       const pdf = await doc.save();
-      const name = items.length === 1 ? `${items[0].file.name.replace(/\.[^./\\]+$/, "") || "image"}.pdf` : "purpletab-images.pdf";
+      const name = items.length === 1 ? `${items[0].file.name.replace(/\.[^./\\]+$/, "") || "image"}.pdf` : "localtab-images.pdf";
       setResult({ blob: new Blob([pdf as BlobPart], { type: "application/pdf" }), name, pages: items.length });
     } catch (e) {
       setError(e instanceof Error ? `Couldn't create the PDF: ${e.message}` : "Couldn't create the PDF.");

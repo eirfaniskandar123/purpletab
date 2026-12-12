@@ -36,8 +36,8 @@ export function Footer() {
             )}
           </nav>
         ))}
-        <nav aria-label="PurpleTab" className="flex flex-col gap-2.5">
-          <p className="text-sm font-semibold">PurpleTab</p>
+        <nav aria-label="LocalTab" className="flex flex-col gap-2.5">
+          <p className="text-sm font-semibold">LocalTab</p>
           <Link href="/about" className={linkCls}>
             About
           </Link>
@@ -53,8 +53,8 @@ export function Footer() {
         </nav>
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-1 border-t border-border px-4 py-5 text-xs text-muted-foreground sm:px-6">
-        <span>© {new Date().getFullYear()} PurpleTab by Eirfan</span>
-        <span>Bootstrap+ is made by PurpleTab and is not affiliated with Bootstrap.</span>
+        <span>© {new Date().getFullYear()} LocalTab</span>
+        <span>Bootstrap+ is made by LocalTab and is not affiliated with Bootstrap.</span>
       </div>
     </footer>
   );

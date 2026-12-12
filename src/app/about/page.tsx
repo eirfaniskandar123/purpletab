@@ -5,17 +5,17 @@ import { ogImage } from "@/lib/seo";
 import { CATEGORIES, TOOLS, toolsIn } from "@/tools/registry";
 
 export const metadata: Metadata = {
-  title: "About PurpleTab",
-  description: "PurpleTab is a free set of image and design tools that run entirely in your browser. Here is how it works and why it is free.",
+  title: "About LocalTab",
+  description: "LocalTab is a free set of image and design tools that run entirely in your browser. Here is how it works and why it is free.",
   alternates: { canonical: "/about" },
-  openGraph: { images: [ogImage("home", "PurpleTab")] },
+  openGraph: { images: [ogImage("home", "LocalTab")] },
 };
 
 export default function About() {
   return (
-    <LegalPage title="About PurpleTab" updated={false}>
+    <LegalPage title="About LocalTab" updated={false}>
       <p>
-        PurpleTab is a free set of {TOOLS.length} simple tools for everyday image jobs: making photos smaller, changing their size or
+        LocalTab is a free set of {TOOLS.length} simple tools for everyday image jobs: making photos smaller, changing their size or
         format, hiding private details, removing backgrounds, turning images into a PDF, and making icons and pixel art. For
         developers it has a design kit: <Link href="/theme-builder">Theme Builder</Link> for your app&apos;s colours and look,{" "}
         <Link href="/components">components</Link> to copy that follow it, and <Link href="/icons">icons</Link>.
@@ -24,13 +24,13 @@ export default function About() {
       <section>
         <h2>Your files stay on your device</h2>
         <p>
-          Most online image tools upload your photos to a server, process them there and send them back. PurpleTab works differently:
+          Most online image tools upload your photos to a server, process them there and send them back. LocalTab works differently:
           every tool runs inside your web browser, using the same technology that shows web pages. Your images are never uploaded, so
           they can&apos;t be stored, read or leaked by anyone. That matters for ID copies, contracts, family photos and unreleased work.
         </p>
         <p>
-          It also makes PurpleTab fast. There is no upload or download wait, and once a tool has loaded it keeps working even if your
-          connection drops. You can install PurpleTab as an app from your browser&apos;s menu.
+          It also makes LocalTab fast. There is no upload or download wait, and once a tool has loaded it keeps working even if your
+          connection drops. You can install LocalTab as an app from your browser&apos;s menu.
         </p>
       </section>
 
@@ -52,17 +52,12 @@ export default function About() {
       </section>
 
       <section>
-        <h2>How PurpleTab is free</h2>
+        <h2>How LocalTab is free</h2>
         <p>
-          PurpleTab has no accounts, no paid plan, no watermarks and no daily limits. Hosting is paid for by a small number of clearly
+          LocalTab has no accounts, no paid plan, no watermarks and no daily limits. Hosting is paid for by a small number of clearly
           labelled ads from Google AdSense. Ads never see your files. The <Link href="/privacy">Privacy Policy</Link> explains exactly what
           data the website and the ads use.
         </p>
-      </section>
-
-      <section>
-        <h2>Who makes PurpleTab</h2>
-        <p>PurpleTab is made and run by Eirfan.</p>
       </section>
     </LegalPage>
   );

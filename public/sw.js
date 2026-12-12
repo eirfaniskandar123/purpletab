@@ -1,12 +1,12 @@
 /*
- * PurpleTab service worker: lets the site open offline and be installed as an app.
+ * LocalTab service worker: lets the site open offline and be installed as an app.
  * - Only same-origin GET requests are handled. Ads, analytics and other sites are never touched.
  * - Pages: network first, so visitors always get the latest version; the cached copy is used offline.
  * - Build files (/_next/static, icons): cache first. Their names change with every release.
- * - /vendor (Bootstrap and fonts for the Theme Studio preview): cache first. Bump VERSION when they change.
+ * - /vendor (Bootstrap and fonts for the Theme Studio preview): cache first. Bump VERSION when they or the app icons change.
  * - Your images are never fetched over the network, so they are never cached here.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC = `pt-static-${VERSION}`;
 const PAGES = `pt-pages-${VERSION}`;
 

@@ -44,7 +44,7 @@ test("Image to PDF: two pages in order", async ({ page }) => {
   await page.getByRole("button", { name: "Create PDF" }).click();
   await expect(page.getByRole("heading", { name: "Done. Your PDF is ready." })).toBeVisible({ timeout: 30_000 });
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
-  expect(dl.suggestedFilename()).toBe("purpletab-images.pdf");
+  expect(dl.suggestedFilename()).toBe("localtab-images.pdf");
   const bytes = readFileSync(await dl.path());
   expect(bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
   const doc = await PDFDocument.load(bytes);
@@ -60,7 +60,7 @@ test("Add watermark: live preview and download", async ({ page }) => {
   await page.goto("/add-watermark");
   await page.locator('input[type="file"]').first().setInputFiles([png("photo.png", 1000, 700)]);
   await expect(page.getByLabel("Preview of the watermark on your first image")).toBeVisible();
-  await page.getByLabel("Text", { exact: true }).fill("© PurpleTab test");
+  await page.getByLabel("Text", { exact: true }).fill("© LocalTab test");
   await page.getByLabel("Repeat across the image").click();
   await page.getByRole("button", { name: "Watermark 1 image" }).click();
   await expect(page.getByRole("heading", { name: /^Done\./ })).toBeVisible({ timeout: 30_000 });
@@ -158,14 +158,14 @@ test("Social media sizes: make the common sizes as a ZIP", async ({ page }) => {
 
 test("About, Contact, app manifest, offline support and share images", async ({ page }) => {
   await page.goto("/about");
-  await expect(page.getByRole("heading", { name: "About PurpleTab" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "About LocalTab" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Remove background" }).first()).toBeVisible();
   await page.goto("/contact");
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "About" })).toBeVisible();
 
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
-  expect(manifest.short_name).toBe("PurpleTab");
+  expect(manifest.short_name).toBe("LocalTab");
   expect(manifest.icons.some((i: { purpose?: string }) => i.purpose === "maskable")).toBe(true);
   const sw = await page.request.get("/sw.js");
   expect(sw.status()).toBe(200);

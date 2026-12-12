@@ -3,18 +3,18 @@ import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-/** Lets PurpleTab be installed as an app (desktop and phone). */
+/** Lets LocalTab be installed as an app (desktop and phone). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME}: every image tool in one tab`,
+    name: `${SITE_NAME}: free tools that run in your browser`,
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
     id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#09090b",
-    theme_color: "#09090b",
+    background_color: "#0f1115",
+    theme_color: "#0f1115",
     categories: ["photo", "productivity", "utilities"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

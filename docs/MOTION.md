@@ -1,6 +1,6 @@
 # Motion
 
-Motion in PurpleTab has a job: show where something came from, confirm an action, or guide the eye to what changed. It should never slow someone down or get in the way of using a tool.
+Motion in LocalTab has a job: show where something came from, confirm an action, or guide the eye to what changed. It should never slow someone down or get in the way of using a tool.
 
 ## Principles
 
@@ -36,7 +36,6 @@ Motion in PurpleTab has a job: show where something came from, confirm an action
 | `.motion-lift` | Lifts 3 px with a purple glow on hover, presses down on click | Tool cards, step cards, "Continue with" |
 | `.nav-viewport`, `.nav-content` | Menu drops in; height eases to the new content; content slides in the direction you moved | Tools menu |
 | `.sheet-panel`, `.sheet-overlay` | Slides in from the right, backdrop fades | Phone menu |
-| `.logo` | Chairs hop in turn on hover | Logo |
 | `.dropzone` | Icon floats up on hover or while a file is dragged over | Drop zones |
 
 Buttons scale to 97% while pressed. Progress bars ease their width. FAQ items rotate their "+" when opened.

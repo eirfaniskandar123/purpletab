@@ -7,7 +7,7 @@ import { stagger } from "@/lib/motion";
 const WALL_ICONS = ["house", "user", "bell", "envelope", "gear", "calendar", "shopping-cart", "magnifying-glass", "image", "eye"];
 
 /**
- * Real things from PurpleTab, drawn small: a working drop zone, tools and components.
+ * Real things from LocalTab, drawn small: a working drop zone, tools and components.
  * The first card takes files for real. The colour card re-themes the page.
  */
 export function Wall() {

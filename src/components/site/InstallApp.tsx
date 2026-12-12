@@ -44,7 +44,7 @@ export function InstallApp() {
         setPrompt(null);
       }}
     >
-      <Download /> Install PurpleTab as an app
+      <Download /> Install LocalTab as an app
     </Button>
   );
 }

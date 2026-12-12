@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 export const HOME_FAQ = [
   ["Do my images get uploaded?", "No. Every tool runs in your browser, so your files stay on your device."],
   ["Is it free?", "Yes. There is no account, no watermark and no limit on how often you use it."],
-  ["Does it work offline?", "Yes. Install PurpleTab as an app and the tools keep working without a connection."],
+  ["Does it work offline?", "Yes. Install LocalTab as an app and the tools keep working without a connection."],
   ["Will the design kit change my existing pages?", "No. It only adds --ui-* variables and ui- classes, so your old pages stay as they are until you move them over."],
   ["Do I need Laravel to use the components?", "No. Each component comes as a Blade component and as plain HTML for Bootstrap."],
 ] as const;
