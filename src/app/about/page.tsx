@@ -6,7 +6,7 @@ import { CATEGORIES, TOOLS, toolsIn } from "@/tools/registry";
 
 export const metadata: Metadata = {
   title: "About LocalTab",
-  description: "LocalTab is a free set of image and design tools that run entirely in your browser. Here is how it works and why it is free.",
+  description: "LocalTab is a free set of tools for images, PDFs, video, data and text that run in your browser. Here is how it works and why it is free.",
   alternates: { canonical: "/about" },
   openGraph: { images: [ogImage("home", "LocalTab")] },
 };
@@ -15,17 +15,19 @@ export default function About() {
   return (
     <LegalPage title="About LocalTab" updated={false}>
       <p>
-        LocalTab is a free set of {TOOLS.length} simple tools for everyday image jobs: making photos smaller, changing their size or
-        format, hiding private details, removing backgrounds, turning images into a PDF, and making icons and pixel art. For
-        developers it has a design kit: <Link href="/theme-builder">Theme Builder</Link> for your app&apos;s colours and look,{" "}
-        <Link href="/components">components</Link> to copy that follow it, and <Link href="/icons">icons</Link>.
+        LocalTab is a free set of {TOOLS.length} simple tools for everyday jobs with images, PDFs, video, sound, data and text. Open
+        one, add your file and save the result.
+      </p>
+      <p>
+        Developers also get Bootstrap+. It brings together <Link href="/theme-builder">Theme Builder</Link> for your app&apos;s look,{" "}
+        <Link href="/components">components</Link> that follow it, and <Link href="/icons">icons</Link>.
       </p>
 
       <section>
         <h2>Your files stay on your device</h2>
         <p>
-          Most online image tools upload your photos to a server, process them there and send them back. LocalTab works differently:
-          every tool runs inside your web browser, using the same technology that shows web pages. Your images are never uploaded, so
+          Most online tools upload your files to a server, process them there and send them back. LocalTab works differently:
+          every tool runs inside your web browser, using the same technology that shows web pages. Your files are never uploaded, so
           they can&apos;t be stored, read or leaked by anyone. That matters for ID copies, contracts, family photos and unreleased work.
         </p>
         <p>

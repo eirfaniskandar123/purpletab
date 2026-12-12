@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 
 export const HOME_FAQ = [
-  ["Do my images get uploaded?", "No. Every tool runs in your browser, so your files stay on your device."],
+  ["Do my files get uploaded?", "No. Every tool runs in your browser, so they stay on your device."],
   ["Is it free?", "Yes. There is no account, no watermark and no limit on how often you use it."],
   ["Does it work offline?", "Yes. Install LocalTab as an app and the tools keep working without a connection."],
   ["Will the design kit change my existing pages?", "No. It only adds --ui-* variables and ui- classes, so your old pages stay as they are until you move them over."],

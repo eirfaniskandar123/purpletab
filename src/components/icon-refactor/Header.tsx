@@ -106,8 +106,7 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
           ))}
         </ol>
         <div className="mt-6 rounded-xl bg-accent p-4 text-sm text-accent-foreground">
-          Need only compression, resizing or a format change? PurpleTab has separate tools for those in the
-          <b> Optimize</b> and <b>Convert</b> menus.
+          Need only compression, resizing or a format change? LocalTab has separate tools for those in the <b>Image</b> menu.
         </div>
         <p className="mt-6 text-xs text-muted-foreground">
           Everything runs in your browser. Your images are never uploaded to a server.

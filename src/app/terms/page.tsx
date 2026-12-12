@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The terms for using LocalTab, a free set of image tools and developer resources.",
+  description: "The terms for using LocalTab, a free set of tools for your files and resources for developers.",
   alternates: { canonical: "/terms" },
 };
 
@@ -12,16 +12,17 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of Use" updated="12 December 2026">
       <p>
-        These terms apply to your use of LocalTab (&quot;the Service&quot;), a free set of image tools and developer resources.
+        These terms apply to your use of LocalTab (&quot;the Service&quot;), a free set of tools for your files and
+        resources for developers.
         By using the Service you agree to these terms. If you do not agree, do not use it.
       </p>
 
       <section>
         <h2>1. What the Service does</h2>
         <p>
-          LocalTab provides tools that work on files you choose: compressing, resizing, cropping, converting and cleaning images,
-          making icons, and generating colour themes as code. All processing happens in your own web browser. Your files are not
-          uploaded to or stored on our servers. See the{" "}
+          LocalTab provides tools that open, change, convert and create files, such as images, PDFs, videos, sound, data and text.
+          It also provides themes, components and icons as code. All processing happens in your own web browser. Your files are
+          not uploaded to or stored on our servers. See the{" "}
           <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </section>
@@ -33,7 +34,7 @@ export default function Terms() {
             You keep all rights to the files you use and the files and code you generate. We claim no ownership of them.
           </li>
           <li>
-            You must only use images you own or have permission to use. You are responsible for making sure your use,
+            You must only use files you own or have permission to use. You are responsible for making sure your use,
             including any logos, trademarks or brand assets, does not infringe anyone else&apos;s rights.
           </li>
           <li>You must not use the Service for anything unlawful, harmful or misleading.</li>

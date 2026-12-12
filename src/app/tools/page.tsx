@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { ToolLibrary } from "@/components/home/ToolLibrary";
 
 export const metadata: Metadata = {
-  title: "All image tools",
-  description: "Every LocalTab tool in one list: make images smaller, change formats, fix and edit, and make graphics. Free, and your files never leave your device.",
+  title: "All tools",
+  description: "Every LocalTab tool in one list, for images, PDFs, video, data, text and code. All free, and your files never leave your device.",
   alternates: { canonical: "/tools" },
 };
 

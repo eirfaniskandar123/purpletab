@@ -2,7 +2,7 @@
 
 **Free tools that work right here in this tab.**
 
-LocalTab is a free library of simple tools in the style of iLovePDF: compress, resize, crop, convert and clean images, make app icons and favicons, and build colour themes for your code. Every tool runs in the browser, so files never leave the visitor's device.
+LocalTab is a free library of simple tools for images, PDFs, video, sound, data and text. It also has Bootstrap+, a theme builder, components and icons for Bootstrap. Every tool runs in the browser, so files never leave the visitor's device.
 
 | Home | Mega menu |
 | --- | --- |

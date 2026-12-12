@@ -9,7 +9,7 @@ import { ThemeChoice } from "./ThemeBar";
 import { useLibrary } from "./useLibrary";
 import { UpdateBanner, WhatsNewCard } from "./WhatsNew";
 
-const HEADER = `/*! ui.css · My shop · version ${UI_RELEASE} · made with PurpleTab Theme Builder
+const HEADER = `/*! ui.css · My shop · version ${UI_RELEASE} · made with LocalTab Theme Builder
  *  @settings {"v":1,"name":"My shop", … } */
 :root {
   --ui-version: ${UI_VERSION};
