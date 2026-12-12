@@ -2,6 +2,9 @@
 
 /** The largest file the media tools take. Results are held in memory, so this can't be unlimited. */
 export const MEDIA_MAX = 2 * 1024 * 1024 * 1024;
+/** File endings the media tools take. */
+export const VIDEO_TYPES = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".ts", ".3gp"];
+export const AUDIO_TYPES = [".mp3", ".m4a", ".wav", ".ogg", ".oga", ".opus", ".flac", ".aac", ".weba", ".mka"];
 /** One megabyte as apps count it for their limits. The smaller meaning, so results are safe under both. */
 export const MB = 1_000_000;
 

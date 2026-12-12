@@ -5,6 +5,7 @@ import { Dropzone } from "@/components/tool/Dropzone";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { decodeText } from "@/lib/data/csv";
+import { useHandoff } from "@/lib/store/use-handoff";
 
 export interface DataSource {
   text: string;
@@ -57,6 +58,7 @@ export function DataIntake({ kind, onLoad, sample }: { kind: keyof typeof KINDS;
     const { text, encoding } = decodeText(await f.arrayBuffer());
     onLoad({ text, name: f.name, encoding, size: f.size });
   };
+  useHandoff(open);
 
   return (
     <div className="motion-enter flex flex-col gap-4">

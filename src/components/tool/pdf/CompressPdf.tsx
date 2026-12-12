@@ -8,11 +8,12 @@ import { downloadBlob, zipFiles } from "@/lib/image/process";
 import { stagger } from "@/lib/motion";
 import { compressPdf, type Level } from "@/lib/pdf/compress";
 import { baseName, pdfBlob, PdfOpenError } from "@/lib/pdf/open";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
-import { Done, LocalNote, Notes, PdfThumb, Progress, RemoveButton, sortFiles, useHandoff } from "./parts";
+import { Done, LocalNote, Notes, PdfThumb, Progress, RemoveButton, sortFiles } from "./parts";
 
 const MAX_FILES = 20;
 

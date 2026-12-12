@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { downloadBlob } from "@/lib/image/process";
 import { makeZip, openZip, ZIP_MAX, type ZipEntry, ZipError } from "@/lib/file/zip";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 
 const SHOW = 500;
@@ -48,6 +49,8 @@ export function ZipTool() {
     if (total(next) > ZIP_MAX) return setError("Together these files are larger than 1 GB, which is too much to zip in a browser tab.");
     setFiles(next);
   };
+
+  useHandoff(add);
 
   const make = async () => {
     setError("");

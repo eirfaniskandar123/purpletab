@@ -3,12 +3,14 @@
 import { useDeferredValue, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
+import { useHandoffText } from "@/lib/store/use-handoff";
 import { countText, formatMinutes } from "@/lib/text/count";
 
 const fmt = (n: number) => n.toLocaleString("en");
 
 export function WordCounter() {
   const [text, setText] = useState("");
+  useHandoffText(setText);
   const s = countText(useDeferredValue(text));
   const stats: [string, string][] = [
     ["Words", fmt(s.words)],

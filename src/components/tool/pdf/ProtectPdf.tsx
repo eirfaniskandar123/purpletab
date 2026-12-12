@@ -8,10 +8,11 @@ import { Label } from "@/components/ui/label";
 import { downloadBlob } from "@/lib/image/process";
 import { baseName, pdfBlob } from "@/lib/pdf/open";
 import { type LockState, lockState, protectPdf, unlockPdf, WrongPassword } from "@/lib/pdf/qpdf";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
-import { Done, LocalNote, Notes, sortFiles, useHandoff } from "./parts";
+import { Done, LocalNote, Notes, sortFiles } from "./parts";
 
 function PasswordField({ id, label, value, onChange, show, autoComplete }: { id: string; label: string; value: string; onChange: (v: string) => void; show: boolean; autoComplete: string }) {
   return (

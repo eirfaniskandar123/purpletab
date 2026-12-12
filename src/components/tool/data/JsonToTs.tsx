@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { decodeText } from "@/lib/data/csv";
 import { jsonToTs } from "@/lib/data/json-tools";
 import { downloadBlob } from "@/lib/image/process";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { JsonError, parseJson } from "@/lib/text/json";
 import { DATA_MAX } from "./DataIntake";
 
@@ -50,6 +51,7 @@ export function JsonToTs() {
     if (f.size > DATA_MAX) return setFileError(`${f.name} is larger than 50 MB.`);
     setText(decodeText(await f.arrayBuffer()).text);
   };
+  useHandoff(([f]) => open(f));
 
   return (
     <div className="flex flex-col gap-4">

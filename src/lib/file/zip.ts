@@ -1,11 +1,11 @@
 import JSZip from "jszip";
 
+export { ZIP_MAX } from "./limits";
+
 /** Files that are already compressed. Compressing them again wastes time and saves nothing. */
 const PACKED = new Set(
   "jpg jpeg png gif webp avif heic heif mp4 mov m4v mkv webm avi mp3 m4a aac ogg opus flac zip gz tgz bz2 xz 7z rar zst docx xlsx pptx odt ods odp epub apk jar woff woff2".split(" "),
 );
-
-export const ZIP_MAX = 1024 * 1024 * 1024;
 
 export function isPacked(name: string): boolean {
   const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";

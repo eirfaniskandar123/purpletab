@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { isPdf, MAX_PDF_BYTES, openPdf, PdfOpenError } from "@/lib/pdf/open";
 import { extractParts } from "@/lib/pdf/pages";
 import { thumbnail } from "@/lib/pdf/render";
-import { clearHandoff, readHandoff } from "@/lib/store/handoff";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 
 /** Split dropped files into PDFs to use and plain reasons for the rest. */
@@ -18,20 +18,6 @@ export function sortFiles(files: File[]): { ok: File[]; bad: string[] } {
     else ok.push(f);
   }
   return { ok, bad };
-}
-
-/** Files passed in from another page (the home drop zone or "Continue with"), taken once. */
-export function useHandoff(add: (files: File[]) => void) {
-  const took = useRef(false);
-  useEffect(() => {
-    if (took.current) return;
-    took.current = true;
-    const handed = readHandoff();
-    if (handed.length) {
-      clearHandoff();
-      add(handed);
-    }
-  }, [add]);
 }
 
 /** Skipped files and errors, above the tool. */

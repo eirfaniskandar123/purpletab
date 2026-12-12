@@ -7,9 +7,9 @@ import { Dropzone } from "@/components/tool/Dropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ALGOS, type Algo, hashAll, readHash } from "@/lib/file/hash";
+import { HASH_MAX } from "@/lib/file/limits";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { cn, formatBytes } from "@/lib/utils";
-
-const MAX = 1024 * 1024 * 1024;
 
 export function FileHash() {
   const [file, setFile] = useState<File | null>(null);
@@ -21,7 +21,7 @@ export function FileHash() {
   const open = async (files: File[]) => {
     const f = files[0];
     setError("");
-    if (f.size > MAX) return setError(`${f.name} is larger than 1 GB, which is too big to check in a browser tab.`);
+    if (f.size > HASH_MAX) return setError(`${f.name} is larger than 1 GB, which is too big to check in a browser tab.`);
     setFile(f);
     setHashes(null);
     setProgress(0);
@@ -32,6 +32,8 @@ export function FileHash() {
       setError(`${f.name} couldn't be read. Your device may be low on memory.`);
     }
   };
+
+  useHandoff(open);
 
   const want = readHash(expected);
   const match = hashes && want ? want.algos.find((a) => hashes[a] === want.hex) : undefined;

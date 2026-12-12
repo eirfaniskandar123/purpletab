@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { downloadBlob } from "@/lib/image/process";
 import { isLocked, LOCK_MAX, lockedName, LockError, lockFile, unlockFile } from "@/lib/file/lock";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 
 function Password({ id, label, value, onChange, show, autoComplete }: { id: string; label: string; value: string; onChange: (v: string) => void; show: boolean; autoComplete: string }) {
@@ -39,6 +40,8 @@ export function EncryptFile() {
     setPw("");
     setPw2("");
   };
+
+  useHandoff(open);
 
   const run = async () => {
     if (!file) return;

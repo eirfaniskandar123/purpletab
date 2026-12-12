@@ -1,10 +1,11 @@
-import { ArrowRight, Blocks, History, LayoutGrid, ShieldCheck, Smile, Stamp, SwatchBook, Upload, UserX } from "lucide-react";
+import { ArrowRight, Blocks, History, LayoutGrid, ShieldCheck, Smile, Stamp, SwatchBook, UserX } from "lucide-react";
 import Link from "next/link";
+import { FileStart } from "@/components/site/FileStart";
 import { SearchField } from "@/components/site/SearchField";
 import { Ad, Faq, H2 } from "@/components/site/SectionPage";
 import { UI_COMPONENTS } from "@/lib/ui-theme/components";
 import { LIVE_TOOLS } from "@/tools/registry";
-import { hasPage, liveItemsOf, popularOf, SECTIONS } from "@/tools/sections";
+import { hasPage, inSentence, liveItemsOf, popularOf, SECTIONS } from "@/tools/sections";
 
 const POPULAR = ["compress-image", "remove-background", "heic-to-jpg", "resize-image", "image-to-pdf", "color-palette"];
 
@@ -18,14 +19,7 @@ export default function Home() {
       <section className="mx-auto max-w-3xl pb-4 pt-14 text-center">
         <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl">Free tools that work right here in this tab</h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">Compress, convert and edit images, PDFs and more. Your files never leave your device.</p>
-        <div className="mt-8 rounded-2xl border border-border bg-card px-5 py-10">
-          <Upload className="mx-auto size-7 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-2 text-lg font-semibold">Drop any file to start</p>
-          <button type="button" className="mt-3 inline-flex h-11 items-center rounded-lg bg-cta px-5 font-semibold text-cta-foreground hover:bg-cta-hover">
-            Choose files
-          </button>
-          <p className="mt-3 text-[13.5px] text-muted-foreground">Photos, PDFs, tables and more. Up to 50 files at once.</p>
-        </div>
+        <FileStart className="mt-8 py-10" title="Drop any file to start" note="Photos, PDFs, videos, tables and more." />
         <div className="mt-3">
           <SearchField label="Or search: what do you want to do?" />
         </div>
@@ -96,7 +90,7 @@ export default function Home() {
                   ))}
               </ul>
               <Link href={s.href} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
-                All {liveItemsOf(s).length} {s.name.toLowerCase()} tools →
+                All {liveItemsOf(s).length} {inSentence(s)} →
               </Link>
             </div>
           </article>

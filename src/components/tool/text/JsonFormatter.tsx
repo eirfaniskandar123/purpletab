@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { downloadBlob } from "@/lib/image/process";
+import { useHandoffText } from "@/lib/store/use-handoff";
 import { duplicateKeys, formatJson, JsonError, jsonSummary, parseJson } from "@/lib/text/json";
 
 type Indent = "2" | "4" | "tab" | "min";
@@ -17,6 +18,7 @@ const SAMPLE = '{"name":"PurpleTab","tools":["Word counter","JSON formatter"],"f
 
 export function JsonFormatter() {
   const [text, setText] = useState("");
+  useHandoffText(setText);
   const [indent, setIndent] = useState<Indent>("2");
   const [sortKeys, setSortKeys] = useState(false);
   const input = useDeferredValue(text);

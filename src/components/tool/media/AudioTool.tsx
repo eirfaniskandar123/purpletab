@@ -8,6 +8,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { downloadBlob } from "@/lib/image/process";
 import type { AudioFormat, AudioResult, MediaInfo } from "@/lib/media/engine";
 import { clock, MEDIA_MAX, stem } from "@/lib/media/plan";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { BrowserNote, ErrorNote, isMedia, JobBar, loadEngine, MEDIA_ACCEPT, messageOf, PlayButton, useJob } from "./MediaParts";
@@ -74,6 +75,7 @@ export function AudioTool({ mode }: { mode: keyof typeof COPY }) {
     },
     [setError],
   );
+  useHandoff(add);
 
   const change = (f: () => void) => {
     f();

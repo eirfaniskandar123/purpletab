@@ -10,7 +10,7 @@
  */
 
 export const ROUNDS = 600_000;
-export const LOCK_MAX = 500 * 1024 * 1024;
+export { LOCK_MAX } from "./limits";
 const MAGIC = new TextEncoder().encode("TABLOCK");
 const VERSION = 1;
 const HEADER = MAGIC.length + 1 + 4 + 16 + 12;

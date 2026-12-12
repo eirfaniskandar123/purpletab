@@ -6,11 +6,10 @@ import { fitsAccept } from "@/components/tool/data/DataIntake";
 import { Dropzone } from "@/components/tool/Dropzone";
 import { Button } from "@/components/ui/button";
 import { type MediaInfo } from "@/lib/media/engine";
-import { clock, MEDIA_MAX } from "@/lib/media/plan";
+import { AUDIO_TYPES, clock, MEDIA_MAX, VIDEO_TYPES } from "@/lib/media/plan";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 
-export const VIDEO_TYPES = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".ts", ".3gp"];
-export const AUDIO_TYPES = [".mp3", ".m4a", ".wav", ".ogg", ".oga", ".opus", ".flac", ".aac", ".weba", ".mka"];
 /** Phones pick files by type, and the endings catch files whose type is empty or odd. */
 export const VIDEO_ACCEPT = ["video/*", ...VIDEO_TYPES];
 export const MEDIA_ACCEPT = ["video/*", "audio/*", ...VIDEO_TYPES, ...AUDIO_TYPES];
@@ -163,6 +162,7 @@ export function MediaIntake({ only, onOpen, title, children }: { only: "video" |
     },
     [only, onOpen],
   );
+  useHandoff(open);
   return (
     <div className="motion-enter flex flex-col gap-4">
       <BrowserNote video={only === "video"} />

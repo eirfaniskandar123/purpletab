@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { describeFiles, kindOf, openWith } from "./open-with";
+
+const file = (name: string, type = "", size = 1000) => {
+  const f = new File(["x"], name, { type });
+  Object.defineProperty(f, "size", { value: size });
+  return f;
+};
+const slugs = (files: File[], section?: Parameters<typeof openWith>[1]) => openWith(files, section).tools.map((t) => t.slug);
+const ANY = ["zip-files", "file-hash", "encrypt-file"];
+const MB = 1024 * 1024;
+
+describe("which tools can open a file", () => {
+  it("goes by the name when the browser gives no type or an odd one", () => {
+    expect(kindOf(file("IMG_1.HEIC"))).toBe("image");
+    expect(kindOf(file("scan.PDF"))).toBe("pdf");
+    // Windows with Excel installed says this for a CSV, and for an old workbook.
+    expect(kindOf(file("a.csv", "application/vnd.ms-excel"))).toBe("csv");
+    expect(kindOf(file("a.xls", "application/vnd.ms-excel"))).toBe("other");
+    expect(kindOf(file("a.mkv"))).toBe("video");
+    expect(kindOf(file("voice.ogg", "video/ogg"))).toBe("audio");
+    expect(kindOf(file("report.pdf.locked"))).toBe("locked");
+    expect(kindOf(file("README"))).toBe("other");
+  });
+
+  it("puts the likeliest tool first and the any-file tools last", () => {
+    expect(slugs([file("a.jpg", "image/jpeg")])[0]).toBe("compress-image");
+    expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
+    expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
+    expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "csv-to-sql", ...ANY]);
+    expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
+    expect(slugs([file("a.mp4")]).slice(0, 5)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "audio-converter"]);
+    expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);
+    expect(slugs([file("a.zip")])[0]).toBe("zip-files");
+    expect(slugs([file("a.pdf.locked")])[0]).toBe("encrypt-file");
+    expect(slugs([file("a.docx")])).toEqual(ANY);
+  });
+
+  it("puts the section's own tools first", () => {
+    expect(slugs([file("a.jpg", "image/jpeg")], "pdf")[0]).toBe("image-to-pdf");
+    expect(slugs([file("a.jpg", "image/jpeg")], "design").slice(0, 2).sort()).toEqual(["color-palette", "icon-refactor"]);
+    expect(slugs([file("a.json")], "text")[0]).toBe("json-formatter");
+    expect(slugs([file("a.pdf")], "file").slice(0, 4)).toEqual([...ANY, "compress-pdf"]);
+  });
+
+  it("doesn't offer to convert a file to the type it already has", () => {
+    expect(slugs([file("a.png", "image/png")])).not.toContain("convert-to-png");
+    expect(slugs([file("a.png", "image/png"), file("b.webp", "image/webp")])).toContain("convert-to-png");
+  });
+
+  it("offers several files only to tools that take several", () => {
+    const pdfs = openWith([file("a.pdf"), file("b.pdf")]);
+    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", "zip-files"]);
+    expect(pdfs.oneOnly).toBe(true);
+    expect(slugs([file("a.jpg", "image/jpeg"), file("b.pdf")])).toEqual(["zip-files"]);
+    expect(describeFiles([file("a.jpg", "image/jpeg"), file("b.pdf")])).toBe("Different kinds of files");
+  });
+
+  it("leaves out tools that can't take a file this big, and says so", () => {
+    const big = openWith([file("a.jpg", "image/jpeg", 60 * MB)]);
+    expect(big.tools.map((t) => t.slug)).toEqual(ANY);
+    expect(big.tooBig).toBe(true);
+    expect(openWith([file("disk.iso", "", 3000 * MB)]).tools).toEqual([]);
+    // One photo that's too big doesn't stop the others.
+    expect(slugs([file("a.jpg", "image/jpeg", 60 * MB), file("b.jpg", "image/jpeg")])).toContain("compress-image");
+  });
+});

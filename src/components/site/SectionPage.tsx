@@ -1,7 +1,8 @@
-import { ArrowRight, Upload } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { hasPage, liveItemsOf, popularOf, type Section, SECTIONS, type SectionId, sectionById } from "@/tools/sections";
+import { hasPage, inSentence, liveItemsOf, popularOf, type Section, SECTIONS, type SectionId, sectionById } from "@/tools/sections";
+import { FileStart } from "./FileStart";
 import { SectionLayout } from "./SectionLayout";
 
 /** Draft content: the guides and questions are placeholders until each section page is written. */
@@ -85,6 +86,16 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
 };
 const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"] };
 
+const DROP: Partial<Record<SectionId, string>> = {
+  image: "Drop images here",
+  pdf: "Drop PDFs here",
+  design: "Drop an image or SVG here",
+  data: "Drop a CSV or JSON file here",
+  text: "Drop a text or JSON file here",
+  file: "Drop any file here",
+  media: "Drop a video or sound file here",
+};
+
 export const Ad = () => (
   <div aria-label="Advertisement" className="grid min-h-20 place-items-center rounded-xl border border-border bg-muted text-xs text-muted-foreground">
     Advertisement
@@ -108,7 +119,7 @@ export function Faq({ items }: { items: [string, string][] }) {
 
 const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.href ?? s.href));
 
-/** One template for every section's page, beside its sidebar. The drop zone is a placeholder for now. */
+/** One template for every section's page, beside its sidebar. */
 export function SectionPage({ id }: { id: SectionId }) {
   const s = sectionById(id)!;
   const guide = GUIDE[id];
@@ -129,14 +140,7 @@ export function SectionPage({ id }: { id: SectionId }) {
         <p className="mt-2 text-lg text-muted-foreground">{s.line}</p>
         <p className="mt-2 text-sm text-muted-foreground">{liveItemsOf(s).length} tools · free · runs in your browser</p>
 
-        <div className="mt-6 rounded-2xl border border-border bg-card px-5 py-8 text-center">
-          <Upload className="mx-auto size-7 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-2 text-lg font-semibold">Drop files here</p>
-          <button type="button" className="mt-3 inline-flex h-11 items-center rounded-lg bg-cta px-5 font-semibold text-cta-foreground hover:bg-cta-hover">
-            Choose files
-          </button>
-          <p className="mt-3 text-[13px] text-muted-foreground">You&apos;ll see the {s.title.toLowerCase()} that can open them first.</p>
-        </div>
+        <FileStart section={id} className="mt-6" title={DROP[id] ?? "Drop files here"} note={`The ${inSentence(s)} that can open your file come first.`} />
 
         <H2>Most used</H2>
         <div className="grid gap-3 sm:grid-cols-3">

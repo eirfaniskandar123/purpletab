@@ -191,6 +191,9 @@ export const barSections = () => SECTIONS.filter((s) => BAR_SECTIONS.includes(s.
 /** Sections listed under More: every other section with at least one live tool. */
 export const moreSections = () => SECTIONS.filter((s) => liveItemsOf(s).length > 0 && !barSections().includes(s));
 
+/** A section's title in the middle of a sentence: "image tools", "PDF tools". */
+export const inSentence = (s: Section) => s.title.toLowerCase().replace("pdf", "PDF");
+
 /** The popular tools of a section, as items (live ones first). */
 export const popularOf = (s: Section) =>
   s.popular

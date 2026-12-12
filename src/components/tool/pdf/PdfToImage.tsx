@@ -7,11 +7,12 @@ import { Segmented } from "@/components/ui/segmented";
 import { downloadBlob, zipFiles } from "@/lib/image/process";
 import { baseName } from "@/lib/pdf/open";
 import { openForRender, renderError, renderPage } from "@/lib/pdf/render";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { cn, formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
-import { Done, LocalNote, Notes, PdfThumb, Progress, sortFiles, useHandoff } from "./parts";
+import { Done, LocalNote, Notes, PdfThumb, Progress, sortFiles } from "./parts";
 
 type Format = "jpg" | "png";
 type Size = "screen" | "standard" | "print";

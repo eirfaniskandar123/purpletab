@@ -4,11 +4,13 @@ import { useState } from "react";
 import { CopyButton } from "@/components/ui-library/Code";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
+import { useHandoffText } from "@/lib/store/use-handoff";
 import { CASES, type CaseId, convertCase } from "@/lib/text/case";
 import { cn } from "@/lib/utils";
 
 export function CaseConverter() {
   const [text, setText] = useState("");
+  useHandoffText(setText);
   const [to, setTo] = useState<CaseId>("title");
   const out = convertCase(text, to);
   return (

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { hasPage, liveItemsOf, type Section, sectionById, type SectionId } from "@/tools/sections";
+import { hasPage, inSentence, liveItemsOf, type Section, sectionById, type SectionId } from "@/tools/sections";
 
 const itemCls = (on: boolean) =>
   cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[14px] transition-colors", on ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground");
@@ -25,7 +25,7 @@ function SectionNav({ s, current }: { s: Section; current: string }) {
           type="search"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder={`Filter ${s.id === "bootstrap" ? "Bootstrap+" : s.title.toLowerCase().replace("pdf", "PDF")}`}
+          placeholder={`Filter ${s.id === "bootstrap" ? "Bootstrap+" : inSentence(s)}`}
           aria-label={`Filter ${s.title}`}
           className="h-9 w-full rounded-lg border border-border bg-card pl-8 pr-2 text-sm"
         />
