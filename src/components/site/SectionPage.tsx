@@ -68,9 +68,21 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Encrypt a file", "Private files for the cloud or a USB stick", "AES-256, with a password"],
     ],
   },
+  media: {
+    h: "Which media tool to use",
+    p: "Pick by what you need to do with your video or sound.",
+    first: "Tool",
+    rows: [
+      ["Compress video", "A video too large to send", "Fits it under the size you pick"],
+      ["Trim video & audio", "A long file with one good part", "Exact, or fast with no quality lost"],
+      ["Video to GIF", "A short moment for a chat or a guide", "Shows the size before you make it"],
+      ["Extract audio", "The sound of a talk, lesson or song", "MP3, M4A or WAV"],
+      ["Audio converter", "Voice messages and sounds that won't open", "Up to 50 files at once"],
+    ],
+  },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
 };
-const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], design: ["image", "bootstrap"] };
+const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"] };
 
 export const Ad = () => (
   <div aria-label="Advertisement" className="grid min-h-20 place-items-center rounded-xl border border-border bg-muted text-xs text-muted-foreground">

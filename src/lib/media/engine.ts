@@ -72,7 +72,7 @@ export async function readMedia(file: Blob): Promise<MediaInfo> {
         width: await v.getDisplayWidth(),
         height: await v.getDisplayHeight(),
         fps: Math.min(120, Math.max(1, Math.round(stats.averagePacketRate))),
-        bps: stats.averageBitrate,
+        bps: Math.round((file.size * 8) / duration), // the first seconds can be much quieter than the rest, so the whole file counts
         codec: codecName(await v.getCodec()),
         readable: await v.canDecode(),
       };
@@ -303,11 +303,11 @@ export async function trimMedia(file: Blob, info: MediaInfo, o: { start: number;
 export interface CompressResult {
   blob: Blob;
   plan: VideoPlan;
-  /** False when two tries couldn't get under the target. */
+  /** False when three tries couldn't get under the target. */
   fits: boolean;
 }
 
-/** Makes an MP4 under `targetBytes`. If the first try comes out too large, it tries once more with fewer bits. */
+/** Makes an MP4 under `targetBytes`. If a try comes out too large, it tries again with fewer bits. */
 export async function compressVideo(file: Blob, info: MediaInfo, o: { targetBytes: number; maxSide?: number; mute: boolean }, job: Job = {}): Promise<CompressResult> {
   if (!info.video) throw new MediaError("This file has sound but no picture. Use Audio converter to make it smaller.");
   const audio = !!info.audio && !o.mute;
@@ -337,12 +337,13 @@ export async function compressVideo(file: Blob, info: MediaInfo, o: { targetByte
       audio ? "either" : "video",
     );
   let blob = await run(plan);
-  if (blob.size > o.targetBytes) {
-    // Fewer bits can call for a smaller picture too, so the second try is planned again from the lower number.
+  // Some encoders run over. Then it tries again with fewer bits, and the last time with a smaller picture as well.
+  for (let left = 2; left && blob.size > o.targetBytes; left--) {
     const videoBps = retryBps(plan.videoBps, blob.size, o.targetBytes);
-    const smaller: VideoPlan = { ...(planVideo({ ...source, targetBytes: o.targetBytes, sourceBps: videoBps }) ?? plan), videoBps, audioBps: plan.audioBps };
-    const again = await run(smaller);
-    if (again.size < blob.size) [blob, plan] = [again, smaller];
+    const maxSide = left === 1 ? Math.min(plan.width, plan.height) * 0.7 : o.maxSide;
+    const next: VideoPlan = { ...(planVideo({ ...source, maxSide, targetBytes: o.targetBytes, sourceBps: videoBps }) ?? plan), videoBps, audioBps: plan.audioBps };
+    const again = await run(next);
+    if (again.size < blob.size) [blob, plan] = [again, next];
   }
   return { blob, plan, fits: blob.size <= o.targetBytes };
 }

@@ -166,7 +166,7 @@ const RAW: Raw[] = [
     line: "Trim, convert and record video and audio.",
     popular: ["Video to GIF", "Compress video", "Extract audio"],
     groups: [
-      ["Video", ["Video to GIF", "Compress video", "Trim video & audio"]],
+      ["Video", ["video-to-gif", "compress-video", "trim-video"]],
       ["Audio", ["extract-audio", "audio-converter"]],
       ["Record", ["Screen & voice recorder"]],
     ],
