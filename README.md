@@ -137,12 +137,13 @@ Never click your own ads or ask others to.
 The site is plain files, built by `npm run build` into `out/` and served by Cloudflare Workers as static assets (`wrangler.jsonc`). There is no Worker script, so requests are free on the free plan. Limits to keep in mind: 20,000 files and 25 MiB per file.
 
 - **Headers and redirects**: `src/lib/site-headers.mjs` is the only place to change them. Cloudflare joins two values of the same header with a comma, so `Cache-Control` is only set on narrow paths, and the recorder page removes `Permissions-Policy` (`! Permissions-Policy`) before setting its own.
-- **Builds**: Workers Builds runs `npm run build` on every push. `main` deploys to localtab.cc and www.localtab.cc (`routes` in `wrangler.jsonc`). Other branches get a preview link on workers.dev, sent with `X-Robots-Tag: noindex`.
+- **Builds**: the Worker in the dashboard must be named `localtab`, like `name` in `wrangler.jsonc`. Workers Builds runs `npm run build` on every push. `main` deploys to localtab.cc and www.localtab.cc (`routes` in `wrangler.jsonc`). Other branches get a preview link on workers.dev, sent with `X-Robots-Tag: noindex`.
 - **Dashboard settings** (not in the code):
   - Web Analytics: turn on automatic setup for localtab.cc. The CSP already allows its beacon.
   - Rules → Templates → **Redirect from WWW to root** (301).
   - SSL/TLS → Edge Certificates → **Always Use HTTPS** on.
   - Keep **Rocket Loader** off. It rewrites scripts, which breaks the CSP and the pages.
+  - Turn **Email Address Obfuscation** off (Security → Settings, or Scrape Shield). It rewrites email addresses in the HTML, which breaks the pages when they start and the code samples.
   - Optional: Email Routing for an address like hello@localtab.cc that forwards to your own inbox.
 - **The old address**: `vercel.json` sends every page of purple-tab.vercel.app to the same page on localtab.cc (301), once main deploys there.
 
