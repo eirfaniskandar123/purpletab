@@ -1,6 +1,6 @@
 // LocalTab on Cloudflare Workers: the built site (`out/`) served as static files. There is no Worker script, so every
 // request is a free static asset request. Headers and redirects come from out/_headers and out/_redirects.
-// Workers Builds runs `npm run build`, then `npx wrangler deploy` on main and a preview upload on other branches.
+// Workers Builds runs `npm run build`, then `npx wrangler deploy` on main and `npx wrangler preview` on other branches.
 // `npm run preview` serves the same files locally, with the same headers and redirects (the browser tests use it).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -22,4 +22,6 @@
   // Preview links for branches, on workers.dev, before anything goes live.
   "workers_dev": true,
   "preview_urls": true,
+  // `npx wrangler preview` needs this block, even empty. Assets and compatibility settings stay at the top level.
+  "previews": {},
 }
