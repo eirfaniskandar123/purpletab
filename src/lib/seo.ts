@@ -4,7 +4,7 @@ import { getTool } from "@/tools/registry";
 
 /** Share image for a page (built at deploy time by src/app/og/[slug]). */
 export function ogImage(slug: string, alt: string) {
-  return { url: `/og/${slug}`, width: 1200, height: 630, alt };
+  return { url: `/og/${slug}.png`, width: 1200, height: 630, alt };
 }
 
 /** Title, description, canonical URL and share cards for a tool page. */

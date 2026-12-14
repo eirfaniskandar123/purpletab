@@ -24,7 +24,7 @@ const updateWith = async (page: Page, file: { name: string; mimeType: string; bu
 
 test("Theme Studio's address moves to Theme Builder for good", async ({ request }) => {
   const res = await request.get("/theme-studio", { maxRedirects: 0 });
-  expect(res.status()).toBe(308);
+  expect(res.status()).toBe(301);
   expect(res.headers()["location"]).toBe("/theme-builder");
 });
 

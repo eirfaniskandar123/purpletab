@@ -1,0 +1,25 @@
+// LocalTab on Cloudflare Workers: the built site (`out/`) served as static files. There is no Worker script, so every
+// request is a free static asset request. Headers and redirects come from out/_headers and out/_redirects.
+// Workers Builds runs `npm run build`, then `npx wrangler deploy` on main and a preview upload on other branches.
+// `npm run preview` serves the same files locally, with the same headers and redirects (the browser tests use it).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "localtab",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // /about serves about.html, and /about.html moves to /about.
+    "html_handling": "auto-trailing-slash",
+    // Unknown addresses get out/404.html with a 404 status.
+    "not_found_handling": "404-page",
+  },
+  // Deploying main puts the site on these addresses. Cloudflare creates their DNS records.
+  // www.localtab.cc should send people to localtab.cc with a Redirect Rule in the dashboard (see README).
+  "routes": [
+    { "pattern": "localtab.cc", "custom_domain": true },
+    { "pattern": "www.localtab.cc", "custom_domain": true },
+  ],
+  // Preview links for branches, on workers.dev, before anything goes live.
+  "workers_dev": true,
+  "preview_urls": true,
+}

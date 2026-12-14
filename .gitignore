@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare: wrangler's local state, and the files written before each build
+.wrangler/
+/public/_headers
+/public/_redirects
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

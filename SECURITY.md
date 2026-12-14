@@ -8,8 +8,8 @@ Please **do not open a public issue** for security problems. Report them private
 
 - **No server-side processing.** Files are decoded, rendered and encoded in the browser (Canvas API, OffscreenCanvas in a same-origin Web Worker). There is no upload endpoint, API route, database or secret in this project, and every page is built as static HTML.
 - **Untrusted files** are only loaded through `<img>` elements. SVGs loaded this way cannot run scripts or fetch external resources. Uploaded content is never inserted into the page as HTML.
-- **Strict HTTP headers** (`next.config.ts`):
-  - Content-Security-Policy: own origin plus **Google AdSense domains only** (Vercel Web Analytics is served from the same origin) (script, ad frames, ad images, measurement), `object-src 'none'`, `frame-ancestors 'none'`
+- **Strict HTTP headers** (`src/lib/site-headers.mjs`, written to Cloudflare's `_headers` file at build time):
+  - Content-Security-Policy: own origin plus **Google AdSense** (script, ad frames, ad images, measurement) and **Cloudflare Web Analytics** (its beacon script and reports) only, `object-src 'none'`, `frame-ancestors 'none'`
   - X-Frame-Options DENY, X-Content-Type-Options nosniff
   - Referrer-Policy, Permissions-Policy (camera, microphone, geolocation and others disabled)
   - Cross-Origin-Opener-Policy (`same-origin-allow-popups`, so ad clicks can open new tabs), HSTS

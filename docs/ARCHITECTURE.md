@@ -15,7 +15,7 @@ LocalTab is a statically built Next.js app. There is no server code: every tool 
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/og/[slug]` | Search, the installable-app manifest, and 1200 × 630 share images (one per tool, built at deploy time with `next/og`) |
 | `/offline` | Shown by the service worker when a page that was never opened can't load offline |
 
-`src/app/layout.tsx` adds the navbar, footer, Geist fonts (self-hosted via `next/font`), the AdSense tag and Vercel Web Analytics, and sets `<html class="dark">`.
+`src/app/layout.tsx` adds the navbar, footer, Onest and JetBrains Mono fonts (self-hosted via `next/font`) and the AdSense tag. It sets light or dark mode before the page paints. Cloudflare adds its Web Analytics beacon itself.
 
 ## The tool registry
 
@@ -98,7 +98,7 @@ Test files are in `e2e/fixtures`. The browser tests read the results back with M
 
 ## Offline and install (PWA)
 
-`src/app/manifest.ts` and `public/icons/` make the site installable. `public/sw.js` (registered by `InstallApp` in the footer, production only) caches LocalTab's own pages network-first and `/_next/static` files cache-first. It ignores other origins (ads, analytics) and never sees user images, which are never fetched. `/sw.js` is served with `no-cache` so updates arrive straight away. Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
+`src/app/manifest.ts` and `public/icons/` make the site installable. `public/sw.js` (registered by `InstallApp` in the footer, production only) caches LocalTab's own pages network-first and `/_next/static` files cache-first. It ignores other origins (ads, analytics) and never sees user images, which are never fetched. `/sw.js` is served with `no-cache` (see `src/lib/site-headers.mjs`) so updates arrive straight away. Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
 
 ## Theme Builder
 

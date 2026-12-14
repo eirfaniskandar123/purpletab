@@ -14,7 +14,6 @@ LocalTab ships with the following runtime dependencies. Each is used under its o
 | [upng-js](https://github.com/photopea/UPNG.js) + [pako](https://github.com/nodeca/pako) | MIT (pako: MIT and Zlib) | PNG compression with a colour palette |
 | [culori](https://github.com/Evercoder/culori) | MIT | Colour maths (OKLCH, contrast) in Theme Builder and ui.css |
 | [exifr](https://github.com/MikeKovarik/exifr) | MIT | Reading photo metadata in Remove metadata |
-| [@vercel/analytics](https://github.com/vercel/analytics) | MIT | Cookieless visitor statistics |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT | Creating and changing PDFs in Image to PDF and the PDF tools |
 | [pdfjs-dist](https://github.com/mozilla/pdf.js) (Mozilla PDF.js) | Apache-2.0 | Drawing PDF pages for thumbnails, previews and PDF to JPG. Its worker file is loaded only on the PDF tools. Its standard fonts (Foxit, BSD-3-Clause; Liberation Sans, SIL Open Font License 1.1) and image decoders (OpenJPEG, BSD-2-Clause; JBIG2 from PDFium, BSD-3-Clause) are in `public/vendor/pdfjs`, each with its licence next to it |
 | [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm), which bundles [qpdf](https://github.com/qpdf/qpdf) 12 | ISC (wrapper), **Apache-2.0** (qpdf) | Adding and removing PDF passwords in Protect & unlock PDF. Its WebAssembly file is loaded only on that page |
@@ -31,7 +30,7 @@ Fonts: [Onest](https://github.com/simpals/onest) and [JetBrains Mono](https://gi
 
 Preview files in `public/vendor` (copied from npm by `npm run vendor`, each with its licence file next to it): [Bootstrap 5.3](https://github.com/twbs/bootstrap) CSS (MIT), [DataTables 2](https://datatables.net) and its Responsive extension's Bootstrap 5 CSS (MIT, for the previews on `/components/datatables`), and the Figtree, Nunito, Inter, Geist, DM Sans, Plus Jakarta Sans and IBM Plex Sans fonts (SIL Open Font License 1.1, via Fontsource). The icons in the component library and on the Icons page are from [Lucide](https://lucide.dev) (ISC); the Icons page's data is in `public/lucide`, with Lucide's licence next to it. The Icons page also has the [Phosphor](https://phosphoricons.com) icons (MIT), in `public/phosphor` with Phosphor's licence next to it. The ui.css files Theme Builder makes don't include Bootstrap; the page layout components load it from jsDelivr.
 
-Third-party services loaded at runtime (not bundled): **Google AdSense** (advertising, under the [AdSense Terms](https://www.google.com/adsense/terms)) and **Vercel Web Analytics**. Both are disclosed in the Privacy Policy.
+Third-party services loaded at runtime (not bundled): **Google AdSense** (advertising, under the [AdSense Terms](https://www.google.com/adsense/terms)) and **Cloudflare Web Analytics**. Both are disclosed in the Privacy Policy.
 
 Build and test only (not shipped to users): TypeScript (Apache-2.0), Tailwind CSS (MIT), PostCSS (MIT), Sass (MIT), ESLint (MIT), Vitest (MIT), Playwright (Apache-2.0), and DataTables' and jQuery's JavaScript (MIT, for the DataTables browser tests).
 

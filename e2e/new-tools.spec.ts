@@ -170,8 +170,8 @@ test("About, Contact, app manifest, offline support and share images", async ({ 
   const sw = await page.request.get("/sw.js");
   expect(sw.status()).toBe(200);
   expect(sw.headers()["cache-control"]).toContain("no-cache");
-  const og = await page.request.get("/og/remove-background");
+  const og = await page.request.get("/og/remove-background.png");
   expect(og.headers()["content-type"]).toContain("image/png");
   await page.goto("/remove-background");
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/remove-background$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/remove-background\.png$/);
 });

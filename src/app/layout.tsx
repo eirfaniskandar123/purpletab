@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Onest } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
@@ -16,8 +15,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} · Free image, PDF and file tools in your browser`, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION, images: [{ url: "/og/home", width: 1200, height: 630, alt: SITE_NAME }] },
-  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/og/home"] },
+  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION, images: [{ url: "/og/home.png", width: 1200, height: 630, alt: SITE_NAME }] },
+  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/og/home.png"] },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   other: {
     "google-adsense-account": ADSENSE_CLIENT,
@@ -53,7 +52,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <Footer />
-        <Analytics />
       </body>
     </html>
   );

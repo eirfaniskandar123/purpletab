@@ -75,24 +75,21 @@ export default function Privacy() {
       </section>
 
       <section>
-        <h2>3. Visitor statistics (Vercel Web Analytics)</h2>
+        <h2>3. Visitor statistics (Cloudflare Web Analytics)</h2>
         <p>
-          We use <strong>Vercel Web Analytics</strong> to count page views and see which tools are used, so we know what to improve.
+          We use <strong>Cloudflare Web Analytics</strong> to count page views and see which tools are used, so we know what to improve.
         </p>
         <ul>
-          <li>It does not use cookies and does not follow you across other websites.</li>
+          <li>It does not use cookies or any other storage in your browser, and it does not follow you across other websites.</li>
           <li>
-            It records the page address, the site that linked you here, your country, and your device, browser and operating system
-            type.
+            It records the page address (without anything after a &quot;?&quot;), the site that linked you here, your country, your type
+            of browser and device, and how fast the page loaded.
           </li>
-          <li>
-            Visits are counted with a short-lived anonymous identifier that changes every day, so we cannot tell who you are or link
-            visits together over time. We only see totals.
-          </li>
+          <li>We only see totals. It does not tell us who you are.</li>
           <li>
             Your files and anything you type into the tools are never included. Details:{" "}
-            <a href="https://vercel.com/docs/analytics/privacy-policy" {...ext}>
-              Vercel Web Analytics privacy
+            <a href="https://www.cloudflare.com/web-analytics/" {...ext}>
+              Cloudflare Web Analytics
             </a>
             .
           </li>
@@ -140,10 +137,10 @@ export default function Privacy() {
       <section>
         <h2>5. Hosting</h2>
         <p>
-          The website is hosted by Vercel Inc. Like any web host, Vercel processes basic technical data needed to deliver the page, such
-          as your IP address, browser type and request time, for security and operations. This data is handled under{" "}
-          <a href="https://vercel.com/legal/privacy-policy" {...ext}>
-            Vercel&apos;s Privacy Policy
+          The website is hosted by Cloudflare, Inc. Like any web host, Cloudflare processes basic technical data needed to deliver the
+          page, such as your IP address, browser type and request time, for security and operations. This data is handled under{" "}
+          <a href="https://www.cloudflare.com/privacypolicy/" {...ext}>
+            Cloudflare&apos;s Privacy Policy
           </a>
           .
         </p>

@@ -39,7 +39,7 @@ The logo is a letter L with an orange tab in its corner. Motion follows a small 
 
 ## Quick start
 
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 22 or newer (the build uses 24, see `.node-version`).
 
 ```bash
 npm install
@@ -54,12 +54,12 @@ Open http://localhost:3000.
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server with hot reload |
-| `npm run build` | Production build (every page is static) |
-| `npm start` | Serve the production build on port 3000 |
+| `npm run build` | Writes `public/_headers` and `public/_redirects`, then builds the whole site as plain files in `out/` |
+| `npm run preview` | Serves `out/` exactly as Cloudflare does, with the same headers and redirects (Wrangler, port 8787) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Browser tests (Playwright) against the production build on port 3100. Run `npm run build` first. |
+| `npm run test:e2e` | Browser tests (Playwright) against `out/`, served by Wrangler on port 3100. Run `npm run build` first. |
 
 Browser tests download Playwright's Chromium the first time (`npx playwright install chromium`). To use the Google Chrome you already have instead, set `PW_CHANNEL=chrome`.
 
@@ -104,8 +104,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [Adding a tool](doc
 ## Privacy, security and legal
 
 - Files are processed only in the browser and are never uploaded or shared, including with advertisers.
-- Third parties: **Google AdSense** (ads in labelled spots) and **Vercel Web Analytics** (no cookies, anonymous page counts). Both are disclosed in the Privacy Policy (`/privacy`).
-- Strict security headers in `next.config.ts`. `npm audit` reports 0 known vulnerabilities.
+- Third parties: **Google AdSense** (ads in labelled spots) and **Cloudflare Web Analytics** (no cookies, page counts only). Both are disclosed in the Privacy Policy (`/privacy`).
+- Strict security headers in `src/lib/site-headers.mjs`, written to Cloudflare's `_headers` file at build time. `npm audit` reports 0 known vulnerabilities.
 - [SECURITY.md](SECURITY.md) · [Security review](docs/SECURITY_REVIEW.md) · [LICENSE](LICENSE) (MIT) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Monetisation (Google AdSense)
@@ -118,19 +118,33 @@ Publisher ID: `ca-pub-8626316840788846`. Already in the code:
 
 ### Steps to start earning
 
-1. **Get a custom domain.** AdSense doesn't accept free subdomains such as `*.vercel.app`.
-2. **Connect it in Vercel**: Project → Settings → Domains → Add. Then set `NEXT_PUBLIC_SITE_URL` to the domain (used for the sitemap and search metadata) and redeploy. Optionally set `NEXT_PUBLIC_CONTACT_EMAIL` (for example `hello@yourdomain`) to show an email address on the Contact page.
+1. **Host the site on its domain**, `localtab.cc` (see Hosting below). AdSense doesn't accept free subdomains such as `*.workers.dev`.
+2. Optionally set `NEXT_PUBLIC_CONTACT_EMAIL` (for example `hello@localtab.cc`) as a build variable to show an email address on the Contact page.
 3. **Add the site in AdSense** (Sites → Add site). Verification uses the meta tag and script, which are already live.
 4. **Check `https://<your-domain>/ads.txt`** shows the line above.
 5. **Enable the consent message** in AdSense → Privacy & messaging → European regulations. This is required for EEA, UK and Swiss visitors.
 6. **Wait for approval**, usually a few days to a few weeks.
-7. After approval, **create 2 Display ad units** ("Tool results" and "Footer") and set them in Vercel → Settings → Environment Variables (Production):
+7. After approval, **create 2 Display ad units** ("Tool results" and "Footer") and set them as **build variables** in Cloudflare (the Worker → Settings → Build → Variables and secrets). They are written into the pages when they're built, so runtime variables won't work:
    - `NEXT_PUBLIC_ADSENSE_SLOT_EXPORT` = the Tool results unit's slot number
    - `NEXT_PUBLIC_ADSENSE_SLOT_FOOTER` = the Footer unit's slot number
 
-   Then **redeploy**.
+   Then **retry the latest build** so the pages include them.
 
 Never click your own ads or ask others to.
+
+## Hosting (Cloudflare)
+
+The site is plain files, built by `npm run build` into `out/` and served by Cloudflare Workers as static assets (`wrangler.jsonc`). There is no Worker script, so requests are free on the free plan. Limits to keep in mind: 20,000 files and 25 MiB per file.
+
+- **Headers and redirects**: `src/lib/site-headers.mjs` is the only place to change them. Cloudflare joins two values of the same header with a comma, so `Cache-Control` is only set on narrow paths, and the recorder page removes `Permissions-Policy` (`! Permissions-Policy`) before setting its own.
+- **Builds**: Workers Builds runs `npm run build` on every push. `main` deploys to localtab.cc and www.localtab.cc (`routes` in `wrangler.jsonc`). Other branches get a preview link on workers.dev, sent with `X-Robots-Tag: noindex`.
+- **Dashboard settings** (not in the code):
+  - Web Analytics: turn on automatic setup for localtab.cc. The CSP already allows its beacon.
+  - Rules → Templates → **Redirect from WWW to root** (301).
+  - SSL/TLS → Edge Certificates → **Always Use HTTPS** on.
+  - Keep **Rocket Loader** off. It rewrites scripts, which breaks the CSP and the pages.
+  - Optional: Email Routing for an address like hello@localtab.cc that forwards to your own inbox.
+- **The old address**: `vercel.json` sends every page of purple-tab.vercel.app to the same page on localtab.cc (301), once main deploys there.
 
 ## Tech stack
 

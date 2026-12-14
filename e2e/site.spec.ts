@@ -124,7 +124,7 @@ test("security headers and AdSense tags are present", async ({ page }) => {
 
 test("legal pages mention analytics and advertising", async ({ page }) => {
   await page.goto("/privacy");
-  await expect(page.getByRole("heading", { name: /Vercel Web Analytics/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Cloudflare Web Analytics/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Google AdSense/ })).toBeVisible();
   await page.goto("/terms");
   await expect(page.getByText(/use of LocalTab/)).toBeVisible();

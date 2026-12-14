@@ -10,7 +10,8 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [{ slug: "home" }, ...TOOLS.map((t) => ({ slug: t.slug }))];
+  // Each image is saved as a .png file, so the host sends it as an image.
+  return [{ slug: "home.png" }, ...TOOLS.map((t) => ({ slug: `${t.slug}.png` }))];
 }
 
 /** The dark carbon look from globals.css, written out: share images can't read CSS variables. */
@@ -27,7 +28,7 @@ const chip = { display: "flex", padding: "8px 18px", borderRadius: 999, backgrou
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const tool = getTool(slug);
+  const tool = getTool(slug.replace(/\.png$/, ""));
   const title = tool ? tool.name : "Free tools that work right here in this tab";
   const text = tool ? tool.short : "Compress, convert and edit images, PDFs and more. Your files never leave your device.";
 

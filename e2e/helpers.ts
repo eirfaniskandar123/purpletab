@@ -40,7 +40,7 @@ export function watchErrors(page: Page) {
   page.on("console", (m) => {
     if (m.type() !== "error") return;
     const t = m.text();
-    if (/googlesyndication|adtrafficquality|doubleclick|_vercel\/insights|Failed to load resource/.test(t)) return;
+    if (/googlesyndication|adtrafficquality|doubleclick|cloudflareinsights|Failed to load resource/.test(t)) return;
     // Theme Studio's preview frames run no scripts on purpose; Playwright's own helper script is blocked there.
     if (/Blocked script execution in 'about:srcdoc'/.test(t)) return;
     errors.push(t);
