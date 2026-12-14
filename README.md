@@ -139,7 +139,7 @@ The site is plain files, built by `npm run build` into `out/` and served by Clou
 - **Headers and redirects**: `src/lib/site-headers.mjs` is the only place to change them. Cloudflare joins two values of the same header with a comma, so `Cache-Control` is only set on narrow paths, and the recorder page removes `Permissions-Policy` (`! Permissions-Policy`) before setting its own.
 - **Builds**: the Worker in the dashboard must be named `localtab`, like `name` in `wrangler.jsonc`. Workers Builds runs `npm run build` on every push. `main` deploys to localtab.cc and www.localtab.cc (`routes` in `wrangler.jsonc`). Other branches get a preview link on workers.dev, sent with `X-Robots-Tag: noindex`.
 - **Dashboard settings** (not in the code):
-  - Web Analytics: turn on automatic setup for localtab.cc. The CSP already allows its beacon.
+  - Web Analytics: turn on automatic setup for localtab.cc. The CSP already allows its beacon. If the beacon (`static.cloudflareinsights.com/beacon.min.js`) doesn't show up in the pages, copy the site token from the Web Analytics page into the build variable `NEXT_PUBLIC_CF_BEACON_TOKEN` and rebuild: the site then adds the script itself.
   - Rules → Templates → **Redirect from WWW to root** (301).
   - SSL/TLS → Edge Certificates → **Always Use HTTPS** on.
   - Keep **Rocket Loader** off. It rewrites scripts, which breaks the CSP and the pages.

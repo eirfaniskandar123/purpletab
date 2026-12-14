@@ -4,7 +4,7 @@ import { Footer } from "@/components/site/Footer";
 import { Navbar } from "@/components/site/Navbar";
 import { ADSENSE_CLIENT, ADSENSE_SCRIPT } from "@/lib/ads";
 import { MODE_SCRIPT } from "@/lib/mode";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CF_BEACON_TOKEN, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
@@ -52,6 +52,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <Footer />
+        {/* Cloudflare Web Analytics, only when a site token is set (see CF_BEACON_TOKEN). No cookies or storage. */}
+        {CF_BEACON_TOKEN && (
+          <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })} />
+        )}
       </body>
     </html>
   );
