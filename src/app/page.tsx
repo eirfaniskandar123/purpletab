@@ -1,4 +1,5 @@
 import { ArrowRight, Blocks, LayoutGrid, ShieldCheck, Smile, Stamp, SwatchBook, UserX } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { RecentTools } from "@/components/home/RecentTools";
 import { FileStart } from "@/components/site/FileStart";
@@ -7,6 +8,9 @@ import { Ad, Faq, H2 } from "@/components/site/SectionPage";
 import { UI_COMPONENTS } from "@/lib/ui-theme/components";
 import { LIVE_TOOLS } from "@/tools/registry";
 import { hasPage, inSentence, liveItemsOf, popularOf, SECTIONS } from "@/tools/sections";
+
+/** The home page keeps the layout's title and description, and names its own address for search engines. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const POPULAR = ["compress-image", "remove-background", "heic-to-jpg", "resize-image", "image-to-pdf", "color-palette"];
 
