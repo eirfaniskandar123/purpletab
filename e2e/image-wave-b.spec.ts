@@ -133,3 +133,59 @@ test("GIF maker: 3 pictures become a looping GIF", async ({ page }) => {
   await expect(page.getByRole("img", { name: "Your finished GIF" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("Add border: pads a wide photo to a square, then rounds the corners", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/add-border");
+  await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("wide.png", 300, 200)]);
+  await expect(page.getByLabel("Preview of the border on your first image")).toBeVisible();
+  await page.getByRole("button", { name: "Make it square" }).click();
+  await page.getByRole("button", { name: "Border colour #000000" }).click();
+  const save = async () => {
+    await page.getByRole("button", { name: "Add border to 1 image" }).click();
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download wide-border.png" }).click({ timeout: 30_000 })]);
+    return readPng(readFileSync(await dl.path()));
+  };
+  // 5% of the shorter side (10 px) on every side, then the short sides filled out to a square.
+  const square = await save();
+  expect([square.width, square.height]).toEqual([320, 320]);
+  expect(Array.from(square.rgba.slice(0, 4))).toEqual([0, 0, 0, 255]);
+  const mid = (160 * 320 + 160) * 4;
+  expect(Array.from(square.rgba.slice(mid, mid + 4))).toEqual([220, 30, 60, 255]);
+
+  // Rounded corners leave the outside see-through.
+  await page.getByRole("button", { name: "Change settings" }).click();
+  const round = page.getByRole("slider", { name: "Roundness" });
+  await round.focus();
+  for (let k = 0; k < 10; k++) await round.press("ArrowRight");
+  await expect(page.getByText("The corners outside become see-through")).toBeVisible();
+  const rounded = await save();
+  expect(rounded.rgba[3]).toBe(0);
+  expect(rounded.rgba[mid + 3]).toBe(255);
+  expect(errors).toEqual([]);
+});
+
+test("Adjust quality: auto fix stretches a dull photo, and sharpening shows in the preview", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/adjust-quality");
+  // A grey photo with a slightly lighter box: flat, dull light.
+  await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("dull.png", 400, 300, [110, 110, 110], [150, 150, 150])]);
+  await expect(page.getByLabel("Before: the middle of your first image at full size")).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Auto fix light" })).toBeChecked();
+  // The After side differs from the Before side.
+  const changed = () =>
+    page.evaluate(() => {
+      const [b, a] = [...document.querySelectorAll<HTMLCanvasElement>('canvas[aria-label$="at full size"]')].map((c) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data);
+      let diff = 0;
+      for (let i = 0; i < b.length; i += 4) diff += Math.abs(b[i] - a[i]);
+      return diff;
+    });
+  await expect.poll(changed).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Fix 1 image" }).click();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download dull-fixed.png" }).click({ timeout: 30_000 })]);
+  const { rgba, width } = readPng(readFileSync(await dl.path()));
+  const at = (x: number, y: number) => rgba[(y * width + x) * 4];
+  // The gap between the box and the background is much bigger than the 40 it was.
+  expect(at(200, 150) - at(20, 20)).toBeGreaterThan(80);
+  expect(errors).toEqual([]);
+});

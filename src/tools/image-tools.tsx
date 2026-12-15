@@ -9,8 +9,9 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { fileToCanvas } from "@/lib/image/decode";
 import { applyFilter, NO_FILTER, type PhotoFilter, PRESETS as FILTER_PRESETS } from "@/lib/image/filters";
-import { drawWatermark } from "@/lib/image/pipeline";
-import type { ImageJob, MarkPosition, OutMime, Watermark } from "@/lib/image/types";
+import { autoLevels, levels, sharpen } from "@/lib/image/enhance";
+import { drawBorder, drawWatermark } from "@/lib/image/pipeline";
+import type { Border, ImageJob, MarkPosition, OutMime, Watermark } from "@/lib/image/types";
 import { cn } from "@/lib/utils";
 
 /** Settings panel + recipe for each tool that uses the shared ToolShell. */
@@ -805,8 +806,204 @@ const photoFilters: ImageToolConfig<PhotoFilter> = {
   Options: FilterOptions,
 };
 
+// ---------- Adjust quality ----------
+interface AdjustOpts {
+  auto: boolean;
+  sharpen: number;
+  brightness: number;
+  contrast: number;
+  format: OutMime | "same";
+  quality: number;
+}
+
+/** What Adjust quality does to pixels, shared by the preview and the download. */
+const adjustFilter = (o: AdjustOpts): PhotoFilter => ({ ...NO_FILTER, brightness: o.brightness, contrast: o.contrast });
+
+/**
+ * The middle of the first photo at full size, before and after. Sharpening only shows at 100%. Auto fix measures the
+ * light of the whole photo (from a small copy), so this part is stretched the same way as the download.
+ */
+function AdjustPreview({ file, o }: { file?: File; o: AdjustOpts }) {
+  const before = useRef<HTMLCanvasElement>(null);
+  const after = useRef<HTMLCanvasElement>(null);
+  const [src, setSrc] = useState<{ crop: ImageData; lv: { low: number; high: number } } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setSrc(null);
+    if (file)
+      Promise.all([fileToCanvas(file, 6000), fileToCanvas(file, 480)])
+        .then(([full, small]) => {
+          if (!alive) return;
+          const side = Math.min(280, full.width, full.height);
+          const crop = full.getContext("2d")!.getImageData(Math.round((full.width - side) / 2), Math.round((full.height - side) / 2), side, side);
+          setSrc({ crop, lv: levels(small.getContext("2d")!.getImageData(0, 0, small.width, small.height).data) });
+        })
+        .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [file]);
+  useEffect(() => {
+    if (!src) return;
+    const draw = (c: HTMLCanvasElement | null, fix: boolean) => {
+      if (!c) return;
+      c.width = src.crop.width;
+      c.height = src.crop.height;
+      const d = new ImageData(new Uint8ClampedArray(src.crop.data), src.crop.width, src.crop.height);
+      if (fix) {
+        if (o.auto) autoLevels(d.data, src.lv);
+        applyFilter(d.data, d.width, d.height, adjustFilter(o));
+        if (o.sharpen) sharpen(d.data, d.width, d.height, o.sharpen);
+      }
+      c.getContext("2d")!.putImageData(d, 0, 0);
+    };
+    draw(before.current, false);
+    draw(after.current, true);
+  }, [src, o]);
+  if (!file) return null;
+  return (
+    <figure className="flex flex-col gap-2 px-3 pt-3">
+      <div className="grid grid-cols-2 gap-2">
+        {(["Before", "After"] as const).map((label, i) => (
+          <div key={label} className="relative overflow-hidden rounded-lg border border-border bg-checker">
+            <canvas ref={i ? after : before} aria-label={`${label}: the middle of your first image at full size`} className="block aspect-square w-full object-cover" />
+            <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">{label}</span>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-muted-foreground">The middle of your first image, at full size.</figcaption>
+    </figure>
+  );
+}
+
+function AdjustOptions({ value: o, onChange, files }: { value: AdjustOpts; onChange: (v: AdjustOpts) => void; files: File[] }) {
+  const lossy = o.format !== "image/png";
+  return (
+    <>
+      <AdjustPreview file={files[0]} o={o} />
+      <Section title="Fix">
+        <SwitchRow id="auto-fix" label="Auto fix light" hint="Stretches dull, flat light so blacks are black and whites are white" checked={o.auto} onChange={(auto) => onChange({ ...o, auto })} />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">Sharpen</span>
+            <Value>{o.sharpen}</Value>
+          </div>
+          <Slider aria-label="Sharpen" min={0} max={100} step={1} value={[o.sharpen]} onValueChange={([sharpen]) => onChange({ ...o, sharpen })} />
+        </div>
+        {(["brightness", "contrast"] as const).map((k) => (
+          <div key={k} className="flex flex-col gap-1">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium">{k === "brightness" ? "Brightness" : "Contrast"}</span>
+              <Value>{o[k] > 0 ? `+${o[k]}` : o[k]}</Value>
+            </div>
+            <Slider aria-label={k === "brightness" ? "Brightness" : "Contrast"} min={-100} max={100} step={1} value={[o[k]]} onValueChange={([v]) => onChange({ ...o, [k]: v })} />
+          </div>
+        ))}
+      </Section>
+      <Section title="Save as" hint={lossy ? "Higher quality keeps more detail and makes a bigger file. 92% looks the same as the original." : "PNG is lossless, so there is no quality to set."}>
+        <Segmented label="Save as" value={o.format} options={FORMAT_OPTIONS} onChange={(format) => onChange({ ...o, format })} />
+        {lossy && <QualitySlider value={o.quality} onChange={(quality) => onChange({ ...o, quality })} />}
+      </Section>
+    </>
+  );
+}
+
+const adjustQuality: ImageToolConfig<AdjustOpts> = {
+  defaults: { auto: true, sharpen: 30, brightness: 0, contrast: 0, format: "same", quality: 0.92 },
+  action: "Fix",
+  suffix: "-fixed",
+  job: (o) => ({ format: o.format, quality: o.quality, filter: adjustFilter(o), enhance: { auto: o.auto, sharpen: o.sharpen } }),
+  Options: AdjustOptions,
+};
+
+// ---------- Add border ----------
+const BORDER_COLOURS = ["#FFFFFF", "#000000", "#F4EFE6", "#F25A18"];
+
+function BorderPreview({ file, b }: { file?: File; b: Border }) {
+  const view = useRef<HTMLCanvasElement>(null);
+  const base = useSmallCanvas(file, 480);
+  useEffect(() => {
+    const c = view.current;
+    if (!c || !base) return;
+    const framed = drawBorder((w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), base, b);
+    c.width = framed.width;
+    c.height = framed.height;
+    const x = c.getContext("2d")!;
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(framed, 0, 0);
+  }, [base, b]);
+  if (!file) return null;
+  return (
+    <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-checker p-3">
+      <canvas ref={view} aria-label="Preview of the border on your first image" className="max-h-64 max-w-full" />
+    </div>
+  );
+}
+
+function BorderOptions({ value: b, onChange, files }: { value: Border; onChange: (v: Border) => void; files: File[] }) {
+  return (
+    <>
+      <BorderPreview file={files[0]} b={b} />
+      <Section title="Shape">
+        <Segmented
+          label="Shape"
+          value={b.square ? "square" : "even"}
+          options={[
+            { value: "even", label: "Even frame" },
+            { value: "square", label: "Make it square" },
+          ]}
+          onChange={(v) => onChange({ ...b, square: v === "square" })}
+        />
+        {b.square && <p className="text-xs text-muted-foreground">Fills out the short sides, so the whole photo fits a square post without cropping.</p>}
+      </Section>
+      <Section title="Border" hint="Measured from the shorter side of each image, so a batch of different sizes matches.">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">Width</span>
+            <Value>{Math.round(b.width * 100)}%</Value>
+          </div>
+          <Slider aria-label="Border width" min={0} max={25} step={1} value={[Math.round(b.width * 100)]} onValueChange={([v]) => onChange({ ...b, width: v / 100 })} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {BORDER_COLOURS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-label={`Border colour ${c}`}
+              aria-pressed={b.color.toUpperCase() === c}
+              onClick={() => onChange({ ...b, color: c })}
+              className={cn("size-8 rounded-full border border-border transition", b.color.toUpperCase() === c && "ring-2 ring-primary ring-offset-2 ring-offset-card")}
+              style={{ background: c }}
+            />
+          ))}
+          <ColourField label="Border colour" value={b.color} onChange={(hex) => onChange({ ...b, color: hex.toUpperCase() })} />
+        </div>
+      </Section>
+      <Section title="Rounded corners" hint={b.radius > 0 ? "The corners outside become see-through, so a JPG is saved as PNG." : undefined}>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">Roundness</span>
+            <Value>{Math.round(b.radius * 100)}%</Value>
+          </div>
+          <Slider aria-label="Roundness" min={0} max={50} step={1} value={[Math.round(b.radius * 100)]} onValueChange={([v]) => onChange({ ...b, radius: v / 100 })} />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+const addBorder: ImageToolConfig<Border> = {
+  defaults: { width: 0.05, color: "#FFFFFF", radius: 0, square: false },
+  action: "Add border to",
+  suffix: "-border",
+  job: (b) => ({ format: "same", quality: 0.92, border: b }),
+  Options: BorderOptions,
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const IMAGE_TOOLS: Record<string, ImageToolConfig<any>> = {
+  "adjust-quality": adjustQuality,
+  "add-border": addBorder,
   "photo-filters": photoFilters,
   "compress-image": compress,
   "resize-image": resize,

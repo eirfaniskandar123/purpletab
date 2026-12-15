@@ -1,3 +1,4 @@
+import type { Enhance } from "./enhance";
 import type { PhotoFilter } from "./filters";
 
 export type OutMime = "image/jpeg" | "image/png" | "image/webp";
@@ -22,7 +23,18 @@ export interface Watermark {
 /** Cut the corners away after cropping. The outside becomes transparent, so a JPG is saved as PNG. */
 export type CropShape = "circle" | "rounded";
 
-/** One recipe that covers every standard image tool. Steps run in this order: crop, resize, rotate/flip, filter, shape, watermark, encode. */
+/** A frame around the picture. Sizes are shares of the picture's shorter side, so a batch of different sizes matches. */
+export interface Border {
+  /** 0 to 0.25. */
+  width: number;
+  color: string;
+  /** How round the outer corners are: 0 to 0.5 of the framed picture's shorter side. The outside becomes transparent. */
+  radius: number;
+  /** Pad the picture out to a square, instead of an even frame. */
+  square: boolean;
+}
+
+/** One recipe that covers every standard image tool. Steps run in this order: crop, resize, rotate/flip, auto light, filter, sharpen, border, shape, watermark, encode. */
 export interface ImageJob {
   /** Crop to an aspect ratio (width / height). Anchor 0–1 picks which part is kept (0.5 = centre). */
   crop?: { ratio: number; anchorX: number; anchorY: number } | null;
@@ -49,6 +61,8 @@ export interface ImageJob {
   watermark?: Watermark | null;
   shape?: CropShape | null;
   filter?: PhotoFilter | null;
+  enhance?: Enhance | null;
+  border?: Border | null;
 }
 
 export interface JobResult {

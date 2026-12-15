@@ -1,6 +1,7 @@
 import UPNG from "upng-js";
+import { autoLevels, sharpen } from "./enhance";
 import { applyFilter, isNoFilter } from "./filters";
-import type { CropShape, ImageJob, JobResult, MarkPosition, OutMime, Watermark } from "./types";
+import type { Border, CropShape, ImageJob, JobResult, MarkPosition, OutMime, Watermark } from "./types";
 
 /**
  * The image pipeline. It only uses canvas APIs, so the same code runs on the main thread
@@ -28,8 +29,8 @@ function ctx(c: AnyCanvas): Ctx {
 const LOSSY: OutMime[] = ["image/jpeg", "image/webp"];
 
 export function resolveMime(job: ImageJob, srcMime: string): OutMime {
-  // A shape needs transparent corners, which JPG can't store.
-  if (job.shape && (job.format === "image/jpeg" || (job.format === "same" && srcMime === "image/jpeg"))) return "image/png";
+  // A shape or a rounded border needs transparent corners, which JPG can't store.
+  if ((job.shape || (job.border && job.border.radius > 0)) && (job.format === "image/jpeg" || (job.format === "same" && srcMime === "image/jpeg"))) return "image/png";
   if (job.format !== "same") return job.format;
   if (srcMime === "image/jpeg" || srcMime === "image/png" || srcMime === "image/webp") return srcMime;
   return "image/png";
@@ -273,21 +274,59 @@ function cutShape(c: AnyCanvas, shape: CropShape) {
   x.restore();
 }
 
+/** Where the picture sits inside its border, and the framed size. */
+export function borderBox(w: number, h: number, b: Border): { width: number; height: number; x: number; y: number } {
+  const pad = Math.round(Math.min(w, h) * Math.max(0, Math.min(0.25, b.width)));
+  if (b.square) {
+    const side = Math.max(w, h) + 2 * pad;
+    return { width: side, height: side, x: Math.round((side - w) / 2), y: Math.round((side - h) / 2) };
+  }
+  return { width: w + 2 * pad, height: h + 2 * pad, x: pad, y: pad };
+}
+
+/** Draws the picture inside its border on a new canvas. Rounded corners leave the outside transparent. */
+export function drawBorder<C extends AnyCanvas>(make: (w: number, h: number) => C, src: CanvasImageSource & { width: number; height: number }, b: Border): C {
+  const box = borderBox(src.width, src.height, b);
+  const out = make(box.width, box.height);
+  const x = ctx(out);
+  const r = Math.min(box.width, box.height) * Math.max(0, Math.min(0.5, b.radius));
+  x.save();
+  if (r > 0) {
+    x.beginPath();
+    x.moveTo(r, 0);
+    x.arcTo(box.width, 0, box.width, box.height, r);
+    x.arcTo(box.width, box.height, 0, box.height, r);
+    x.arcTo(0, box.height, 0, 0, r);
+    x.arcTo(0, 0, box.width, 0, r);
+    x.closePath();
+    x.clip();
+  }
+  x.fillStyle = b.color;
+  x.fillRect(0, 0, box.width, box.height);
+  x.drawImage(src, box.x, box.y);
+  x.restore();
+  return out;
+}
+
 export async function runJob(src: Source, srcMime: string, job: ImageJob, env: CanvasEnv, vector = false): Promise<JobResult> {
   const mime = resolveMime(job, srcMime);
   const g = planGeometry(src.width, src.height, job);
   const scaled = scaleRegion(env, src, g, vector);
   const background = job.background ?? (mime === "image/jpeg" ? "#FFFFFF" : null);
   const out = orient(env, scaled, job, g, background);
-  if (job.filter && !isNoFilter(job.filter)) {
+  const pixels = (job.filter && !isNoFilter(job.filter)) || job.enhance?.auto || !!job.enhance?.sharpen;
+  if (pixels) {
     // `out` is always a fresh canvas (scaleRegion makes one), so the decoded image is never changed.
     const x = ctx(out);
     const d = x.getImageData(0, 0, out.width, out.height);
-    applyFilter(d.data, out.width, out.height, job.filter);
+    if (job.enhance?.auto) autoLevels(d.data);
+    if (job.filter) applyFilter(d.data, out.width, out.height, job.filter);
+    if (job.enhance?.sharpen) sharpen(d.data, out.width, out.height, job.enhance.sharpen);
     x.putImageData(d, 0, 0);
   }
-  if (job.shape) cutShape(out, job.shape);
-  if (job.watermark) await drawWatermark(out, job.watermark);
-  const enc = await encode(env, out, mime, job);
-  return { ...enc, width: out.width, height: out.height, mime: enc.mime, qualityUsed: LOSSY.includes(mime) ? enc.qualityUsed : undefined };
+  const framed = job.border ? drawBorder((w, h) => env.make(w, h), out, job.border) : out;
+  if (job.shape) cutShape(framed, job.shape);
+  if (job.watermark) await drawWatermark(framed, job.watermark);
+  const enc = await encode(env, framed, mime, job);
+  return { ...enc, width: framed.width, height: framed.height, mime: enc.mime, qualityUsed: LOSSY.includes(mime) ? enc.qualityUsed : undefined };
 }

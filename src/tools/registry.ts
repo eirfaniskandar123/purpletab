@@ -254,11 +254,41 @@ const ALL_TOOLS: ToolDef[] = [
   {
     slug: "adjust-quality",
     name: "Adjust quality",
-    short: "Brightness, contrast, sharpness and output quality in one place.",
-    category: "optimize",
+    short: "Fix dull or soft photos: auto light, sharpen, brightness and contrast.",
+    category: "edit",
     icon: SlidersHorizontal,
-    status: "soon",
+    status: "live",
+    badge: "new",
     kind: "image",
+    accept: STILL_PHOTOS,
+    title: "Fix photo quality online: sharpen, auto light, brightness, free",
+    description:
+      "Make dull or soft photos look better. Auto fix the light, sharpen details and set brightness, contrast and save quality, on many photos at once. Free and private.",
+    howTo: [
+      "Drop your photos.",
+      "Leave Auto fix light on, and set Sharpen until the details look crisp in the preview.",
+      "Pick how to save them, then download the fixed photos.",
+    ],
+    details: [
+      "Phone photos taken indoors or on a grey day often look flat and a little soft. Auto fix light stretches the light so the darkest parts are black and the brightest are white, without changing the colours. Sharpen brings out edges like hair, text and leaves, and leaves smooth areas like the sky alone so they don't get grainy.",
+      "The preview shows the middle of your first photo at full size, before and after, because sharpening only shows up close. Every photo you add gets the same settings, and you can save them in their own format or as JPG, WebP or PNG.",
+    ],
+    faq: [
+      {
+        q: "How is this different from Photo filters?",
+        a: "Photo filters change the mood, like black and white or vintage. Adjust quality fixes a photo so it looks like it should have: better light and crisper details.",
+      },
+      {
+        q: "Can it make a blurry photo sharp?",
+        a: "It makes a slightly soft photo crisper. A photo that is badly out of focus or shaken can't be fixed, because the detail was never captured.",
+      },
+      {
+        q: "Will my photos get bigger?",
+        a: "Sharpening adds detail, so files can grow a little. Save as JPG or WebP at a lower quality if size matters, or use Compress image afterwards.",
+      },
+      PRIVACY_FAQ,
+    ],
+    next: ["compress-image", "add-border"],
   },
   {
     slug: "upscale-image",
@@ -818,11 +848,37 @@ const ALL_TOOLS: ToolDef[] = [
   {
     slug: "add-border",
     name: "Add border",
-    short: "Padding, rounded corners and a background colour.",
+    short: "A frame around your photo, rounded corners, or padding to make it square.",
     category: "edit",
     icon: Frame,
-    status: "soon",
+    status: "live",
+    badge: "new",
     kind: "image",
+    accept: STILL_IMAGES,
+    title: "Add a border to a photo online: white frame, square, rounded, free",
+    description:
+      "Add a white, black or coloured border to many photos at once, round the corners, or pad a photo to a square without cropping it. Free and private.",
+    howTo: [
+      "Drop your photos.",
+      "Pick an even frame, or Make it square for a post that can't crop your photo.",
+      "Set the width, colour and corners, then download.",
+    ],
+    details: [
+      "A border gives photos a clean, finished look for posts, prints and slides. The width is measured from the shorter side of each photo, so a set of different sizes gets matching frames.",
+      "Make it square fills out the short sides instead, so a tall or wide photo fits a square post in full. Rounded corners make the outside see-through, so those photos are saved as PNG.",
+    ],
+    faq: [
+      {
+        q: "How do I post a whole photo on Instagram without cropping it?",
+        a: "Pick Make it square. The photo stays whole, and the short sides are filled with the border colour, often white.",
+      },
+      {
+        q: "Why is my JPG saved as a PNG?",
+        a: "Rounded corners leave the outside see-through, and JPG can't store that. Set Roundness to 0 to keep JPG.",
+      },
+      PRIVACY_FAQ,
+    ],
+    next: ["social-media-sizes", "compress-image"],
   },
   {
     slug: "photo-filters",
