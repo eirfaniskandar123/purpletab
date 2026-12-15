@@ -459,7 +459,8 @@ export function RemoveBgTool() {
             {src ? (
               <div
                 className={cn(
-                  "relative m-auto shrink-0 bg-checker",
+                  // Clipped, so the brush ring or the Compare handle never pushes past the image and adds a scrollbar.
+                  "relative m-auto shrink-0 overflow-hidden bg-checker",
                   (compare || (armed && tool !== "area")) && "touch-none",
                   compare ? "cursor-ew-resize" : tool === "area" ? "cursor-crosshair" : "cursor-none",
                 )}
@@ -504,7 +505,7 @@ export function RemoveBgTool() {
                         if (e.key === "ArrowRight") setSplit((s) => Math.min(100, s + 5));
                       }}
                       className="absolute top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-foreground shadow-md"
-                      style={{ left: `${split}%` }}
+                      style={{ left: `clamp(20px, ${split}%, calc(100% - 20px))` }}
                     >
                       <SquareSplitHorizontal className="size-4" aria-hidden="true" />
                     </button>

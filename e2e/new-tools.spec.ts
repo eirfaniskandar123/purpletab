@@ -169,6 +169,16 @@ test("Remove background: Auto (AI) cuts out a photo, Compare shows before and af
   await expect(knob).toHaveAttribute("aria-valuenow", "50");
   await knob.press("ArrowLeft");
   await expect(knob).toHaveAttribute("aria-valuenow", "45");
+  // Dragging past the edge of the image doesn't make the preview scroll sideways.
+  const stage = page.locator("section[aria-label='Preview'] canvas").first().locator("../..");
+  const noSideScroll = () => stage.evaluate((el) => el.scrollWidth <= el.clientWidth);
+  const kb = (await knob.boundingBox())!;
+  await page.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(kb.x + 900, kb.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(knob).toHaveAttribute("aria-valuenow", "100");
+  expect(await noSideScroll()).toBe(true);
   await page.getByRole("button", { name: "Comparing" }).click();
   await expect(knob).toBeHidden();
 
@@ -179,6 +189,13 @@ test("Remove background: Auto (AI) cuts out a photo, Compare shows before and af
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2, { steps: 4 });
   await page.mouse.up();
+  // A stroke that runs off the image doesn't either.
+  await page.mouse.move(box.x + box.width - 5, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 300, box.y + 5, { steps: 6 });
+  expect(await noSideScroll()).toBe(true);
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Undo" }).click();
   const erased = await save();
   expect(alpha(erased, 400, 300)).toBe(0);
   await page.getByRole("button", { name: "Undo" }).click();
