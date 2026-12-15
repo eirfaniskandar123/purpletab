@@ -5,6 +5,7 @@ import {
   Clapperboard,
   FileText,
   FolderArchive,
+  GraduationCap,
   Image as ImageIcon,
   type LucideIcon,
   Palette,
@@ -18,7 +19,7 @@ import { getTool } from "./registry";
  * Anything else is a planned tool: it's shown with a placeholder icon and doesn't open.
  */
 
-export type SectionId = "image" | "pdf" | "bootstrap" | "design" | "data" | "text" | "file" | "media";
+export type SectionId = "image" | "pdf" | "bootstrap" | "design" | "data" | "text" | "file" | "media" | "research";
 
 export interface SectionItem {
   name: string;
@@ -169,6 +170,19 @@ const RAW: Raw[] = [
       ["Video", ["video-to-gif", "compress-video", "trim-video"]],
       ["Audio", ["extract-audio", "audio-converter"]],
       ["Record", ["screen-recorder"]],
+    ],
+  },
+  {
+    id: "research",
+    name: "Research",
+    title: "Research tools",
+    href: "/research-tools",
+    icon: GraduationCap,
+    line: "Plan a study, sort people into groups, and tidy your references.",
+    popular: ["Sample size calculator", "Random groups", "Citation generator"],
+    groups: [
+      ["Plan a study", ["sample-size-calculator", "random-groups", "Statistics calculator"]],
+      ["Write it up", ["Citation generator", "BibTeX & RIS converter", "CSV to table"]],
     ],
   },
 ];

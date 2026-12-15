@@ -55,6 +55,7 @@ const OPENS: Record<string, Opens> = {
   "case-converter": { kinds: ["text"], max: 5 * MIB },
   "text-cleaner": { kinds: ["text"], max: 5 * MIB },
   "encode-decode": { kinds: ["text"], max: 5 * MIB },
+  "random-groups": { kinds: ["text"], max: 5 * MIB },
   "image-to-base64": { kinds: ["image"], types: BASE64_IMAGES, max: 10 * MIB },
   "icon-refactor": { kinds: ["image"], types: ["image/png", "image/jpeg", "image/svg+xml", "image/webp"], max: 15 * MIB },
   "compress-video": { kinds: ["video"], max: MEDIA_MAX },

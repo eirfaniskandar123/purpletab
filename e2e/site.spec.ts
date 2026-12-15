@@ -86,7 +86,7 @@ test("tools page: groups, filters and search", async ({ page }) => {
   await expect(grid.getByRole("link", { name: /Convert to WebP/ })).toBeVisible();
   await expect(grid.getByRole("link", { name: /Compress image/ })).toHaveCount(0);
   await page.getByRole("button", { name: /^All \d+$/ }).click();
-  await page.getByLabel("Search tools").fill("theme");
+  await page.getByLabel("Search tools", { exact: true }).fill("theme");
   await expect(grid.getByRole("link", { name: /Theme Builder/ })).toBeVisible();
   await expect(grid.getByRole("heading", { name: /^For developers/ })).toBeVisible();
   expect(errors).toEqual([]);
