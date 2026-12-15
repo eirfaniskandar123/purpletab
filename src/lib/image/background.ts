@@ -117,13 +117,43 @@ export function buildAlpha(data: Uint8ClampedArray, w: number, h: number, o: Mas
   return alpha;
 }
 
-/** New RGBA data with the alpha applied, and the background tint removed from semi-transparent edge pixels. */
-export function applyAlpha(data: Uint8ClampedArray, alpha: Uint8ClampedArray, bg: Rgb): Uint8ClampedArray {
+/**
+ * How much of the image's border is the background colour, 0 to 1 (already transparent pixels count). A plain
+ * background, like a logo on white, is close to 1; a photo of a busy scene is far lower.
+ */
+export function borderMatch(data: Uint8ClampedArray, w: number, h: number, bg: Rgb, tolerance = 14): number {
+  const t = (tolerance / 100) * MAX_D * 0.5;
+  let hit = 0;
+  let all = 0;
+  const check = (x: number, y: number) => {
+    const i = (y * w + x) * 4;
+    all++;
+    if (data[i + 3] < 128 || colourDistance(data[i], data[i + 1], data[i + 2], bg[0], bg[1], bg[2]) <= t) hit++;
+  };
+  for (let x = 0; x < w; x++) {
+    check(x, 0);
+    if (h > 1) check(x, h - 1);
+  }
+  for (let y = 1; y < h - 1; y++) {
+    check(0, y);
+    if (w > 1) check(w - 1, y);
+  }
+  return all ? hit / all : 1;
+}
+
+/** At or above this much of the border in one colour, the tool starts in Plain background instead of the AI. */
+export const PLAIN_BORDER = 0.8;
+
+/**
+ * New RGBA data with the alpha applied. With a background colour, its tint is also taken out of semi-transparent
+ * edge pixels (for Plain background); without one (the AI), the colours stay as they are.
+ */
+export function applyAlpha(data: Uint8ClampedArray, alpha: Uint8ClampedArray, bg: Rgb | null): Uint8ClampedArray {
   const out = new Uint8ClampedArray(data.length);
   for (let i = 0; i < alpha.length; i++) {
     const a = alpha[i] / 255;
     const k = i * 4;
-    if (a > 0 && a < 1 && data[k + 3] === 255) {
+    if (bg && a > 0 && a < 1 && data[k + 3] === 255) {
       for (let c = 0; c < 3; c++) out[k + c] = (data[k + c] - bg[c] * (1 - a)) / a;
     } else {
       out[k] = data[k];

@@ -83,6 +83,8 @@ export function headerRules(dev = false) {
     { path: "/_next/static/*", headers: [["Cache-Control", year]] },
     // The icon data's file names have the Phosphor version in them, so they never change.
     { path: "/phosphor/phosphor-*", headers: [["Cache-Control", year]] },
+    // The AI files' names have the engine's version or the model's version in them, so they never change.
+    { path: "/ai/*", headers: [["Cache-Control", year]] },
     // The service worker must be checked on every visit, so updates arrive straight away.
     { path: "/sw.js", headers: [["Cache-Control", "no-cache, no-store, must-revalidate"]] },
     ...["/ui.css", "/ui.js", "/ui.min.css", "/ui.min.js"].map((path) => ({ path, headers: /** @type {[string, string][]} */ ([["Cache-Control", hour]]) })),

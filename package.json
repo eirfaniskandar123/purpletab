@@ -3,8 +3,8 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "node scripts/write-site-files.mjs && next build",
+    "dev": "node scripts/copy-ai-files.mjs && next dev",
+    "build": "node scripts/write-site-files.mjs && node scripts/copy-ai-files.mjs && next build",
     "start": "wrangler dev --port 3100",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -34,6 +34,7 @@
     "lucide-react": "^1.82.0",
     "mediabunny": "^1.66.7",
     "next": "15.5.29",
+    "onnxruntime-web": "1.20.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "react": "19.1.0",

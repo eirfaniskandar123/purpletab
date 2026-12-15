@@ -117,6 +117,72 @@ test("Remove background: plain background becomes transparent, subject stays", a
   expect(Array.from(img.rgba.slice(mid, mid + 4))).toEqual([220, 30, 60, 255]);
 });
 
+test("Remove background: Auto (AI) cuts out a photo, Compare shows before and after, the brush touches up", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = watchErrors(page);
+  await page.goto("/remove-background");
+  // An orange ball on a busy background of many colours: Plain background can't do this one.
+  const data = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 800;
+    c.height = 600;
+    const x = c.getContext("2d")!;
+    let s = 7;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 400; i++) {
+      x.fillStyle = `hsl(${r() * 360} 45% ${35 + r() * 40}%)`;
+      x.fillRect(r() * 800, r() * 600, 20 + r() * 90, 20 + r() * 90);
+    }
+    const g = x.createRadialGradient(360, 250, 20, 400, 300, 170);
+    g.addColorStop(0, "#ffb36b");
+    g.addColorStop(1, "#d9480f");
+    x.fillStyle = g;
+    x.beginPath();
+    x.arc(400, 300, 160, 0, 7);
+    x.fill();
+    return c.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "ball.png", mimeType: "image/png", buffer: Buffer.from(data, "base64") });
+  await expect(page.getByRole("button", { name: "Auto (AI)" })).toHaveAttribute("aria-pressed", "true");
+  const download = page.getByRole("button", { name: "Download PNG" });
+  await expect(download).toBeEnabled({ timeout: 90_000 });
+
+  const save = async () => {
+    const [dl] = await Promise.all([page.waitForEvent("download"), download.click()]);
+    expect(dl.suggestedFilename()).toBe("ball-no-background.png");
+    return readPng(readFileSync(await dl.path()));
+  };
+  const alpha = (img: { width: number; rgba: Uint8Array }, x: number, y: number) => img.rgba[(y * img.width + x) * 4 + 3];
+  const first = await save();
+  expect(alpha(first, 400, 300)).toBeGreaterThan(200);
+  expect(alpha(first, 10, 10)).toBeLessThan(30);
+  expect(alpha(first, 790, 590)).toBeLessThan(30);
+
+  // Compare: a slider over the preview, with the original on one side.
+  const compare = page.getByRole("button", { name: "Compare" });
+  await compare.click();
+  const knob = page.getByRole("slider", { name: "Before and after" });
+  await expect(knob).toHaveAttribute("aria-valuenow", "50");
+  await knob.press("ArrowLeft");
+  await expect(knob).toHaveAttribute("aria-valuenow", "45");
+  await page.getByRole("button", { name: "Comparing" }).click();
+  await expect(knob).toBeHidden();
+
+  // Erase the middle of the ball, then undo it.
+  await page.getByRole("button", { name: "Erase" }).click();
+  const box = (await page.getByLabel("Preview of your image").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  const erased = await save();
+  expect(alpha(erased, 400, 300)).toBe(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  expect(alpha(await save(), 400, 300)).toBeGreaterThan(200);
+  await expect(page.getByRole("button", { name: "Redo" })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
 test("Color palette: finds the colours and opens a theme in Theme Builder", async ({ page }) => {
   await page.goto("/color-palette");
   await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("brand.png", 400, 300, [255, 255, 255], [124, 58, 237])]);

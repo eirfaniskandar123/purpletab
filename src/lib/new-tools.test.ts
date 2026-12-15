@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAlpha, buildAlpha, colourDistance, detectBackground } from "./image/background";
+import { PLAIN_BORDER, applyAlpha, borderMatch, buildAlpha, colourDistance, detectBackground } from "./image/background";
 import { blockSize, rectFrom } from "./image/obscure";
 import { exportPalette, extractPalette, hslString, oklabToRgb, rgbToOklab } from "./image/palette";
 import { markPosition, tilePositions } from "./image/pipeline";
@@ -117,6 +117,19 @@ describe("remove background", () => {
     expect(out[0]).toBeGreaterThan(215);
     expect(out[1]).toBeLessThan(40);
     expect(out[3]).toBe(128);
+  });
+
+  it("leaves the tint alone when there is no background colour (Auto mode)", () => {
+    const out = applyAlpha(new Uint8ClampedArray([238, 143, 148, 255]), new Uint8ClampedArray([128]), null);
+    expect(Array.from(out)).toEqual([238, 143, 148, 128]);
+  });
+
+  it("tells a plain background from a busy one by its edges", () => {
+    const plain = image(W, H, [255, 255, 255], red);
+    expect(borderMatch(plain, W, H, [255, 255, 255])).toBe(1);
+    const busy = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i++) busy.set([(i * 97) % 256, (i * 57) % 256, (i * 31) % 256, 255], i * 4);
+    expect(borderMatch(busy, W, H, detectBackground(busy, W, H))).toBeLessThan(PLAIN_BORDER);
   });
 
   it("measures colour distance", () => {
