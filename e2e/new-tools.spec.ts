@@ -117,6 +117,41 @@ test("Remove background: plain background becomes transparent, subject stays", a
   expect(Array.from(img.rgba.slice(mid, mid + 4))).toEqual([220, 30, 60, 255]);
 });
 
+/** A tiny 1 × 1 GIF with n frames. */
+function gifBytes(n: number): Buffer {
+  const frame = [0x21, 0xf9, 0x04, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0x00, 0x02, 0x02, 0x44, 0x01, 0x00];
+  return Buffer.from([...Buffer.from("GIF89a"), 1, 0, 1, 0, 0x80, 0, 0, 0, 0, 0, 255, 255, 255, ...Array.from({ length: n }, () => frame).flat(), 0x3b]);
+}
+
+test("Tools take only the formats they can use, by what the file really is", async ({ page }) => {
+  // Remove background makes a still picture, so it turns GIFs away, even one renamed to .png.
+  await page.goto("/remove-background");
+  const input = page.locator('input[type="file"]').first();
+  await input.setInputFiles({ name: "dance.gif", mimeType: "image/gif", buffer: gifBytes(2) });
+  await expect(page.getByText("dance.gif can't be used here. This tool takes JPG, PNG, WebP, BMP, AVIF, HEIC")).toBeVisible();
+  await input.setInputFiles({ name: "sneaky.png", mimeType: "image/png", buffer: gifBytes(2) });
+  await expect(page.getByText("sneaky.png can't be used here. It's really a GIF file")).toBeVisible();
+  await expect(page.getByLabel("Preview of your image")).toBeHidden();
+
+  // Convert to PNG still takes GIFs, and says when one moves.
+  await page.goto("/convert-to-png");
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "dance.gif", mimeType: "image/gif", buffer: gifBytes(2) });
+  await expect(page.getByText("dance.gif: this GIF moves, so only its first frame is used")).toBeVisible();
+  await expect(page.getByText("1 image", { exact: true })).toBeVisible();
+
+  // A PNG that is really a JPEG is used as the JPEG it is.
+  await page.goto("/compress-image");
+  const jpeg = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 40;
+    c.getContext("2d")!.fillRect(0, 0, 20, 20);
+    return c.toDataURL("image/jpeg").split(",")[1];
+  });
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(jpeg, "base64") });
+  await expect(page.getByText("1 image", { exact: true })).toBeVisible();
+  await expect(page.getByText(/really/)).toHaveCount(0);
+});
+
 /** An orange ball on a busy background of many colours, as base64 PNG: Plain background can't do this one. */
 function ballPng(page: Page): Promise<string> {
   return page.evaluate(() => {

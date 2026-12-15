@@ -7,8 +7,9 @@ import { clearHandoff, readHandoff } from "@/lib/store/handoff";
 import { stagger } from "@/lib/motion";
 import { formatBytes } from "@/lib/utils";
 import { Dropzone } from "./Dropzone";
+import { checkImage, refusedText } from "./file-check";
+import { BASE64_IMAGES } from "@/tools/registry";
 
-const ACCEPT = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml", "image/avif"];
 const MAX = 10 * 1024 * 1024;
 
 function readAsDataUrl(file: File): Promise<string> {
@@ -58,10 +59,12 @@ export function Base64Tool() {
   const onFiles = useCallback(async (files: File[]) => {
     const f = files[0];
     setError("");
-    if (!ACCEPT.includes(f.type) && !/\.svg$/i.test(f.name)) return setError(`${f.name} isn't a supported image.`);
     if (f.size > MAX) return setError(`${f.name} is ${formatBytes(f.size)}. Base64 is meant for small images (up to 10 MB).`);
-    setFile(f);
-    setDataUrl(await readAsDataUrl(f));
+    // Checked by what the file really is, so the data: address names the right type.
+    const v = await checkImage(f, BASE64_IMAGES);
+    if (!v.ok) return setError(refusedText(v, BASE64_IMAGES));
+    setFile(v.file);
+    setDataUrl(await readAsDataUrl(v.file));
   }, []);
 
   useEffect(() => {
@@ -78,7 +81,7 @@ export function Base64Tool() {
     return (
       <div className="flex flex-col gap-3">
         {error && <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">{error}</p>}
-        <Dropzone accept={ACCEPT} onFiles={onFiles} multiple={false} title="Drop an image here" />
+        <Dropzone accept={BASE64_IMAGES} onFiles={onFiles} multiple={false} title="Drop an image here" />
       </div>
     );
   }

@@ -13,7 +13,7 @@ import { jsonToTs } from "@/lib/data/json-tools";
 import { downloadBlob } from "@/lib/image/process";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { JsonError, parseJson } from "@/lib/text/json";
-import { DATA_MAX } from "./DataIntake";
+import { DATA_MAX, fitsAccept, KINDS } from "./DataIntake";
 
 const SAMPLE = `{
   "id": 1041,
@@ -48,6 +48,7 @@ export function JsonToTs() {
   const open = async (f: File | undefined) => {
     setFileError("");
     if (!f) return;
+    if (!fitsAccept(f, KINDS.json.accept)) return setFileError(`${f.name} can't be opened here. This tool takes JSON or TXT files.`);
     if (f.size > DATA_MAX) return setFileError(`${f.name} is larger than 50 MB.`);
     setText(decodeText(await f.arrayBuffer()).text);
   };

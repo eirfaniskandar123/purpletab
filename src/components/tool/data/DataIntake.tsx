@@ -17,7 +17,7 @@ export interface DataSource {
 
 export const DATA_MAX = 50 * 1024 * 1024;
 
-const KINDS = {
+export const KINDS = {
   csv: {
     accept: [".csv", ".tsv", ".txt", "text/csv", "text/plain", "text/tab-separated-values", "application/vnd.ms-excel"],
     title: "Drop a CSV file",

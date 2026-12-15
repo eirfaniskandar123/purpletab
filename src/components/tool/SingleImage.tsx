@@ -10,7 +10,8 @@ import { fileType } from "@/lib/image/decode";
 import { clearHandoff, readHandoff, setHandoff } from "@/lib/store/handoff";
 import { formatBytes } from "@/lib/utils";
 import { getTool } from "@/tools/registry";
-import { Dropzone, acceptLabel } from "./Dropzone";
+import { Dropzone } from "./Dropzone";
+import { checkImage, refusedText } from "./file-check";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
@@ -20,14 +21,19 @@ export function useSingleImage(accept: string[]) {
   const [error, setError] = useState("");
   const took = useRef(false);
 
+  const latest = useRef(0);
   const onFiles = useCallback(
-    (files: File[]) => {
+    async (files: File[]) => {
       const f = files[0];
       if (!f) return;
-      if (!accept.includes(fileType(f))) return setError(`${f.name} can't be used here. This tool takes ${acceptLabel(accept)}.`);
-      if (f.size > MAX_BYTES) return setError(`${f.name} is ${formatBytes(f.size)}. The limit is 50 MB.`);
+      // Only the newest drop counts, if a second one arrives while the first is being checked.
+      const run = ++latest.current;
+      if (accept.includes(fileType(f)) && f.size > MAX_BYTES) return setError(`${f.name} is ${formatBytes(f.size)}. The limit is 50 MB.`);
+      const v = await checkImage(f, accept);
+      if (run !== latest.current) return;
+      if (!v.ok) return setError(refusedText(v, accept));
       setError("");
-      setFile(f);
+      setFile(v.file);
     },
     [accept],
   );

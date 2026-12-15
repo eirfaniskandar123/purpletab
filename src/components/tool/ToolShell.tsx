@@ -15,7 +15,8 @@ import { cn, formatBytes } from "@/lib/utils";
 import { IMAGE_TOOLS } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
 import { BeforeAfter } from "./BeforeAfter";
-import { Dropzone, acceptLabel } from "./Dropzone";
+import { Dropzone } from "./Dropzone";
+import { checkImages } from "./file-check";
 
 const MAX_FILES = 50;
 const NO_TYPES: string[] = [];
@@ -85,15 +86,15 @@ export function ToolShell({ slug }: { slug: string }) {
   }, [items.length]);
 
   const addFiles = useCallback(
-    (files: File[]) => {
+    async (files: File[]) => {
       const bad: string[] = [];
-      const ok: File[] = [];
+      const sized: File[] = [];
       for (const f of files) {
-        const type = fileType(f);
-        if (!accept.includes(type)) bad.push(`${f.name}: this tool takes ${acceptLabel(accept)}`);
-        else if (f.size > MAX_BYTES) bad.push(`${f.name}: bigger than 50 MB`);
-        else ok.push(f);
+        if (accept.includes(fileType(f)) && f.size > MAX_BYTES) bad.push(`${f.name}: bigger than 50 MB`);
+        else sized.push(f);
       }
+      const { ok, skipped, notes } = await checkImages(sized, accept);
+      bad.push(...skipped, ...notes);
       const room = Math.max(0, MAX_FILES - count.current);
       if (ok.length > room) bad.push(`Only ${MAX_FILES} files at a time, so ${ok.length - room} were skipped`);
       const next: Item[] = ok.slice(0, room).map((file) => ({

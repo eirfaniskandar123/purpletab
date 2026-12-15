@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, LoaderCircle, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fileType, inspect, isHeic } from "@/lib/image/decode";
 import { clearHandoff, readHandoff } from "@/lib/store/handoff";
-import { Dropzone, acceptLabel } from "./Dropzone";
+import { Dropzone } from "./Dropzone";
+import { checkImages } from "./file-check";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
@@ -29,14 +30,15 @@ export function useImageList(accept: string[], max: number) {
   }, [items.length]);
 
   const add = useCallback(
-    (files: File[]) => {
+    async (files: File[]) => {
       const bad: string[] = [];
-      const ok: File[] = [];
+      const sized: File[] = [];
       for (const f of files) {
-        if (!accept.includes(fileType(f))) bad.push(`${f.name}: this tool takes ${acceptLabel(accept)}`);
-        else if (f.size > MAX_BYTES) bad.push(`${f.name}: bigger than 50 MB`);
-        else ok.push(f);
+        if (accept.includes(fileType(f)) && f.size > MAX_BYTES) bad.push(`${f.name}: bigger than 50 MB`);
+        else sized.push(f);
       }
+      const { ok, skipped, notes } = await checkImages(sized, accept);
+      bad.push(...skipped, ...notes);
       const room = Math.max(0, max - count.current);
       if (ok.length > room) bad.push(`Up to ${max} images, so ${ok.length - room} were left out`);
       const next = ok.slice(0, room).map((file) => ({

@@ -1,7 +1,7 @@
 import { HASH_MAX, LOCK_MAX, ZIP_MAX } from "@/lib/file/limits";
 import { fileType } from "@/lib/image/decode";
 import { AUDIO_TYPES, MEDIA_MAX, VIDEO_TYPES } from "@/lib/media/plan";
-import { LIVE_TOOLS, type ToolDef } from "./registry";
+import { BASE64_IMAGES, LIVE_TOOLS, type ToolDef } from "./registry";
 import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./sections";
 
 /**
@@ -53,7 +53,7 @@ const OPENS: Record<string, Opens> = {
   "json-formatter": { kinds: ["json"], max: 5 * MIB },
   "word-counter": { kinds: ["text"], max: 5 * MIB },
   "case-converter": { kinds: ["text"], max: 5 * MIB },
-  "image-to-base64": { kinds: ["image"], types: ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml", "image/avif"], max: 10 * MIB },
+  "image-to-base64": { kinds: ["image"], types: BASE64_IMAGES, max: 10 * MIB },
   "icon-refactor": { kinds: ["image"], types: ["image/png", "image/jpeg", "image/svg+xml", "image/webp"], max: 15 * MIB },
   "compress-video": { kinds: ["video"], max: MEDIA_MAX },
   "video-to-gif": { kinds: ["video"], max: MEDIA_MAX },

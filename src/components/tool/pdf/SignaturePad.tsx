@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { ColourField } from "@/components/ui/colour-picker";
 import { Segmented } from "@/components/ui/segmented";
 import { Dropzone } from "../Dropzone";
+import { checkImage, refusedText } from "../file-check";
+
+const SIGNATURE_ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
 export interface Signature {
   url: string;
@@ -170,13 +173,16 @@ export function SignaturePad({ onChange }: { onChange: (s: Signature | null) => 
       ) : (
         <>
           <Dropzone
-            accept={["image/png", "image/jpeg", "image/webp"]}
+            accept={SIGNATURE_ACCEPT}
             multiple={false}
             title="Drop a picture of your signature"
             noun={["a picture", "pictures"]}
             onFiles={async ([f]) => {
               setProblem("");
-              const s = f ? await fromImage(f).catch(() => null) : null;
+              // Drag and paste skip the file picker's filter, so check here too.
+              const v = f ? await checkImage(f, SIGNATURE_ACCEPT) : null;
+              if (v && !v.ok) return setProblem(refusedText(v, SIGNATURE_ACCEPT));
+              const s = v ? await fromImage(v.file).catch(() => null) : null;
               if (!s) setProblem("Couldn't find a signature in that picture. Try a photo of dark ink on white paper.");
               onChange(s);
             }}

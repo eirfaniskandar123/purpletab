@@ -13,7 +13,8 @@ import { clearHandoff, readHandoff } from "@/lib/store/handoff";
 import { formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
-import { Dropzone, acceptLabel } from "./Dropzone";
+import { Dropzone } from "./Dropzone";
+import { checkImages } from "./file-check";
 
 const MAX_FILES = 100;
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -60,14 +61,15 @@ export function ImageToPdf() {
   }, [items.length]);
 
   const addFiles = useCallback(
-    (files: File[]) => {
+    async (files: File[]) => {
       const bad: string[] = [];
-      const ok: File[] = [];
+      const sized: File[] = [];
       for (const f of files) {
-        if (!accept.includes(fileType(f))) bad.push(`${f.name}: this tool takes ${acceptLabel(accept)}`);
-        else if (f.size > MAX_BYTES) bad.push(`${f.name}: bigger than 50 MB`);
-        else ok.push(f);
+        if (accept.includes(fileType(f)) && f.size > MAX_BYTES) bad.push(`${f.name}: bigger than 50 MB`);
+        else sized.push(f);
       }
+      const { ok, skipped, notes } = await checkImages(sized, accept);
+      bad.push(...skipped, ...notes);
       const room = Math.max(0, MAX_FILES - count.current);
       if (ok.length > room) bad.push(`Up to ${MAX_FILES} images per PDF, so ${ok.length - room} were skipped`);
       const next = ok.slice(0, room).map((file) => ({

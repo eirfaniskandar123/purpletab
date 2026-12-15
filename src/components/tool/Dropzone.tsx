@@ -18,6 +18,9 @@ const NAMES: Record<string, string> = {
   "application/pdf": "PDF",
 };
 
+/** The short name people know a type by, like JPG for image/jpeg. */
+export const typeName = (t: string) => NAMES[t] ?? t;
+
 /** "JPG, PNG" for MIME types; extensions like ".csv" show as "CSV". */
 export function acceptLabel(accept: string[]) {
   return [...new Set(accept.map((a) => NAMES[a] ?? (a.startsWith(".") ? a.slice(1).toUpperCase() : a)))].join(", ");

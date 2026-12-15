@@ -111,6 +111,15 @@ const RASTER = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp
 export const HEIC = ["image/heic", "image/heif"];
 const ALL_IMAGES = [...RASTER, ...HEIC, "image/svg+xml"];
 const PHOTOS = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/avif", ...HEIC];
+/**
+ * For tools that make one still picture from yours (resize, crop, remove background and the like). An animated GIF
+ * would quietly lose all but its first frame, so they don't take GIFs. Convert, Image to PDF, Collage, GIF maker and
+ * Color palette still do, and say when a GIF moves.
+ */
+export const STILL_IMAGES = ALL_IMAGES.filter((t) => t !== "image/gif");
+export const STILL_PHOTOS = PHOTOS.filter((t) => t !== "image/gif");
+/** What Image to Base64 takes: the types a data: address works for in browsers. */
+export const BASE64_IMAGES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml", "image/avif"];
 
 const PRIVACY_FAQ: Faq = {
   q: "Are my images uploaded?",
@@ -199,7 +208,7 @@ const ALL_TOOLS: ToolDef[] = [
     status: "live",
     badge: "popular",
     kind: "image",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Resize images online by pixels or percentage, free",
     description: "Resize many images at once to exact pixels, a percentage or a maximum size. Free, private, in your browser.",
     howTo: ["Drop your images.", "Choose a size in pixels or a percentage.", "Download the resized images."],
@@ -226,7 +235,7 @@ const ALL_TOOLS: ToolDef[] = [
     icon: Crop,
     status: "live",
     kind: "image",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Crop images to 1:1, 16:9 or a circle, free",
     description: "Crop many images at once to a fixed aspect ratio, a circle or rounded corners, keeping the part you choose. Free and private.",
     howTo: ["Drop your images.", "Pick a ratio and which part to keep.", "Download the cropped images."],
@@ -758,7 +767,7 @@ const ALL_TOOLS: ToolDef[] = [
     icon: RotateCw,
     status: "live",
     kind: "image",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Rotate and flip images online, free",
     description: "Rotate images by 90°, 180° or 270° and flip them, in bulk and in your browser.",
     howTo: ["Drop your images.", "Pick a rotation and flip.", "Download the fixed images."],
@@ -783,7 +792,7 @@ const ALL_TOOLS: ToolDef[] = [
     icon: Droplet,
     status: "live",
     kind: "image",
-    accept: PHOTOS,
+    accept: STILL_PHOTOS,
     title: "Add a watermark to photos online, free: text or logo",
     description: "Add a text or logo watermark to many photos at once. Choose the position, size, opacity or a repeating pattern. Free and private.",
     howTo: [
@@ -824,7 +833,7 @@ const ALL_TOOLS: ToolDef[] = [
     status: "live",
     badge: "new",
     kind: "image",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Photo filters online: black and white, vintage, vivid, free",
     description: "Add filters to many photos at once: black and white, sepia, vivid, warm, faded and more. Fine-tune brightness and contrast. Free and private.",
     howTo: ["Drop your photos.", "Pick a look, then fine-tune it with the sliders.", "Download the filtered photos."],
@@ -847,7 +856,7 @@ const ALL_TOOLS: ToolDef[] = [
     icon: EyeOff,
     status: "live",
     kind: "custom",
-    accept: PHOTOS,
+    accept: STILL_PHOTOS,
     title: "Blur or pixelate part of a photo online, free",
     description: "Hide faces, number plates, names and other private details. Draw boxes to blur or pixelate them. Free and private.",
     howTo: [
@@ -909,7 +918,7 @@ const ALL_TOOLS: ToolDef[] = [
     status: "live",
     badge: "new",
     kind: "custom",
-    accept: PHOTOS,
+    accept: STILL_PHOTOS,
     title: "Remove background from an image, free and private: transparent PNG",
     description:
       "Cut out people, products, pets and food with AI that runs in your browser, or clear the plain background of a logo. Click things to keep or remove them, or touch up with a brush. Nothing is uploaded.",
@@ -1021,7 +1030,7 @@ const ALL_TOOLS: ToolDef[] = [
     status: "live",
     badge: "new",
     kind: "custom",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Add text to a photo online: captions and memes, free",
     description: "Put captions, titles or meme text on a photo. Bold outlined letters, shadows or a box behind the text. No watermark, no sign-up.",
     howTo: ["Drop a photo.", "Type your text, then drag it into place.", "Pick the font, style and colours, then download."],
@@ -1046,7 +1055,7 @@ const ALL_TOOLS: ToolDef[] = [
     status: "live",
     badge: "new",
     kind: "custom",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Screenshot mockup generator: browser and phone frames, free",
     description: "Turn a screenshot into a clean mockup: a browser window or phone frame on a colour or gradient, with a soft shadow. Download a PNG.",
     howTo: ["Drop a screenshot.", "Pick a browser or phone frame and a background.", "Download the PNG."],
@@ -1070,7 +1079,7 @@ const ALL_TOOLS: ToolDef[] = [
     status: "live",
     badge: "new",
     kind: "custom",
-    accept: ALL_IMAGES,
+    accept: STILL_IMAGES,
     title: "Image splitter: cut a photo into a grid for Instagram, free",
     description: "Split one photo into 3, 4, 6 or 9 tiles for an Instagram grid or a seamless carousel. Tiles are numbered in posting order. Free and private.",
     howTo: ["Drop a photo.", "Pick a grid, like 3 across or 3 × 3.", "Download the tiles as a zip and post them in order."],
@@ -1094,7 +1103,7 @@ const ALL_TOOLS: ToolDef[] = [
     icon: LayoutGrid,
     status: "live",
     kind: "custom",
-    accept: PHOTOS,
+    accept: STILL_PHOTOS,
     title: "Resize an image for Instagram, YouTube, X, Facebook and LinkedIn, free",
     description:
       "Make every social media size from one image: Instagram posts and stories, YouTube thumbnails and banners, X, Facebook and LinkedIn. One ZIP, free and private.",
