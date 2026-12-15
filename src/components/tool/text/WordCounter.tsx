@@ -2,9 +2,11 @@
 
 import { useDeferredValue, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
+import { Segmented } from "@/components/ui/segmented";
 import { useHandoffText } from "@/lib/store/use-handoff";
 import { countText, formatMinutes } from "@/lib/text/count";
+import { cn } from "@/lib/utils";
 
 const fmt = (n: number) => n.toLocaleString("en");
 
@@ -12,6 +14,11 @@ export function WordCounter() {
   const [text, setText] = useState("");
   useHandoffText(setText);
   const s = countText(useDeferredValue(text));
+  const [limit, setLimit] = useState("");
+  const [unit, setUnit] = useState<"words" | "characters">("words");
+  const max = Math.floor(Number(limit));
+  const used = unit === "words" ? s.words : s.characters;
+  const left = max > 0 ? max - used : null;
   const stats: [string, string][] = [
     ["Words", fmt(s.words)],
     ["Characters", fmt(s.characters)],
@@ -48,6 +55,69 @@ export function WordCounter() {
             </div>
           ))}
         </dl>
+        <section aria-label="Word or character limit" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="wc-limit" className="text-sm font-semibold">
+              Limit
+            </label>
+            <Input
+              id="wc-limit"
+              inputMode="numeric"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value.replace(/[^\d]/g, "").slice(0, 7))}
+              placeholder="None"
+              className="h-9 w-28 text-right tabular-nums"
+            />
+          </div>
+          <Segmented
+            label="Count the limit in"
+            value={unit}
+            options={[
+              { value: "words", label: "Words" },
+              { value: "characters", label: "Characters" },
+            ]}
+            onChange={setUnit}
+          />
+          {left === null ? (
+            <p className="text-xs text-muted-foreground">Set a limit, like 500 words for an essay or 280 characters for a post.</p>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className={cn("h-full rounded-full transition-[width] duration-300", left < 0 ? "bg-red-500" : "bg-foreground")} style={{ width: `${Math.min(100, (used / max) * 100)}%` }} />
+              </div>
+              <p className={cn("text-sm font-medium tabular-nums", left < 0 && "text-red-600 dark:text-red-300")} aria-live="polite">
+                {left >= 0 ? `${fmt(left)} ${left === 1 ? unit.slice(0, -1) : unit} left` : `${fmt(-left)} ${left === -1 ? unit.slice(0, -1) : unit} over the limit`}
+              </p>
+            </div>
+          )}
+        </section>
+        <section aria-label="Readability" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold">Readability</h3>
+          {s.readability ? (
+            <>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-xl font-semibold">{s.readability.label}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">Reading ease {s.readability.ease} / 100</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                <div className="h-full rounded-full bg-foreground" style={{ width: `${s.readability.ease}%` }} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                <dt className="text-muted-foreground">School grade</dt>
+                <dd className="text-right tabular-nums">{s.readability.grade}</dd>
+                <dt className="text-muted-foreground">Words a sentence</dt>
+                <dd className="text-right tabular-nums">{s.readability.wordsPerSentence}</dd>
+                <dt className="text-muted-foreground">Long sentences</dt>
+                <dd className={cn("text-right tabular-nums", s.readability.longSentences > 0 && "font-semibold")}>{s.readability.longSentences}</dd>
+              </dl>
+              <p className="text-xs text-muted-foreground">
+                {s.readability.longSentences > 0 ? "Long sentences have over 25 words. Splitting them makes text easier to read." : "Aim for 60 or more for most readers."} Scores are for English.
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Write a few English sentences (20 words or more) to see how easy they are to read.</p>
+          )}
+        </section>
         <div className="rounded-xl border border-border bg-card p-4">
           <h3 className="text-sm font-semibold">Most used words</h3>
           {s.topWords.length ? (

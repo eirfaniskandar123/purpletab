@@ -6,11 +6,11 @@ test("Word counter: counts as you type", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/word-counter");
   await page.getByRole("textbox", { name: "Your text" }).fill("Don't panic. It's a well-known fact!\n\nThe fact is simple, fact.");
-  const counts = page.getByRole("complementary", { name: "Counts" });
+  const counts = page.getByRole("complementary", { name: "Counts" }).locator("dl").first();
   await expect(counts.getByText("Words", { exact: true }).locator("..")).toContainText("11");
   await expect(counts.getByText("Sentences", { exact: true }).locator("..")).toContainText("3");
   await expect(counts.getByText("Paragraphs", { exact: true }).locator("..")).toContainText("2");
-  await expect(counts.getByRole("listitem").first()).toContainText("fact");
+  await expect(page.getByRole("complementary", { name: "Counts" }).getByRole("listitem").first()).toContainText("fact");
   expect(errors).toEqual([]);
 });
 
@@ -91,5 +91,57 @@ test("QR code generator: Wi-Fi code, colour warning, PNG and SVG", async ({ page
   await page.getByLabel("Code colour code").fill("#dddddd");
   await page.getByLabel("Code colour code").press("Enter");
   await expect(page.getByRole("status").filter({ hasText: "too close" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("Word counter: a word limit counts down, and readability scores English", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/word-counter");
+  const box = page.getByRole("textbox", { name: "Your text" });
+  await box.fill("one two three four five six seven");
+  await page.getByLabel("Limit", { exact: true }).fill("5");
+  await expect(page.getByText("2 words over the limit")).toBeVisible();
+  await page.getByRole("button", { name: "Characters" }).click();
+  await expect(page.getByText("28 characters over the limit")).toBeVisible();
+  await expect(page.getByText(/Write a few English sentences/)).toBeVisible();
+  await box.fill("The cat sat on the mat. It was a warm day. The sun was out. We had tea and cake. Then we went home to bed.");
+  const read = page.getByRole("region", { name: "Readability" });
+  await expect(read.getByText(/^(Very easy|Easy)$/)).toBeVisible();
+  await expect(read).toContainText("Reading ease");
+  expect(errors).toEqual([]);
+});
+
+test("Text cleaner: tidies pasted text, and joins lines broken by a PDF", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/text-cleaner");
+  const zwsp = String.fromCharCode(0x200b);
+  await page.getByRole("textbox", { name: "Your text" }).fill(`  Hello   world${zwsp}  \n\n\n\nThe quick brown\nfox jumps.`);
+  const out = page.locator("#clean-out");
+  await expect(out).toHaveValue("Hello world\n\nThe quick brown\nfox jumps.");
+  await expect(page.getByText(/characters removed/)).toBeVisible();
+  await page.getByRole("switch", { name: "Join broken lines" }).click();
+  await expect(out).toHaveValue("Hello world\n\nThe quick brown fox jumps.");
+  await page.getByRole("group", { name: "Blank lines" }).getByRole("button", { name: "Remove" }).click();
+  await expect(out).toHaveValue("Hello world\nThe quick brown fox jumps.");
+  expect(errors).toEqual([]);
+});
+
+test("Encode & decode: URL and Base64 both ways, with a clear message for bad input", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/encode-decode");
+  const input = page.locator("#enc-in");
+  const out = page.locator("#enc-out");
+  await input.fill("a b&c=ü");
+  await expect(out).toHaveValue("a%20b%26c%3D%C3%BC");
+  // Swap puts the result in the input and decodes it.
+  await page.getByRole("button", { name: "Swap: use the result as the input" }).click();
+  await expect(page.getByRole("group", { name: "Encode or decode" }).getByRole("button", { name: "Decode" })).toHaveAttribute("aria-pressed", "true");
+  await expect(out).toHaveValue("a b&c=ü");
+  await page.getByRole("group", { name: "Format" }).getByRole("button", { name: "Base64" }).click();
+  await input.fill("SGkgw7w");
+  await expect(out).toHaveValue("Hi ü");
+  await input.fill("not base64!");
+  await expect(page.getByText(/This isn't Base64/)).toBeVisible();
+  await expect(out).toHaveValue("");
   expect(errors).toEqual([]);
 });
