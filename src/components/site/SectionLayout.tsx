@@ -40,8 +40,14 @@ function SectionNav({ s, current }: { s: Section; current: string }) {
       <hr className="mx-1 my-2 border-border" />
       {groups.map((g) => {
         const open = !!f || opened.includes(g.name);
+        // Read the new state now: React may run the update later, when the event's currentTarget is already null.
+        const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+          const now = e.currentTarget.open;
+          if (f || now === open) return;
+          setOpened((o) => (now ? (o.includes(g.name) ? o : [...o, g.name]) : o.filter((n) => n !== g.name)));
+        };
         return (
-          <details key={g.name} open={open} className="group/nav" onToggle={(e) => !f && e.currentTarget.open !== open && setOpened((o) => (e.currentTarget.open ? [...o, g.name] : o.filter((n) => n !== g.name)))}>
+          <details key={g.name} open={open} className="group/nav" onToggle={onToggle}>
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground group-open/nav:text-foreground [&::-webkit-details-marker]:hidden">
               <ChevronRight className="size-3.5 shrink-0 transition-transform group-open/nav:rotate-90" aria-hidden="true" />
               {g.name}

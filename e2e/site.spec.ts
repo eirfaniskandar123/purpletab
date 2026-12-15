@@ -153,3 +153,27 @@ test("reduced motion turns animations off", async ({ page }) => {
   const ms = await page.locator(".motion-page").evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) * 1000);
   expect(ms).toBeLessThan(1);
 });
+
+test("the section sidebar's groups fold and unfold, even when clicked quickly", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/merge-pdf");
+  const groups = page.locator("details.group\\/nav");
+  const first = groups.first();
+  // Clicks spread over several moments, before React redraws: this used to crash the page (reading 'open' of null).
+  await page.evaluate(async () => {
+    const s = [...document.querySelectorAll("details.group\\/nav > summary")] as HTMLElement[];
+    for (let k = 0; k < 12; k++) {
+      s[k % Math.min(4, s.length)].click();
+      await new Promise((r) => setTimeout(r, k % 3));
+    }
+  });
+  await expect(page.getByText("Application error")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Merge PDF");
+  // A normal click still folds and unfolds a group.
+  const wasOpen = await first.evaluate((d) => (d as HTMLDetailsElement).open);
+  await first.locator("summary").click();
+  await expect.poll(() => first.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(!wasOpen);
+  await first.locator("summary").click();
+  await expect.poll(() => first.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(wasOpen);
+  expect(errors).toEqual([]);
+});
