@@ -284,25 +284,43 @@ export function borderBox(w: number, h: number, b: Border): { width: number; hei
   return { width: w + 2 * pad, height: h + 2 * pad, x: pad, y: pad };
 }
 
-/** Draws the picture inside its border on a new canvas. Rounded corners leave the outside transparent. */
+/** The corner sizes for a border: `inner` rounds the photo, `outer` the frame, so the frame stays the same width all round. */
+export function borderRadii(w: number, h: number, b: Border): { inner: number; outer: number } {
+  const box = borderBox(w, h, b);
+  const inner = Math.min(w, h) * Math.max(0, Math.min(0.5, b.radius));
+  if (inner <= 0) return { inner: 0, outer: 0 };
+  const pad = Math.min(box.x, box.y);
+  return { inner, outer: Math.min(inner + pad, Math.min(box.width, box.height) / 2) };
+}
+
+function roundRect(x: { beginPath(): void; moveTo(a: number, b: number): void; arcTo(a: number, b: number, c: number, d: number, r: number): void; closePath(): void }, left: number, top: number, w: number, h: number, r: number) {
+  const k = Math.min(r, w / 2, h / 2);
+  x.beginPath();
+  x.moveTo(left + k, top);
+  x.arcTo(left + w, top, left + w, top + h, k);
+  x.arcTo(left + w, top + h, left, top + h, k);
+  x.arcTo(left, top + h, left, top, k);
+  x.arcTo(left, top, left + w, top, k);
+  x.closePath();
+}
+
+/** Draws the picture inside its border on a new canvas. Roundness curves the photo's corners, and the frame follows; outside the frame is transparent. */
 export function drawBorder<C extends AnyCanvas>(make: (w: number, h: number) => C, src: CanvasImageSource & { width: number; height: number }, b: Border): C {
   const box = borderBox(src.width, src.height, b);
   const out = make(box.width, box.height);
   const x = ctx(out);
-  const r = Math.min(box.width, box.height) * Math.max(0, Math.min(0.5, b.radius));
+  const { inner, outer } = borderRadii(src.width, src.height, b);
   x.save();
-  if (r > 0) {
-    x.beginPath();
-    x.moveTo(r, 0);
-    x.arcTo(box.width, 0, box.width, box.height, r);
-    x.arcTo(box.width, box.height, 0, box.height, r);
-    x.arcTo(0, box.height, 0, 0, r);
-    x.arcTo(0, 0, box.width, 0, r);
-    x.closePath();
+  if (outer > 0) {
+    roundRect(x, 0, 0, box.width, box.height, outer);
     x.clip();
   }
   x.fillStyle = b.color;
   x.fillRect(0, 0, box.width, box.height);
+  if (inner > 0) {
+    roundRect(x, box.x, box.y, src.width, src.height, inner);
+    x.clip();
+  }
   x.drawImage(src, box.x, box.y);
   x.restore();
   return out;

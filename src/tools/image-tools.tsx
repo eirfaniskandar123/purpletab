@@ -1,6 +1,9 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CompareView } from "@/components/tool/CompareView";
+import { Button } from "@/components/ui/button";
 import { ColourField } from "@/components/ui/colour-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,15 +13,17 @@ import { Switch } from "@/components/ui/switch";
 import { fileToCanvas } from "@/lib/image/decode";
 import { applyFilter, NO_FILTER, type PhotoFilter, PRESETS as FILTER_PRESETS } from "@/lib/image/filters";
 import { autoLevels, levels, sharpen } from "@/lib/image/enhance";
-import { drawBorder, drawWatermark } from "@/lib/image/pipeline";
+import { borderBox, drawBorder, drawWatermark } from "@/lib/image/pipeline";
 import type { Border, ImageJob, MarkPosition, OutMime, Watermark } from "@/lib/image/types";
 import { cn } from "@/lib/utils";
 
 /** Settings panel + recipe for each tool that uses the shared ToolShell. */
 export interface ImageToolConfig<O> {
   defaults: O;
-  /** Settings panel. `files` are the images added so far (for live previews). */
-  Options: (p: { value: O; onChange: (v: O) => void; files: File[] }) => ReactNode;
+  /** Settings panel. `files` are the images added so far; `active` is the one the live preview shows. */
+  Options: (p: OptionsProps<O>) => ReactNode;
+  /** Has a live preview of one image, so clicking a photo in the list picks which. */
+  preview?: boolean;
   job: (o: O) => ImageJob;
   /** Added to output file names, e.g. "-compressed". */
   suffix?: string;
@@ -28,6 +33,58 @@ export interface ImageToolConfig<O> {
   action: string;
   /** Show the hidden metadata found in each file before processing. */
   scanMetadata?: boolean;
+}
+
+export interface OptionsProps<O> {
+  value: O;
+  onChange: (v: O) => void;
+  files: File[];
+  active: number;
+  onActive: (i: number) => void;
+}
+
+type PickProps = Pick<OptionsProps<unknown>, "files" | "active" | "onActive">;
+
+/** The settings card's Preview part: which photo it shows, with arrows to step through a batch. */
+function PreviewSection({ files, active, onActive, children }: PickProps & { children: ReactNode }) {
+  const n = files.length;
+  const file = files[Math.min(active, n - 1)];
+  if (!file) return null;
+  return (
+    <Section
+      title="Preview"
+      hint={n > 1 ? `${file.name} · ${active + 1} of ${n}` : file.name}
+      aside={
+        n > 1 && (
+          <div className="flex shrink-0 gap-1">
+            <Button variant="outline" size="icon" className="size-9" aria-label="Previous image" onClick={() => onActive((active - 1 + n) % n)}>
+              <ChevronLeft />
+            </Button>
+            <Button variant="outline" size="icon" className="size-9" aria-label="Next image" onClick={() => onActive((active + 1) % n)}>
+              <ChevronRight />
+            </Button>
+          </div>
+        )
+      }
+    >
+      {children}
+    </Section>
+  );
+}
+
+function PreviewLoading() {
+  return <div className="grid h-40 place-items-center rounded-lg bg-checker text-xs text-muted-foreground">Opening photo…</div>;
+}
+
+/** Copies `src` into `c` at the same size. */
+function paint(c: HTMLCanvasElement | null, src: HTMLCanvasElement) {
+  if (!c) return null;
+  c.width = src.width;
+  c.height = src.height;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  x.clearRect(0, 0, c.width, c.height);
+  x.drawImage(src, 0, 0);
+  return c;
 }
 
 export function Section({ title, hint, children, aside }: { title: string; hint?: string; children?: ReactNode; aside?: ReactNode }) {
@@ -531,50 +588,34 @@ const toWatermark = (o: WatermarkOpts): Watermark => ({
   logo: o.kind === "logo" ? o.logo : null,
 });
 
-/** The first image with the current watermark, drawn with the same code as the export. */
-function WatermarkPreview({ file, wm }: { file?: File; wm: Watermark }) {
-  const base = useRef<HTMLCanvasElement | null>(null);
-  const view = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(0);
-
+/** One image with the current watermark, drawn with the same code as the export, against the plain image. */
+function WatermarkPreview({ file, wm }: { file: File; wm: Watermark }) {
+  const base = useSmallCanvas(file, 640);
+  const before = useRef<HTMLCanvasElement>(null);
+  const after = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    let alive = true;
-    base.current = null;
-    if (file)
-      fileToCanvas(file, 640)
-        .then((c) => {
-          if (!alive) return;
-          base.current = c;
-          setReady((n) => n + 1);
-        })
-        .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [file]);
-
-  useEffect(() => {
-    const src = base.current;
-    const out = view.current;
-    if (!src || !out) return;
-    out.width = src.width;
-    out.height = src.height;
-    out.getContext("2d")!.drawImage(src, 0, 0);
-    drawWatermark(out, wm).catch(() => {});
-  }, [wm, ready]);
-
-  if (!file) return null;
+    if (!base) return;
+    paint(before.current, base);
+    const out = paint(after.current, base);
+    if (out) drawWatermark(out, wm).catch(() => {});
+  }, [base, wm]);
+  if (!base) return <PreviewLoading />;
   return (
-    <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-checker">
-      <canvas ref={view} aria-label="Preview of the watermark on your first image" className="max-h-64 max-w-full" />
-    </div>
+    <CompareView
+      width={base.width}
+      height={base.height}
+      maxHeight={300}
+      label={`Compare ${file.name} with and without the watermark`}
+      before={<canvas ref={before} aria-label={`Before: ${file.name}`} className="block size-full" />}
+      after={<canvas ref={after} aria-label={`Preview of the watermark on ${file.name}`} className="block size-full" />}
+    />
   );
 }
 
 const POSITIONS: Exclude<MarkPosition, "tile">[] = ["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"];
 const POSITION_NAMES: Record<string, string> = { t: "top", m: "middle", b: "bottom", l: "left", c: "centre", r: "right" };
 
-function WatermarkOptions({ value: o, onChange, files }: { value: WatermarkOpts; onChange: (v: WatermarkOpts) => void; files: File[] }) {
+function WatermarkOptions({ value: o, onChange, files, active, onActive }: OptionsProps<WatermarkOpts>) {
   const logoInput = useRef<HTMLInputElement>(null);
   const [logoUrl, setLogoUrl] = useState("");
   useEffect(() => {
@@ -587,9 +628,9 @@ function WatermarkOptions({ value: o, onChange, files }: { value: WatermarkOpts;
 
   return (
     <>
-      <Section title="Preview" hint={files.length > 1 ? `Showing your first image. The same mark goes on all ${files.length}.` : undefined}>
-        <WatermarkPreview file={files[0]} wm={wm} />
-      </Section>
+      <PreviewSection files={files} active={active} onActive={onActive}>
+        <WatermarkPreview file={files[active] ?? files[0]} wm={wm} />
+      </PreviewSection>
       <Section title="Watermark">
         <Segmented
           label="Watermark type"
@@ -699,6 +740,7 @@ const watermark: ImageToolConfig<WatermarkOpts> = {
   suffix: "-watermarked",
   job: (o) => ({ format: "same", quality: 0.92, watermark: toWatermark(o) }),
   Options: WatermarkOptions,
+  preview: true,
 };
 
 // ---------- Photo filters ----------
@@ -710,7 +752,7 @@ const ADJUST: { key: "brightness" | "contrast" | "saturation" | "warmth" | "vign
   { key: "vignette", label: "Dark corners", min: 0 },
 ];
 
-/** The first image, small, drawn with the same pixel code as the export. */
+/** One image, small, for previews drawn with the same pixel code as the export. */
 function useSmallCanvas(file: File | undefined, side: number) {
   const [base, setBase] = useState<HTMLCanvasElement | null>(null);
   useEffect(() => {
@@ -743,16 +785,32 @@ function FilteredCanvas({ base, filter, label, className }: { base: HTMLCanvasEl
   return <canvas ref={view} aria-label={label || undefined} aria-hidden={label ? undefined : true} className={className} />;
 }
 
-function FilterOptions({ value: o, onChange, files }: { value: PhotoFilter; onChange: (v: PhotoFilter) => void; files: File[] }) {
-  const big = useSmallCanvas(files[0], 640);
-  const thumb = useSmallCanvas(files[0], 120);
+function PlainCanvas({ src, label }: { src: HTMLCanvasElement; label: string }) {
+  const view = useRef<HTMLCanvasElement>(null);
+  useEffect(() => void paint(view.current, src), [src]);
+  return <canvas ref={view} aria-label={label} className="block size-full" />;
+}
+
+function FilterOptions({ value: o, onChange, files, active, onActive }: OptionsProps<PhotoFilter>) {
+  const file = files[active] ?? files[0];
+  const big = useSmallCanvas(file, 640);
+  const thumb = useSmallCanvas(file, 120);
   return (
     <>
-      {big && (
-        <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-checker">
-          <FilteredCanvas base={big} filter={o} label="Preview of the filter on your first image" className="max-h-64 max-w-full" />
-        </div>
-      )}
+      <PreviewSection files={files} active={active} onActive={onActive}>
+        {big ? (
+          <CompareView
+            width={big.width}
+            height={big.height}
+            maxHeight={300}
+            label={`Compare ${file.name} with and without the filter`}
+            before={<PlainCanvas src={big} label={`Before: ${file.name}`} />}
+            after={<FilteredCanvas base={big} filter={o} label={`Preview of the filter on ${file.name}`} className="block size-full" />}
+          />
+        ) : (
+          <PreviewLoading />
+        )}
+      </PreviewSection>
       <Section title="Look">
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Look">
           {FILTER_PRESETS.map((p) => (
@@ -804,6 +862,7 @@ const photoFilters: ImageToolConfig<PhotoFilter> = {
   suffix: "-filtered",
   job: (o) => ({ format: "same", quality: 0.92, filter: o }),
   Options: FilterOptions,
+  preview: true,
 };
 
 // ---------- Adjust quality ----------
@@ -820,36 +879,39 @@ interface AdjustOpts {
 const adjustFilter = (o: AdjustOpts): PhotoFilter => ({ ...NO_FILTER, brightness: o.brightness, contrast: o.contrast });
 
 /**
- * The middle of the first photo at full size, before and after. Sharpening only shows at 100%. Auto fix measures the
- * light of the whole photo (from a small copy), so this part is stretched the same way as the download.
+ * One photo before and after, drawn with the export's pixel code. "Close up" shows the middle at full size, where
+ * sharpening shows. Auto fix measures the light of the whole photo (from a small copy), so both views are stretched
+ * the same way as the download.
  */
-function AdjustPreview({ file, o }: { file?: File; o: AdjustOpts }) {
+function AdjustPreview({ file, o }: { file: File; o: AdjustOpts }) {
   const before = useRef<HTMLCanvasElement>(null);
   const after = useRef<HTMLCanvasElement>(null);
-  const [src, setSrc] = useState<{ crop: ImageData; lv: { low: number; high: number } } | null>(null);
+  const [view, setView] = useState<"whole" | "close">("whole");
+  const [src, setSrc] = useState<{ whole: ImageData; close: ImageData; lv: { low: number; high: number } } | null>(null);
   useEffect(() => {
     let alive = true;
     setSrc(null);
-    if (file)
-      Promise.all([fileToCanvas(file, 6000), fileToCanvas(file, 480)])
-        .then(([full, small]) => {
-          if (!alive) return;
-          const side = Math.min(280, full.width, full.height);
-          const crop = full.getContext("2d")!.getImageData(Math.round((full.width - side) / 2), Math.round((full.height - side) / 2), side, side);
-          setSrc({ crop, lv: levels(small.getContext("2d")!.getImageData(0, 0, small.width, small.height).data) });
-        })
-        .catch(() => {});
+    Promise.all([fileToCanvas(file, 6000), fileToCanvas(file, 640)])
+      .then(([full, small]) => {
+        if (!alive) return;
+        const side = Math.min(320, full.width, full.height);
+        const close = full.getContext("2d")!.getImageData(Math.round((full.width - side) / 2), Math.round((full.height - side) / 2), side, side);
+        const whole = small.getContext("2d")!.getImageData(0, 0, small.width, small.height);
+        setSrc({ whole, close, lv: levels(whole.data) });
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
   }, [file]);
+  const img = src && (view === "close" ? src.close : src.whole);
   useEffect(() => {
-    if (!src) return;
+    if (!src || !img) return;
     const draw = (c: HTMLCanvasElement | null, fix: boolean) => {
       if (!c) return;
-      c.width = src.crop.width;
-      c.height = src.crop.height;
-      const d = new ImageData(new Uint8ClampedArray(src.crop.data), src.crop.width, src.crop.height);
+      c.width = img.width;
+      c.height = img.height;
+      const d = new ImageData(new Uint8ClampedArray(img.data), img.width, img.height);
       if (fix) {
         if (o.auto) autoLevels(d.data, src.lv);
         applyFilter(d.data, d.width, d.height, adjustFilter(o));
@@ -859,28 +921,44 @@ function AdjustPreview({ file, o }: { file?: File; o: AdjustOpts }) {
     };
     draw(before.current, false);
     draw(after.current, true);
-  }, [src, o]);
-  if (!file) return null;
+  }, [src, img, o]);
   return (
-    <figure className="flex flex-col gap-2 px-3 pt-3">
-      <div className="grid grid-cols-2 gap-2">
-        {(["Before", "After"] as const).map((label, i) => (
-          <div key={label} className="relative overflow-hidden rounded-lg border border-border bg-checker">
-            <canvas ref={i ? after : before} aria-label={`${label}: the middle of your first image at full size`} className="block aspect-square w-full object-cover" />
-            <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">{label}</span>
-          </div>
-        ))}
-      </div>
-      <figcaption className="text-xs text-muted-foreground">The middle of your first image, at full size.</figcaption>
-    </figure>
+    <div className="flex flex-col gap-2">
+      <Segmented
+        label="Preview size"
+        value={view}
+        options={[
+          { value: "whole", label: "Whole photo" },
+          { value: "close", label: "Close up" },
+        ]}
+        onChange={setView}
+      />
+      {img ? (
+        <CompareView
+          key={view}
+          width={img.width}
+          height={img.height}
+          maxHeight={300}
+          label={`Compare ${file.name} before and after the fix`}
+          before={<canvas ref={before} aria-label={`Before: ${file.name}`} className="block size-full" />}
+          after={<canvas ref={after} aria-label={`After: ${file.name}`} className="block size-full" />}
+        />
+      ) : (
+        <PreviewLoading />
+      )}
+      <p className="text-xs text-muted-foreground">{view === "close" ? "The middle of the photo at full size, where sharpening shows." : "Use Close up to see the sharpening at full size."}</p>
+    </div>
   );
 }
 
-function AdjustOptions({ value: o, onChange, files }: { value: AdjustOpts; onChange: (v: AdjustOpts) => void; files: File[] }) {
+function AdjustOptions({ value: o, onChange, files, active, onActive }: OptionsProps<AdjustOpts>) {
   const lossy = o.format !== "image/png";
+  const file = files[active] ?? files[0];
   return (
     <>
-      <AdjustPreview file={files[0]} o={o} />
+      <PreviewSection files={files} active={active} onActive={onActive}>
+        {file && <AdjustPreview file={file} o={o} />}
+      </PreviewSection>
       <Section title="Fix">
         <SwitchRow id="auto-fix" label="Auto fix light" hint="Stretches dull, flat light so blacks are black and whites are white" checked={o.auto} onChange={(auto) => onChange({ ...o, auto })} />
         <div className="flex flex-col gap-1">
@@ -914,36 +992,51 @@ const adjustQuality: ImageToolConfig<AdjustOpts> = {
   suffix: "-fixed",
   job: (o) => ({ format: o.format, quality: o.quality, filter: adjustFilter(o), enhance: { auto: o.auto, sharpen: o.sharpen } }),
   Options: AdjustOptions,
+  preview: true,
 };
 
 // ---------- Add border ----------
 const BORDER_COLOURS = ["#FFFFFF", "#000000", "#F4EFE6", "#F25A18"];
 
-function BorderPreview({ file, b }: { file?: File; b: Border }) {
-  const view = useRef<HTMLCanvasElement>(null);
+/** The framed photo against the same photo with no frame, lined up in the frame's box. */
+function BorderPreview({ file, b }: { file: File; b: Border }) {
+  const before = useRef<HTMLCanvasElement>(null);
+  const after = useRef<HTMLCanvasElement>(null);
   const base = useSmallCanvas(file, 480);
+  const box = base && borderBox(base.width, base.height, b);
   useEffect(() => {
-    const c = view.current;
-    if (!c || !base) return;
+    if (!base) return;
     const framed = drawBorder((w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), base, b);
+    paint(after.current, framed);
+    const c = before.current;
+    if (!c) return;
     c.width = framed.width;
     c.height = framed.height;
     const x = c.getContext("2d")!;
     x.clearRect(0, 0, c.width, c.height);
-    x.drawImage(framed, 0, 0);
+    const at = borderBox(base.width, base.height, b);
+    x.drawImage(base, at.x, at.y);
   }, [base, b]);
-  if (!file) return null;
+  if (!base || !box) return <PreviewLoading />;
   return (
-    <div className="grid place-items-center overflow-hidden rounded-lg border border-border bg-checker p-3">
-      <canvas ref={view} aria-label="Preview of the border on your first image" className="max-h-64 max-w-full" />
-    </div>
+    <CompareView
+      width={box.width}
+      height={box.height}
+      maxHeight={300}
+      label={`Compare ${file.name} with and without the border`}
+      before={<canvas ref={before} aria-label={`Before: ${file.name}`} className="block size-full" />}
+      after={<canvas ref={after} aria-label={`Preview of the border on ${file.name}`} className="block size-full" />}
+    />
   );
 }
 
-function BorderOptions({ value: b, onChange, files }: { value: Border; onChange: (v: Border) => void; files: File[] }) {
+function BorderOptions({ value: b, onChange, files, active, onActive }: OptionsProps<Border>) {
+  const file = files[active] ?? files[0];
   return (
     <>
-      <BorderPreview file={files[0]} b={b} />
+      <PreviewSection files={files} active={active} onActive={onActive}>
+        {file && <BorderPreview file={file} b={b} />}
+      </PreviewSection>
       <Section title="Shape">
         <Segmented
           label="Shape"
@@ -979,7 +1072,10 @@ function BorderOptions({ value: b, onChange, files }: { value: Border; onChange:
           <ColourField label="Border colour" value={b.color} onChange={(hex) => onChange({ ...b, color: hex.toUpperCase() })} />
         </div>
       </Section>
-      <Section title="Rounded corners" hint={b.radius > 0 ? "The corners outside become see-through, so a JPG is saved as PNG." : undefined}>
+      <Section
+        title="Rounded corners"
+        hint={b.radius > 0 ? "The photo's corners and the frame round together. The corners outside become see-through, so a JPG is saved as PNG." : undefined}
+      >
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">Roundness</span>
@@ -998,6 +1094,7 @@ const addBorder: ImageToolConfig<Border> = {
   suffix: "-border",
   job: (b) => ({ format: "same", quality: 0.92, border: b }),
   Options: BorderOptions,
+  preview: true,
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

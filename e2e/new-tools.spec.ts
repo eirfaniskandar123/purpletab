@@ -59,7 +59,7 @@ test("Add watermark: live preview and download", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/add-watermark");
   await page.locator('input[type="file"]').first().setInputFiles([png("photo.png", 1000, 700)]);
-  await expect(page.getByLabel("Preview of the watermark on your first image")).toBeVisible();
+  await expect(page.getByLabel("Preview of the watermark on photo.png")).toBeVisible();
   await page.getByLabel("Text", { exact: true }).fill("© LocalTab test");
   await page.getByLabel("Repeat across the image").click();
   await page.getByRole("button", { name: "Watermark 1 image" }).click();
@@ -100,6 +100,11 @@ test("Blur & pixelate: draw a box and download", async ({ page }) => {
   await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.7, { steps: 5 });
   await page.mouse.up();
   await expect(page.getByText("1 area hidden. Drag again to add more.")).toBeVisible();
+  // Compare shows the image before and after; turning it off brings back the drawing canvas.
+  await page.getByRole("button", { name: "Compare" }).click();
+  await expect(page.getByRole("group", { name: "Your image, before and after" }).getByRole("slider", { name: "Before and after" })).toBeVisible();
+  await page.getByRole("button", { name: "Comparing" }).click();
+  await expect(canvas).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download", exact: true }).click()]);
   expect(dl.suggestedFilename()).toBe("street-pixelated.png");
   expect(readPng(readFileSync(await dl.path())).width).toBe(800);

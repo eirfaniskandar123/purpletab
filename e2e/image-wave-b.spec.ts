@@ -20,7 +20,7 @@ test("Photo filters: black and white on every image", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/photo-filters");
   await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("red.png", 300, 200)]);
-  await expect(page.getByLabel("Preview of the filter on your first image")).toBeVisible();
+  await expect(page.getByLabel("Preview of the filter on red.png")).toBeVisible();
   await page.getByRole("group", { name: "Look" }).getByRole("button", { name: "Black & white" }).click();
   await page.getByRole("button", { name: "Apply filter to 1 image" }).click();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download red-filtered.png" }).click({ timeout: 30_000 })]);
@@ -138,7 +138,9 @@ test("Add border: pads a wide photo to a square, then rounds the corners", async
   const errors = watchErrors(page);
   await page.goto("/add-border");
   await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("wide.png", 300, 200)]);
-  await expect(page.getByLabel("Preview of the border on your first image")).toBeVisible();
+  await expect(page.getByLabel("Preview of the border on wide.png")).toBeVisible();
+  // The preview compares with and without the frame.
+  await expect(page.getByRole("group", { name: "Compare wide.png with and without the border" }).getByRole("slider", { name: "Before and after" })).toBeVisible();
   await page.getByRole("button", { name: "Make it square" }).click();
   await page.getByRole("button", { name: "Border colour #000000" }).click();
   const save = async () => {
@@ -162,6 +164,11 @@ test("Add border: pads a wide photo to a square, then rounds the corners", async
   const rounded = await save();
   expect(rounded.rgba[3]).toBe(0);
   expect(rounded.rgba[mid + 3]).toBe(255);
+  // The photo (at 10, 60) gets round corners too, so the frame follows them: just inside its corner is frame, not photo.
+  const nook = (62 * 320 + 12) * 4;
+  expect(Array.from(rounded.rgba.slice(nook, nook + 4))).toEqual([0, 0, 0, 255]);
+  // The result screen lines the photo up inside its frame to compare.
+  await expect(page.getByRole("group", { name: "Compare wide-border.png before and after" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -170,16 +177,22 @@ test("Adjust quality: auto fix stretches a dull photo, and sharpening shows in t
   await page.goto("/adjust-quality");
   // A grey photo with a slightly lighter box: flat, dull light.
   await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("dull.png", 400, 300, [110, 110, 110], [150, 150, 150])]);
-  await expect(page.getByLabel("Before: the middle of your first image at full size")).toBeVisible();
+  await expect(page.getByLabel("Before: dull.png")).toBeVisible();
   await expect(page.getByRole("switch", { name: "Auto fix light" })).toBeChecked();
   // The After side differs from the Before side.
   const changed = () =>
     page.evaluate(() => {
-      const [b, a] = [...document.querySelectorAll<HTMLCanvasElement>('canvas[aria-label$="at full size"]')].map((c) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data);
+      const [b, a] = ['canvas[aria-label="Before: dull.png"]', 'canvas[aria-label="After: dull.png"]'].map((q) => {
+        const c = document.querySelector<HTMLCanvasElement>(q)!;
+        return c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      });
       let diff = 0;
       for (let i = 0; i < b.length; i += 4) diff += Math.abs(b[i] - a[i]);
       return diff;
     });
+  await expect.poll(changed).toBeGreaterThan(0);
+  // Close up shows the middle at full size, still compared.
+  await page.getByRole("button", { name: "Close up" }).click();
   await expect.poll(changed).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Fix 1 image" }).click();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download dull-fixed.png" }).click({ timeout: 30_000 })]);
@@ -187,5 +200,27 @@ test("Adjust quality: auto fix stretches a dull photo, and sharpening shows in t
   const at = (x: number, y: number) => rgba[(y * width + x) * 4];
   // The gap between the box and the background is much bigger than the 40 it was.
   expect(at(200, 150) - at(20, 20)).toBeGreaterThan(80);
+  expect(errors).toEqual([]);
+});
+
+test("Adjust quality: with several photos you pick which one the preview shows", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/adjust-quality");
+  await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("one.png", 300, 200), pngWithBox("two.png", 200, 300, [90, 90, 90])]);
+  await expect(page.getByLabel("Before: one.png")).toBeVisible();
+  await expect(page.getByText("one.png · 1 of 2")).toBeVisible();
+  // Click the second photo in the list.
+  await page.getByRole("button", { name: "Preview two.png" }).click();
+  await expect(page.getByLabel("Before: two.png")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Preview two.png" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Previewing")).toBeVisible();
+  // Or step with the arrows.
+  await page.getByRole("button", { name: "Next image" }).click();
+  await expect(page.getByLabel("Before: one.png")).toBeVisible();
+  // The result screen compares each photo too.
+  await page.getByRole("button", { name: "Fix 2 images" }).click();
+  await expect(page.getByRole("group", { name: "Compare one-fixed.png before and after" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next image" }).click();
+  await expect(page.getByRole("group", { name: "Compare two-fixed.png before and after" })).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -28,7 +28,7 @@ export interface Border {
   /** 0 to 0.25. */
   width: number;
   color: string;
-  /** How round the outer corners are: 0 to 0.5 of the framed picture's shorter side. The outside becomes transparent. */
+  /** How round the photo's corners are: 0 to 0.5 of the photo's shorter side. The frame's outer corners follow, and outside them is transparent. */
   radius: number;
   /** Pad the picture out to a square, instead of an even frame. */
   square: boolean;

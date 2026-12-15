@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Download, FileWarning, Info, LoaderCircle, MapPin, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Download, Eye, FileWarning, Info, LoaderCircle, MapPin, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,8 +13,10 @@ import { clearHandoff, readHandoff, setHandoff } from "@/lib/store/handoff";
 import { scrollToTop, stagger } from "@/lib/motion";
 import { cn, formatBytes } from "@/lib/utils";
 import { IMAGE_TOOLS } from "@/tools/image-tools";
+import { borderBox } from "@/lib/image/pipeline";
+import type { ImageJob } from "@/lib/image/types";
 import { getTool } from "@/tools/registry";
-import { BeforeAfter } from "./BeforeAfter";
+import { CompareView } from "./CompareView";
 import { Dropzone } from "./Dropzone";
 import { checkImages } from "./file-check";
 
@@ -79,6 +81,8 @@ export function ToolShell({ slug }: { slug: string }) {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [results, setResults] = useState<Processed[]>([]);
   const [zipping, setZipping] = useState(false);
+  /** The image the live preview shows (tools with `preview`). */
+  const [activeId, setActiveId] = useState<string | null>(null);
   const took = useRef(false);
   const count = useRef(0);
   useEffect(() => {
@@ -183,11 +187,15 @@ export function ToolShell({ slug }: { slug: string }) {
     router.push(`/${nextSlug}`);
   }
 
+  const activeIndex = Math.max(0, items.findIndex((it) => it.id === activeId));
+
   // ---------- Result screen ----------
   if (phase === "done") {
-    const first = totals.ok.find((r) => !r.kept);
-    const firstItem = first && items.find((i) => i.file === first.original);
-    const sameShape = first && firstItem && first.width === firstItem.width && first.height === firstItem.height;
+    const job = cfg.job(opts);
+    const pairs = totals.ok
+      .filter((r) => !r.kept && r.mime !== "image/svg+xml" && !isHeic(r.original))
+      .map((r) => ({ r, item: items.find((i) => i.file === r.original) }))
+      .filter((p): p is { r: Processed; item: Item & { width: number; height: number } } => !!p.item?.width && !!p.item.height && !!placeBefore(p.item.width, p.item.height!, p.r, job));
     const fellBack = totals.ok.some((r) => r.fellBack);
     const kept = totals.ok.filter((r) => r.kept).length;
     const over = totals.ok.filter((r) => r.overBudget).length;
@@ -250,9 +258,9 @@ export function ToolShell({ slug }: { slug: string }) {
           </ul>
         )}
 
-        {first && sameShape && first.mime !== "image/svg+xml" && !isHeic(first.original) && (
+        {pairs.length > 0 && (
           <div style={stagger(2)} className="motion-enter">
-            <BeforeAfter before={first.original} after={first.blob} name={first.name} />
+            <ResultCompare pairs={pairs} job={job} />
           </div>
         )}
 
@@ -352,8 +360,15 @@ export function ToolShell({ slug }: { slug: string }) {
               </Button>
             </div>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
-              {items.map((it, i) => (
-                <li key={it.id} style={stagger(i)} className="motion-pop overflow-hidden rounded-xl border border-border bg-background">
+              {items.map((it, i) => {
+                const pickable = cfg.preview && items.length > 1;
+                const on = pickable && i === activeIndex;
+                return (
+                <li
+                  key={it.id}
+                  style={stagger(i)}
+                  className={cn("motion-pop overflow-hidden rounded-xl border border-border bg-background", on && "border-primary ring-2 ring-primary/40")}
+                >
                   <div className="relative grid aspect-[4/3] place-items-center bg-checker">
                     {it.url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -361,6 +376,20 @@ export function ToolShell({ slug }: { slug: string }) {
                     ) : (
                       <span className="flex items-center gap-2 text-xs text-muted-foreground">
                         <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> Opening photo…
+                      </span>
+                    )}
+                    {pickable && (
+                      <button
+                        type="button"
+                        aria-label={`Preview ${it.file.name}`}
+                        aria-pressed={on}
+                        onClick={() => setActiveId(it.id)}
+                        className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      />
+                    )}
+                    {on && (
+                      <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+                        <Eye aria-hidden="true" className="size-3.5" /> Previewing
                       </span>
                     )}
                     <button
@@ -399,13 +428,15 @@ export function ToolShell({ slug }: { slug: string }) {
                     )}
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
+            {cfg.preview && items.length > 1 && <p className="-mt-1 text-xs text-muted-foreground">Click a photo to see it in the preview. Your settings go on every photo.</p>}
             <Dropzone accept={accept} onFiles={addFiles} compact />
           </section>
 
           <aside aria-label="Settings" style={stagger(1)} className="motion-enter flex min-w-0 flex-[1_1_320px] flex-col overflow-hidden rounded-2xl border border-border bg-card">
-            <cfg.Options value={opts} onChange={setOpts} files={files} />
+            <cfg.Options value={opts} onChange={setOpts} files={files} active={activeIndex} onActive={(i) => setActiveId(items[i]?.id ?? null)} />
             <div className="flex flex-col gap-3 border-t border-border p-5">
               {phase === "working" && (
                 <div className="flex flex-col gap-2" role="status" aria-live="polite">
@@ -444,5 +475,73 @@ export function ToolShell({ slug }: { slug: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Where the original sits inside the result, as shares of the result's box, so the two line up under the compare line.
+ * A border puts the photo in the middle of its frame; the same shape just fills the box. Anything else (a crop, a turn)
+ * can't be lined up, so it isn't compared.
+ */
+function placeBefore(w: number, h: number, r: Processed, job: ImageJob): { left: number; top: number; width: number; height: number } | null {
+  if (job.border) {
+    const b = borderBox(w, h, job.border);
+    if (b.width !== r.width || b.height !== r.height) return null;
+    return { left: b.x / b.width, top: b.y / b.height, width: w / b.width, height: h / b.height };
+  }
+  return Math.abs(w / h - r.width / r.height) < 0.01 ? { left: 0, top: 0, width: 1, height: 1 } : null;
+}
+
+function ResultCompare({ pairs, job }: { pairs: { r: Processed; item: Item & { width: number; height: number } }[]; job: ImageJob }) {
+  const [at, setAt] = useState(0);
+  const { r, item } = pairs[Math.min(at, pairs.length - 1)];
+  const place = placeBefore(item.width, item.height, r, job)!;
+  const after = useMemo(() => URL.createObjectURL(r.blob), [r.blob]);
+  useEffect(() => () => URL.revokeObjectURL(after), [after]);
+  const n = pairs.length;
+  return (
+    <section aria-label={`Before and after: ${r.name}`} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">Before and after · {r.name}</p>
+          <p className="text-xs text-muted-foreground">
+            Drag across the picture to compare · {formatBytes(item.file.size)} → {formatBytes(r.blob.size)}
+          </p>
+        </div>
+        {n > 1 && (
+          <div className="flex items-center gap-2">
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {at + 1} of {n}
+            </span>
+            <Button variant="outline" size="icon" aria-label="Previous image" onClick={() => setAt((at - 1 + n) % n)}>
+              <ChevronLeft />
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Next image" onClick={() => setAt((at + 1) % n)}>
+              <ChevronRight />
+            </Button>
+          </div>
+        )}
+      </div>
+      <CompareView
+        key={r.id}
+        width={r.width}
+        height={r.height}
+        label={`Compare ${r.name} before and after`}
+        after={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={after} alt={`After: ${r.name}`} draggable={false} className="block size-full" />
+        }
+        before={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.url}
+            alt={`Before: ${item.file.name}`}
+            draggable={false}
+            className="absolute block"
+            style={{ left: `${place.left * 100}%`, top: `${place.top * 100}%`, width: `${place.width * 100}%`, height: `${place.height * 100}%` }}
+          />
+        }
+      />
+    </section>
   );
 }

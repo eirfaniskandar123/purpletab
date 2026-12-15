@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyEnhance, autoLevels, isNoEnhance, levels, sharpen } from "./enhance";
-import { borderBox } from "./pipeline";
+import { borderBox, borderRadii } from "./pipeline";
 
 /** w × h grey pixels, from a function of x and y. */
 function grey(w: number, h: number, f: (x: number, y: number) => number): Uint8ClampedArray {
@@ -103,5 +103,21 @@ describe("borderBox", () => {
 
   it("caps the width at a quarter of the shorter side", () => {
     expect(borderBox(100, 100, { width: 3, color: "#fff", radius: 0, square: false }).width).toBe(150);
+  });
+});
+
+describe("borderRadii", () => {
+  const b = { width: 0.1, color: "#fff", square: false };
+  it("rounds the photo and the frame together, so the frame keeps its width", () => {
+    // 400 x 200 photo, 20 px frame: the photo gets 10% of 200, the frame that plus 20.
+    expect(borderRadii(400, 200, { ...b, radius: 0.1 })).toEqual({ inner: 20, outer: 40 });
+  });
+  it("keeps square corners at 0", () => {
+    expect(borderRadii(400, 200, { ...b, radius: 0 })).toEqual({ inner: 0, outer: 0 });
+  });
+  it("never rounds the frame past half its shorter side", () => {
+    const r = borderRadii(400, 200, { ...b, radius: 0.5 });
+    expect(r.inner).toBe(100);
+    expect(r.outer).toBe(120);
   });
 });
