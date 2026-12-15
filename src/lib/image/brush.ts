@@ -15,6 +15,11 @@ export interface Stroke {
   size: number;
   points: [number, number][];
 }
+/**
+ * What the layer replays, in order: brush strokes, and whole masks (Select keeping or removing a thing). A mask is
+ * given as a function, so a compact copy can be kept and scaled up to the image only when it's painted.
+ */
+export type LayerOp = { kind: "stroke"; stroke: Stroke } | { kind: "mask"; mode: BrushMode; alpha: () => Uint8ClampedArray };
 export interface Layer {
   w: number;
   h: number;
@@ -66,16 +71,41 @@ export function dab(layer: Layer, mode: BrushMode, cx: number, cy: number, size:
       if (strength <= before) continue;
       layer.stroke[i] = strength;
       // Only the part that is stronger than this stroke's earlier dabs is new.
-      const s = before === 255 ? 1 : (strength - before) / (255 - before);
-      const c = layer.cover[i] / 255;
-      const c2 = 1 - (1 - c) * (1 - s);
-      layer.value[i] = c2 > 0 ? Math.round((layer.value[i] * c * (1 - s) + T * s) / c2) : 0;
-      layer.cover[i] = Math.round(c2 * 255);
+      mix(layer, i, before === 255 ? 1 : (strength - before) / (255 - before), T);
     }
   }
   const t = layer.touched;
   layer.touched = t ? { x0: Math.min(t.x0, x0), y0: Math.min(t.y0, y0), x1: Math.max(t.x1, x1), y1: Math.max(t.y1, y1) } : { x0, y0, x1, y1 };
   return { x0, y0, x1, y1 };
+}
+
+/** Paints alpha T at strength s (0 to 1) over pixel i. */
+function mix(layer: Layer, i: number, s: number, T: number): void {
+  const c = layer.cover[i] / 255;
+  const c2 = 1 - (1 - c) * (1 - s);
+  layer.value[i] = c2 > 0 ? Math.round((layer.value[i] * c * (1 - s) + T * s) / c2) : 0;
+  layer.cover[i] = Math.round(c2 * 255);
+}
+
+/** Paints a whole mask at once (0 to 255 per pixel, the image's size), as when Select keeps or removes a thing. */
+export function paintMask(layer: Layer, mode: BrushMode, mask: Uint8ClampedArray): Rect | null {
+  const T = mode === "erase" ? 0 : 255;
+  let x0 = layer.w;
+  let y0 = layer.h;
+  let x1 = 0;
+  let y1 = 0;
+  for (let y = 0; y < layer.h; y++) {
+    for (let x = 0; x < layer.w; x++) {
+      const i = y * layer.w + x;
+      if (!mask[i]) continue;
+      mix(layer, i, mask[i] / 255, T);
+      if (x < x0) x0 = x;
+      if (x >= x1) x1 = x + 1;
+      if (y < y0) y0 = y;
+      if (y >= y1) y1 = y + 1;
+    }
+  }
+  return x0 < x1 ? { x0, y0, x1, y1 } : null;
 }
 
 /** Dabs from (ax, ay) to (bx, by), close enough together to make a smooth line. */
@@ -104,10 +134,13 @@ export function paintStroke(layer: Layer, s: Stroke): void {
   }
 }
 
-/** A fresh layer with these strokes on it. */
-export function replay(w: number, h: number, strokes: Stroke[]): Layer {
+/** A fresh layer with these strokes and masks on it, in order. */
+export function replay(w: number, h: number, ops: LayerOp[]): Layer {
   const layer = newLayer(w, h);
-  for (const s of strokes) paintStroke(layer, s);
+  for (const op of ops) {
+    if (op.kind === "stroke") paintStroke(layer, op.stroke);
+    else paintMask(layer, op.mode, op.alpha());
+  }
   beginStroke(layer);
   return layer;
 }

@@ -204,6 +204,85 @@ test("Remove background: Auto (AI) cuts out a photo, Compare shows before and af
   expect(errors).toEqual([]);
 });
 
+test("Remove background: Select keeps or removes a thing, Keep background turns it inside out, and zoom follows the pointer", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const errors = watchErrors(page);
+  await page.goto("/remove-background");
+  const data = await ballPng(page);
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "ball.png", mimeType: "image/png", buffer: Buffer.from(data, "base64") });
+  const download = page.getByRole("button", { name: "Download PNG" });
+  await expect(download).toBeEnabled({ timeout: 90_000 });
+  const save = async () => {
+    const [dl] = await Promise.all([page.waitForEvent("download"), download.click()]);
+    return readPng(readFileSync(await dl.path()));
+  };
+  const alpha = (img: { width: number; rgba: Uint8Array }, x: number, y: number) => img.rgba[(y * img.width + x) * 4 + 3];
+
+  // Keep the background: the ball is cut out instead.
+  const keep = page.getByRole("group", { name: "What to keep" });
+  await keep.getByRole("button", { name: "Background" }).click();
+  const inverted = await save();
+  expect(alpha(inverted, 400, 300)).toBeLessThan(30);
+  // (The corner at 10, 10 is see-through in the picture itself.)
+  expect(alpha(inverted, 790, 590)).toBeGreaterThan(200);
+  await keep.getByRole("button", { name: "Subject" }).click();
+
+  // Zoom with the slider, then back to Fit.
+  const preview = page.getByLabel("Preview of your image");
+  const fitWidth = (await preview.boundingBox())!.width;
+  const zoom = page.getByRole("slider", { name: "Zoom" });
+  await zoom.focus();
+  for (let k = 0; k < 10; k++) await zoom.press("ArrowRight");
+  await expect(page.getByRole("button", { name: "Fit" })).toBeHidden();
+  expect((await preview.boundingBox())!.width).toBeGreaterThan(fitWidth * 1.1);
+  await page.getByTitle("Fit to the preview").click();
+  await expect(page.getByTitle("Fit to the preview")).toHaveText("Fit");
+
+  // Ctrl and the wheel zoom in around the pointer: the point under it stays put.
+  const b0 = (await preview.boundingBox())!;
+  const px = b0.x + b0.width * 0.3;
+  const py = b0.y + b0.height * 0.4;
+  await page.mouse.move(px, py);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -300);
+  await page.keyboard.up("Control");
+  await expect(page.getByTitle("Fit to the preview")).not.toHaveText("Fit");
+  await page.waitForTimeout(100);
+  const b1 = (await preview.boundingBox())!;
+  expect(b1.width).toBeGreaterThan(b0.width * 1.5);
+  expect(Math.abs((px - b1.x) / b1.width - 0.3)).toBeLessThan(0.03);
+  expect(Math.abs((py - b1.y) / b1.height - 0.4)).toBeLessThan(0.03);
+  await page.getByTitle("Fit to the preview").click();
+
+  // Select: the first time, it downloads and reads the picture.
+  await page.getByRole("button", { name: "Select", exact: true }).click();
+  await expect(page.getByText("Getting Select ready")).toBeVisible();
+  const scanButton = page.getByRole("button", { name: "Show all things" });
+  await expect(scanButton).toBeEnabled({ timeout: 150_000 });
+  await expect(page.getByText("Click a thing to keep it. Click it again to remove it.")).toBeVisible();
+
+  // A click on the kept ball removes it, and a second click brings it back.
+  const b = (await preview.boundingBox())!;
+  const undo = page.getByRole("button", { name: "Undo" });
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(undo).toBeEnabled({ timeout: 20_000 });
+  const gone = await save();
+  expect(alpha(gone, 400, 300)).toBeLessThan(30);
+  expect(alpha(gone, 400, 160)).toBeLessThan(30);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(async () => alpha(await save(), 400, 300), { timeout: 20_000 }).toBeGreaterThan(200);
+
+  // Show all things: the scan lists what it finds, and each one can be kept or removed.
+  await scanButton.click();
+  const list = page.getByRole("list", { name: "Things in your picture" });
+  await expect(list).toBeVisible({ timeout: 90_000 });
+  expect(await list.getByRole("listitem").count()).toBeGreaterThan(0);
+  await expect(page.getByRole("button", { name: "Hide outlines" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test.describe("Remove background on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -216,6 +295,8 @@ test.describe("Remove background on a phone", () => {
     await preview.scrollIntoViewIfNeeded();
     const cdp = await page.context().newCDPSession(page);
     const swipe = async () => {
+      // Tapping a tool can scroll the page, so bring the image back to the middle of the screen first.
+      await preview.evaluate((el) => el.scrollIntoView({ block: "center" }));
       const b = (await preview.boundingBox())!;
       const x = b.x + b.width / 2;
       const y = b.y + b.height * 0.7;

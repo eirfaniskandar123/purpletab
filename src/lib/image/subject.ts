@@ -4,13 +4,13 @@
  * on the device. The model works on a 320 × 320 copy and gives how likely each pixel is part of the subject.
  */
 
-/** The installed onnxruntime-web version. scripts/copy-ai-files.mjs puts its files in public/ai/ort-<version>/. */
-export const ORT_VERSION = "1.20.1";
-export const ORT_BASE = `/ai/ort-${ORT_VERSION}/`;
+import { ENGINE_BYTES, download, engineReady, loadEngine, type Ort, type Session } from "./ai-engine";
+
+export { ORT_BASE, ORT_VERSION } from "./ai-engine";
 /** U²-Net small (u2netp), converted to ONNX. Bump the -v1 when the file changes, so caches don't keep the old one. */
 export const MODEL_URL = "/ai/u2netp-v1.onnx";
 /** Sizes of the two downloads, for the progress bar (Cloudflare compresses them, so the response doesn't say). */
-export const AI_BYTES = { engine: 11_246_032, model: 4_574_861 };
+export const AI_BYTES = { engine: ENGINE_BYTES, model: 4_574_861 };
 export const AI_TOTAL = AI_BYTES.engine + AI_BYTES.model;
 export const MODEL_SIDE = 320;
 
@@ -44,47 +44,6 @@ export function mb(bytes: number): string {
   return (bytes / 1_000_000).toFixed(1);
 }
 
-type Tensor = { data: ArrayLike<number> };
-type Session = { inputNames: string[]; outputNames: string[]; run(feeds: Record<string, unknown>): Promise<Record<string, Tensor>> };
-type Ort = {
-  env: { wasm: { wasmPaths: string; numThreads: number; proxy: boolean; wasmBinary?: ArrayBuffer } };
-  Tensor: new (type: "float32", data: Float32Array, dims: number[]) => unknown;
-  InferenceSession: { create(model: Uint8Array, options: object): Promise<Session> };
-};
-
-async function download(url: string, onBytes: (n: number) => void): Promise<Uint8Array> {
-  const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error(`Couldn't download ${url} (${res.status}).`);
-  const reader = res.body.getReader();
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value);
-    size += value.length;
-    onBytes(value.length);
-  }
-  const out = new Uint8Array(size);
-  let at = 0;
-  for (const p of parts) {
-    out.set(p, at);
-    at += p.length;
-  }
-  return out;
-}
-
-function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Couldn't load the AI."));
-    document.head.appendChild(s);
-  });
-}
-
 let loading: Promise<{ ort: Ort; session: Session }> | null = null;
 const listeners = new Set<(got: number, total: number) => void>();
 
@@ -95,20 +54,15 @@ const listeners = new Set<(got: number, total: number) => void>();
 export function loadSubjectModel(onProgress?: (got: number, total: number) => void): Promise<{ ort: Ort; session: Session }> {
   if (onProgress) listeners.add(onProgress);
   if (!loading) {
+    // Count the engine too, unless another model already downloaded it.
+    const total = engineReady() ? AI_BYTES.model : AI_TOTAL;
     let got = 0;
     const tick = (n: number) => {
       got += n;
-      for (const l of listeners) l(Math.min(got, AI_TOTAL), AI_TOTAL);
+      for (const l of listeners) l(Math.min(got, total), total);
     };
     loading = (async () => {
-      const w = window as unknown as { ort?: Ort };
-      if (!w.ort) await loadScript(`${ORT_BASE}ort.wasm.min.js`);
-      const ort = w.ort!;
-      const [engine, model] = await Promise.all([download(`${ORT_BASE}ort-wasm-simd-threaded.wasm`, tick), download(MODEL_URL, tick)]);
-      ort.env.wasm.wasmPaths = ORT_BASE;
-      ort.env.wasm.numThreads = 1;
-      ort.env.wasm.proxy = true;
-      ort.env.wasm.wasmBinary = engine.buffer as ArrayBuffer;
+      const [ort, model] = await Promise.all([loadEngine(tick), download(MODEL_URL, tick)]);
       const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
       return { ort, session };
     })();

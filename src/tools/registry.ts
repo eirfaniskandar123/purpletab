@@ -912,27 +912,44 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PHOTOS,
     title: "Remove background from an image, free and private: transparent PNG",
     description:
-      "Cut out people, products, pets and food with AI that runs in your browser, or clear the plain background of a logo. Touch up with a brush. Nothing is uploaded.",
+      "Cut out people, products, pets and food with AI that runs in your browser, or clear the plain background of a logo. Click things to keep or remove them, or touch up with a brush. Nothing is uploaded.",
     howTo: [
       "Drop a photo, logo or screenshot. Photos use Auto (AI). Logos and screenshots on one colour use Plain background.",
-      "Check the result with Compare. Paint with Erase over bits that should go, and with Restore over bits that should stay.",
+      "Check the result with Compare. Pick Select and click a thing to keep or remove it, like a second person or a plate. Paint the small bits with Erase and Restore.",
+      "To keep the scene and cut the subject out instead, set What to keep to Background.",
       "Download a PNG with a transparent background, or with white or a colour behind it.",
     ],
     details: [
       "Auto finds the subject with a small AI model, U²-Net, that runs on your device. The first time, your browser downloads it from LocalTab (about 16 MB) and keeps it, so next time it starts right away. Your photo never leaves this tab, so it's safe for private pictures and unreleased products.",
       "Plain background works by colour instead. It reads the edges of the image to find the background colour, then clears every connected area of that colour. It's best for logos, signatures, icons and screenshots, and keeps sharp edges that AI can blur.",
-      "No tool gets every photo right. Hands holding food, fine hair and see-through glass are the hard parts. The Erase and Restore brushes fix them, and undo takes back any stroke.",
+      "Select uses a second AI model, SlimSAM, that finds the thing you click on. It downloads the first time you pick Select (about 14 MB), then reads your picture once, which takes about 10 seconds on a computer. After that each click takes a moment. Show all things finds the main areas of the picture at once, so you can keep or remove each one from a list.",
+      "No tool gets every photo right. Hands holding food, fine hair and see-through glass are the hard parts. Select and the Erase and Restore brushes fix them, and undo takes back any change.",
     ],
     faq: [
       {
         q: "Part of the background is left, or part of the subject is gone. What do I do?",
-        a: "Pick Erase and paint over what should go, or Restore and paint over what should stay. Use [ and ] to change the brush size, and Ctrl+Z to undo.",
+        a: "Pick Select and click it: a kept thing is removed, and a removed thing comes back. For small bits, pick Erase and paint over what should go, or Restore and paint over what should stay. Use [ and ] to change the brush size, and Ctrl+Z to undo.",
+      },
+      {
+        q: "There are two people. Can I keep only one?",
+        a: "Yes. Pick Select and click the person you don't want. Click them again to bring them back.",
+      },
+      {
+        q: "Can I keep the background and remove the person?",
+        a: "Yes. Set What to keep to Background. The subject is cut out and leaves a see-through hole, or the colour you pick under New background.",
+      },
+      {
+        q: "How do I zoom in?",
+        a: "Use the zoom slider above the preview, or hold Ctrl (Cmd on a Mac) and scroll. On a trackpad, pinch.",
       },
       {
         q: "Which mode should I use?",
         a: "Auto (AI) for photos of people, products, pets and food. Plain background for logos and screenshots on one colour. LocalTab picks one for you when you add an image.",
       },
-      { q: "Why does it take a moment the first time?", a: "Your browser downloads the AI (about 16 MB). After that it's kept, and it starts right away." },
+      {
+        q: "Why does it take a moment the first time?",
+        a: "Your browser downloads the AI (about 16 MB), and Select's AI (about 14 MB) the first time you pick Select. After that they're kept, and start right away.",
+      },
       PRIVACY_FAQ,
     ],
     next: ["compress-image", "icon-refactor"],
