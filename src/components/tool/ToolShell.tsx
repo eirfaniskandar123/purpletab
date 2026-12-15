@@ -13,8 +13,6 @@ import { clearHandoff, readHandoff, setHandoff } from "@/lib/store/handoff";
 import { scrollToTop, stagger } from "@/lib/motion";
 import { cn, formatBytes } from "@/lib/utils";
 import { IMAGE_TOOLS } from "@/tools/image-tools";
-import { borderBox } from "@/lib/image/pipeline";
-import type { ImageJob } from "@/lib/image/types";
 import { getTool } from "@/tools/registry";
 import { CompareView } from "./CompareView";
 import { Dropzone } from "./Dropzone";
@@ -191,11 +189,12 @@ export function ToolShell({ slug }: { slug: string }) {
 
   // ---------- Result screen ----------
   if (phase === "done") {
-    const job = cfg.job(opts);
-    const pairs = totals.ok
-      .filter((r) => !r.kept && r.mime !== "image/svg+xml" && !isHeic(r.original))
-      .map((r) => ({ r, item: items.find((i) => i.file === r.original) }))
-      .filter((p): p is { r: Processed; item: Item & { width: number; height: number } } => !!p.item?.width && !!p.item.height && !!placeBefore(p.item.width, p.item.height!, p.r, job));
+    const pairs = !cfg.compare
+      ? []
+      : totals.ok
+          .filter((r) => !r.kept && r.mime !== "image/svg+xml" && !isHeic(r.original))
+          .map((r) => ({ r, item: items.find((i) => i.file === r.original) }))
+          .filter((p): p is Pair => !!p.item?.width && !!p.item.height && sameShape(p.item.width, p.item.height, p.r));
     const fellBack = totals.ok.some((r) => r.fellBack);
     const kept = totals.ok.filter((r) => r.kept).length;
     const over = totals.ok.filter((r) => r.overBudget).length;
@@ -260,7 +259,7 @@ export function ToolShell({ slug }: { slug: string }) {
 
         {pairs.length > 0 && (
           <div style={stagger(2)} className="motion-enter">
-            <ResultCompare pairs={pairs} job={job} />
+            <ResultCompare pairs={pairs} />
           </div>
         )}
 
@@ -478,24 +477,14 @@ export function ToolShell({ slug }: { slug: string }) {
   );
 }
 
-/**
- * Where the original sits inside the result, as shares of the result's box, so the two line up under the compare line.
- * A border puts the photo in the middle of its frame; the same shape just fills the box. Anything else (a crop, a turn)
- * can't be lined up, so it isn't compared.
- */
-function placeBefore(w: number, h: number, r: Processed, job: ImageJob): { left: number; top: number; width: number; height: number } | null {
-  if (job.border) {
-    const b = borderBox(w, h, job.border);
-    if (b.width !== r.width || b.height !== r.height) return null;
-    return { left: b.x / b.width, top: b.y / b.height, width: w / b.width, height: h / b.height };
-  }
-  return Math.abs(w / h - r.width / r.height) < 0.01 ? { left: 0, top: 0, width: 1, height: 1 } : null;
-}
+type Pair = { r: Processed; item: Item & { width: number; height: number } };
 
-function ResultCompare({ pairs, job }: { pairs: { r: Processed; item: Item & { width: number; height: number } }[]; job: ImageJob }) {
+/** Only pictures with the same shape line up under the compare line. */
+const sameShape = (w: number, h: number, r: Processed) => Math.abs(w / h - r.width / r.height) < 0.01;
+
+function ResultCompare({ pairs }: { pairs: Pair[] }) {
   const [at, setAt] = useState(0);
   const { r, item } = pairs[Math.min(at, pairs.length - 1)];
-  const place = placeBefore(item.width, item.height, r, job)!;
   const after = useMemo(() => URL.createObjectURL(r.blob), [r.blob]);
   useEffect(() => () => URL.revokeObjectURL(after), [after]);
   const n = pairs.length;
@@ -533,13 +522,7 @@ function ResultCompare({ pairs, job }: { pairs: { r: Processed; item: Item & { w
         }
         before={
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.url}
-            alt={`Before: ${item.file.name}`}
-            draggable={false}
-            className="absolute block"
-            style={{ left: `${place.left * 100}%`, top: `${place.top * 100}%`, width: `${place.width * 100}%`, height: `${place.height * 100}%` }}
-          />
+          <img src={item.url} alt={`Before: ${item.file.name}`} draggable={false} className="block size-full" />
         }
       />
     </section>

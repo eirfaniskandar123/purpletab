@@ -139,8 +139,6 @@ test("Add border: pads a wide photo to a square, then rounds the corners", async
   await page.goto("/add-border");
   await page.locator('input[type="file"]').first().setInputFiles([pngWithBox("wide.png", 300, 200)]);
   await expect(page.getByLabel("Preview of the border on wide.png")).toBeVisible();
-  // The preview compares with and without the frame.
-  await expect(page.getByRole("group", { name: "Compare wide.png with and without the border" }).getByRole("slider", { name: "Before and after" })).toBeVisible();
   await page.getByRole("button", { name: "Make it square" }).click();
   await page.getByRole("button", { name: "Border colour #000000" }).click();
   const save = async () => {
@@ -167,8 +165,8 @@ test("Add border: pads a wide photo to a square, then rounds the corners", async
   // The photo (at 10, 60) gets round corners too, so the frame follows them: just inside its corner is frame, not photo.
   const nook = (62 * 320 + 12) * 4;
   expect(Array.from(rounded.rgba.slice(nook, nook + 4))).toEqual([0, 0, 0, 255]);
-  // The result screen lines the photo up inside its frame to compare.
-  await expect(page.getByRole("group", { name: "Compare wide-border.png before and after" })).toBeVisible();
+  // A frame is plain to see, so there is no before and after to compare.
+  await expect(page.getByRole("slider", { name: "Before and after" })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

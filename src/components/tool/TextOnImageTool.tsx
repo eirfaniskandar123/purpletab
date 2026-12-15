@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LoaderCircle, Plus, SquareSplitHorizontal, X } from "lucide-react";
+import { Download, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColourField } from "@/components/ui/colour-picker";
@@ -15,7 +15,6 @@ import { type Box, drawTextLayer, loadFonts, type TextFont, type TextLayer, type
 import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
-import { CanvasCompare } from "./CompareView";
 import { ContinueWith, FileBar, ImageIntake, baseName, outputFormat, useSingleImage } from "./SingleImage";
 
 const VIEW_MAX = 1400;
@@ -57,7 +56,6 @@ export function TextOnImageTool() {
   const [current, setCurrent] = useState(0);
   const [fontsReady, setFontsReady] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [compare, setCompare] = useState(false);
   const view = useRef<HTMLCanvasElement>(null);
   const boxes = useRef<(Box | null)[]>([]);
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
@@ -101,8 +99,7 @@ export function TextOnImageTool() {
       x.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
       x.restore();
     }
-    // `compare`: the canvas comes back when Compare is turned off, and needs drawing again.
-  }, [base, layers, i, fontsReady, compare]);
+  }, [base, layers, i, fontsReady]);
 
   const setLayer = (patch: Partial<TextLayer>) => setLayers((all) => all.map((l, n) => (n === i ? { ...l, ...patch } : l)));
 
@@ -143,9 +140,6 @@ export function TextOnImageTool() {
   if (!file) return <ImageIntake accept={accept} onFiles={onFiles} error={error} title="Drop a photo or meme picture" />;
 
   const empty = !layers.some((l) => l.text.trim());
-  if (empty && compare) setCompare(false);
-  const comparing = compare && !empty && !!base && fontsReady;
-  const k = base ? Math.min(1, VIEW_MAX / Math.max(base.width, base.height)) : 1;
   return (
     <div className="flex flex-col gap-6">
       <FileBar file={file} detail={base ? `${base.width} × ${base.height}` : "Opening…"} onReset={reset} />
@@ -157,22 +151,7 @@ export function TextOnImageTool() {
       <div className="flex flex-wrap items-start gap-6">
         <section aria-label="Image" className="motion-enter flex min-w-0 flex-[999_1_520px] flex-col gap-3">
           <div className="grid min-h-64 place-items-center overflow-hidden rounded-2xl border border-border bg-checker">
-            {comparing ? (
-              <CanvasCompare
-                width={Math.round(base.width * k)}
-                height={Math.round(base.height * k)}
-                maxHeight={640}
-                className="rounded-none"
-                label="Your image, before and after"
-                draw={(b, a) => {
-                  for (const [c, src] of [[b, render(base, [], k).canvas], [a, render(base, layers, k).canvas]] as const) {
-                    c.width = src.width;
-                    c.height = src.height;
-                    c.getContext("2d")!.drawImage(src, 0, 0);
-                  }
-                }}
-              />
-            ) : base ? (
+            {base ? (
               <canvas
                 ref={view}
                 aria-label="Preview of your image with text. Drag a text to move it."
@@ -186,16 +165,7 @@ export function TextOnImageTool() {
               !loadError && <LoaderCircle aria-label="Opening image" className="size-6 animate-spin text-muted-foreground" />
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <p className="text-center text-sm text-muted-foreground">
-              {comparing ? "Drag across the picture to compare. Turn off Compare to move the texts." : "Drag a text on the picture to move it."}
-            </p>
-            {!empty && base && (
-              <Button variant="outline" size="sm" aria-pressed={comparing} onClick={() => setCompare((c) => !c)}>
-                <SquareSplitHorizontal /> {comparing ? "Comparing" : "Compare"}
-              </Button>
-            )}
-          </div>
+          <p className="text-center text-sm text-muted-foreground">Drag a text on the picture to move it.</p>
         </section>
 
         <aside aria-label="Text settings" className="motion-enter flex min-w-0 flex-[1_1_320px] flex-col overflow-hidden rounded-2xl border border-border bg-card">

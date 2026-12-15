@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LoaderCircle, SquareSplitHorizontal, Trash2, Undo2 } from "lucide-react";
+import { Download, LoaderCircle, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -13,7 +13,6 @@ import { downloadBlob } from "@/lib/image/process";
 import { stagger } from "@/lib/motion";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
-import { CanvasCompare } from "./CompareView";
 import { ContinueWith, FileBar, ImageIntake, baseName, outputFormat, useSingleImage } from "./SingleImage";
 
 interface Area extends Rect {
@@ -47,7 +46,6 @@ export function BlurTool() {
   const [drag, setDrag] = useState<{ a: { x: number; y: number }; b: { x: number; y: number } } | null>(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [compare, setCompare] = useState(false);
   const view = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -86,8 +84,7 @@ export function BlurTool() {
     };
     if (!whole) areas.forEach((a) => outline(a, false));
     if (drag) outline(rectFrom(drag.a, drag.b, base.width, base.height), true);
-    // `compare`: the canvas comes back when Compare is turned off, and needs drawing again.
-  }, [base, areas, whole, mode, strength, drag, compare]);
+  }, [base, areas, whole, mode, strength, drag]);
 
   // New strength or mode applies to the areas already drawn too, so one slider controls everything.
   useEffect(() => {
@@ -128,10 +125,6 @@ export function BlurTool() {
   if (!file) return <ImageIntake accept={accept} onFiles={onFiles} error={error} title="Drop a photo or screenshot" />;
 
   const nothing = !whole && areas.length === 0;
-  // With nothing hidden there is nothing to compare, so the next box is drawn, not compared.
-  if (nothing && compare) setCompare(false);
-  const comparing = compare && !nothing && !!base;
-  const k = base ? Math.min(1, VIEW_MAX / Math.max(base.width, base.height)) : 1;
   return (
     <div className="flex flex-col gap-6">
       <FileBar file={file} detail={base ? `${base.width} × ${base.height}` : "Opening…"} onReset={reset} />
@@ -143,24 +136,7 @@ export function BlurTool() {
       <div className="flex flex-wrap items-start gap-6">
         <section aria-label="Image" className="motion-enter flex min-w-0 flex-[999_1_560px] flex-col gap-3">
           <div className="grid min-h-64 place-items-center overflow-hidden rounded-2xl border border-border bg-checker">
-            {comparing ? (
-              <CanvasCompare
-                width={Math.round(base.width * k)}
-                height={Math.round(base.height * k)}
-                maxHeight={640}
-                className="rounded-none"
-                label="Your image, before and after"
-                draw={(b, a) => {
-                  const plain = render(base, [], { on: false, mode, strength }, k);
-                  const done = render(base, areas, { on: whole, mode, strength }, k);
-                  for (const [c, src] of [[b, plain], [a, done]] as const) {
-                    c.width = src.width;
-                    c.height = src.height;
-                    c.getContext("2d")!.drawImage(src, 0, 0);
-                  }
-                }}
-              />
-            ) : base ? (
+            {base ? (
               <canvas
                 ref={view}
                 aria-label={whole ? "Preview of the whole image hidden" : "Image preview. Drag to draw a box over what you want to hide."}
@@ -174,22 +150,13 @@ export function BlurTool() {
               !loadError && <LoaderCircle aria-label="Opening image" className="size-6 animate-spin text-muted-foreground" />
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
           <p className="text-center text-sm text-muted-foreground" role="status" aria-live="polite">
-            {comparing
-              ? "Drag across the image to compare. Turn off Compare to draw more boxes."
-              : whole
+            {whole
               ? "The whole image is hidden."
               : areas.length
                 ? `${areas.length} ${areas.length === 1 ? "area" : "areas"} hidden. Drag again to add more.`
                 : "Drag a box over a face, number plate or text to hide it."}
           </p>
-          {!nothing && (
-            <Button variant="outline" size="sm" aria-pressed={comparing} onClick={() => setCompare((c) => !c)}>
-              <SquareSplitHorizontal /> {comparing ? "Comparing" : "Compare"}
-            </Button>
-          )}
-          </div>
         </section>
 
         <aside aria-label="Settings" style={stagger(1)} className="motion-enter flex min-w-0 flex-[1_1_320px] flex-col overflow-hidden rounded-2xl border border-border bg-card">

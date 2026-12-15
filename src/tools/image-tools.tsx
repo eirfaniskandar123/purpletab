@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { fileToCanvas } from "@/lib/image/decode";
 import { applyFilter, NO_FILTER, type PhotoFilter, PRESETS as FILTER_PRESETS } from "@/lib/image/filters";
 import { autoLevels, levels, sharpen } from "@/lib/image/enhance";
-import { borderBox, drawBorder, drawWatermark } from "@/lib/image/pipeline";
+import { drawBorder, drawWatermark } from "@/lib/image/pipeline";
 import type { Border, ImageJob, MarkPosition, OutMime, Watermark } from "@/lib/image/types";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,8 @@ export interface ImageToolConfig<O> {
   Options: (p: OptionsProps<O>) => ReactNode;
   /** Has a live preview of one image, so clicking a photo in the list picks which. */
   preview?: boolean;
+  /** The result screen compares before and after. Only for changes you look at closely (quality, colour), not ones you see at a glance. */
+  compare?: boolean;
   job: (o: O) => ImageJob;
   /** Added to output file names, e.g. "-compressed". */
   suffix?: string;
@@ -234,6 +236,7 @@ const compress: ImageToolConfig<CompressOpts> = {
   action: "Compress",
   suffix: "-compressed",
   keepIfLarger: true,
+  compare: true,
   job: (o) => {
     const colors = o.level === "custom" ? (o.quality >= 0.9 ? 0 : Math.round(32 + o.quality * 224)) : LEVELS[o.level].colors;
     return { format: o.format, quality: o.quality, targetKB: o.target ? o.targetKB : null, pngColors: colors };
@@ -588,27 +591,20 @@ const toWatermark = (o: WatermarkOpts): Watermark => ({
   logo: o.kind === "logo" ? o.logo : null,
 });
 
-/** One image with the current watermark, drawn with the same code as the export, against the plain image. */
+/** One image with the current watermark, drawn with the same code as the export. */
 function WatermarkPreview({ file, wm }: { file: File; wm: Watermark }) {
   const base = useSmallCanvas(file, 640);
-  const before = useRef<HTMLCanvasElement>(null);
-  const after = useRef<HTMLCanvasElement>(null);
+  const view = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!base) return;
-    paint(before.current, base);
-    const out = paint(after.current, base);
+    const out = paint(view.current, base);
     if (out) drawWatermark(out, wm).catch(() => {});
   }, [base, wm]);
   if (!base) return <PreviewLoading />;
   return (
-    <CompareView
-      width={base.width}
-      height={base.height}
-      maxHeight={300}
-      label={`Compare ${file.name} with and without the watermark`}
-      before={<canvas ref={before} aria-label={`Before: ${file.name}`} className="block size-full" />}
-      after={<canvas ref={after} aria-label={`Preview of the watermark on ${file.name}`} className="block size-full" />}
-    />
+    <div className="grid place-items-center overflow-hidden rounded-lg bg-checker">
+      <canvas ref={view} aria-label={`Preview of the watermark on ${file.name}`} className="max-h-72 max-w-full" />
+    </div>
   );
 }
 
@@ -863,6 +859,7 @@ const photoFilters: ImageToolConfig<PhotoFilter> = {
   job: (o) => ({ format: "same", quality: 0.92, filter: o }),
   Options: FilterOptions,
   preview: true,
+  compare: true,
 };
 
 // ---------- Adjust quality ----------
@@ -993,40 +990,25 @@ const adjustQuality: ImageToolConfig<AdjustOpts> = {
   job: (o) => ({ format: o.format, quality: o.quality, filter: adjustFilter(o), enhance: { auto: o.auto, sharpen: o.sharpen } }),
   Options: AdjustOptions,
   preview: true,
+  compare: true,
 };
 
 // ---------- Add border ----------
 const BORDER_COLOURS = ["#FFFFFF", "#000000", "#F4EFE6", "#F25A18"];
 
-/** The framed photo against the same photo with no frame, lined up in the frame's box. */
+/** One photo in its frame, drawn with the same code as the export. */
 function BorderPreview({ file, b }: { file: File; b: Border }) {
-  const before = useRef<HTMLCanvasElement>(null);
-  const after = useRef<HTMLCanvasElement>(null);
+  const view = useRef<HTMLCanvasElement>(null);
   const base = useSmallCanvas(file, 480);
-  const box = base && borderBox(base.width, base.height, b);
   useEffect(() => {
     if (!base) return;
-    const framed = drawBorder((w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), base, b);
-    paint(after.current, framed);
-    const c = before.current;
-    if (!c) return;
-    c.width = framed.width;
-    c.height = framed.height;
-    const x = c.getContext("2d")!;
-    x.clearRect(0, 0, c.width, c.height);
-    const at = borderBox(base.width, base.height, b);
-    x.drawImage(base, at.x, at.y);
+    paint(view.current, drawBorder((w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), base, b));
   }, [base, b]);
-  if (!base || !box) return <PreviewLoading />;
+  if (!base) return <PreviewLoading />;
   return (
-    <CompareView
-      width={box.width}
-      height={box.height}
-      maxHeight={300}
-      label={`Compare ${file.name} with and without the border`}
-      before={<canvas ref={before} aria-label={`Before: ${file.name}`} className="block size-full" />}
-      after={<canvas ref={after} aria-label={`Preview of the border on ${file.name}`} className="block size-full" />}
-    />
+    <div className="grid place-items-center overflow-hidden rounded-lg bg-checker p-3">
+      <canvas ref={view} aria-label={`Preview of the border on ${file.name}`} className="max-h-72 max-w-full" />
+    </div>
   );
 }
 

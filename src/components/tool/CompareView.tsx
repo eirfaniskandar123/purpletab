@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { SquareSplitHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -90,36 +90,3 @@ export function CompareView({
   );
 }
 
-/** A CompareView of two canvases. `draw` fills them (it gets both, already in the page) after every render. */
-export function CanvasCompare({
-  width,
-  height,
-  draw,
-  label,
-  maxHeight,
-  className,
-}: {
-  width: number;
-  height: number;
-  draw: (before: HTMLCanvasElement, after: HTMLCanvasElement) => void;
-  label?: string;
-  maxHeight?: number;
-  className?: string;
-}) {
-  const before = useRef<HTMLCanvasElement>(null);
-  const after = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (before.current && after.current) draw(before.current, after.current);
-  });
-  return (
-    <CompareView
-      width={width}
-      height={height}
-      label={label}
-      maxHeight={maxHeight}
-      className={className}
-      before={<canvas ref={before} aria-label="Before" className="block size-full" />}
-      after={<canvas ref={after} aria-label="After" className="block size-full" />}
-    />
-  );
-}
