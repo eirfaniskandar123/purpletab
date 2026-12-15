@@ -67,6 +67,9 @@ export function RemoveBgTool() {
   const [fill, setFill] = useState<Fill>("none");
   const [colour, setColour] = useState("#f25a18");
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  // On a touch screen the image fills most of the screen. Until you pick a tool yourself, a swipe over it scrolls the page.
+  const [armed, setArmed] = useState(false);
+  const tap = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
 
   const view = useRef<HTMLCanvasElement>(null);
   const orig = useRef<HTMLCanvasElement>(null);
@@ -88,6 +91,7 @@ export function RemoveBgTool() {
     setCompare(false);
     setZoom(0);
     layer.current = null;
+    setArmed(false);
     painted.current = 0;
     out.current = null;
     if (!file) return;
@@ -251,6 +255,7 @@ export function RemoveBgTool() {
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!ready || e.button !== 0) return;
+    if (e.pointerType === "touch" && !armed && !compare && tool !== "area") return;
     const p = toImage(e);
     if (compare) {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -258,8 +263,8 @@ export function RemoveBgTool() {
       return;
     }
     if (tool === "area") {
-      if (mode !== "plain") return;
-      push({ kind: "area", x: Math.floor(p.x), y: Math.floor(p.y) });
+      // Removes the area on a tap, not when a drag starts.
+      if (mode === "plain") tap.current = { x: Math.floor(p.x), y: Math.floor(p.y), cx: e.clientX, cy: e.clientY };
       return;
     }
     const l = layer.current;
@@ -287,7 +292,10 @@ export function RemoveBgTool() {
     const r = line(l, s.mode, lx, ly, p.x, p.y, s.size);
     if (r) paint(r);
   };
-  const onUp = () => {
+  const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const t = tap.current;
+    tap.current = null;
+    if (t && e.type === "pointerup" && Math.hypot(e.clientX - t.cx, e.clientY - t.cy) < 8) push({ kind: "area", x: t.x, y: t.y });
     const s = drawing.current;
     drawing.current = null;
     if (!s) return;
@@ -404,7 +412,7 @@ export function RemoveBgTool() {
                 label="Tool"
                 value={tool}
                 options={tools}
-                onChange={(v) => (setTool(v), setCompare(false))}
+                onChange={(v) => (setTool(v), setCompare(false), setArmed(true))}
                 className="w-auto [&_button]:whitespace-nowrap [&_button]:px-3"
               />
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -451,7 +459,8 @@ export function RemoveBgTool() {
             {src ? (
               <div
                 className={cn(
-                  "relative m-auto shrink-0 touch-none bg-checker",
+                  "relative m-auto shrink-0 bg-checker",
+                  (compare || (armed && tool !== "area")) && "touch-none",
                   compare ? "cursor-ew-resize" : tool === "area" ? "cursor-crosshair" : "cursor-none",
                 )}
                 style={{
@@ -602,7 +611,7 @@ export function RemoveBgTool() {
           {mode === "auto" ? (
             <Section
               title="Touch up"
-              hint="Paint with Erase over bits that should go, and with Restore over bits that should stay, like a hand holding the food."
+              hint="Pick Erase above the preview and paint over bits that should go. Pick Restore and paint over bits that should stay, like a hand holding the food."
             />
           ) : (
             <>

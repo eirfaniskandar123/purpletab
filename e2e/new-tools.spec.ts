@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
 import { png, pngWithBox, readPng, watchErrors } from "./helpers";
@@ -117,12 +117,9 @@ test("Remove background: plain background becomes transparent, subject stays", a
   expect(Array.from(img.rgba.slice(mid, mid + 4))).toEqual([220, 30, 60, 255]);
 });
 
-test("Remove background: Auto (AI) cuts out a photo, Compare shows before and after, the brush touches up", async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors = watchErrors(page);
-  await page.goto("/remove-background");
-  // An orange ball on a busy background of many colours: Plain background can't do this one.
-  const data = await page.evaluate(() => {
+/** An orange ball on a busy background of many colours, as base64 PNG: Plain background can't do this one. */
+function ballPng(page: Page): Promise<string> {
+  return page.evaluate(() => {
     const c = document.createElement("canvas");
     c.width = 800;
     c.height = 600;
@@ -142,6 +139,13 @@ test("Remove background: Auto (AI) cuts out a photo, Compare shows before and af
     x.fill();
     return c.toDataURL("image/png").split(",")[1];
   });
+}
+
+test("Remove background: Auto (AI) cuts out a photo, Compare shows before and after, the brush touches up", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = watchErrors(page);
+  await page.goto("/remove-background");
+  const data = await ballPng(page);
   await page.locator('input[type="file"]').first().setInputFiles({ name: "ball.png", mimeType: "image/png", buffer: Buffer.from(data, "base64") });
   await expect(page.getByRole("button", { name: "Auto (AI)" })).toHaveAttribute("aria-pressed", "true");
   const download = page.getByRole("button", { name: "Download PNG" });
@@ -181,6 +185,41 @@ test("Remove background: Auto (AI) cuts out a photo, Compare shows before and af
   expect(alpha(await save(), 400, 300)).toBeGreaterThan(200);
   await expect(page.getByRole("button", { name: "Redo" })).toBeEnabled();
   expect(errors).toEqual([]);
+});
+
+test.describe("Remove background on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a swipe over the image scrolls instead of painting, until you pick a tool", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/remove-background");
+    await page.locator('input[type="file"]').first().setInputFiles({ name: "ball.png", mimeType: "image/png", buffer: Buffer.from(await ballPng(page), "base64") });
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled({ timeout: 90_000 });
+    const preview = page.getByLabel("Preview of your image");
+    await preview.scrollIntoViewIfNeeded();
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async () => {
+      const b = (await preview.boundingBox())!;
+      const x = b.x + b.width / 2;
+      const y = b.y + b.height * 0.7;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      // At a finger's pace, and still before lifting it: an instant swipe looks like a fling, and the next tap would only stop it.
+      for (let k = 1; k <= 6; k++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - k * 25 }] });
+        await page.waitForTimeout(30);
+      }
+      await page.waitForTimeout(150);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    const undo = page.getByRole("button", { name: "Undo" });
+    await swipe();
+    await expect(undo).toBeDisabled();
+    // After picking Erase, the same swipe paints.
+    await page.getByRole("button", { name: "Erase" }).tap();
+    await expect(preview.locator("..")).toHaveClass(/touch-none/);
+    await swipe();
+    await expect(undo).toBeEnabled();
+  });
 });
 
 test("Color palette: finds the colours and opens a theme in Theme Builder", async ({ page }) => {
