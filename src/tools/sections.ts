@@ -91,7 +91,7 @@ const RAW: Raw[] = [
     popular: ["Merge PDF", "Compress PDF", "Sign PDF"],
     groups: [
       ["Organise", ["merge-pdf", "split-pdf", "organize-pdf", "crop-pdf"]],
-      ["Convert", ["image-to-pdf", "pdf-to-jpg", "pdf-to-text"]],
+      ["Convert", ["image-to-pdf", "excel-to-pdf", "pdf-to-jpg", "pdf-to-text"]],
       ["Edit & compress", ["compress-pdf", "add-page-numbers", "watermark-pdf"]],
       ["Sign & protect", ["sign-pdf", "protect-pdf", "redact-pdf"]],
     ],

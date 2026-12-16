@@ -17,6 +17,7 @@ describe("which tools can open a file", () => {
     // Windows with Excel installed says this for a CSV, and for an old workbook.
     expect(kindOf(file("a.csv", "application/vnd.ms-excel"))).toBe("csv");
     expect(kindOf(file("a.xls", "application/vnd.ms-excel"))).toBe("other");
+    expect(kindOf(file("Book1.XLSX"))).toBe("sheet");
     expect(kindOf(file("Saved page.HTML", "text/html"))).toBe("html");
     expect(kindOf(file("a.mkv"))).toBe("video");
     expect(kindOf(file("voice.ogg", "video/ogg"))).toBe("audio");
@@ -29,7 +30,9 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
     expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
     expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
-    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "statistics-calculator", "csv-to-sql", ...ANY]);
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "excel-to-pdf", "statistics-calculator", "csv-to-sql", ...ANY]);
+    expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", ...ANY]);
+    expect(slugs([file("budget.ods")])[0]).toBe("excel-to-pdf");
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
     expect(slugs([file("a.mp4")]).slice(0, 5)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "safe-zones"]);
     expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);

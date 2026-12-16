@@ -9,7 +9,7 @@ import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./secti
  * so this only has to agree with what the tools take.
  */
 
-export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "json" | "text" | "html" | "zip" | "locked" | "other";
+export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "zip" | "locked" | "other";
 
 const MIB = 1024 * 1024;
 const ANY = "any";
@@ -24,6 +24,7 @@ export function kindOf(file: File): Kind {
   if (type.startsWith("image/")) return "image";
   if (ext === ".pdf" || type === "application/pdf") return "pdf";
   if (ext === ".csv" || ext === ".tsv") return "csv";
+  if ([".xlsx", ".xlsm", ".xltx", ".xltm", ".ods"].includes(ext)) return "sheet";
   if (ext === ".json" || ext === ".geojson") return "json";
   if (AUDIO_TYPES.includes(ext) || type.startsWith("audio/")) return "audio";
   if (VIDEO_TYPES.includes(ext) || type.startsWith("video/")) return "video";
@@ -50,6 +51,7 @@ const OPENS: Record<string, Opens> = {
   "csv-to-json": { kinds: ["csv", "text"], max: DATA },
   "csv-to-sql": { kinds: ["csv", "text"], max: DATA },
   "json-studio": { kinds: ["json"], max: DATA },
+  "excel-to-pdf": { kinds: ["sheet", "csv"], max: DATA },
   "json-to-typescript": { kinds: ["json"], max: DATA },
   "json-formatter": { kinds: ["json"], max: 5 * MIB },
   "word-counter": { kinds: ["text"], max: 5 * MIB },
@@ -89,6 +91,7 @@ const BEST: Record<string, string[]> = {
   "image/svg+xml": ["svg-to-png", "icon-refactor"],
   pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf"],
   csv: ["csv-studio", "csv-to-json"],
+  sheet: ["excel-to-pdf"],
   json: ["json-studio", "json-formatter"],
   text: ["word-counter", "text-cleaner", "case-converter"],
   html: ["link-extractor", "text-cleaner"],
@@ -159,6 +162,7 @@ const NAMES: Record<Kind, [string, string]> = {
   video: ["Video", "Videos"],
   audio: ["Sound", "Sounds"],
   csv: ["Table", "Tables"],
+  sheet: ["Spreadsheet", "Spreadsheets"],
   json: ["JSON", "JSON files"],
   text: ["Text", "Text files"],
   html: ["Web page", "Web pages"],

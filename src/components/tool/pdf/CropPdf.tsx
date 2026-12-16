@@ -218,11 +218,12 @@ export function CropPdf() {
             {job === "crop" ? (
               <>
                 <Section title="Edges to cut off" hint="Drag the box or its corners over the part to keep, or type the edges in millimetres.">
+                  {/* The fields wait for the page size, so a number typed early isn't lost. */}
                   <div className="grid grid-cols-2 gap-3">
-                    {(["top", "bottom", "left", "right"] as const).map((k) => (
+                    {size && (["top", "bottom", "left", "right"] as const).map((k) => (
                       <label key={k} className="flex flex-col gap-1 text-[13px] font-medium capitalize">
                         {k}
-                        <Counter id={`crop-${k}`} label={k[0].toUpperCase() + k.slice(1)} value={mm(current[k])} min={0} max={size ? mm(k === "top" || k === "bottom" ? size.h : size.w) : 0} onChange={(v) => setFor({ ...current, [k]: v * MM })} />
+                        <Counter id={`crop-${k}`} label={k[0].toUpperCase() + k.slice(1)} value={mm(current[k])} min={0} max={mm(k === "top" || k === "bottom" ? size.h : size.w)} onChange={(v) => setFor({ ...current, [k]: v * MM })} />
                       </label>
                     ))}
                   </div>

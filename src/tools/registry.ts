@@ -1,4 +1,5 @@
 import {
+  FileSpreadsheet,
   AppWindow,
   Proportions,
   ScanText,
@@ -692,6 +693,30 @@ const ALL_TOOLS: ToolDef[] = [
       PDF_PRIVACY_FAQ,
     ],
     next: ["compress-image", "merge-pdf"],
+  },
+  {
+    slug: "excel-to-pdf",
+    name: "Excel to PDF",
+    short: "Turn a spreadsheet into a PDF the way Excel prints it.",
+    category: "convert",
+    icon: FileSpreadsheet,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Excel to PDF online, free: fit to page width, every sheet",
+    description: "Turn an Excel, OpenDocument or CSV spreadsheet into a PDF with Excel's own print settings: print areas, title rows, page breaks and fit to page width. Nothing is uploaded.",
+    howTo: ["Drop an .xlsx, .ods or .csv file.", "Pick the sheets, then the scaling, paper and margins, or keep what the file asks for.", "Check the preview and download the PDF."],
+    details: [
+      "Many converters squeeze a whole sheet onto one page or cut tables in half. This tool reads the print settings saved in the workbook, the same ones Excel uses when you print: each sheet's orientation, paper, margins, scaling, print area, title rows that repeat on every page, and the page breaks you set.",
+      "You can change any of it. Fit all columns on one page is the usual fix for a table that's too wide. Print the whole workbook or only some sheets, as one PDF or a PDF per sheet. Column widths, fills, borders, merged cells, number formats like money and dates, and pictures such as logos are kept.",
+    ],
+    faq: [
+      { q: "Are charts kept?", a: "Not yet. Charts and drawn shapes are left out, and the tool tells you when a sheet has them. Pictures like logos are kept." },
+      { q: "Can I open old .xls files?", a: "Not yet. Open the file in Excel or LibreOffice and save it as .xlsx first. Files locked with a password need the password removed the same way." },
+      { q: "Why does it download a font?", a: "Text in Calibri, Chinese, Japanese and Korean needs a font inside the PDF so it looks right and can be copied. The tool fetches it from this site only when your file uses it. Arabic, Hebrew, Thai and Indian scripts are drawn as sharp pictures, so they can't be copied from the PDF." },
+      PDF_PRIVACY_FAQ,
+    ],
+    next: ["compress-pdf", "merge-pdf"],
   },
   {
     slug: "pdf-to-text",
