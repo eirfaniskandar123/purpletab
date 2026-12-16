@@ -95,9 +95,19 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Link extractor", "Every link in a page, email or document", "Duplicates removed, CSV export"],
     ],
   },
+  research: {
+    h: "Which research tool to use",
+    p: "Pick by where you are in your study.",
+    first: "Tool",
+    rows: [
+      ["Sample size calculator", "Before you start: how many people to ask", "Surveys and A/B tests"],
+      ["Random groups", "Splitting people into groups or study arms", "Fair shuffle, CSV export"],
+      ["Statistics calculator", "After: what your numbers say", "Averages, spread, t test"],
+    ],
+  },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
 };
-const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"], creator: ["image", "text"] };
+const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"], creator: ["image", "text"], research: ["data", "text"] };
 
 const DROP: Partial<Record<SectionId, string>> = {
   image: "Drop images here",
@@ -108,6 +118,7 @@ const DROP: Partial<Record<SectionId, string>> = {
   file: "Drop any file here",
   media: "Drop a video or sound file here",
   creator: "Drop a photo or video here",
+  research: "Drop a CSV or text file here",
 };
 
 const DEFAULT_FAQ: [string, string][] = [

@@ -29,9 +29,9 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
     expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
     expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
-    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "csv-to-sql", ...ANY]);
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "statistics-calculator", "csv-to-sql", ...ANY]);
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
-    expect(slugs([file("a.mp4")]).slice(0, 5)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "audio-converter"]);
+    expect(slugs([file("a.mp4")]).slice(0, 5)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "safe-zones"]);
     expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);
     expect(slugs([file("a.zip")])[0]).toBe("zip-files");
     expect(slugs([file("a.pdf.locked")])[0]).toBe("encrypt-file");
