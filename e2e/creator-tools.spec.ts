@@ -75,41 +75,114 @@ test("WhatsApp and email links: numbers tidied, mailto and HTML made", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("Calendar event maker: our date and time pickers, and a valid .ics file", async ({ page }) => {
+test("Calendar event maker: one date field for one day or several, typed times, and a valid .ics file", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/calendar-event");
   await page.locator("#ce-title").fill("Open studio");
-  const start = page.locator("#ce-start");
-  await expect(start).not.toHaveAttribute("data-value", "");
-  await start.click();
-  const cal = page.getByRole("dialog", { name: "Start date" });
+  const dates = page.locator("#ce-date");
+  await expect(dates).not.toHaveAttribute("data-start", "");
+
+  // One click is a one-day event; Done keeps it.
+  await dates.click();
+  let cal = page.getByRole("dialog", { name: "Date" });
   await cal.getByRole("button", { name: "Next month" }).click();
   await cal.getByRole("gridcell").getByRole("button", { name: /\b14\b/ }).first().click();
-  await expect(cal).toBeHidden();
-  const picked = await start.getAttribute("data-value");
-  expect(picked).toMatch(/^\d{4}-\d{2}-14$/);
-  await expect(page.locator("#ce-end")).toHaveAttribute("data-value", picked!);
-  // Keyboard: one day on, then pick.
-  await start.click();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Enter");
-  await expect(start).toHaveAttribute("data-value", picked!.replace(/14$/, "15"));
+  await expect(cal.getByText("Pick the last day, or Done for one day.")).toBeVisible();
+  await cal.getByRole("button", { name: "Done" }).click();
+  const day = await dates.getAttribute("data-start");
+  expect(day).toMatch(/^\d{4}-\d{2}-14$/);
+  await expect(dates).toHaveAttribute("data-end", day!);
+  await expect(page.getByText("Starts at", { exact: true })).toBeVisible();
 
-  await page.locator("#ce-start-time").click();
-  const time = page.getByRole("dialog", { name: "Start time" });
-  await time.getByRole("listbox", { name: "Hour" }).getByRole("option", { name: /^(18|6)$/ }).click();
-  if (await time.getByRole("listbox", { name: "AM or PM" }).isVisible()) await time.getByRole("option", { name: "PM" }).click();
-  await time.getByRole("listbox", { name: "Minute" }).getByRole("option", { name: "30" }).click();
-  await time.getByRole("button", { name: "Done" }).click();
+  // Times are typed straight into the field.
+  await page.locator('#ce-start-time [data-part="h"]').click();
+  await page.keyboard.type("0630");
+  await page.keyboard.press("p");
   await expect(page.locator("#ce-start-time")).toHaveAttribute("data-value", "18:30");
+  await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "19:30");
+
+  // An end before the start runs past midnight, onto the next day, and back again.
+  await page.locator('#ce-end-time [data-part="h"]').click();
+  await page.keyboard.type("0100");
+  await page.keyboard.press("a");
+  await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "01:00");
+  await expect(dates).toHaveAttribute("data-end", day!.replace(/14$/, "15"));
+  await expect(page.getByText(/It ends the next day/)).toBeVisible();
+  await page.getByRole("group", { name: "Length" }).getByRole("button", { name: "1 h 30 min" }).click();
+  await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "20:00");
+  await expect(dates).toHaveAttribute("data-end", day!);
+
+  // The counters: + moves the hour, the mouse wheel the minutes, and scrolling doesn't close or reset them.
+  await page.locator("#ce-start-time").getByRole("button", { name: /Open the counters/ }).click();
+  const counters = page.getByRole("dialog", { name: "Start time" });
+  await counters.getByRole("button", { name: "Hour up" }).click();
+  await expect(page.locator("#ce-start-time")).toHaveAttribute("data-value", "19:30");
+  await counters.getByRole("spinbutton", { name: "Minute" }).hover();
+  await page.mouse.wheel(0, -100);
+  await expect(page.locator("#ce-start-time")).toHaveAttribute("data-value", "19:35");
+  await expect(counters).toBeVisible();
+  await counters.getByRole("button", { name: "Done" }).click();
+  await expect(counters).toBeHidden();
+
+  // Two clicks make a range: the label and the times name their days.
+  await dates.click();
+  cal = page.getByRole("dialog", { name: "Date" });
+  const cells = cal.getByRole("gridcell").getByRole("button");
+  await cells.filter({ hasText: /^14$/ }).first().click();
+  await cells.filter({ hasText: /^16$/ }).first().click();
+  await expect(cal).toBeHidden();
+  await expect(dates).toHaveAttribute("data-end", day!.replace(/14$/, "16"));
+  await expect(page.getByText("Dates", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Ends .+ at$/)).toBeVisible();
 
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download .ics file" }).click()]);
   expect(dl.suggestedFilename()).toBe("open-studio.ics");
   const ics = readFileSync(await dl.path(), "utf8");
   expect(ics).toMatch(/^BEGIN:VCALENDAR\r\n/);
   expect(ics).toContain("SUMMARY:Open studio");
-  expect(ics).toMatch(/DTSTART:\d{8}T\d{6}Z/);
+  const start = ics.match(/DTSTART:(\d{8})T\d{6}Z/)![1];
+  const end = ics.match(/DTEND:(\d{8})T\d{6}Z/)![1];
+  expect(Number(end) - Number(start)).toBeGreaterThanOrEqual(2);
   expect(ics).toContain("TRIGGER:-PT60M");
+  expect(errors).toEqual([]);
+});
+
+test("Components: the date picker and time picker in ui.js", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.goto("/components/date-picker");
+  await expect(page.getByRole("heading", { name: /Date picker/, level: 1 })).toBeVisible();
+  const one = page.frameLocator('iframe[title="Preview of Date picker: Basic"]');
+  const button = one.locator(".ui-date-button");
+  await expect(button).toContainText("2026");
+  await button.click();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(one.locator("#due_date")).toHaveValue("2026-12-19");
+
+  const range = page.frameLocator('iframe[title="Preview of Date picker: A range"]');
+  await page.locator('iframe[title="Preview of Date picker: A range"]').scrollIntoViewIfNeeded();
+  await range.locator(".ui-date-button").click();
+  await range.locator('[data-day="2026-12-22"]').click();
+  await range.locator('[data-day="2026-12-28"]').click();
+  await expect(range.locator("#check_in")).toHaveValue("2026-12-22");
+  await expect(range.locator("[name=check_out]")).toHaveValue("2026-12-28");
+  await expect(range.locator(".ui-date-count")).toHaveText("7 days");
+
+  await page.goto("/components/time-picker");
+  const time = page.frameLocator('iframe[title="Preview of Time picker: Basic"]');
+  await time.locator('.ui-time-field [data-part="h"]').click();
+  // "05" "45" then P: 17:45 whether the visitor sees a 12 or 24-hour clock.
+  await page.keyboard.type("0545");
+  await page.keyboard.press("p");
+  await expect(time.locator("#starts_at")).toHaveValue("17:45");
+  await time.locator(".ui-time-toggle").click();
+  await time.getByRole("button", { name: "Hour up" }).click();
+  await expect(time.locator("#starts_at")).toHaveValue("18:45");
+  await time.getByRole("button", { name: "Minute down" }).click();
+  await expect(time.locator("#starts_at")).toHaveValue("18:40");
+  await page.keyboard.press("Escape");
+  await expect(time.locator(".ui-time-pop")).toBeHidden();
   expect(errors).toEqual([]);
 });
 

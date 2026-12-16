@@ -4,11 +4,12 @@ import { Download } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CopyButton } from "@/components/ui-library/Code";
 import { Button } from "@/components/ui/button";
-import { DatePicker, formatTime, fromIso, TimePicker, toIso, uses12h } from "@/components/ui/date-picker";
+import { DateRangePicker, daysBetween, formatLength, formatTime, fromIso, shiftIso, TimePicker, toIso, uses12h } from "@/components/ui/date-picker";
 import { Input, Textarea } from "@/components/ui/input";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { downloadBlob } from "@/lib/image/process";
 import { type CalendarEvent as Ev, checkEvent, googleLink, icsName, makeIcs, outlookLink, type Repeat } from "@/lib/links/calendar";
+import { cn } from "@/lib/utils";
 import { Card, Field, Note, SPLIT, Toggle } from "./parts";
 
 const REMINDERS = [
@@ -27,11 +28,18 @@ const REPEATS: { value: Repeat | "none"; label: string }[] = [
   { value: "YEARLY", label: "Every year" },
 ];
 
-const addMinutes = (time: string, n: number) => {
+const toMin = (time: string) => {
   const [h, m] = time.split(":").map(Number);
-  const t = Math.min(23 * 60 + 59, h * 60 + m + n);
+  return h * 60 + m;
+};
+const fromMin = (n: number) => {
+  const t = ((n % 1440) + 1440) % 1440;
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 };
+/** Minutes from the start to the end, across days. */
+const lengthOf = (e: Ev) => daysBetween(e.startDate, e.endDate) * 1440 + toMin(e.endTime) - toMin(e.startTime);
+const LENGTHS = [30, 60, 90, 120, 180];
+const shortDay = (iso: string) => fromIso(iso)?.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) ?? "";
 
 /** UTC+05:30 for a time zone, now. */
 function offsetLabel(tz: string) {
@@ -48,6 +56,8 @@ const EMPTY: Ev = { title: "", startDate: "", startTime: "18:00", endDate: "", e
 export function CalendarEvent() {
   const [e, setE] = useState<Ev>(EMPTY);
   const [h12, setH12] = useState(false);
+  // Whether the end was moved to the next day by itself, because the end time came before the start.
+  const [overnight, setOvernight] = useState(false);
   const [zones, setZones] = useState<{ value: string; label: string; meta: string }[]>([]);
 
   // Start on the next whole hour today, in this device's time zone. Done after loading, so the page matches the server's.
@@ -56,17 +66,53 @@ export function CalendarEvent() {
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
     const start = `${String(next.getHours()).padStart(2, "0")}:00`;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    setE((x) => ({ ...x, startDate: toIso(next), endDate: toIso(next), startTime: start, endTime: addMinutes(start, 60), timeZone: tz }));
+    const end = new Date(next.getTime() + 3600000);
+    setE((x) => ({ ...x, startDate: toIso(next), endDate: toIso(end), startTime: start, endTime: fromMin(toMin(start) + 60), timeZone: tz }));
+    setOvernight(toIso(end) !== toIso(next));
     setH12(uses12h());
     const all = (Intl as typeof Intl & { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? [tz];
     setZones([...new Set([tz, "UTC", ...all])].map((z) => ({ value: z, label: z.replace(/_/g, " "), meta: offsetLabel(z) })));
   }, []);
 
   const set = (p: Partial<Ev>) => setE((x) => ({ ...x, ...p }));
-  const setStartDate = (startDate: string) => set({ startDate, endDate: !e.endDate || e.endDate < startDate ? startDate : e.endDate });
+  /** Put the end `minutes` after the start, on whichever day that lands. */
+  const endAfter = (x: Ev, minutes: number): Partial<Ev> => {
+    const abs = toMin(x.startTime) + minutes;
+    return { endDate: shiftIso(x.startDate, Math.floor(abs / 1440)), endTime: fromMin(abs) };
+  };
+  const setDates = (startDate: string, endDate: string) => {
+    // One day with an end time before the start: the event runs past midnight.
+    const past = startDate === endDate && !e.allDay && toMin(e.endTime) <= toMin(e.startTime);
+    setOvernight(past);
+    set({ startDate, endDate: past ? shiftIso(startDate, 1) : endDate });
+  };
+  // A new start keeps the event's length, like most calendars.
   const setStartTime = (startTime: string) => {
-    const keep = e.endDate === e.startDate && e.endTime <= startTime;
-    set({ startTime, endTime: keep ? addMinutes(startTime, 60) : e.endTime });
+    const len = lengthOf(e);
+    const next = { ...e, startTime };
+    const p = endAfter(next, len > 0 ? len : 60);
+    if (overnight || e.startDate === e.endDate) setOvernight(p.endDate !== e.startDate);
+    set({ startTime, ...p });
+  };
+  const setEndTime = (endTime: string) => {
+    if (e.startDate === e.endDate && toMin(endTime) <= toMin(e.startTime)) {
+      setOvernight(true);
+      set({ endTime, endDate: shiftIso(e.startDate, 1) });
+    } else if (overnight && daysBetween(e.startDate, e.endDate) === 1 && toMin(endTime) > toMin(e.startTime)) {
+      setOvernight(false);
+      set({ endTime, endDate: e.startDate });
+    } else set({ endTime });
+  };
+  const setLength = (minutes: number) => {
+    const p = endAfter(e, minutes);
+    setOvernight(p.endDate !== e.startDate);
+    set(p);
+  };
+  const setAllDay = (allDay: boolean) => {
+    if (allDay && overnight) {
+      setOvernight(false);
+      set({ allDay, endDate: e.startDate });
+    } else set({ allDay });
   };
 
   const check = e.startDate ? checkEvent(e) : null;
@@ -81,13 +127,14 @@ export function CalendarEvent() {
 
   const day = fromIso(e.startDate);
   const zoneName = e.timeZone.split("/").pop()!.replace(/_/g, " ");
-  const multi = e.endDate && e.endDate !== e.startDate;
+  const multi = !!e.endDate && e.endDate !== e.startDate;
+  const len = e.startDate ? lengthOf(e) : 0;
   const endDay = fromIso(e.endDate);
   const when = e.allDay
     ? multi && endDay
       ? `All day, to ${endDay.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}`
       : "All day"
-    : `${formatTime(e.startTime, h12)} to ${multi && endDay ? `${endDay.toLocaleDateString(undefined, { day: "numeric", month: "short" })}, ` : ""}${formatTime(e.endTime, h12)} · ${zoneName} time`;
+    : `${formatTime(e.startTime, h12)} to ${multi && endDay ? `${endDay.toLocaleDateString(undefined, { day: "numeric", month: "short" })}, ` : ""}${formatTime(e.endTime, h12)}${len > 0 ? ` (${formatLength(len)})` : ""} · ${zoneName} time`;
 
   return (
     <div className={SPLIT}>
@@ -95,19 +142,40 @@ export function CalendarEvent() {
         <Field id="ce-title" label="Event name">
           <Input id="ce-title" value={e.title} onChange={(x) => set({ title: x.target.value })} placeholder="Open studio evening" className="text-[15px]" />
         </Field>
-        <Toggle id="ce-allday" label="All day" checked={e.allDay} onChange={(allDay) => set({ allDay })} />
-        <Field label="Starts">
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,9rem)]">
-            <DatePicker id="ce-start" label="Start date" value={e.startDate} onChange={setStartDate} />
-            {!e.allDay && <TimePicker id="ce-start-time" label="Start time" value={e.startTime} onChange={setStartTime} />}
-          </div>
+        <Toggle id="ce-allday" label="All day" checked={e.allDay} onChange={setAllDay} />
+        <Field label={multi ? "Dates" : "Date"} hint={multi ? "Pick one day, then Done, to make it a one-day event again." : "Pick a second day for an event over several days."}>
+          <DateRangePicker id="ce-date" label={multi ? "Dates" : "Date"} start={e.startDate} end={e.endDate} onChange={setDates} />
         </Field>
-        <Field label="Ends">
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,9rem)]">
-            <DatePicker id="ce-end" label="End date" value={e.endDate} onChange={(endDate) => set({ endDate })} />
-            {!e.allDay && <TimePicker id="ce-end-time" label="End time" value={e.endTime} onChange={(endTime) => set({ endTime })} />}
-          </div>
-        </Field>
+        {!e.allDay && (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={multi ? `Starts ${shortDay(e.startDate)} at` : "Starts at"}>
+                <TimePicker id="ce-start-time" label="Start time" value={e.startTime} onChange={setStartTime} />
+              </Field>
+              <Field label={multi ? `Ends ${shortDay(e.endDate)} at` : "Ends at"}>
+                <TimePicker id="ce-end-time" label="End time" value={e.endTime} onChange={setEndTime} />
+              </Field>
+            </div>
+            <div role="group" aria-label="Length" className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[13px] text-muted-foreground">Length</span>
+              {LENGTHS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={len === n}
+                  onClick={() => setLength(n)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-0.5 text-[13px] tabular-nums transition-colors",
+                    len === n ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground hover:border-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {formatLength(n)}
+                </button>
+              ))}
+            </div>
+            {overnight && multi && <p className="-mt-2 text-xs text-muted-foreground">It ends the next day, {shortDay(e.endDate)}, because the end time is before the start.</p>}
+          </>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           {!e.allDay && (
             <Field label="Time zone">

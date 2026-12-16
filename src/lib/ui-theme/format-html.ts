@@ -31,6 +31,8 @@ export const UI_FLEX = [
   "ui-dt-foot", "ui-dt-item", "ui-dt-options", "ui-dt-per", "ui-dt-toolbar", "ui-person", "ui-person-text", "ui-pager", "ui-pagination", "ui-row", "ui-row-lg", "ui-search", "ui-seg", "ui-seg-list", "ui-sidebar", "ui-spread",
   "ui-select-button", "ui-select-option", "ui-stack", "ui-stack-lg", "ui-stack-xs", "ui-stat-change", "ui-step", "ui-step-num", "ui-steps", "ui-switch", "ui-table-sort",
   "ui-tabs", "ui-tabs-pills", "ui-timeline-head", "ui-toast", "ui-toasts", "ui-tooltip",
+  "ui-date-button", "ui-date-day", "ui-date-foot", "ui-date-head", "ui-date-months", "ui-date-nav", "ui-date-row", "ui-date-weekday",
+  "ui-time-chips", "ui-time-col", "ui-time-counters", "ui-time-field", "ui-time-foot", "ui-time-halves", "ui-time-step", "ui-time-toggle",
 ];
 /** Bootstrap's flex and grid containers (a test checks each against Bootstrap's CSS). */
 export const BOOTSTRAP_FLEX = [

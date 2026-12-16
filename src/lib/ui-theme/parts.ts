@@ -10,7 +10,7 @@ export type ScriptModuleId = (typeof SCRIPT_MODULE_IDS)[number];
 /** Every component id, in the order the library lists them (a test compares this with the library). */
 export const COMPONENT_IDS = [
   "button", "button-group", "dropdown", "dropdown-item", "confirm-delete", "modal",
-  "input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field",
+  "input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field", "date-picker", "time-picker",
   "card", "badge", "table", "data-table", "stat", "avatar", "details", "list-group", "accordion", "accordion-item", "timeline", "progress", "empty", "icon",
   "table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer",
   "line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline",
@@ -39,6 +39,8 @@ export const COMPONENT_USES: Record<ComponentId, readonly ComponentId[]> = {
   range: [],
   search: ["button", "icon"],
   "colour-field": [],
+  "date-picker": [],
+  "time-picker": [],
   card: [],
   badge: [],
   table: ["icon"],
@@ -145,9 +147,11 @@ export const SECTION_COMPONENTS: Record<string, readonly ComponentId[]> = {
   Card: ["card"],
   Badge: ["badge"],
   Alert: ["alert"],
-  "Form fields": ["input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field"],
+  "Form fields": ["input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field", "date-picker", "time-picker"],
   "Select menu": ["select-menu"],
   "Colour field": ["colour-field"],
+  "Date picker": ["date-picker"],
+  "Time picker": ["time-picker"],
   "Checkbox, radio and switch": ["checkbox", "switch", "radio", "row-check", "column-picker"],
   Progress: ["progress"],
   "Icon and spinner": ["icon", "spinner"],
@@ -226,6 +230,8 @@ export function dropSections(blocks: readonly string[], included: ReadonlySet<st
 export const SCRIPT_NEEDS: Partial<Record<ComponentId, readonly ("core" | ScriptModuleId)[]>> = {
   "select-menu": ["core"],
   "colour-field": ["core"],
+  "date-picker": ["core"],
+  "time-picker": ["core"],
   table: ["uiTables"],
   "data-table": ["core", "uiDataTables", "uiTables"],
   "table-toolbar": ["uiDataTables"],
@@ -257,7 +263,7 @@ export function scriptFor(leaveOut: readonly string[]): { needed: boolean; modul
 /** The library's groups, with their components in order (a test compares this with the library). */
 export const COMPONENT_GROUPS: readonly { id: string; label: string; ids: readonly ComponentId[] }[] = [
   { id: "actions", label: "Actions", ids: ["button", "button-group", "dropdown", "dropdown-item", "confirm-delete", "modal"] },
-  { id: "forms", label: "Form inputs", ids: ["input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field"] },
+  { id: "forms", label: "Form inputs", ids: ["input", "textarea", "select", "select-menu", "checkbox", "switch", "radio", "file", "range", "search", "colour-field", "date-picker", "time-picker"] },
   { id: "display", label: "Data display", ids: ["card", "badge", "table", "data-table", "stat", "avatar", "details", "list-group", "accordion", "accordion-item", "timeline", "progress", "empty", "icon"] },
   { id: "tables", label: "Table parts", ids: ["table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer"] },
   { id: "charts", label: "Charts", ids: ["line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline"] },
@@ -285,6 +291,8 @@ export const COMPONENT_NAME: Record<ComponentId, string> = {
   range: "Range slider",
   search: "Search box",
   "colour-field": "Colour field",
+  "date-picker": "Date picker",
+  "time-picker": "Time picker",
   card: "Card",
   badge: "Badge",
   table: "Table",

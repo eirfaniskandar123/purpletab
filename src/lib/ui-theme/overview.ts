@@ -27,6 +27,8 @@ export const SUMMARIES: Record<string, string> = {
   range: "Pick a number by sliding.",
   search: "A search field with a clear button.",
   "colour-field": "Pick a colour and see its code.",
+  "date-picker": "Pick a day or a range from a calendar.",
+  "time-picker": "Type a time, or set it with counters.",
   card: "A box for related content.",
   badge: "A short status label.",
   table: "Rows and columns that work on phones.",
@@ -111,6 +113,28 @@ export const DRAWINGS: Record<string, string> = {
   range: L(24, 50, 136, 50, "t") + HI(L(24, 50, 92, 50, "ta") + C(92, 50, 8) + C(92, 50, 8, "a")) + T(24, 74, 14) + T(122, 74, 14),
   search: HI(R(24, 36, 112, 28, 14, "af") + C(42, 50, 6, "a") + L(46.5, 54.5, 50, 58, "a")) + T(58, 50, 48) + P("M122 46l8 8m0-8-8 8"),
   "colour-field": R(30, 36, 100, 28, 6) + HI(R(36, 41, 18, 18, 4, "as")) + T(62, 50, 44) + chev(118, 50),
+  "date-picker":
+    R(30, 6, 100, 20, 6) +
+    T(40, 16, 46) +
+    HI(R(30, 32, 100, 62, 8)) +
+    [0, 1, 2]
+      .map((row: number) => [0, 1, 2, 3, 4].map((col: number) => (row === 1 && col === 2 ? HI(R(48 + col * 14 - 5, 48 + row * 14 - 5, 10, 10, 3, "as")) : C(48 + col * 14, 48 + row * 14, 2))).join(""))
+      .join("") +
+    T(60, 86, 40),
+  "time-picker":
+    R(30, 8, 100, 20, 6) +
+    T(40, 18, 30) +
+    chev(118, 18) +
+    HI(R(40, 34, 80, 58, 8)) +
+    P("M64 42v6m-3-3h6") +
+    P("M93 42v6m-3-3h6") +
+    HI(R(54, 52, 20, 18, 4, "af") + T(59, 61, 10, "ta")) +
+    C(80, 58, 1) +
+    C(80, 64, 1) +
+    R(86, 52, 20, 18, 4) +
+    T(91, 61, 10) +
+    T(61, 80, 6) +
+    T(93, 80, 6),
   card: R(36, 8, 88, 84, 10) + HI(R(42, 14, 76, 34, 6, "af")) + T(48, 60, 50) + T(48, 72, 64) + T(48, 82, 40),
   badge: HI(R(20, 40, 38, 18, 9, "af") + T(28, 49, 22, "ta")) + R(64, 40, 36, 18, 9) + T(72, 49, 20) + R(106, 40, 34, 18, 9) + T(114, 49, 18),
   table:

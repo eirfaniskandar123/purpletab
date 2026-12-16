@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 13;
+export const UI_VERSION = 14;
 /** The version people see. */
-export const UI_RELEASE = "2.12.0";
+export const UI_RELEASE = "2.13.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,19 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 14,
+    version: "2.13.0",
+    date: "December 2026",
+    title: "Date picker and time picker",
+    adds: "the date picker and the time picker, which also need the new ui.js",
+    items: [
+      { text: "Date picker: a calendar in your theme for one day, or a first and last day in one field, with two months side by side on wide screens. It's a date field underneath, so forms work as before.", href: "/components/date-picker", isNew: true },
+      { text: "Time picker: type the hour and minute straight into the field, or set them with + and − counters. It follows the visitor's 12 or 24-hour clock.", href: "/components/time-picker", isNew: true },
+      { text: "Download ui.css and ui.js again, and copy x-pt.date-picker and x-pt.time-picker." },
+    ],
+    highlights: [["Date picker", "One day or a range", "/components/date-picker"], ["Time picker", "Type it or count it", "/components/time-picker"]],
+  },
   {
     level: 13,
     version: "2.12.0",
