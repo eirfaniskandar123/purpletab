@@ -52,10 +52,13 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 81 tools", () => {
+  it("ships the current set of 84 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
+        "pdf-to-text",
+        "crop-pdf",
+        "redact-pdf",
         "text-compare",
         "lorem-ipsum",
         "regex-tester",
