@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Image as ImageIcon,
   type LucideIcon,
+  Megaphone,
   Palette,
   Sheet,
 } from "lucide-react";
@@ -17,9 +18,10 @@ import { getTool } from "./registry";
  * The site's sections (docs/REVAMP.md). Each section lists its tools in groups, by job.
  * A live tool is named by its registry slug, so its name and icon come from the registry.
  * Anything else is a planned tool: it's shown with a placeholder icon and doesn't open.
+ * A slug with a + in front ("+qr-code-generator") is a tool listed here too: its home, sidebar and breadcrumb stay in its own section.
  */
 
-export type SectionId = "image" | "pdf" | "bootstrap" | "design" | "data" | "text" | "file" | "media" | "research";
+export type SectionId = "image" | "pdf" | "bootstrap" | "design" | "creator" | "data" | "text" | "file" | "media" | "research";
 
 export interface SectionItem {
   name: string;
@@ -28,6 +30,8 @@ export interface SectionItem {
   live: boolean;
   /** One line for cards and lists. */
   short?: string;
+  /** Listed here too; the tool's home is another section. */
+  also?: boolean;
 }
 
 export interface Section {
@@ -44,7 +48,7 @@ export interface Section {
 }
 
 /** Sections that may have their own place in the navbar. The rest wait under More. */
-export const BAR_SECTIONS: SectionId[] = ["image", "pdf", "bootstrap", "design"];
+export const BAR_SECTIONS: SectionId[] = ["image", "pdf", "bootstrap", "design", "creator"];
 
 /** A section gets its own page, and a place in the bar, once it has this many live tools. */
 export const MIN_TOOLS_FOR_PAGE = 3;
@@ -53,8 +57,9 @@ const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a
 
 /** A registry slug becomes the live tool; any other text becomes a planned tool of that name. */
 function item(entry: string): SectionItem {
-  const t = getTool(entry);
-  if (t) return { name: t.name, href: `/${t.slug}`, icon: t.icon, live: true, short: t.short };
+  const also = entry.startsWith("+");
+  const t = getTool(also ? entry.slice(1) : entry);
+  if (t) return { name: t.name, href: `/${t.slug}`, icon: t.icon, live: true, short: t.short, ...(also && { also }) };
   return { name: entry, href: `/${slugify(entry)}`, icon: CircleDashed, live: false };
 }
 
@@ -117,6 +122,21 @@ const RAW: Raw[] = [
     ],
   },
   {
+    id: "creator",
+    name: "Creator",
+    title: "Creator tools",
+    href: "/creator-tools",
+    icon: Megaphone,
+    line: "Links, posts, pictures and video, ready to share.",
+    popular: ["Link cleaner", "UTM link builder", "Fancy text"],
+    groups: [
+      ["Links", ["link-cleaner", "utm-builder", "whatsapp-link", "email-sms-link", "calendar-event", "link-extractor", "+qr-code-generator"]],
+      ["Write posts", ["fancy-text", "+word-counter", "+case-converter", "Caption helper"]],
+      ["Pictures for posts", ["+social-media-sizes", "+image-splitter", "+collage", "+text-on-image", "+screenshot-mockups", "Safe zones", "Thumbnail maker", "Feed planner"]],
+      ["Video for posts", ["+video-to-gif", "+compress-video", "+trim-video", "Vertical video"]],
+    ],
+  },
+  {
     id: "data",
     name: "Data",
     title: "Data tools",
@@ -139,7 +159,7 @@ const RAW: Raw[] = [
     line: "Count, convert and clean text, plus everyday developer helpers.",
     popular: ["Word counter", "QR code generator", "Image to Base64"],
     groups: [
-      ["Text", ["word-counter", "case-converter", "text-cleaner", "Text compare", "Markdown editor", "Lorem ipsum"]],
+      ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "Text compare", "Markdown editor", "Lorem ipsum"]],
       ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "UUID & hash"]],
       ["Developer", ["json-formatter", "JWT decoder", "Regex tester", "Time converter"]],
     ],
@@ -193,8 +213,8 @@ export const sectionById = (id: string) => SECTIONS.find((s) => s.id === id);
 export const itemsOf = (s: Section) => s.groups.flatMap((g) => g.items);
 export const liveItemsOf = (s: Section) => itemsOf(s).filter((i) => i.live);
 
-/** The section a page belongs to, by its address. */
-export const sectionOfHref = (href: string) => SECTIONS.find((s) => s.href === href || itemsOf(s).some((i) => i.href === href));
+/** The section a page belongs to, by its address: the tool's home, not a section that only lists it too. */
+export const sectionOfHref = (href: string) => SECTIONS.find((s) => s.href === href || itemsOf(s).some((i) => i.href === href && !i.also));
 
 /** A section has its own page once it has enough live tools. */
 export const hasPage = (s: Section) => liveItemsOf(s).length >= MIN_TOOLS_FOR_PAGE;

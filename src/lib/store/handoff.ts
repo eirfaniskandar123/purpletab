@@ -46,3 +46,16 @@ export function takeThemeToOpen(): { settings: UiSettings } | null {
   themeToOpen = null;
   return t;
 }
+
+/** Text for another tool ("Make a QR code" in the link tools). In memory only, read once. */
+let textFor: { slug: string; text: string; at: number } | null = null;
+
+export function setTextFor(slug: string, text: string) {
+  textFor = { slug, text, at: Date.now() };
+}
+
+export function takeTextFor(slug: string): string | null {
+  const t = textFor && textFor.slug === slug && Date.now() - textFor.at < 15000 ? textFor.text : null;
+  if (t !== null) textFor = null;
+  return t;
+}

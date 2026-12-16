@@ -17,6 +17,7 @@ describe("which tools can open a file", () => {
     // Windows with Excel installed says this for a CSV, and for an old workbook.
     expect(kindOf(file("a.csv", "application/vnd.ms-excel"))).toBe("csv");
     expect(kindOf(file("a.xls", "application/vnd.ms-excel"))).toBe("other");
+    expect(kindOf(file("Saved page.HTML", "text/html"))).toBe("html");
     expect(kindOf(file("a.mkv"))).toBe("video");
     expect(kindOf(file("voice.ogg", "video/ogg"))).toBe("audio");
     expect(kindOf(file("report.pdf.locked"))).toBe("locked");

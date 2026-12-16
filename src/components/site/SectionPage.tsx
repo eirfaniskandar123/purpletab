@@ -82,9 +82,22 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
       ["Screen & voice recorder", "Showing how something works, or a voice note", "Screen, camera or microphone"],
     ],
   },
+  creator: {
+    h: "Which link tool to use",
+    p: "Pick by what you want people to do when they tap your link.",
+    first: "Tool",
+    rows: [
+      ["Link cleaner", "Sharing a link you were sent", "Removes utm_, fbclid and share codes"],
+      ["UTM link builder", "Seeing which post or email brought visits", "Same words every time, in lower case"],
+      ["WhatsApp link generator", "Chats from your bio, site or a poster", "Opens a chat with your number"],
+      ["Email & SMS link maker", "A Contact us button", "Subject and message filled in"],
+      ["Calendar event maker", "Events, classes and launches", "Right time in every time zone"],
+      ["Link extractor", "Every link in a page, email or document", "Duplicates removed, CSV export"],
+    ],
+  },
   design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
 };
-const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"] };
+const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"], creator: ["image", "text"] };
 
 const DROP: Partial<Record<SectionId, string>> = {
   image: "Drop images here",
@@ -94,6 +107,20 @@ const DROP: Partial<Record<SectionId, string>> = {
   text: "Drop a text or JSON file here",
   file: "Drop any file here",
   media: "Drop a video or sound file here",
+  creator: "Drop a photo or video here",
+};
+
+const DEFAULT_FAQ: [string, string][] = [
+  ["Are my files uploaded?", "No. Every tool runs inside your browser tab, so your files stay on your device."],
+  ["Can I do many files at once?", "Yes, where it makes sense. Tools that take many files say so on their page."],
+  ["Is there a size limit?", "Only your device's memory. Large files take longer on older phones."],
+];
+const FAQS: Partial<Record<SectionId, [string, string][]>> = {
+  creator: [
+    ["Can you shorten my links?", "No. A short link needs a server that keeps every link, and free short links get used for spam. These tools make full links in your browser, and Link cleaner makes long links shorter by removing tracking."],
+    ["Are my links, numbers or messages saved anywhere?", "No. Everything runs in your browser, and nothing you type is sent to LocalTab. UTM link builder keeps your recent links in this browser only."],
+    ["Will fancy text work everywhere?", "In most apps, yes. Some older phones show boxes for a few styles, and screen readers may read them letter by letter, so keep important words plain."],
+  ],
 };
 
 export const Ad = () => (
@@ -220,13 +247,7 @@ export function SectionPage({ id }: { id: SectionId }) {
         )}
 
         <H2>Questions</H2>
-        <Faq
-          items={[
-            ["Are my files uploaded?", "No. Every tool runs inside your browser tab, so your files stay on your device."],
-            ["Can I do many files at once?", "Yes, where it makes sense. Tools that take many files say so on their page."],
-            ["Is there a size limit?", "Only your device's memory. Large files take longer on older phones."],
-          ]}
-        />
+        <Faq items={FAQS[id] ?? DEFAULT_FAQ} />
 
         {related.length > 0 && (
           <>

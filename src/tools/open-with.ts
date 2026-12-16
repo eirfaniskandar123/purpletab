@@ -9,7 +9,7 @@ import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./secti
  * so this only has to agree with what the tools take.
  */
 
-export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "json" | "text" | "zip" | "locked" | "other";
+export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "json" | "text" | "html" | "zip" | "locked" | "other";
 
 const MIB = 1024 * 1024;
 const ANY = "any";
@@ -28,6 +28,7 @@ export function kindOf(file: File): Kind {
   if (AUDIO_TYPES.includes(ext) || type.startsWith("audio/")) return "audio";
   if (VIDEO_TYPES.includes(ext) || type.startsWith("video/")) return "video";
   if ([".txt", ".md", ".log"].includes(ext)) return "text";
+  if ([".html", ".htm"].includes(ext)) return "html";
   return "other";
 }
 
@@ -53,7 +54,9 @@ const OPENS: Record<string, Opens> = {
   "json-formatter": { kinds: ["json"], max: 5 * MIB },
   "word-counter": { kinds: ["text"], max: 5 * MIB },
   "case-converter": { kinds: ["text"], max: 5 * MIB },
-  "text-cleaner": { kinds: ["text"], max: 5 * MIB },
+  "text-cleaner": { kinds: ["text", "html"], max: 5 * MIB },
+  "link-cleaner": { kinds: ["text"], max: 5 * MIB },
+  "link-extractor": { kinds: ["text", "html"], max: 20 * MIB },
   "encode-decode": { kinds: ["text"], max: 5 * MIB },
   "random-groups": { kinds: ["text"], max: 5 * MIB },
   "image-to-base64": { kinds: ["image"], types: BASE64_IMAGES, max: 10 * MIB },
@@ -83,6 +86,7 @@ const BEST: Record<string, string[]> = {
   csv: ["csv-studio", "csv-to-json"],
   json: ["json-studio", "json-formatter"],
   text: ["word-counter", "text-cleaner", "case-converter"],
+  html: ["link-extractor", "text-cleaner"],
   video: ["compress-video", "trim-video", "video-to-gif", "extract-audio"],
   audio: ["audio-converter", "trim-video"],
   zip: ["zip-files"],
@@ -152,6 +156,7 @@ const NAMES: Record<Kind, [string, string]> = {
   csv: ["Table", "Tables"],
   json: ["JSON", "JSON files"],
   text: ["Text", "Text files"],
+  html: ["Web page", "Web pages"],
   zip: ["ZIP", "ZIPs"],
   locked: ["Locked file", "Locked files"],
   other: ["File", "Files"],

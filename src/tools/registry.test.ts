@@ -52,10 +52,17 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 65 tools", () => {
+  it("ships the current set of 72 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
+        "link-cleaner",
+        "utm-builder",
+        "whatsapp-link",
+        "email-sms-link",
+        "calendar-event",
+        "link-extractor",
+        "fancy-text",
         "adjust-quality",
         "add-border",
         "csv-studio",

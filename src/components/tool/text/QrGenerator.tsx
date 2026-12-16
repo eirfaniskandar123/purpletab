@@ -1,7 +1,8 @@
 "use client";
 
 import { Download, TriangleAlert } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import Link from "next/link";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColourField } from "@/components/ui/colour-picker";
 import { Input, Textarea } from "@/components/ui/input";
@@ -9,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { downloadBlob } from "@/lib/image/process";
+import { takeTextFor } from "@/lib/store/handoff";
 import { type Ecc, qrCanvas, qrMatrix, qrSvg, wifiText } from "@/lib/text/qr";
 import { contrast } from "@/lib/ui-theme/scale";
 import { Section } from "@/tools/image-tools";
@@ -23,6 +25,14 @@ const ECC: { value: Ecc; label: string; hint: string }[] = [
   { value: "H", label: "Highest", hint: "Scans even when part of it is covered or worn." },
 ];
 const SIZES = ["512", "1024", "2048"] as const;
+/** Tools that make the link to put in a code. */
+const LINK_TOOLS = [
+  ["/whatsapp-link", "WhatsApp chat"],
+  ["/email-sms-link", "email or text message"],
+  ["/utm-builder", "link with UTM tags"],
+  ["/link-cleaner", "clean link"],
+  ["/calendar-event", "calendar event"],
+] as const;
 
 export function QrGenerator() {
   const [kind, setKind] = useState<Kind>("text");
@@ -35,6 +45,15 @@ export function QrGenerator() {
   const [fg, setFg] = useState("#111111");
   const [bg, setBg] = useState("#ffffff");
   const [size, setSize] = useState<(typeof SIZES)[number]>("1024");
+
+  // A link sent from a link tool ("Make a QR code").
+  useEffect(() => {
+    const t = takeTextFor("qr-code-generator");
+    if (t) {
+      setKind("text");
+      setText(t);
+    }
+  }, []);
 
   const content = kind === "text" ? text : ssid ? wifiText({ ssid, password, security, hidden }) : "";
   const source = useDeferredValue(content);
@@ -116,13 +135,26 @@ export function QrGenerator() {
             onChange={setKind}
           />
           {kind === "text" ? (
-            <Textarea
-              aria-label="Link or text"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="https://example.com"
-              className="min-h-28 font-sans text-[15px]"
-            />
+            <>
+              <Textarea
+                aria-label="Link or text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="https://example.com"
+                className="min-h-28 font-sans text-[15px]"
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Make a link first:{" "}
+                {LINK_TOOLS.map(([href, name], i) => (
+                  <span key={href}>
+                    {i > 0 && ", "}
+                    <Link href={href} className="text-foreground underline underline-offset-4 hover:decoration-cta">
+                      {name}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            </>
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
