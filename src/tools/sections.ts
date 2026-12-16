@@ -159,9 +159,9 @@ const RAW: Raw[] = [
     line: "Count, convert and clean text, plus everyday developer helpers.",
     popular: ["Word counter", "QR code generator", "Image to Base64"],
     groups: [
-      ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "Text compare", "Markdown editor", "Lorem ipsum"]],
-      ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "UUID & hash"]],
-      ["Developer", ["json-formatter", "JWT decoder", "Regex tester", "Time converter"]],
+      ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "lorem-ipsum", "Markdown editor"]],
+      ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
+      ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
     ],
   },
   {

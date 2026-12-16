@@ -61,6 +61,8 @@ const OPENS: Record<string, Opens> = {
   "random-groups": { kinds: ["text"], max: 5 * MIB },
   "statistics-calculator": { kinds: ["csv", "text"], max: DATA },
   "caption-helper": { kinds: ["text"], max: 5 * MIB },
+  "text-compare": { kinds: ["text"], max: 20 * MIB },
+  "regex-tester": { kinds: ["text"], max: 5 * MIB },
   "safe-zones": { kinds: ["image", "video"], max: 50 * MIB },
   "image-to-base64": { kinds: ["image"], types: BASE64_IMAGES, max: 10 * MIB },
   "icon-refactor": { kinds: ["image"], types: ["image/png", "image/jpeg", "image/svg+xml", "image/webp"], max: 15 * MIB },
