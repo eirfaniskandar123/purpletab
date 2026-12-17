@@ -77,7 +77,7 @@ const RAW: Raw[] = [
     groups: [
       ["Make smaller", ["compress-image", "resize-image", "crop-image"]],
       ["Change format", ["convert-to-jpg", "convert-to-png", "convert-to-webp", "heic-to-jpg", "svg-to-png"]],
-      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "add-border", "text-on-image", "photo-filters", "adjust-quality", "Image compare"]],
+      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "add-border", "text-on-image", "photo-filters", "adjust-quality", "annotate-screenshot", "Image compare"]],
       ["Make graphics", ["social-media-sizes", "collage", "gif-maker", "image-splitter", "screenshot-mockups"]],
     ],
   },
@@ -160,7 +160,7 @@ const RAW: Raw[] = [
     popular: ["Word counter", "QR code generator", "Image to Base64"],
     groups: [
       ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "lorem-ipsum"]],
-      ["Documents", ["Docs builder", "flowchart-maker", "Annotate screenshot", "Markdown editor"]],
+      ["Documents", ["Docs builder", "flowchart-maker", "+annotate-screenshot", "Markdown editor"]],
       ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
       ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
     ],

@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 94 tools", () => {
+  it("ships the current set of 95 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -60,6 +60,7 @@ describe("tool registry", () => {
         "bibtex-ris-converter",
         "charts-from-csv",
         "flowchart-maker",
+        "annotate-screenshot",
         "batch-rename",
         "what-is-this-file",
         "duplicate-finder",

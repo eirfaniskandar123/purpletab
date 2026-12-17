@@ -1,4 +1,5 @@
 import {
+  SquareMousePointer,
   Workflow,
   ChartLine,
   Quote,
@@ -2434,6 +2435,32 @@ const ALL_TOOLS: ToolDef[] = [
   },
   // ---------- Documents ----------
   {
+    slug: "annotate-screenshot",
+    name: "Annotate screenshot",
+    short: "Arrows, boxes, numbered notes and hidden details on a screenshot.",
+    category: "edit",
+    icon: SquareMousePointer,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    accept: STILL_IMAGES,
+    title: "Annotate a screenshot: arrows, boxes, numbered notes, hide and blur",
+    description: "Paste a screenshot and add arrows, boxes, numbers with notes, text and highlights. Hide emails and names with a solid box. Saved at full size as a PNG. Free, and nothing is uploaded.",
+    howTo: ["Paste a screenshot with Ctrl + V, or drop one in.", "Pick a tool and draw: arrows, boxes, numbers, text, highlight, hide or blur.", "Write a note for each number, then download the PNG or copy the picture."],
+    details: [
+      "Numbers are for bug reports and reviews: put a number on a spot, then say what's wrong in the note beside it. The notes stay as text, so you can copy them into a report or a ticket. Or put them on the picture, as a list under the screenshot, for a picture you send on its own.",
+      "The picture is saved at its own size, pixel for pixel, so small text stays sharp. Marks grow with the picture, so they read the same on a phone screenshot and a 4K one.",
+      "Hide covers an area with a solid box. Blur turns an area into soft, coarse blocks. Both change the pixels of the saved picture, so what was under them isn't in the file. For an email, a name, a number or a password, use Hide: blurred text can sometimes be guessed back.",
+    ],
+    faq: [
+      { q: "Is Blur safe for private details?", a: "Use Hide for those. Hide fills the area with one colour, so nothing is left to read. Blur keeps a rough shape of what was there, which is fine for looks but can sometimes be guessed back." },
+      { q: "Can I move or change a mark later?", a: "Yes, until you leave the page. Pick Select, then click a mark to move it, drag its handle to resize it, change its colour or line, or press Delete. Undo and Redo work with Ctrl + Z and Ctrl + Y." },
+      { q: "Can I put it in a longer document?", a: "Yes. The Docs builder has the same tool built in: add a screenshot to a page, mark it up, and its notes go into the document with it." },
+      PRIVACY_FAQ,
+    ],
+    next: ["blur-image", "flowchart-maker"],
+  },
+  {
     slug: "flowchart-maker",
     name: "Flowchart maker",
     short: "Type steps and arrows, get a tidy flowchart as PNG or SVG.",
@@ -2455,7 +2482,7 @@ const ALL_TOOLS: ToolDef[] = [
       { q: "Is my chart kept?", a: "Your last chart is kept in this browser, so it's there when you come back. Nothing is uploaded." },
       TEXT_PRIVACY_FAQ,
     ],
-    next: ["word-counter", "charts-from-csv"],
+    next: ["annotate-screenshot", "charts-from-csv"],
   },
   // ---------- Video & audio ----------
   {
