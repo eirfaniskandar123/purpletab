@@ -6,6 +6,7 @@ import { Card, Field, Toggle } from "@/components/tool/creator/parts";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
+import { copyRich } from "@/lib/clipboard";
 import { decodeText } from "@/lib/data/csv";
 import { buildTable, type Decimals, delimiterName, type Look, splitCaption, type TableFormat, type TableOptions, tableText, toTabs, toWordHtml } from "@/lib/data/table";
 import { useHandoffText } from "@/lib/store/use-handoff";
@@ -34,31 +35,6 @@ const DECIMALS: { value: string; label: string }[] = [
   { value: "2", label: "2" },
   { value: "3", label: "3" },
 ];
-
-async function copyRich(html: string, text: string) {
-  if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
-      return true;
-    } catch {
-      /* falls back below */
-    }
-  }
-  // Older browsers: copy the table from a hidden copy on the page, so the formatting still goes along.
-  const box = document.createElement("div");
-  box.innerHTML = html;
-  box.style.cssText = "position:fixed;left:-9999px;top:0";
-  document.body.append(box);
-  const range = document.createRange();
-  range.selectNodeContents(box);
-  const sel = getSelection();
-  sel?.removeAllRanges();
-  sel?.addRange(range);
-  const ok = document.execCommand("copy");
-  sel?.removeAllRanges();
-  box.remove();
-  return ok;
-}
 
 export function CsvToTable() {
   const [text, setText] = useState(SAMPLE);

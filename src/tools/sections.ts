@@ -147,7 +147,7 @@ const RAW: Raw[] = [
     groups: [
       ["View & clean", ["csv-studio", "json-studio"]],
       ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql", "+csv-to-table"]],
-      ["Make", ["Charts from CSV", "mock-data"]],
+      ["Make", ["charts-from-csv", "mock-data"]],
     ],
   },
   {
@@ -198,11 +198,11 @@ const RAW: Raw[] = [
     title: "Research tools",
     href: "/research-tools",
     icon: GraduationCap,
-    line: "Plan a study, sort people into groups, and see what your numbers say.",
-    popular: ["Statistics calculator", "Sample size calculator", "Random groups"],
+    line: "Plan a study, see what your numbers say, and write it up with references, tables and charts.",
+    popular: ["Citation generator", "Statistics calculator", "Charts from CSV"],
     groups: [
       ["Plan a study", ["statistics-calculator", "sample-size-calculator", "random-groups"]],
-      ["Write it up", ["Citation generator", "BibTeX & RIS converter", "csv-to-table"]],
+      ["Write it up", ["citation-generator", "bibtex-ris-converter", "csv-to-table", "+charts-from-csv"]],
     ],
   },
 ];

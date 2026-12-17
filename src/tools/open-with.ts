@@ -9,7 +9,7 @@ import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./secti
  * so this only has to agree with what the tools take.
  */
 
-export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "zip" | "locked" | "other";
+export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "refs" | "zip" | "locked" | "other";
 
 const MIB = 1024 * 1024;
 const ANY = "any";
@@ -28,6 +28,7 @@ export function kindOf(file: File): Kind {
   if (ext === ".json" || ext === ".geojson") return "json";
   if (AUDIO_TYPES.includes(ext) || type.startsWith("audio/")) return "audio";
   if (VIDEO_TYPES.includes(ext) || type.startsWith("video/")) return "video";
+  if ([".bib", ".bibtex", ".ris", ".nbib"].includes(ext)) return "refs";
   if ([".txt", ".md", ".log"].includes(ext)) return "text";
   if ([".html", ".htm"].includes(ext)) return "html";
   return "other";
@@ -81,6 +82,9 @@ const OPENS: Record<string, Opens> = {
   "what-is-this-file": { kinds: ANY, max: Infinity },
   "duplicate-finder": { kinds: ANY, many: true, max: Infinity },
   "csv-to-table": { kinds: ["csv", "text"], max: 5 * MIB },
+  "charts-from-csv": { kinds: ["csv"], max: DATA },
+  "bibtex-ris-converter": { kinds: ["refs"], max: 20 * MIB },
+  "citation-generator": { kinds: ["refs"], max: 20 * MIB },
 };
 
 /** Tools with their own screen that take several files. The shared image tools all do. */
@@ -96,6 +100,7 @@ const BEST: Record<string, string[]> = {
   "image/svg+xml": ["svg-to-png", "icon-refactor"],
   pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf"],
   csv: ["csv-studio", "csv-to-json"],
+  refs: ["bibtex-ris-converter", "citation-generator"],
   sheet: ["excel-to-pdf"],
   json: ["json-studio", "json-formatter"],
   text: ["word-counter", "text-cleaner", "case-converter"],
@@ -172,6 +177,7 @@ const NAMES: Record<Kind, [string, string]> = {
   json: ["JSON", "JSON files"],
   text: ["Text", "Text files"],
   html: ["Web page", "Web pages"],
+  refs: ["Reference list", "Reference lists"],
   zip: ["ZIP", "ZIPs"],
   locked: ["Locked file", "Locked files"],
   other: ["File", "Files"],

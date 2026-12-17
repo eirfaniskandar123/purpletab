@@ -22,6 +22,8 @@ const ADS_CONNECT = ["https://*.google.com", "https://*.googlesyndication.com", 
 /** Cloudflare Web Analytics: the beacon script, and where a manually added beacon reports (an automatic one reports to this site). */
 const ANALYTICS_SCRIPT = ["https://static.cloudflareinsights.com"];
 const ANALYTICS_CONNECT = ["https://cloudflareinsights.com"];
+/** Crossref: the Citation generator sends a DOI (and nothing else) here to look a paper up. */
+const LOOKUP_CONNECT = ["https://api.crossref.org"];
 
 /**
  * Content Security Policy. Your files are processed on your device and only ever exist as data: or blob: URLs.
@@ -37,7 +39,7 @@ export function contentSecurityPolicy(dev = false) {
     // The media tools play your own videos and sounds back to you.
     "media-src 'self' blob:",
     "font-src 'self'",
-    `connect-src 'self' data: blob: ${[...ADS_CONNECT, ...ANALYTICS_CONNECT].join(" ")}`,
+    `connect-src 'self' data: blob: ${[...ADS_CONNECT, ...ANALYTICS_CONNECT, ...LOOKUP_CONNECT].join(" ")}`,
     `frame-src ${ADS_FRAME.join(" ")}`,
     "worker-src 'self' blob:",
     "object-src 'none'",

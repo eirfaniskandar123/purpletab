@@ -24,6 +24,8 @@ describe("which tools can open a file", () => {
     expect(kindOf(file("voice.ogg", "video/ogg"))).toBe("audio");
     expect(kindOf(file("report.pdf.locked"))).toBe("locked");
     expect(kindOf(file("README"))).toBe("other");
+    expect(kindOf(file("library.bib", "text/plain"))).toBe("refs");
+    expect(kindOf(file("export.RIS"))).toBe("refs");
   });
 
   it("puts the likeliest tool first and the any-file tools last", () => {
@@ -31,13 +33,14 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
     expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
     expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
-    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "csv-to-table", ...ANY]);
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "csv-to-table", "charts-from-csv", ...ANY]);
     expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", ...ANY]);
     expect(slugs([file("budget.ods")])[0]).toBe("excel-to-pdf");
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
     expect(slugs([file("a.mp4")]).slice(0, 5)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "safe-zones"]);
     expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);
     expect(slugs([file("a.zip")])[0]).toBe("zip-files");
+    expect(slugs([file("refs.bib")]).slice(0, 2)).toEqual(["bibtex-ris-converter", "citation-generator"]);
     expect(slugs([file("a.pdf.locked")])[0]).toBe("encrypt-file");
     // A file nothing here opens: first find out what it is.
     expect(slugs([file("a.docx")])).toEqual(["what-is-this-file", ...ANY.filter((s) => s !== "what-is-this-file")]);

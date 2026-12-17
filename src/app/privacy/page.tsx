@@ -12,7 +12,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy">
+    <LegalPage title="Privacy Policy" updated="17 December 2026">
       <p>
         LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small
         amount of data involved in hosting the website, measuring visits and showing the advertising that keeps LocalTab free.
@@ -49,6 +49,12 @@ export default function Privacy() {
             Screen &amp; voice recorder uses your screen, camera or microphone only after you allow it in your browser, and only while you
             record. Recordings stay in the open page until you download them. They are not uploaded, and closing the page deletes them.
           </li>
+          <li>
+            Citation generator&apos;s <strong>Look up</strong> button sends the DOI you typed, and nothing else, to{" "}
+            <strong>Crossref</strong> (api.crossref.org), the non-profit that registers DOIs for publishers, to fetch that paper&apos;s
+            details. Like any website, Crossref sees your IP address. Your reference list is never sent. You can fill in the details
+            yourself instead.
+          </li>
         </ul>
       </section>
 
@@ -60,6 +66,9 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Theme Builder</strong> keeps the themes you save (name, colours, font, shape and motion settings), and the component library remembers which theme, light or dark, and which code you chose. Themes made earlier in Theme Studio stay saved too.
+          </li>
+          <li>
+            <strong>Citation generator</strong> keeps your reference list and the style you picked, so they&apos;re there next time.
           </li>
           <li>
             <strong>Pixel Profile Maker</strong> keeps your current drawing and recently used colours, so you can continue later.

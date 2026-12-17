@@ -142,3 +142,12 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Recordings | Started only by a click, and only after the browser's own question. Every track is stopped when recording ends, is cancelled, or the visitor leaves the page. Recordings are held in memory and never sent |
 | Untrusted input | Video and sound files are read by Mediabunny (JavaScript) and the browser's own codecs. Files over 2 GB are turned down. Titles and tags are never put on the page |
 | Hidden data | Videos lose their tags, including the place they were filmed. A fast trim can keep a few seconds from before the start mark inside the file. The page says so next to the choice |
+
+## Update: 17 December 2026 (citations, BibTeX & RIS, charts)
+
+| Item | Result |
+| --- | --- |
+| CSP | `connect-src` gains `https://api.crossref.org` and nothing else. Only Citation generator calls it, and only when the visitor presses Look up |
+| What is sent | The DOI, in the address (`/works/{doi}`, encoded). No cookies (`credentials: "omit"`), no referrer, no email or other contact details. Disclosed in the Privacy Policy |
+| Untrusted input | Crossref's reply, pasted BibTeX, RIS and CSL JSON, and opened files are read as text into plain records. Every value is escaped before it goes into a reference, and charts escape column names and values before they go into the SVG. Unit tests cover both |
+| Storage | The reference list and the chosen style are kept in this browser's localStorage and never sent |

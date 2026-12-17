@@ -52,10 +52,13 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 90 tools", () => {
+  it("ships the current set of 93 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
+        "citation-generator",
+        "bibtex-ris-converter",
+        "charts-from-csv",
         "batch-rename",
         "what-is-this-file",
         "duplicate-finder",
