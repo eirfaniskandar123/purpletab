@@ -1,4 +1,5 @@
 import {
+  Workflow,
   ChartLine,
   Quote,
   Repeat2,
@@ -2430,6 +2431,31 @@ const ALL_TOOLS: ToolDef[] = [
       DATA_PRIVACY_FAQ,
     ],
     next: ["statistics-calculator", "csv-to-table"],
+  },
+  // ---------- Documents ----------
+  {
+    slug: "flowchart-maker",
+    name: "Flowchart maker",
+    short: "Type steps and arrows, get a tidy flowchart as PNG or SVG.",
+    category: "text",
+    icon: Workflow,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Flowchart maker: from text or clicks, Mermaid flowcharts as PNG or SVG",
+    description: "Make a flowchart by typing one arrow per line, or by clicking to add steps and questions. The layout is done for you. Paste Mermaid flowcharts, then download a sharp PNG or an SVG. Free, in your browser.",
+    howTo: ["Type a line like a[First step] --> b[Next step], or press Add a step.", "Click a box to change its words or add the step after it.", "Pick the direction and colours, then download a PNG or SVG, or copy the picture."],
+    details: [
+      "You never place boxes by hand. Each box goes in a row below the one it comes from, loops go round the side, and long arrows go round other boxes, so the chart stays tidy as it grows.",
+      "The text is the flowchart part of Mermaid: boxes, rounded boxes, start and end, questions, input and output, arrows with words, dotted and thick arrows, & for several boxes at once and ; between steps. Most flowcharts from GitHub, GitLab or Notion paste straight in. Colours, styles and groups are skipped, and the tool says so.",
+      "The PNG is twice the size of the chart, so it stays sharp in Word, Google Docs and slides. The SVG stays sharp at any size. Plain colours suit print, and Serif letters match a formal report.",
+    ],
+    faq: [
+      { q: "Can I drag the boxes?", a: "No. The layout is done for you, which keeps arrows from crossing boxes and saves fiddling. To change the order, change the order of the lines or the arrows." },
+      { q: "Is my chart kept?", a: "Your last chart is kept in this browser, so it's there when you come back. Nothing is uploaded." },
+      TEXT_PRIVACY_FAQ,
+    ],
+    next: ["word-counter", "charts-from-csv"],
   },
   // ---------- Video & audio ----------
   {
