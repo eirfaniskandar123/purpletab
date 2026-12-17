@@ -15,7 +15,7 @@
  * Panels are portalled to <body> with fixed positioning, like SelectMenu.
  */
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Minus, Plus } from "lucide-react";
-import { type ReactNode, type RefObject, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
@@ -168,9 +168,13 @@ function usePanel<T extends HTMLElement>() {
 
 /* ---------------------------------------------------------------- Dates */
 
+const noSubscribe = () => () => {};
+/** False in the prerendered page and while it hydrates, then true. Dates are written in the visitor's language, which the build can't know. */
+const useInBrowser = () => useSyncExternalStore(noSubscribe, () => true, () => false);
+
 export function DatePicker({ value, onChange, label, id, disabled, className }: { value: string; onChange: (v: string) => void; label: string; id?: string; disabled?: boolean; className?: string }) {
   const { open, setOpen, trigger, pop, close, pos } = usePanel<HTMLButtonElement>();
-  const shown = longDate(value);
+  const shown = useInBrowser() ? longDate(value) : value;
   return (
     <>
       <button
@@ -225,7 +229,8 @@ export function DateRangePicker({ start, end, onChange, label, id, disabled, cla
     setTwo(window.matchMedia("(min-width: 640px)").matches);
   }, [open]);
   const days = start && end ? daysBetween(start, end) + 1 : 0;
-  const shown = formatRange(start, end);
+  const inBrowser = useInBrowser();
+  const shown = !inBrowser ? (start && end && start !== end ? `${start} – ${end}` : start) : formatRange(start, end);
   const lo = first ? (hover && hover < first ? hover : first) : start;
   const hi = first ? (hover && hover > first ? hover : first) : end;
   const pick = (d: string) => {

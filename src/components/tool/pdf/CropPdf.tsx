@@ -329,6 +329,8 @@ function CropStage({ file, page, size, edges, onChange }: { file: File; page: nu
   }, [file, page]);
 
   const down = (kind: Drag["kind"]) => (e: ReactPointerEvent) => {
+    // On a touch screen a swipe over the page scrolls it. Only the corners move the crop there.
+    if (kind === "move" && e.pointerType === "touch") return;
     e.preventDefault();
     e.stopPropagation();
     (e.target as Element).setPointerCapture(e.pointerId);
@@ -362,11 +364,12 @@ function CropStage({ file, page, size, edges, onChange }: { file: File; page: nu
 
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   const inside = { top: pct(edges.top, size.h), bottom: pct(edges.bottom, size.h), left: pct(edges.left, size.w), right: pct(edges.right, size.w) };
-  const handle = "absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-cta bg-card touch-none";
+  // A larger, invisible area around each corner makes it easy to catch with a finger.
+  const handle = "absolute grid size-8 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center before:size-4 before:rounded-sm before:border-2 before:border-cta before:bg-card before:content-['']";
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div ref={box} className="relative touch-none select-none bg-white shadow-sm ring-1 ring-black/10" style={{ aspectRatio: `${size.w} / ${size.h}` }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div ref={box} className="relative select-none bg-white shadow-sm ring-1 ring-black/10" style={{ aspectRatio: `${size.w} / ${size.h}` }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={`Page ${page}`} draggable={false} className="absolute inset-0 size-full" />

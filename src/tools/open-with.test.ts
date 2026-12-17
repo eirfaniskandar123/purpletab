@@ -7,7 +7,8 @@ const file = (name: string, type = "", size = 1000) => {
   return f;
 };
 const slugs = (files: File[], section?: Parameters<typeof openWith>[1]) => openWith(files, section).tools.map((t) => t.slug);
-const ANY = ["zip-files", "file-hash", "encrypt-file"];
+const ANY = ["zip-files", "file-hash", "encrypt-file", "batch-rename", "what-is-this-file", "duplicate-finder"];
+const MANY_ANY = ["zip-files", "batch-rename", "duplicate-finder"];
 const MB = 1024 * 1024;
 
 describe("which tools can open a file", () => {
@@ -30,7 +31,7 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
     expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
     expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
-    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "excel-to-pdf", "statistics-calculator", "csv-to-sql", ...ANY]);
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "csv-to-table", ...ANY]);
     expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", ...ANY]);
     expect(slugs([file("budget.ods")])[0]).toBe("excel-to-pdf");
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
@@ -38,14 +39,15 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);
     expect(slugs([file("a.zip")])[0]).toBe("zip-files");
     expect(slugs([file("a.pdf.locked")])[0]).toBe("encrypt-file");
-    expect(slugs([file("a.docx")])).toEqual(ANY);
+    // A file nothing here opens: first find out what it is.
+    expect(slugs([file("a.docx")])).toEqual(["what-is-this-file", ...ANY.filter((s) => s !== "what-is-this-file")]);
   });
 
   it("puts the section's own tools first", () => {
     expect(slugs([file("a.jpg", "image/jpeg")], "pdf")[0]).toBe("image-to-pdf");
     expect(slugs([file("a.jpg", "image/jpeg")], "design").slice(0, 2).sort()).toEqual(["color-palette", "icon-refactor"]);
     expect(slugs([file("a.json")], "text")[0]).toBe("json-formatter");
-    expect(slugs([file("a.pdf")], "file").slice(0, 4)).toEqual([...ANY, "compress-pdf"]);
+    expect(slugs([file("a.pdf")], "file").slice(0, ANY.length + 1)).toEqual([...ANY, "compress-pdf"]);
   });
 
   it("doesn't offer to convert a file to the type it already has", () => {
@@ -55,9 +57,9 @@ describe("which tools can open a file", () => {
 
   it("offers several files only to tools that take several", () => {
     const pdfs = openWith([file("a.pdf"), file("b.pdf")]);
-    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", "zip-files"]);
+    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", ...MANY_ANY]);
     expect(pdfs.oneOnly).toBe(true);
-    expect(slugs([file("a.jpg", "image/jpeg"), file("b.pdf")])).toEqual(["zip-files"]);
+    expect(slugs([file("a.jpg", "image/jpeg"), file("b.pdf")])).toEqual(MANY_ANY);
     expect(describeFiles([file("a.jpg", "image/jpeg"), file("b.pdf")])).toBe("Different kinds of files");
   });
 
@@ -65,7 +67,8 @@ describe("which tools can open a file", () => {
     const big = openWith([file("a.jpg", "image/jpeg", 60 * MB)]);
     expect(big.tools.map((t) => t.slug)).toEqual(ANY);
     expect(big.tooBig).toBe(true);
-    expect(openWith([file("disk.iso", "", 3000 * MB)]).tools).toEqual([]);
+    // Only the tools that read a few bytes, or stream the file, take one this big.
+    expect(openWith([file("disk.iso", "", 3000 * MB)]).tools.map((t) => t.slug)).toEqual(["what-is-this-file", "batch-rename", "duplicate-finder"]);
     // One photo that's too big doesn't stop the others.
     expect(slugs([file("a.jpg", "image/jpeg", 60 * MB), file("b.jpg", "image/jpeg")])).toContain("compress-image");
   });

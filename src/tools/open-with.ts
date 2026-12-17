@@ -76,6 +76,11 @@ const OPENS: Record<string, Opens> = {
   "zip-files": { kinds: ANY, many: true, max: ZIP_MAX },
   "file-hash": { kinds: ANY, max: HASH_MAX },
   "encrypt-file": { kinds: ANY, max: LOCK_MAX },
+  // These read a few bytes, or stream the file, so size doesn't matter. Batch rename's ZIP has its own limit.
+  "batch-rename": { kinds: ANY, many: true, max: Infinity },
+  "what-is-this-file": { kinds: ANY, max: Infinity },
+  "duplicate-finder": { kinds: ANY, many: true, max: Infinity },
+  "csv-to-table": { kinds: ["csv", "text"], max: 5 * MIB },
 };
 
 /** Tools with their own screen that take several files. The shared image tools all do. */
@@ -99,6 +104,7 @@ const BEST: Record<string, string[]> = {
   audio: ["audio-converter", "trim-video"],
   zip: ["zip-files"],
   locked: ["encrypt-file"],
+  other: ["what-is-this-file"],
 };
 
 function opensOf(t: ToolDef): Opens | null {

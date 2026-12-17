@@ -146,8 +146,8 @@ const RAW: Raw[] = [
     popular: ["CSV studio", "JSON studio", "CSV to JSON"],
     groups: [
       ["View & clean", ["csv-studio", "json-studio"]],
-      ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql"]],
-      ["Make", ["Charts from CSV", "Mock data"]],
+      ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql", "+csv-to-table"]],
+      ["Make", ["Charts from CSV", "mock-data"]],
     ],
   },
   {
@@ -173,8 +173,8 @@ const RAW: Raw[] = [
     line: "ZIP, check, rename and lock any file.",
     popular: ["ZIP maker & opener", "File hash", "Encrypt a file"],
     groups: [
-      ["Archives", ["zip-files", "Batch rename"]],
-      ["Check", ["file-hash", "What is this file?", "Duplicate finder"]],
+      ["Archives", ["zip-files", "batch-rename"]],
+      ["Check", ["file-hash", "what-is-this-file", "duplicate-finder"]],
       ["Secure", ["encrypt-file"]],
     ],
   },
@@ -202,7 +202,7 @@ const RAW: Raw[] = [
     popular: ["Statistics calculator", "Sample size calculator", "Random groups"],
     groups: [
       ["Plan a study", ["statistics-calculator", "sample-size-calculator", "random-groups"]],
-      ["Write it up", ["Citation generator", "BibTeX & RIS converter", "CSV to table"]],
+      ["Write it up", ["Citation generator", "BibTeX & RIS converter", "csv-to-table"]],
     ],
   },
 ];

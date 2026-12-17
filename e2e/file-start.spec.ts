@@ -60,7 +60,7 @@ for (const [what, from, make] of CASES) {
       await page.goto(from);
       await choose(page, files);
       if (await more.isVisible()) await more.click();
-      await tiles.filter({ has: page.locator("b", { hasText: new RegExp(`^${name.replace(/[&+]/g, "\\$&")}$`) }) }).getByRole("button").click();
+      await tiles.filter({ has: page.locator("b", { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\&]/g, "\\$&")}$`) }) }).getByRole("button").click();
       await expect(page, name).not.toHaveURL((u) => u.pathname === from);
       // The file is in: the tool's big drop zone is gone, or the file's text is in the box.
       await expect
@@ -122,7 +122,8 @@ test("mixed files and files that are too big get a plain answer", async ({ page 
   await page.goto("/");
   await choose(page, [pngWithBox("photo.png"), await pdf("report.pdf")]);
   await expect(panel(page)).toContainText("Different kinds of files");
-  await expect(panel(page).getByRole("listitem")).toHaveCount(1);
+  // Only the tools that take any kind of file, several at once.
+  await expect(panel(page).getByRole("listitem").locator("b")).toHaveText(["ZIP maker & opener", "Batch rename", "Duplicate finder"]);
   await expect(panel(page)).toContainText("Some tools take one file at a time.");
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
@@ -132,7 +133,9 @@ test("mixed files and files that are too big get a plain answer", async ({ page 
     Object.defineProperty(e, "clipboardData", { value: { files: [f], types: ["Files"] } });
     window.dispatchEvent(e);
   });
-  await expect(panel(page)).toContainText("This file is too big to open in a browser tab.");
+  // Only the tools that read a few bytes, or stream the file, can take one this big.
+  await expect(panel(page).getByRole("listitem").locator("b")).toHaveText(["What is this file?", "Batch rename", "Duplicate finder"]);
+  await expect(panel(page)).toContainText("Some tools aren't listed because this file is too big for them.");
 });
 
 test("a pasted picture opens the panel, and pasted text stays in the filter box", async ({ page }) => {

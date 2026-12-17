@@ -331,6 +331,10 @@ function RedactStage({ file, page, size, marks, result, colour, onDraw, onRemove
   const [ghost, setGhost] = useState<Box | null>(null);
   const el = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  // On a touch screen the page fills most of the screen. Until you tap Draw, a swipe over it scrolls.
+  const [touch, setTouch] = useState(false);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => setTouch(matchMedia("(pointer: coarse)").matches), []);
 
   useEffect(() => {
     let live = true;
@@ -356,15 +360,21 @@ function RedactStage({ file, page, size, marks, result, colour, onDraw, onRemove
   const pct = (b: Box) => ({ left: `${(b.x / size.w) * 100}%`, top: `${(b.y / size.h) * 100}%`, width: `${(b.w / size.w) * 100}%`, height: `${(b.h / size.h) * 100}%` });
 
   return (
-    <div className="mx-auto w-full max-w-xl">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-2">
+      {touch && !result && (
+        <Button variant={armed ? "secondary" : "outline"} size="sm" className="self-start" aria-pressed={armed} onClick={() => setArmed(!armed)}>
+          {armed ? "Done drawing" : "Draw a box"}
+        </Button>
+      )}
       <div
         ref={el}
         role="application"
         aria-label={`Page ${page}. Drag to draw a box over what to hide.`}
-        className="relative cursor-crosshair touch-none select-none bg-white shadow-sm ring-1 ring-black/10"
+        className={cn("relative cursor-crosshair select-none bg-white shadow-sm ring-1 ring-black/10", armed && "touch-none")}
         style={{ aspectRatio: `${size.w} / ${size.h}` }}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
+          if (e.pointerType === "touch" && !armed) return;
           (e.currentTarget as Element).setPointerCapture(e.pointerId);
           start.current = at(e);
           setGhost(null);
