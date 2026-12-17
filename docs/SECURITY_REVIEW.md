@@ -151,3 +151,15 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | What is sent | The DOI, in the address (`/works/{doi}`, encoded). No cookies (`credentials: "omit"`), no referrer, no email or other contact details. Disclosed in the Privacy Policy |
 | Untrusted input | Crossref's reply, pasted BibTeX, RIS and CSL JSON, and opened files are read as text into plain records. Every value is escaped before it goes into a reference, and charts escape column names and values before they go into the SVG. Unit tests cover both |
 | Storage | The reference list and the chosen style are kept in this browser's localStorage and never sent |
+
+## Update: 17 December 2026 (Docs builder, flowcharts, annotate screenshot)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. Everything runs in the page; no new outside address |
+| Mermaid | Not used. Its flowchart text is read by our own small parser and drawn by our own layout. Mermaid is MIT licensed, but about 16.7 MB across many diagram packages, and it draws labels as HTML inside `foreignObject`, which would put pasted text into the page as markup. Ours escapes every label before it goes into the SVG |
+| Text in documents | Kept as runs of text with bold, italic, code and link flags, never as HTML. The editor reads what is typed back into runs and drops everything else. Pasting puts in plain text only. Links are kept only for `http`, `https` and `mailto` addresses. Every download (PDF, Word, web page, Markdown) escapes the text for its own format; unit tests try `<script>` in titles, text and captions |
+| Saved files | `.localtab-doc` files are ZIPs opened as untrusted: size caps before anything is unpacked (300 MB file, 20 MB document, 60 MB per picture, 600 MB in all), the document is rebuilt field by field with limits on pages, blocks and text, ids must match a short pattern, and each picture must start with real image bytes (an SVG or anything else is dropped). Opened pictures get new ids, so a file can't overwrite another document's pictures |
+| Pictures | Screenshots are kept as the original PNG, JPG, WebP or GIF; HEIC and SVG are drawn to a canvas and kept as PNG. Hide paints a solid box into the picture, so what was under it is gone from the downloads. Blur is for looks and the page says so |
+| Storage | Documents and pictures are kept in IndexedDB (`localtab-docs`), the last flowchart and the last open document id in localStorage. Nothing is sent. Disclosed in the Privacy Policy |
+

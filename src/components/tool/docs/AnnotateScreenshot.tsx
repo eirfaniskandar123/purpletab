@@ -10,6 +10,7 @@ import { flatten, type Picture, SAMPLE_MARKS, sampleScreenshot } from "@/lib/ann
 import { decode } from "@/lib/image/decode";
 import { downloadBlob } from "@/lib/image/process";
 import { copyPicture } from "@/lib/image/svg-png";
+import { useHandoff } from "@/lib/store/use-handoff";
 import { STILL_IMAGES } from "@/tools/registry";
 import { cn } from "@/lib/utils";
 import { AnnotEditor } from "./AnnotEditor";
@@ -60,6 +61,9 @@ export function AnnotateScreenshot() {
       setMsg({ fail: true, text: "This picture couldn't be read. Try a PNG or JPG." });
     }
   }, []);
+
+  // A screenshot dropped on another page and sent here.
+  useHandoff(load);
 
   // Paste a new screenshot at any time, once one is open (the drop area handles paste before that).
   useEffect(() => {

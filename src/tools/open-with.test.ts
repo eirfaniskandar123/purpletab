@@ -26,6 +26,7 @@ describe("which tools can open a file", () => {
     expect(kindOf(file("README"))).toBe("other");
     expect(kindOf(file("library.bib", "text/plain"))).toBe("refs");
     expect(kindOf(file("export.RIS"))).toBe("refs");
+    expect(kindOf(file("Design review.localtab-doc"))).toBe("doc");
   });
 
   it("puts the likeliest tool first and the any-file tools last", () => {
@@ -42,6 +43,8 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.zip")])[0]).toBe("zip-files");
     expect(slugs([file("refs.bib")]).slice(0, 2)).toEqual(["bibtex-ris-converter", "citation-generator"]);
     expect(slugs([file("a.pdf.locked")])[0]).toBe("encrypt-file");
+    expect(slugs([file("review.localtab-doc")])[0]).toBe("docs-builder");
+    expect(slugs([file("shot.png", "image/png")])).toContain("annotate-screenshot");
     // A file nothing here opens: first find out what it is.
     expect(slugs([file("a.docx")])).toEqual(["what-is-this-file", ...ANY.filter((s) => s !== "what-is-this-file")]);
   });

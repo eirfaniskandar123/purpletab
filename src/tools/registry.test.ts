@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 95 tools", () => {
+  it("ships the current set of 96 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -61,6 +61,7 @@ describe("tool registry", () => {
         "charts-from-csv",
         "flowchart-maker",
         "annotate-screenshot",
+        "docs-builder",
         "batch-rename",
         "what-is-this-file",
         "duplicate-finder",

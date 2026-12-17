@@ -160,7 +160,7 @@ const RAW: Raw[] = [
     popular: ["Word counter", "QR code generator", "Image to Base64"],
     groups: [
       ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "lorem-ipsum"]],
-      ["Documents", ["Docs builder", "flowchart-maker", "+annotate-screenshot", "Markdown editor"]],
+      ["Documents", ["docs-builder", "flowchart-maker", "+annotate-screenshot", "Markdown editor"]],
       ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
       ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
     ],

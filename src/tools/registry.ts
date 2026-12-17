@@ -1,4 +1,5 @@
 import {
+  BookOpenText,
   SquareMousePointer,
   Workflow,
   ChartLine,
@@ -2458,7 +2459,33 @@ const ALL_TOOLS: ToolDef[] = [
       { q: "Can I put it in a longer document?", a: "Yes. The Docs builder has the same tool built in: add a screenshot to a page, mark it up, and its notes go into the document with it." },
       PRIVACY_FAQ,
     ],
-    next: ["blur-image", "flowchart-maker"],
+    next: ["docs-builder", "blur-image", "flowchart-maker"],
+  },
+  {
+    slug: "docs-builder",
+    name: "Docs builder",
+    short: "Write a report or guide with pages, a contents list, screenshots and charts.",
+    category: "text",
+    icon: BookOpenText,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Docs builder: reports and user guides with screenshots, as PDF, Word or a web page",
+    description: "Write a report, user guide or design review with pages, a contents list, screenshots with numbered notes, flowcharts and charts. Kept in your browser as you type. Download a PDF with a contents page, Word, a web page or Markdown.",
+    howTo: ["Name the document and its first page, then type. Press / on an empty line for headings, lists, notes, tables and pictures.", "Paste a screenshot with Ctrl+V, then click it to add arrows, numbers and notes.", "Look at Pages to see the PDF, then download it as a PDF, Word, a web page or Markdown."],
+    details: [
+      "Each page of your document starts a new sheet. Page names and headings make the contents list, numbered 1, 1.1, 1.2 if you like, with the page each one starts on. In the PDF the contents entries are links.",
+      "Screenshots keep their full size, so small text stays sharp. Numbered marks on a screenshot get their notes listed under it as real text. Hide covers an email or a name for good; Blur is for looks only.",
+      "Flowcharts are written as text (the Mermaid flowchart kind) or built by clicking, and charts are drawn from numbers you paste from a spreadsheet. Both stay sharp in print.",
+      "Documents are kept in this browser, pictures included. Save a copy as a file to move one to another computer or keep it safe; open it here again to carry on.",
+    ],
+    faq: [
+      { q: "Where are my documents kept?", a: "In this browser, on this device. Nothing is uploaded, not even to make the PDF. Clearing the browser's site data removes them, so save a copy as a file for anything you need to keep." },
+      { q: "Does the Word file have a contents page?", a: "Yes. Word fills in its page numbers when the file opens: it asks to update the fields, and you say Yes." },
+      { q: "Can I paste text from Word or a web page?", a: "Yes. It comes in as plain text, one paragraph per line. Bold, italics and links are added with the bar that shows when you select words." },
+      TEXT_PRIVACY_FAQ,
+    ],
+    next: ["annotate-screenshot", "flowchart-maker", "charts-from-csv"],
   },
   {
     slug: "flowchart-maker",
@@ -2482,7 +2509,7 @@ const ALL_TOOLS: ToolDef[] = [
       { q: "Is my chart kept?", a: "Your last chart is kept in this browser, so it's there when you come back. Nothing is uploaded." },
       TEXT_PRIVACY_FAQ,
     ],
-    next: ["annotate-screenshot", "charts-from-csv"],
+    next: ["docs-builder", "annotate-screenshot", "charts-from-csv"],
   },
   // ---------- Video & audio ----------
   {

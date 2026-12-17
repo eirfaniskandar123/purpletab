@@ -9,7 +9,7 @@ import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./secti
  * so this only has to agree with what the tools take.
  */
 
-export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "refs" | "zip" | "locked" | "other";
+export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "refs" | "zip" | "locked" | "doc" | "other";
 
 const MIB = 1024 * 1024;
 const ANY = "any";
@@ -20,6 +20,7 @@ export function kindOf(file: File): Kind {
   const ext = extOf(file.name);
   const type = fileType(file);
   if (ext === ".locked") return "locked";
+  if (ext === ".localtab-doc") return "doc";
   if (ext === ".zip") return "zip";
   if (type.startsWith("image/")) return "image";
   if (ext === ".pdf" || type === "application/pdf") return "pdf";
@@ -83,6 +84,7 @@ const OPENS: Record<string, Opens> = {
   "duplicate-finder": { kinds: ANY, many: true, max: Infinity },
   "csv-to-table": { kinds: ["csv", "text"], max: 5 * MIB },
   "charts-from-csv": { kinds: ["csv"], max: DATA },
+  "docs-builder": { kinds: ["doc"], max: 300 * MIB },
   "bibtex-ris-converter": { kinds: ["refs"], max: 20 * MIB },
   "citation-generator": { kinds: ["refs"], max: 20 * MIB },
 };
@@ -109,6 +111,7 @@ const BEST: Record<string, string[]> = {
   audio: ["audio-converter", "trim-video"],
   zip: ["zip-files"],
   locked: ["encrypt-file"],
+  doc: ["docs-builder"],
   other: ["what-is-this-file"],
 };
 
@@ -180,6 +183,7 @@ const NAMES: Record<Kind, [string, string]> = {
   refs: ["Reference list", "Reference lists"],
   zip: ["ZIP", "ZIPs"],
   locked: ["Locked file", "Locked files"],
+  doc: ["Saved document", "Saved documents"],
   other: ["File", "Files"],
 };
 

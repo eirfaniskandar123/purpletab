@@ -78,6 +78,11 @@ export default function Privacy() {
             quickly. You can clear this list on the home page.
           </li>
           <li>
+            The <strong>Docs builder</strong> keeps your documents and their pictures in this browser, so they are there when you come
+            back. The Flowchart maker keeps your last chart. Nothing is uploaded, not even to make a PDF or Word file. Delete a document
+            from its My documents menu.
+          </li>
+          <li>
             For <strong>offline use</strong> and the installable app, your browser keeps a copy of LocalTab&apos;s own pages, code and
             icons. Your images are never part of this copy.
           </li>
