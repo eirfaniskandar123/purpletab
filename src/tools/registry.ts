@@ -2471,12 +2471,12 @@ const ALL_TOOLS: ToolDef[] = [
     badge: "new",
     kind: "custom",
     title: "Docs builder: reports and user guides with screenshots, as PDF, Word or a web page",
-    description: "Write a report, user guide or design review with pages, a contents list, screenshots with numbered notes, flowcharts and charts. Kept in your browser as you type. Download a PDF with a contents page, Word, a web page or Markdown.",
-    howTo: ["Name the document and its first page, then type. Press / on an empty line for headings, lists, notes, tables and pictures.", "Paste a screenshot with Ctrl+V, then click it to add arrows, numbers and notes.", "Look at Pages to see the PDF, then download it as a PDF, Word, a web page or Markdown."],
+    description: "Write a report, user guide or design review on one page. Paste screenshots and number them, click a flowchart together, and add charts and tables, all without leaving your document. Download it as a PDF, Word, a web page or Markdown.",
+    howTo: ["Name the document and its first page, then type. Add headings, lists, tables and pictures from the bar over the page, or press / on an empty line.", "Paste a screenshot with Ctrl+V and draw on it right there: arrows, boxes, and numbers with notes. Click a flowchart box to change it, and + for the next step.", "Look at Pages to see the PDF, then download it as a PDF, Word, a web page or Markdown."],
     details: [
       "Each page of your document starts a new sheet. Page names and headings make the contents list, numbered 1, 1.1, 1.2 if you like, with the page each one starts on. In the PDF the contents entries are links.",
       "Screenshots keep their full size, so small text stays sharp. Numbered marks on a screenshot get their notes listed under it as real text. Hide covers an email or a name for good; Blur is for looks only.",
-      "Flowcharts are written as text (the Mermaid flowchart kind) or built by clicking, and charts are drawn from numbers you paste from a spreadsheet. Both stay sharp in print.",
+      "Flowcharts are built by clicking, or written as text (the Mermaid flowchart kind), and charts are drawn from numbers you type or paste from a spreadsheet. Both stay sharp in print. For error bars and journal sizes, use Charts from CSV.",
       "Documents are kept in this browser, pictures included. Save a copy as a file to move one to another computer or keep it safe; open it here again to carry on.",
     ],
     faq: [

@@ -16,12 +16,13 @@ import {
   Heading2,
   Heading3,
   ImageIcon,
+  ImagePlus,
   Info,
   Lightbulb,
   List,
   ListOrdered,
+  MessageSquareText,
   Minus,
-  Pencil,
   Pilcrow,
   Plus,
   Table2,
@@ -33,12 +34,14 @@ import { createPortal } from "react-dom";
 import { createElement, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActionMenu, type MenuEntry } from "@/components/ui/action-menu";
 import { numbersOf } from "@/lib/annot/annot";
-import { canvasMeasure, drawFlow, type Measure as FlowMeasure, parseFlow, roughMeasure } from "@/lib/flow/flow";
-import { drawDocChart, figure } from "@/lib/docs/figures";
-import { BLOCK_NAMES, type Block, type BlockType, copyBlock, type Doc, freshBlock, type Inline, isText, numbering, plain, txt, uid } from "@/lib/docs/model";
+import { type Fig, pasteGrid, PICKED_NOTHING } from "@/lib/docs/editing";
+import { BLOCK_NAMES, type Block, type BlockType, copyBlock, type Doc, freshBlock, type Inline, isFigure, isText, numbering, plain, txt, uid } from "@/lib/docs/model";
 
 import { caretAtEdge, domToRuns, placeCaret, runsToHtml, splitAtCaret, toggleCode } from "@/lib/docs/rich";
 import { cn } from "@/lib/utils";
+import { ChartInline } from "./ChartInline";
+import { FlowInline } from "./FlowInline";
+import { ShotInline } from "./ShotInline";
 
 export type Focus = { id: string; at: "start" | "end" | number };
 
@@ -53,11 +56,20 @@ export interface WriteApi {
   /** A change to the page's blocks that the editables must show: they are filled again. */
   restructure: (fn: (blocks: Block[]) => Block[], focus?: Focus | null) => void;
   setPageTitle: (t: string) => void;
-  openFigure: (id: string) => void;
+  /** What's picked inside the current figure, and the drawing tool. */
+  fig: Fig;
+  setFig: (p: Partial<Fig>) => void;
+  /** A change inside a figure, which draws itself from its data. */
+  setFigure: (b: Block) => void;
+  /** The next change starts a new undo step. */
+  seal: () => void;
+  /** While true (a drag), all changes are one undo step. */
+  hold: (on: boolean) => void;
   /** Adds screenshots: into an empty screenshot block, or as new blocks after `after`. */
   addPictures: (files: File[], o: { into?: string; after?: string | null }) => void;
   focusRef: React.RefObject<Focus | null>;
-  say: (text: string, undo?: () => void) => void;
+  /** A short message. With `undo`, it offers to take the last change back. */
+  say: (text: string, undo?: boolean) => void;
 }
 
 const ICONS: Record<BlockType, ReactNode> = {
@@ -87,8 +99,8 @@ export const INSERT: MenuEntry[] = [
   { value: "code", label: "Code", icon: ICONS.code },
   { heading: "Pictures" },
   { value: "shot", label: "Screenshot", icon: ICONS.shot, hint: "Paste one, then number the problems" },
-  { value: "flow", label: "Flowchart", icon: ICONS.flow, hint: "Write the steps as text" },
-  { value: "chart", label: "Chart", icon: ICONS.chart, hint: "From numbers you paste" },
+  { value: "flow", label: "Flowchart", icon: ICONS.flow, hint: "Click the steps together" },
+  { value: "chart", label: "Chart", icon: ICONS.chart, hint: "From numbers you type or paste" },
   { heading: "Other" },
   { value: "table", label: "Table", icon: ICONS.table },
   { value: "hr", label: "Divider", icon: ICONS.hr },
@@ -103,18 +115,13 @@ const NOTE_LOOK = {
 };
 const PH = "empty:before:pointer-events-none empty:before:text-muted-foreground/70 empty:before:content-[attr(data-ph)]";
 
-let flowMeasure: FlowMeasure | null = null;
-const fm: FlowMeasure = (t, px, f) => {
-  if (typeof document === "undefined") return roughMeasure(t, px, f);
-  flowMeasure ??= canvasMeasure();
-  return flowMeasure(t, px, f);
-};
-
 /** A contenteditable filled once from HTML when it mounts. */
 function Editable({ tag, html, plainText, ph, className, id, rich, ...rest }: { tag: string; html: string; plainText?: boolean; ph?: string; className?: string; id: string; rich?: boolean } & React.HTMLAttributes<HTMLElement>) {
   const ref = useRef<HTMLElement>(null);
+  const filled = useRef(false);
   useLayoutEffect(() => {
-    if (ref.current) ref.current.innerHTML = html;
+    if (ref.current && !filled.current) ref.current.innerHTML = html;
+    filled.current = true;
     // Filled only when it mounts; a new `rev` mounts a new one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -131,6 +138,44 @@ function Editable({ tag, html, plainText, ph, className, id, rich, ...rest }: { 
   });
 }
 
+/* ---------- adding blocks ---------- */
+
+/** Puts the caret, or the pick, where you'd start in a new block. */
+function startIn(api: WriteApi, b: Block) {
+  api.setCur(b.id);
+  if (b.t === "flow") api.setFig({ ...PICKED_NOTHING, box: "a" });
+  if (b.t === "chart") setTimeout(() => document.querySelector<HTMLInputElement>(`[data-cell="${b.id}:1:0"]`)?.focus(), 50);
+}
+const focusOf = (b: Block): Focus | null => (b.t === "table" ? { id: `${b.id}:0:0`, at: "end" } : isText(b) || b.t === "ul" || b.t === "ol" || b.t === "code" ? { id: b.id, at: "end" } : null);
+
+/** Turns a block into another kind, keeping its words where that makes sense. */
+function turnInto(api: WriteApi, id: string, t: BlockType, keep: Inline = []) {
+  const nb = freshBlock(t);
+  if (isText(nb)) nb.text = keep;
+  if ((nb.t === "ul" || nb.t === "ol") && keep.length) nb.items = [keep];
+  if (nb.t === "code" && keep.length) nb.code = plain(keep);
+  const extra = t === "hr" ? [freshBlock("p")] : [];
+  api.restructure((bl) => bl.flatMap((b) => (b.id === id ? [nb, ...extra] : [b])), extra[0] ? { id: extra[0].id, at: "start" } : focusOf(nb));
+  startIn(api, extra[0] ?? nb);
+}
+
+function insertAfter(api: WriteApi, id: string | null, t: BlockType) {
+  const nb = freshBlock(t);
+  api.restructure((bl) => {
+    const i = id ? bl.findIndex((b) => b.id === id) : bl.length - 1;
+    return [...bl.slice(0, i + 1), nb, ...bl.slice(i + 1)];
+  }, focusOf(nb));
+  startIn(api, nb);
+}
+
+/** Adds a block where you are: in place of an empty line, or after the block you're on. */
+export function addBlock(api: WriteApi, t: BlockType) {
+  const bl = api.doc.pages[api.pi].blocks;
+  const b = bl.find((x) => x.id === api.cur) ?? bl[bl.length - 1];
+  if (b?.t === "p" && !plain(b.text).trim()) turnInto(api, b.id, t);
+  else insertAfter(api, b?.id ?? null, t);
+}
+
 const para = (text: Inline = []): Block => ({ id: uid(), t: "p", text });
 
 const emptyFix = (el: HTMLElement) => {
@@ -143,6 +188,8 @@ export function DocWrite({ api }: { api: WriteApi }) {
   const N = useMemo(() => numbering(doc), [doc]);
   const nums = doc.settings.numbers;
   const root = useRef<HTMLDivElement>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const swapFor = useRef("");
   const [menu, setMenu] = useState<{ kind: "insert" | "block" | "slash"; id: string; anchor: Element | DOMRect; filter?: string } | null>(null);
 
   // Put the caret where a structural change asked.
@@ -163,34 +210,6 @@ export function DocWrite({ api }: { api: WriteApi }) {
     api.typed((d) => ({ ...d, pages: d.pages.map((p, k) => (k !== pi ? p : { ...p, blocks: p.blocks.map((b) => (b.id === id && isText(b) ? { ...b, text } : b)) })) }));
   const setBlock = (id: string, fn: (b: Block) => Block) => api.typed((d) => ({ ...d, pages: d.pages.map((p, k) => (k !== pi ? p : { ...p, blocks: p.blocks.map((b) => (b.id === id ? fn(b) : b)) })) }));
 
-  /** Turns a block into another kind, keeping its words where that makes sense. */
-  const turnInto = (id: string, t: BlockType, keep: Inline = []) => {
-    const nb = freshBlock(t);
-    if (isText(nb)) nb.text = keep;
-    if ((nb.t === "ul" || nb.t === "ol") && keep.length) nb.items = [keep];
-    if (nb.t === "code" && keep.length) nb.code = plain(keep);
-    const extra = t === "hr" ? [freshBlock("p")] : [];
-    api.restructure((bl) => bl.flatMap((b) => (b.id === id ? [nb, ...extra] : [b])), t === "hr" ? { id: extra[0].id, at: "start" } : isText(nb) || nb.t === "ul" || nb.t === "ol" || nb.t === "code" ? { id: nb.id, at: "end" } : null);
-    if (t === "table") api.focusRef.current = { id: `${nb.id}:0:0`, at: "end" };
-    api.setCur(nb.id);
-    if (t === "flow") setTimeout(() => api.openFigure(nb.id), 0);
-    if (t === "shot") api.say("Paste a screenshot with Ctrl+V, drop one on the box, or choose a file.");
-    if (t === "chart") setTimeout(() => document.querySelector<HTMLTextAreaElement>("#doc-chart-csv")?.focus(), 50);
-  };
-
-  const insertAfter = (id: string | null, t: BlockType) => {
-    const nb = freshBlock(t);
-    api.restructure((bl) => {
-      const i = id ? bl.findIndex((b) => b.id === id) : bl.length - 1;
-      return [...bl.slice(0, i + 1), nb, ...bl.slice(i + 1)];
-    }, isText(nb) || nb.t === "ul" || nb.t === "ol" || nb.t === "code" ? { id: nb.id, at: "end" } : null);
-    if (t === "table") api.focusRef.current = { id: `${nb.id}:0:0`, at: "end" };
-    api.setCur(nb.id);
-    if (t === "flow") setTimeout(() => api.openFigure(nb.id), 0);
-    if (t === "shot") api.say("Paste a screenshot with Ctrl+V, drop one on the box, or choose a file.");
-    if (t === "chart") setTimeout(() => document.querySelector<HTMLTextAreaElement>("#doc-chart-csv")?.focus(), 50);
-  };
-
   const blockMenu = (b: Block): MenuEntry[] => {
     const i = idx(b.id);
     const out: MenuEntry[] = [
@@ -198,7 +217,10 @@ export function DocWrite({ api }: { api: WriteApi }) {
       { value: "down", label: "Move down", icon: <ArrowDown />, disabled: i === blocks.length - 1 },
       { value: "dup", label: "Duplicate", icon: <Copy /> },
     ];
-    if (b.t === "shot" || b.t === "flow") out.push({ value: "edit", label: b.t === "shot" ? "Edit marks and notes" : "Edit flowchart", icon: <Pencil />, disabled: b.t === "shot" && !b.pic });
+    if (b.t === "shot" && b.pic) {
+      out.push({ value: "swap", label: "Use another picture", icon: <ImagePlus /> });
+      if (b.marks && numbersOf(b.marks).length) out.push({ value: "notes", label: b.showNotes ? "Leave the notes out" : "Put the notes back", hint: b.showNotes ? "Keeps the numbers on the picture" : "Under the picture, as text", icon: <MessageSquareText /> });
+    }
     if (isText(b)) {
       out.push({ heading: "Turn into" });
       for (const t of ["p", "h2", "h3", "note"] as const) if (t !== b.t) out.push({ value: `to:${t}`, label: BLOCK_NAMES[t], icon: ICONS[t] });
@@ -220,16 +242,18 @@ export function DocWrite({ api }: { api: WriteApi }) {
       const c = copyBlock(b);
       api.restructure((bl) => [...bl.slice(0, i + 1), c, ...bl.slice(i + 1)]);
       api.setCur(c.id);
-    } else if (v === "edit") api.openFigure(b.id);
-    else if (v.startsWith("to:") && isText(b)) turnInto(b.id, v.slice(3) as BlockType, b.text);
+    } else if (v === "swap") {
+      swapFor.current = b.id;
+      file.current?.click();
+    } else if (v === "notes" && b.t === "shot") api.setFigure({ ...b, showNotes: !b.showNotes });
+    else if (v.startsWith("to:") && isText(b)) turnInto(api, b.id, v.slice(3) as BlockType, b.text);
     else if (v === "del") {
-      const before = blocks;
       api.restructure((bl) => {
         const rest = bl.filter((x) => x.id !== b.id);
         return rest.length ? rest : [freshBlock("p")];
       });
       api.setCur(null);
-      api.say(`${BLOCK_NAMES[b.t]} deleted.`, () => api.restructure(() => before));
+      api.say(`${BLOCK_NAMES[b.t]} deleted.`, true);
     }
   };
 
@@ -374,7 +398,7 @@ export function DocWrite({ api }: { api: WriteApi }) {
     const raw = (el.textContent ?? "").replace(/\u00A0/g, " ");
     if (b.t === "p" && MD[raw]) {
       setMenu(null);
-      return turnInto(b.id, MD[raw]);
+      return turnInto(api, b.id, MD[raw]);
     }
     if (b.t === "p" && /^\/\S*$/.test(raw)) {
       const r = el.getBoundingClientRect();
@@ -404,18 +428,7 @@ export function DocWrite({ api }: { api: WriteApi }) {
     // A table from a spreadsheet fills the cells from here on.
     if (id.includes(":") && text.includes("\t")) {
       const [bid, r0, c0] = id.split(":");
-      const grid = text.replace(/\r?\n$/, "").split(/\r?\n/).map((l) => l.split("\t"));
-      api.restructure((bl) =>
-        bl.map((b) => {
-          if (b.id !== bid || b.t !== "table") return b;
-          const rows = b.rows.map((r) => [...r]);
-          const cols = Math.max(rows[0].length, Number(c0) + Math.max(...grid.map((g) => g.length)));
-          while (rows.length < Number(r0) + grid.length) rows.push([]);
-          for (const r of rows) while (r.length < cols) r.push([]);
-          grid.forEach((g, i) => g.forEach((v, j) => (rows[Number(r0) + i][Number(c0) + j] = txt(v.trim()))));
-          return { ...b, rows };
-        }),
-      );
+      api.restructure((bl) => bl.map((b) => (b.id === bid && b.t === "table" ? { ...b, rows: pasteGrid(b.rows, text, [Number(r0), Number(c0)], txt, () => []) } : b)));
       return;
     }
     const lines = text.replace(/\r/g, "").split("\n");
@@ -553,14 +566,14 @@ export function DocWrite({ api }: { api: WriteApi }) {
           </div>
         );
       default:
-        return <FigureBlock b={b} api={api} n={N.figures.get(b.id)} />;
+        return <FigureBlock b={b} active={cur === b.id} api={api} n={N.figures.get(b.id)} />;
     }
   };
 
   return (
     <div
       ref={root}
-      className={cn("mx-auto w-full max-w-[760px] rounded-xl border border-border bg-card px-5 py-7 text-[15px] text-foreground shadow-sm sm:px-12 sm:py-10", doc.settings.font === "serif" && "font-serif")}
+      className={cn("mx-auto w-full max-w-[860px] rounded-xl border border-border bg-card px-4 py-6 text-[15px] text-foreground shadow-sm sm:px-[62px] sm:py-10 [&_[data-edit]]:scroll-my-28", doc.settings.font === "serif" && "font-serif")}
       onPaste={onPaste}
       onFocus={(e) => {
         const t = e.target instanceof Element ? e.target : null;
@@ -568,6 +581,7 @@ export function DocWrite({ api }: { api: WriteApi }) {
         if (id) api.setCur(id);
         else if (t?.closest("[data-edit=title]")) api.setCur(null);
       }}
+      onClick={(e) => e.target === e.currentTarget && api.setCur(null)}
     >
       <div className="mb-4 flex items-baseline gap-3 text-[1.75rem] font-semibold tracking-tight">
         {nums && <span className="shrink-0 text-muted-foreground tabular-nums">{pi + 1}</span>}
@@ -608,7 +622,11 @@ export function DocWrite({ api }: { api: WriteApi }) {
           <div
             key={b.id}
             data-block={b.id}
-            className={cn("group/blk relative -mx-2 rounded-md px-2", cur === b.id && "bg-muted/40")}
+            className={cn(
+              "group/blk relative -mx-2 rounded-md px-2",
+              isFigure(b) ? "my-3 py-2" : cur === b.id && "bg-muted/40",
+              isFigure(b) && cur === b.id && "shadow-[0_0_0_1.5px_color-mix(in_srgb,var(--foreground)_55%,transparent)]",
+            )}
             onClick={(e) => {
               if (!(e.target instanceof Element) || !e.target.closest("[data-edit],button,input,textarea")) api.setCur(b.id);
             }}
@@ -658,6 +676,15 @@ export function DocWrite({ api }: { api: WriteApi }) {
       >
         <Plus aria-hidden="true" /> Add a block
       </button>
+      <input
+        ref={file}
+        type="file"
+        accept="image/*,.heic,.heif"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => (api.addPictures(Array.from(e.target.files ?? []).slice(0, 1), { into: swapFor.current }), (e.target.value = ""))}
+      />
       <FormatBar root={root} />
       {menu && (
         <ActionMenu
@@ -670,8 +697,8 @@ export function DocWrite({ api }: { api: WriteApi }) {
           onPick={(v) => {
             const b = blocks.find((x) => x.id === menu.id);
             if (menu.kind === "block") return b && onBlockMenu(b, v);
-            if (menu.kind === "slash") return turnInto(menu.id, v as BlockType);
-            insertAfter(menu.id || null, v as BlockType);
+            if (menu.kind === "slash") return turnInto(api, menu.id, v as BlockType);
+            insertAfter(api, menu.id || null, v as BlockType);
           }}
         />
       )}
@@ -702,150 +729,39 @@ function onEdgeLine(el: HTMLElement, top: boolean): boolean {
 
 /* ---------- figures ---------- */
 
-function FigureBlock({ b, api, n }: { b: Extract<Block, { t: "shot" | "flow" | "chart" }>; api: WriteApi; n?: number }) {
-  const serif = api.doc.settings.font === "serif";
-  const cap = (
+function FigureBlock({ b, active, api, n }: { b: Extract<Block, { t: "shot" | "flow" | "chart" }>; active: boolean; api: WriteApi; n?: number }) {
+  const caption = (
     <figcaption className="mt-2 flex items-baseline justify-center gap-1.5 text-[13px] text-muted-foreground">
-      <b className="shrink-0 font-semibold text-foreground/80">Figure {n}.</b>
-      <input
-        aria-label={`Caption for figure ${n}`}
-        placeholder="Add a caption"
-        defaultValue={b.caption}
-        key={`${b.id}-${api.rev}`}
-        onChange={(e) => {
-          const caption = e.target.value;
-          api.typed((d) => ({ ...d, pages: d.pages.map((p, k) => (k !== api.pi ? p : { ...p, blocks: p.blocks.map((x) => (x.id === b.id && x.t === b.t ? { ...x, caption } : x)) })) }));
-        }}
-        className="min-w-0 max-w-[40ch] flex-1 bg-transparent italic outline-none placeholder:text-muted-foreground/70 focus-visible:underline"
-      />
+      <b className="shrink-0 font-semibold text-foreground/80">Figure{n ? ` ${n}` : ""}.</b>
+      {/* The hidden words give the box its size, so the caption stays in the middle and long ones wrap. */}
+      <span className="relative inline-grid min-w-0">
+        <span aria-hidden="true" className="invisible min-w-2 whitespace-pre-wrap break-words pr-0.5 text-left">
+          {b.caption || "Add a caption"}
+        </span>
+        <textarea
+          aria-label={n ? `Caption for figure ${n}` : "Caption"}
+          placeholder="Add a caption"
+          rows={1}
+          value={b.caption}
+          maxLength={500}
+          onFocus={() => api.setFig(PICKED_NOTHING)}
+          onChange={(e) => api.setFigure({ ...b, caption: e.target.value.replace(/\s*\n\s*/g, " ") })}
+          onKeyDown={(e) => {
+            // Enter goes on writing under the figure.
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            const p = para();
+            api.restructure((bl) => bl.flatMap((x) => (x.id === b.id ? [x, p] : [x])), { id: p.id, at: "start" });
+            api.setCur(p.id);
+          }}
+          className="absolute inset-0 size-full resize-none overflow-hidden rounded-sm bg-transparent p-0 text-left outline-none placeholder:text-muted-foreground/70 focus-visible:shadow-[0_1.5px_0_var(--ring)]"
+        />
+      </span>
     </figcaption>
   );
-  if (b.t === "shot") return <ShotFigure b={b} api={api} caption={cap} />;
-  if (b.t === "flow") {
-    return (
-      <figure className="my-2">
-        <FlowPicture b={b} onOpen={() => api.openFigure(b.id)} />
-        {cap}
-      </figure>
-    );
-  }
-  return (
-    <figure className="my-2">
-      <ChartPicture b={b} serif={serif} onClick={() => api.setCur(b.id)} />
-      {cap}
-    </figure>
-  );
-}
-
-function FlowPicture({ b, onOpen }: { b: Extract<Block, { t: "flow" }>; onOpen: () => void }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const d = useMemo(() => {
-    if (!ready) return null;
-    const m = parseFlow(b.flow.src);
-    return m.nodes.size ? drawFlow(m, { look: b.flow.look, font: b.flow.font }, fm) : null;
-  }, [ready, b.flow.src, b.flow.look, b.flow.font]);
-  return (
-    <button type="button" onClick={onOpen} aria-label="Edit this flowchart" className="group/fig relative block w-full overflow-hidden rounded-lg border border-transparent p-2 hover:border-border">
-      {d ? (
-        <div className="mx-auto rounded-md bg-white p-2 [&>svg]:h-auto [&>svg]:max-w-full" style={{ maxWidth: d.w + 16 }} dangerouslySetInnerHTML={{ __html: d.svg }} />
-      ) : (
-        <p className="py-8 text-center text-sm text-muted-foreground">{ready ? "This flowchart is empty. Click to add steps." : ""}</p>
-      )}
-      <span className="absolute right-2 top-2 hidden items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground shadow-sm group-hover/fig:inline-flex [&_svg]:size-3.5">
-        <Pencil aria-hidden="true" /> Edit
-      </span>
-    </button>
-  );
-}
-
-function ChartPicture({ b, serif, onClick }: { b: Extract<Block, { t: "chart" }>; serif: boolean; onClick: () => void }) {
-  const c = useMemo(() => drawDocChart(b.csv, b.kind, serif), [b.csv, b.kind, serif]);
-  return (
-    <button type="button" onClick={onClick} aria-label="Change this chart's numbers" className="block w-full rounded-lg border border-transparent p-2 hover:border-border">
-      {c.svg ? (
-        <div className="mx-auto rounded-md bg-white p-2 [&>svg]:h-auto [&>svg]:max-w-full" style={{ maxWidth: c.w + 16 }} dangerouslySetInnerHTML={{ __html: c.svg }} />
-      ) : (
-        <p className="py-8 text-center text-sm text-muted-foreground">{c.problem}</p>
-      )}
-    </button>
-  );
-}
-
-function ShotFigure({ b, api, caption }: { b: Extract<Block, { t: "shot" }>; api: WriteApi; caption: ReactNode }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [over, setOver] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
-  const serif = api.doc.settings.font === "serif";
-  useEffect(() => {
-    if (!b.pic || !b.marks) return setUrl(null);
-    let gone = false;
-    let made: string | null = null;
-    void figure(b, serif).then((f) => {
-      if (gone || !f) return;
-      made = URL.createObjectURL(new Blob([f.bytes as BlobPart], { type: "image/png" }));
-      setUrl(made);
-    });
-    return () => {
-      gone = true;
-      if (made) setTimeout(() => URL.revokeObjectURL(made!), 1000);
-    };
-  }, [b, serif]);
-
-  if (!b.pic || !b.marks)
-    return (
-      <figure className="my-2">
-        <div
-          className={cn("flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground transition-colors", over && "border-primary bg-primary/5")}
-          onDragOver={(e) => (e.preventDefault(), setOver(true))}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setOver(false);
-            api.addPictures(Array.from(e.dataTransfer.files), { into: b.id });
-          }}
-        >
-          <ImageIcon className="size-6" aria-hidden="true" />
-          <p>
-            <b className="font-semibold text-foreground">Paste a screenshot</b> with Ctrl+V, or drop one here
-          </p>
-          <button type="button" className="mt-1 rounded-lg border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground hover:bg-muted" onClick={() => file.current?.click()}>
-            Choose a file
-          </button>
-          <input ref={file} type="file" accept="image/*,.heic,.heif" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => (api.addPictures(Array.from(e.target.files ?? []), { into: b.id }), (e.target.value = ""))} />
-        </div>
-        {caption}
-      </figure>
-    );
-  const notes = b.showNotes ? numbersOf(b.marks).filter((s) => b.marks!.notes[s.n]?.trim()) : [];
-  return (
-    <figure className="my-2">
-      <button type="button" onClick={() => api.openFigure(b.id)} aria-label="Edit marks and notes on this screenshot" className="group/fig relative block w-full">
-        {url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt="" className="mx-auto h-auto max-w-full rounded-sm border border-border" style={{ width: Math.min(b.marks.W, 1400) }} />
-        ) : (
-          <div className="mx-auto max-w-full animate-pulse rounded-sm bg-muted" style={{ aspectRatio: `${b.marks.W} / ${b.marks.H}`, width: Math.min(b.marks.W, 1400) }} />
-        )}
-        <span className="absolute right-2 top-2 hidden items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground shadow-sm group-hover/fig:inline-flex [&_svg]:size-3.5">
-          <Pencil aria-hidden="true" /> Edit marks and notes
-        </span>
-      </button>
-      {caption}
-      {notes.length > 0 && (
-        <ol className="mt-3 flex flex-col gap-1.5 text-left text-[14px]">
-          {notes.map((s) => (
-            <li key={s.n} className="flex gap-2">
-              <span className="mt-px grid size-[22px] shrink-0 place-items-center rounded-full text-[12px] font-semibold" style={{ background: s.c, color: s.c === "#ffffff" ? "#111" : "#fff", boxShadow: s.c === "#ffffff" ? "inset 0 0 0 1px #0003" : undefined }}>
-                {s.n}
-              </span>
-              <span className="min-w-0 whitespace-pre-wrap break-words">{b.marks!.notes[s.n]}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </figure>
-  );
+  if (b.t === "shot") return <ShotInline b={b} active={active} api={api} caption={caption} />;
+  if (b.t === "flow") return <FlowInline b={b} active={active} api={api} caption={caption} />;
+  return <ChartInline b={b} active={active} api={api} caption={caption} />;
 }
 
 /* ---------- format bar ---------- */

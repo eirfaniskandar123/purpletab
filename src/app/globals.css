@@ -245,9 +245,10 @@
   }
 }
 
-/* Page entrance (src/app/template.tsx re-mounts on every navigation). */
+/* Page entrance (src/app/template.tsx re-mounts on every navigation). `backwards`, not `both`: an animation
+   that holds its end state keeps anything position: fixed inside the page from sticking to the window. */
 .motion-page {
-  animation: enter-up var(--motion-slow) var(--motion-ease-out) both;
+  animation: enter-up var(--motion-slow) var(--motion-ease-out) backwards;
 }
 /* Section or list item entrance. Set --i on items for a stagger. */
 .motion-enter,

@@ -16,7 +16,7 @@ export interface FlowState {
 }
 
 let measureOnce: Measure | null = null;
-const measure: Measure = (t, px, f) => {
+export const flowMeasure: Measure = (t, px, f) => {
   if (typeof document === "undefined") return roughMeasure(t, px, f);
   measureOnce ??= canvasMeasure();
   return measureOnce(t, px, f);
@@ -28,7 +28,7 @@ const drawEmpty = (src: string): ReturnType<typeof drawState> => ({ model: parse
 /** Draws a flowchart's state; the same drawing the editor shows. */
 export function drawState(st: FlowState, sel: string | null = null, more: Pick<DrawOptions, "edit" | "arrow"> = {}) {
   const model = parseFlow(st.src);
-  return { model, ...drawFlow(model, { look: st.look, font: st.font, sel, ...more }, measure) };
+  return { model, ...drawFlow(model, { look: st.look, font: st.font, sel, ...more }, flowMeasure) };
 }
 
 /**

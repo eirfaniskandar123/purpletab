@@ -2,36 +2,37 @@
 
 /**
  * The Docs builder: pages with headings, text, lists, notes, code, tables, screenshots with numbered
- * notes, flowcharts and charts. Kept in this browser (IndexedDB) as you type; downloads as a PDF with a
+ * notes, flowcharts and charts. Everything is changed in the page itself, with a toolbar over it that
+ * follows what you're on. Kept in this browser (IndexedDB) as you type; downloads as a PDF with a
  * contents page, a web page, Markdown or Word. Nothing is uploaded.
  */
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowDown, ArrowUp, Check, ChevronDown, Code2, Download, FileDown, FilePlus, FileText, FileType, FolderArchive, FolderOpen, GripVertical, ImageIcon, List, LoaderCircle, Pencil, Plus, Save, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Code2, Download, FileDown, FilePlus, FileText, FileType, FolderArchive, FolderOpen, GripVertical, ImageIcon, List, LoaderCircle, Maximize2, Minimize2, Pencil, Plus, Save, Trash2, TriangleAlert, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActionMenu, type MenuEntry } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { emptyMarks, type Marks } from "@/lib/annot/annot";
-import { type Picture, SAMPLE_MARKS, sampleScreenshot } from "@/lib/annot/paint";
+import { SAMPLE_MARKS, sampleScreenshot } from "@/lib/annot/paint";
 import { decode } from "@/lib/image/decode";
 import { downloadBlob } from "@/lib/image/process";
+import { type Fig, History, newFig, PICKED_NOTHING, whereChanged } from "@/lib/docs/editing";
 import { DOC_EXT, DocFileError, packDoc, unpackDoc } from "@/lib/docs/file";
 import { docFigures, docPdf, todayText } from "@/lib/docs/figures";
 import { type Block, type Doc, type DocSettings, fileName, freshBlock, newDoc, numbering, outline, picsOf, sampleDoc, TEMPLATES, type TemplateId, uid } from "@/lib/docs/model";
 import { type DocSummary, deleteDoc, getPic, lastDocId, listDocs, loadDoc, putPic, saveDoc, setLastDocId, tidyPics } from "@/lib/docs/store";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
-import { AnnotEditor } from "./AnnotEditor";
 import { DocPages } from "./DocPages";
-import { DocSide } from "./DocSide";
+import { DocSetup } from "./DocSetup";
+import { DocToolbar } from "./DocToolbar";
 import { DocWrite, type Focus, type WriteApi } from "./DocWrite";
-import { FlowEditor, type FlowState } from "./FlowEditor";
 
 const MAX_PIC = 50 * 1024 * 1024;
 const MAX_SIDE = 16000;
 const KEEP_AS_IS = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 
-type Msg = { text: string; fail?: boolean; undo?: () => void };
+type Msg = { text: string; fail?: boolean; undo?: boolean };
 
 const ago = (t: number) => {
   const s = (Date.now() - t) / 1000;
@@ -44,14 +45,16 @@ const ago = (t: number) => {
 export function DocsBuilder() {
   const [doc, setDoc] = useState<Doc | null>(null);
   const [pi, setPi] = useState(0);
-  const [cur, setCur] = useState<string | null>(null);
+  const [cur, setCurState] = useState<string | null>(null);
+  const [fig, setFigState] = useState<Fig>(newFig);
+  const [full, setFull] = useState(false);
+  const [steps, setSteps] = useState({ undo: false, redo: false, n: 0 });
   const [view, setView] = useState<"write" | "pages">("write");
   const [rev, setRev] = useState(0);
   const [msg, setMsg] = useState<Msg | null>(null);
   const [saving, setSaving] = useState<"saved" | "saving" | "failed">("saved");
   const [docs, setDocs] = useState<DocSummary[]>([]);
   const [menu, setMenu] = useState<{ kind: "docs" | "download" | "page"; anchor: Element; page?: number } | null>(null);
-  const [fig, setFig] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [jump, setJump] = useState<{ page: number; n: number } | null>(null);
@@ -62,20 +65,43 @@ export function DocsBuilder() {
   const nameWant = useRef(false);
   const dirty = useRef(false);
   const docRef = useRef<Doc | null>(null);
-  docRef.current = doc;
-  const say = useCallback((text: string, undo?: () => void) => setMsg({ text, undo }), []);
+  const piRef = useRef(0);
+  piRef.current = pi;
+  const curRef = useRef<string | null>(null);
+  const hist = useRef(new History<Doc>());
+  const card = useRef<HTMLDivElement>(null);
+  const say = useCallback((text: string, undo?: boolean) => setMsg({ text, undo }), []);
   const fail = useCallback((text: string) => setMsg({ text, fail: true }), []);
+
+  // What's picked inside a figure belongs to the block you're on, so moving on lets go of it.
+  const setCur = useCallback((id: string | null) => {
+    if (curRef.current === id) return;
+    curRef.current = id;
+    setCurState(id);
+    setFigState((f) => ({ ...f, ...PICKED_NOTHING, tool: "select", text: false }));
+  }, []);
+  const setFig = useCallback((p: Partial<Fig>) => setFigState((f) => ({ ...f, ...p })), []);
+
+  // A message goes after a while; a problem stays until the next one.
+  useEffect(() => {
+    if (!msg || msg.fail) return;
+    const t = setTimeout(() => setMsg(null), msg.undo ? 10_000 : 7000);
+    return () => clearTimeout(t);
+  }, [msg]);
 
   /* ---------- open the last document, or make the sample ---------- */
 
   const show = useCallback((d: Doc) => {
+    docRef.current = d;
+    hist.current.clear();
+    setSteps((s) => ({ undo: false, redo: false, n: s.n + 1 }));
     setDoc(d);
     setPi(0);
     setCur(null);
     setRev((r) => r + 1);
     setLastDocId(d.id);
     dirty.current = false;
-  }, []);
+  }, [setCur]);
 
   useEffect(() => {
     let gone = false;
@@ -150,24 +176,104 @@ export function DocsBuilder() {
     };
   }, [flush]);
 
-  const change = useCallback((fn: (d: Doc) => Doc) => {
-    dirty.current = true;
-    setDoc((d) => (d ? { ...fn(d), edited: Date.now() } : d));
+  const countSteps = useCallback((n = 0) => {
+    const { canUndo: undo, canRedo: redo } = hist.current;
+    setSteps((s) => (s.undo === undo && s.redo === redo && !n ? s : { undo, redo, n: s.n + n }));
   }, []);
+
+  const change = useCallback(
+    (fn: (d: Doc) => Doc) => {
+      const was = docRef.current;
+      if (!was) return;
+      hist.current.push(was);
+      dirty.current = true;
+      docRef.current = { ...fn(was), edited: Date.now() };
+      setDoc(docRef.current);
+      // "Undo" in a message means the change it's about, so it goes once you change something else.
+      setMsg((m) => (m?.undo ? null : m));
+      countSteps();
+    },
+    [countSteps],
+  );
 
   const restructure = useCallback(
     (fn: (blocks: Block[]) => Block[], focus?: Focus | null) => {
       if (focus !== undefined) focusRef.current = focus;
-      change((d) => ({ ...d, pages: d.pages.map((p, k) => (k === pi ? { ...p, blocks: fn(p.blocks) } : p)) }));
+      const at = piRef.current;
+      const was = docRef.current?.pages[at]?.blocks;
+      const next = was && fn(was);
+      if (next && next !== was) {
+        hist.current.seal();
+        change((d) => ({ ...d, pages: d.pages.map((p, k) => (k === at ? { ...p, blocks: next } : p)) }));
+      }
       setRev((r) => r + 1);
     },
-    [change, pi],
+    [change],
   );
 
-  const setBlock = useCallback((b: Block, redraw: boolean) => {
-    change((d) => ({ ...d, pages: d.pages.map((p) => ({ ...p, blocks: p.blocks.map((x) => (x.id === b.id ? b : x)) })) }));
-    if (redraw) setRev((r) => r + 1);
-  }, [change]);
+  const setFigure = useCallback((b: Block) => change((d) => ({ ...d, pages: d.pages.map((p) => (p.blocks.some((x) => x.id === b.id) ? { ...p, blocks: p.blocks.map((x) => (x.id === b.id ? b : x)) } : p)) })), [change]);
+
+  const travel = useCallback(
+    (back: boolean) => {
+      const was = docRef.current;
+      if (!was) return;
+      const to = back ? hist.current.undo(was) : hist.current.redo(was);
+      if (!to) return;
+      const at = whereChanged(was, to);
+      docRef.current = to;
+      dirty.current = true;
+      setDoc(to);
+      setMsg(null);
+      const page = Math.max(0, Math.min(at?.pi ?? piRef.current, to.pages.length - 1));
+      setPi(page);
+      setCur(at?.id ?? null);
+      setFig(PICKED_NOTHING);
+      focusRef.current = at?.id && at.at !== null ? { id: at.id, at: at.at } : null;
+      setRev((r) => r + 1);
+      countSteps(1);
+    },
+    [countSteps, setCur, setFig],
+  );
+
+  // Undo and redo work on the whole document, so the browser's own undo (one text box at a time) is stopped.
+  const loaded = !!doc;
+  useEffect(() => {
+    const mine = (t: EventTarget | null) => t === document.body || (t instanceof Node && !!card.current?.contains(t));
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || !mine(e.target)) return;
+      const k = e.key.toLowerCase();
+      if (k !== "z" && k !== "y") return;
+      e.preventDefault();
+      e.stopPropagation();
+      travel(k === "z" && !e.shiftKey);
+    };
+    const onNative = (e: InputEvent) => {
+      if (e.inputType !== "historyUndo" && e.inputType !== "historyRedo") return;
+      e.preventDefault();
+      travel(e.inputType === "historyUndo");
+    };
+    const el = card.current;
+    window.addEventListener("keydown", onKey, true);
+    el?.addEventListener("beforeinput", onNative);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      el?.removeEventListener("beforeinput", onNative);
+    };
+  }, [travel, loaded]);
+
+  /* ---------- full screen ---------- */
+
+  useLayoutEffect(() => {
+    if (!full) return;
+    const was = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setFull(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.style.overflow = was;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [full]);
 
   /* ---------- pictures ---------- */
 
@@ -224,16 +330,17 @@ export function DocsBuilder() {
       const first = into ?? made[0].id;
       setCur(first);
       const m = made[0].marks!;
-      say(`Added at full size: ${m.W.toLocaleString("en")} × ${m.H.toLocaleString("en")} pixels. Click it to add arrows, numbers and notes.`);
-      if (made.length === 1) setFig(first);
+      if (made.length > 1) return say(`Added ${made.length} pictures at full size. Click one to draw on it.`);
+      setFig({ tool: "num" });
+      say(`Added at full size, ${m.W.toLocaleString("en")} × ${m.H.toLocaleString("en")}. Click a spot on the picture to number it, then type the note.`);
     },
-    [storePicture, restructure, say, fail],
+    [storePicture, restructure, say, fail, setCur, setFig],
   );
 
   // Paste a screenshot anywhere on the page, not only in the editor.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      if (e.defaultPrevented || fig || view !== "write" || !doc) return;
+      if (e.defaultPrevented || view !== "write" || !doc) return;
       if (e.target instanceof Element && e.target.closest("input,textarea,[contenteditable],[role=dialog]")) return;
       const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
       if (!files.length) return;
@@ -242,7 +349,7 @@ export function DocsBuilder() {
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [fig, view, doc, cur, addPictures]);
+  }, [view, doc, cur, addPictures]);
 
   /* ---------- documents ---------- */
 
@@ -407,16 +514,12 @@ export function DocsBuilder() {
     }
     if (v === "del") {
       if (doc.pages.length === 1) return fail("A document needs at least one page.");
-      const before = doc;
       const gone = doc.pages[i];
       change((d) => ({ ...d, pages: d.pages.filter((_, k) => k !== i) }));
       setPi((x) => Math.max(0, Math.min(x > i ? x - 1 : x, doc.pages.length - 2)));
       setCur(null);
       setRev((r) => r + 1);
-      say(`Deleted the page “${gone.title || "Untitled page"}”.`, () => {
-        change(() => before);
-        setRev((r) => r + 1);
-      });
+      say(`Deleted the page “${gone.title || "Untitled page"}”.`, true);
     }
   };
 
@@ -460,7 +563,11 @@ export function DocsBuilder() {
         typed: change,
         restructure,
         setPageTitle: (t) => change((d) => ({ ...d, pages: d.pages.map((p, k) => (k === pi ? { ...p, title: t } : p)) })),
-        openFigure: (id) => setFig(id),
+        fig,
+        setFig,
+        setFigure,
+        seal: () => hist.current.seal(),
+        hold: (on) => hist.current.hold(on),
         addPictures: (files, o) => void addPictures(files, o),
         focusRef,
         say,
@@ -475,8 +582,6 @@ export function DocsBuilder() {
     );
 
   const page = doc.pages[Math.min(pi, doc.pages.length - 1)];
-  const curBlock = view === "write" ? (page.blocks.find((b) => b.id === cur) ?? null) : null;
-  const figBlock = fig ? doc.pages.flatMap((p) => p.blocks).find((b) => b.id === fig) : undefined;
   const nums = doc.settings.numbers;
 
   const docEntries: MenuEntry[] = [
@@ -539,14 +644,14 @@ export function DocsBuilder() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="@container overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border p-2.5 sm:gap-3 sm:p-3">
+      <div ref={card} className={cn("@container border-border bg-card", full ? "fixed inset-0 z-[60] flex flex-col overflow-hidden" : "overflow-clip rounded-xl border")}>
+        <div className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-card p-2.5 sm:gap-2.5 sm:p-3">
           <Button variant="outline" aria-label="My documents" onClick={(e) => (void refreshList(), setMenu({ kind: "docs", anchor: e.currentTarget }))} aria-haspopup="menu" aria-expanded={menu?.kind === "docs"}>
             <FolderOpen aria-hidden="true" /> <span className="hidden sm:inline">My documents</span>
             <ChevronDown className="text-muted-foreground" aria-hidden="true" />
           </Button>
           <input
-            key={doc.id}
+            key={`${doc.id}-${steps.n}`}
             ref={nameRef}
             aria-label="Document name"
             defaultValue={doc.title}
@@ -591,12 +696,22 @@ export function DocsBuilder() {
               if (v === "write") setRev((r) => r + 1);
             }}
           />
+          <DocSetup
+            settings={doc.settings}
+            onChange={(s: DocSettings) => {
+              hist.current.seal();
+              change((d) => ({ ...d, settings: s }));
+            }}
+          />
+          <Button variant="outline" className="hidden w-10 px-0 sm:inline-flex" aria-label={full ? "Leave full screen" : "Full screen"} title={full ? "Leave full screen (Esc)" : "Full screen"} aria-pressed={full} onClick={() => setFull((x) => !x)}>
+            {full ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          </Button>
           <Button onClick={(e) => setMenu({ kind: "download", anchor: e.currentTarget })} disabled={!!busy} aria-haspopup="menu" aria-expanded={menu?.kind === "download"}>
             {busy ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />} Download
           </Button>
         </div>
 
-        <div className="grid @3xl:grid-cols-[236px_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr] @6xl:grid-cols-[230px_minmax(0,1fr)_260px] @6xl:grid-rows-1">
+        <div className={cn("grid", full ? "min-h-0 flex-1 overflow-y-auto @3xl:grid-cols-[240px_minmax(0,1fr)]" : "@3xl:grid-cols-[200px_minmax(0,1fr)]")}>
           <div className="border-b border-border p-2 @3xl:hidden">
             <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-controls="doc-nav" className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted [&_svg]:size-4">
               <FileText className="shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -609,47 +724,34 @@ export function DocsBuilder() {
               {navOpen && nav}
             </div>
           </div>
-          <div className="hidden border-r border-border bg-muted/30 p-3 @3xl:col-start-1 @3xl:row-start-1 @3xl:block">{nav}</div>
-
-          <div id="doc-sheet" className="min-w-0 bg-muted/40 p-3 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @6xl:row-span-1 sm:p-6">
-            {view === "write" ? <DocWrite api={api} /> : <DocPages doc={doc} jump={jump} />}
+          <div className="hidden border-r border-border bg-muted/30 @3xl:block">
+            <div className="sticky top-0 max-h-dvh overflow-y-auto p-2.5 pt-3">{nav}</div>
           </div>
 
-          <aside aria-label="Settings" className="border-t border-border p-4 @3xl:col-start-1 @3xl:row-start-2 @3xl:border-r @3xl:bg-muted/30 @6xl:col-start-3 @6xl:row-start-1 @6xl:border-l @6xl:border-r-0 @6xl:border-t-0 @6xl:bg-transparent">
-            <DocSide
-              block={curBlock}
-              settings={doc.settings}
-              view={view}
-              onSettings={(s: DocSettings) => {
-                change((d) => ({ ...d, settings: s }));
-                setRev((r) => r + 1);
-              }}
-              onBlock={(b) => setBlock(b, false)}
-              onRebuild={(b) => setBlock(b, true)}
-              onDocSettings={() => setCur(null)}
-              openFigure={setFig}
-              replacePicture={(files, id) => void addPictures(files, { into: id })}
-            />
-          </aside>
+          <div id="doc-sheet" className="min-w-0 bg-muted/40">
+            {view === "write" && <DocToolbar api={api} undo={steps.undo ? () => travel(true) : null} redo={steps.redo ? () => travel(false) : null} />}
+            <div className="p-2.5 pb-10 sm:p-5 sm:pb-12">{view === "write" ? <DocWrite api={api} /> : <DocPages doc={doc} jump={jump} />}</div>
+          </div>
         </div>
       </div>
 
       {(msg || busy) && (
-        <p role="status" className={cn("flex flex-wrap items-center gap-x-2 text-sm", msg?.fail ? "text-destructive" : "text-muted-foreground")}>
-          {busy ?? msg?.text}
-          {!busy && msg?.undo && (
-            <button
-              type="button"
-              className="font-medium text-foreground underline underline-offset-4"
-              onClick={() => {
-                msg.undo!();
-                setMsg(null);
-              }}
-            >
-              Undo
-            </button>
-          )}
-        </p>
+        <div className="pointer-events-none fixed inset-x-3 bottom-4 z-[65] flex justify-center">
+          <p role="status" className="pointer-events-auto flex max-w-xl items-center gap-x-3 rounded-xl bg-foreground px-4 py-2.5 text-sm text-background shadow-lg motion-safe:animate-[pop-in_.12s_ease-out]">
+            {busy ? <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden="true" /> : msg?.fail && <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />}
+            <span className="min-w-0">{busy ?? msg?.text}</span>
+            {!busy && msg?.undo && (
+              <button type="button" className="shrink-0 font-semibold underline underline-offset-4" onClick={() => travel(true)}>
+                Undo
+              </button>
+            )}
+            {!busy && msg && !msg.undo && (
+              <button type="button" aria-label="Close this message" className="-mr-1.5 grid size-6 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100 [&_svg]:size-4" onClick={() => setMsg(null)}>
+                <X aria-hidden="true" />
+              </button>
+            )}
+          </p>
+        </div>
       )}
 
       <input ref={openFile} type="file" accept={`${DOC_EXT},.zip,application/zip`} className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => (e.target.files?.[0] && void openSaved(e.target.files[0]), (e.target.value = ""))} />
@@ -710,90 +812,6 @@ export function DocsBuilder() {
         </Dialog.Portal>
       </Dialog.Root>
 
-      {figBlock && (figBlock.t === "shot" || figBlock.t === "flow") && (
-        <FigureDialog
-          key={figBlock.id}
-          block={figBlock}
-          onClose={() => setFig(null)}
-          onDone={(b) => {
-            setBlock(b, true);
-            setFig(null);
-          }}
-        />
-      )}
     </div>
-  );
-}
-
-/* ---------- the big editors for screenshots and flowcharts ---------- */
-
-function FigureDialog({ block, onClose, onDone }: { block: Extract<Block, { t: "shot" | "flow" }>; onClose: () => void; onDone: (b: Block) => void }) {
-  const [img, setImg] = useState<Picture | null>(null);
-  const [marks, setMarks] = useState<Marks | null>(block.t === "shot" ? block.marks : null);
-  const [flow, setFlow] = useState<FlowState | null>(block.t === "flow" ? block.flow : null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (block.t !== "shot" || !block.pic) return;
-    let gone = false;
-    let bmp: ImageBitmap | null = null;
-    void getPic(block.pic)
-      .then(async (p) => {
-        if (!p) throw new Error("gone");
-        bmp = await createImageBitmap(p.blob);
-        if (gone) return bmp.close();
-        setImg(bmp);
-      })
-      .catch(() => !gone && setFailed(true));
-    return () => {
-      gone = true;
-      (bmp as ImageBitmap | null)?.close();
-    };
-  }, [block]);
-
-  const done = () => {
-    if (block.t === "shot" && marks) onDone({ ...block, marks });
-    else if (block.t === "flow" && flow) onDone({ ...block, flow });
-    else onClose();
-  };
-
-  return (
-    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="sheet-overlay fixed inset-0 z-[70] bg-black/60" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          className="fixed inset-2 z-[71] flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl sm:inset-5"
-          onPointerDownOutside={(e) => e.preventDefault()}
-        >
-          <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
-            <Dialog.Title className="min-w-0 flex-1 truncate text-[15px] font-semibold">{block.t === "shot" ? "Screenshot: marks and notes" : "Flowchart"}</Dialog.Title>
-            <Dialog.Close asChild>
-              <Button variant="outline" size="sm">
-                Cancel
-              </Button>
-            </Dialog.Close>
-            <Button size="sm" onClick={done}>
-              <Check aria-hidden="true" /> Done
-            </Button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-5">
-            {block.t === "shot" ? (
-              failed ? (
-                <p className="text-sm text-destructive">This screenshot is missing from this browser. Choose it again from the side panel.</p>
-              ) : img && marks ? (
-                <AnnotEditor img={img} value={marks} onChange={setMarks} />
-              ) : (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Opening the screenshot…
-                </p>
-              )
-            ) : (
-              flow && <FlowEditor value={flow} onChange={setFlow} wide />
-            )}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
   );
 }

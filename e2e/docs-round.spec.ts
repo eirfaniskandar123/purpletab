@@ -31,7 +31,8 @@ test("Annotate screenshot: marks the sample and saves it at full size", async ({
   expect(errors).toEqual([]);
 });
 
-test("Docs builder: writes, adds a screenshot, keeps it after a reload, and downloads every kind", async ({ page }) => {
+test("Docs builder: writes, numbers a screenshot in the page, keeps it after a reload, and downloads every kind", async ({ page }) => {
+  test.slow(); // It makes every kind of file, which takes a while when the computer is busy.
   const errors = watchErrors(page);
   await page.goto("/docs-builder");
   await expect(page.getByLabel("Document name")).toHaveValue("Upload flow review");
@@ -51,19 +52,23 @@ test("Docs builder: writes, adds a screenshot, keeps it after a reload, and down
   await expect(page.getByRole("menuitem", { name: /^Screenshot/ })).toBeVisible();
   await page.keyboard.press("Enter");
   await page.locator('input[type=file][accept^="image"]').first().setInputFiles(png("shot.png", 800, 500));
-  await expect(page.getByRole("dialog", { name: /Screenshot/ })).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.locator("figure img")).toHaveCount(1);
+  // The picture is drawn on where it is, with the Number tool in hand.
+  const picture = page.locator("figure canvas + svg");
+  await expect(page.getByRole("group", { name: "Change" }).getByRole("button", { name: "Number" })).toHaveAttribute("aria-pressed", "true");
+  await picture.click({ position: { x: 100, y: 100 } });
+  await expect(page.getByLabel("Note 1")).toBeFocused();
+  await page.keyboard.type("This button is hard to find");
   await expect(page.getByRole("navigation", { name: "Pages and contents" }).first()).toContainText("Findings");
   await expect(page.getByText("Saved in this browser")).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel("Document name")).toHaveValue("Test report");
   await expect(page.locator('[data-edit="title"]')).toHaveText("Start");
-  await expect(page.locator("figure img")).toHaveCount(1);
+  await expect(page.locator("figure [data-mark]")).toHaveCount(1);
+  await expect(page.getByLabel("Note 1")).toHaveValue("This button is hard to find");
 
   await page.getByRole("button", { name: "Pages", exact: true }).click();
-  await expect(page.getByText(/sheets of A4/)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/sheets of A4/)).toBeVisible({ timeout: 60000 });
 
   for (const [name, ext] of [
     ["PDF", "pdf"],
@@ -81,5 +86,34 @@ test("Docs builder: writes, adds a screenshot, keeps it after a reload, and down
   expect(saved.suggestedFilename()).toBe("test-report.localtab-doc");
   await page.locator('input[type=file][accept*="localtab-doc"]').setInputFiles((await saved.path())!);
   await expect(page.getByText(/Opened “Test report”/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("Docs builder: changes a flowchart by clicking, and undoes it", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/docs-builder");
+  await page.getByRole("navigation", { name: "Pages and contents" }).first().getByRole("button", { name: /Sign-in flow/ }).first().click();
+  const boxes = page.locator("figure [data-box]");
+  await expect(boxes).toHaveCount(7);
+  await page.locator('[data-box="login"]').click();
+  await page.keyboard.type("Log in here");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Check the code");
+  await page.keyboard.press("Escape");
+  await expect(boxes).toHaveCount(8);
+  await expect(page.locator("figure")).toContainText("Check the code");
+  await page.getByRole("button", { name: "As text" }).click();
+  await expect(page.getByLabel("Flowchart as text")).toHaveValue(/login --> s8\[Check the code\]\n {2}s8 --> check/);
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await expect(boxes).toHaveCount(7);
+  await expect(page.locator("figure")).toContainText("Log in here");
+
+  // Full screen fills the window, and Esc leaves it.
+  await page.getByRole("button", { name: "Full screen" }).click();
+  const card = await page.getByLabel("Document name").evaluate((e) => e.closest(".fixed")!.getBoundingClientRect().toJSON() as DOMRect);
+  expect(card.top).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Full screen" })).toBeVisible();
   expect(errors).toEqual([]);
 });
