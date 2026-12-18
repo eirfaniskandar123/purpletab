@@ -77,6 +77,8 @@ test("WhatsApp and email links: numbers tidied, mailto and HTML made", async ({ 
 
 test("Calendar event maker: one date field for one day or several, typed times, and a valid .ics file", async ({ page }) => {
   const errors = watchErrors(page);
+  // The tool starts at the next full hour, so after 10 pm the first event already runs past midnight.
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 10, 0));
   await page.goto("/calendar-event");
   await page.locator("#ce-title").fill("Open studio");
   const dates = page.locator("#ce-date");
@@ -145,6 +147,25 @@ test("Calendar event maker: one date field for one day or several, typed times, 
   expect(Number(end) - Number(start)).toBeGreaterThanOrEqual(2);
   expect(ics).toContain("TRIGGER:-PT60M");
   expect(errors).toEqual([]);
+});
+
+test("Calendar event maker: late in the evening, the first event runs to midnight and says so", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 22, 30));
+  await page.goto("/calendar-event");
+  const dates = page.locator("#ce-date");
+  await expect(dates).toHaveAttribute("data-start", "2026-12-31");
+  await expect(dates).toHaveAttribute("data-end", "2027-01-01");
+  await expect(page.locator("#ce-start-time")).toHaveAttribute("data-value", "23:00");
+  await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "00:00");
+  await expect(page.getByText(/It ends the next day/)).toBeVisible();
+
+  // An earlier start brings it back to one day, with the same length.
+  await page.locator('#ce-start-time [data-part="h"]').click();
+  await page.keyboard.type("0630");
+  await page.keyboard.press("p");
+  await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "19:30");
+  await expect(dates).toHaveAttribute("data-end", "2026-12-31");
+  await expect(page.getByText(/It ends the next day/)).toBeHidden();
 });
 
 test("Components: the date picker and time picker in ui.js", async ({ page }) => {
