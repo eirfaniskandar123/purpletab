@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addAfter, deleteNode, drawFlow, parseFlow, relabel, roughMeasure, SAMPLE_FLOW, serializeFlow, setDir } from "./flow";
+import { addAfter, connect, cutArrow, deleteNode, drawFlow, insertBox, parseFlow, relabel, renameBox, roughMeasure, SAMPLE_FLOW, serializeFlow, setArrowWords, setDir, setShape } from "./flow";
 
 const edgesOf = (src: string) =>
   parseFlow(src)
@@ -98,7 +98,74 @@ describe("editing from clicks", () => {
   });
 });
 
+describe("editing on the picture", () => {
+  const SRC = "flowchart TD\n  %% for me\n  a([Start]) -.-> d[/Form/]\n  d ==> q{OK?}\n  q -- Yes --> z([End])";
+
+  it("puts a new step between two boxes, keeping dotted and thick arrows, input boxes and notes", () => {
+    const r = insertBox(SRC, "box", "a");
+    const m = parseFlow(r.src);
+    expect(edgesOf(r.src)).toBe(`a>${r.id} ${r.id}>d d>q q>z:Yes`);
+    expect(m.edges.map((e) => [!!e.dotted, !!e.thick])).toEqual([[true, false], [false, false], [false, true], [false, false]]);
+    expect(m.nodes.get("d")).toMatchObject({ shape: "data", label: "Form" });
+    expect(r.src).toContain("%% for me");
+  });
+
+  it("adds No after a question's Yes, and an end to the side", () => {
+    const r = insertBox(SRC, "box", "q");
+    expect(parseFlow(r.src).edges.at(-1)).toMatchObject({ a: "q", b: r.id, label: "No" });
+    const e = insertBox(SRC, "pill", "d");
+    expect(parseFlow(e.src).edges.filter((x) => x.a === "d")).toHaveLength(2);
+    expect(insertBox("", "box", null).src).toBe("flowchart TD\n  s1[New step]");
+  });
+
+  it("renames in place, keeping the rest of the text", () => {
+    const src = "flowchart TD\n  %% mine\n  a[One] --> b & c";
+    expect(renameBox(src, "a", "First")).toBe("flowchart TD\n  %% mine\n  a[First] --> b & c");
+    for (const [typed, kept] of [["/home/", "/home/"], ["a [b] {c}", "a b c"], ["x -- y --> z", "x -- y --> z"], ["100% sure", "100% sure"], ["", ""]])
+      for (const id of ["a", "b"]) {
+        const m = parseFlow(renameBox(src, id, typed));
+        expect(m.nodes.get(id)).toMatchObject({ label: kept, shape: "box" });
+        expect(m.nodes.size).toBe(3);
+        expect(m.problems).toEqual([]);
+      }
+  });
+
+  it("changes a shape, connects, writes on and cuts arrows", () => {
+    expect(parseFlow(setShape(SRC, "a", "diamond")).nodes.get("a")).toMatchObject({ shape: "diamond", label: "Start" });
+    const linked = connect(SRC, "q", "a");
+    expect(parseFlow(linked).edges.at(-1)).toMatchObject({ a: "q", b: "a", label: "No" });
+    expect(connect(linked, "q", "a")).toBe(linked);
+    for (const w of ["Maybe", "- no", "a > b", "ends-", "=", "50%"]) expect(parseFlow(setArrowWords(SRC, 1, w)).edges[1]).toMatchObject({ a: "d", b: "q", label: w, thick: true });
+    for (const w of ["Maybe", "- no", "a > b", "ends-", "="]) expect(parseFlow(setArrowWords(SRC, 2, w)).edges[2].label).toBe(w);
+    expect(edgesOf(cutArrow(SRC, 1))).toBe("a>d q>z:Yes");
+  });
+});
+
 describe("drawing", () => {
+  it("says where boxes and arrow words are, and only marks arrows for editing when asked", () => {
+    const m = parseFlow(SAMPLE_FLOW);
+    const d = drawFlow(m, {}, roughMeasure);
+    expect([...d.rects.keys()].sort()).toEqual([...m.nodes.keys()].sort());
+    expect(d.spots).toHaveLength(m.edges.length);
+    expect(d.svg).not.toContain("data-arrow");
+    const e = drawFlow(m, { edit: true, sel: "login" }, roughMeasure);
+    expect(e.svg).toContain('data-arrow="0"');
+    expect(e.svg).not.toContain("Sign-in");
+    expect(drawFlow(m, { sel: "login" }, roughMeasure).svg).toContain("Sign-in");
+  });
+
+  it("keeps a question's words clear of every box", () => {
+    for (const dir of ["TD", "LR"] as const) {
+      const m = parseFlow(setDir(SAMPLE_FLOW, dir));
+      const d = drawFlow(m, {}, roughMeasure);
+      m.edges.forEach((e, i) => {
+        if (!e.label) return;
+        const [x, y] = d.spots[i];
+        for (const r of d.rects.values()) expect(x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h, `${dir} ${e.a}>${e.b}`).toBe(false);
+      });
+    }
+  });
+
   it("draws every box and arrow, with text escaped", () => {
     const d = drawFlow(parseFlow('flowchart TD\n  a[<b>&</b>] --> b{OK?}\n  b -- Yes --> c\n  b -- No --> a'), {}, roughMeasure);
     expect(d.boxes).toBe(3);

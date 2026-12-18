@@ -6,7 +6,7 @@ import { Field } from "@/components/tool/creator/parts";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
-import { addAfter, canvasMeasure, deleteNode, drawFlow, type Letters, type Look, type Measure, parseFlow, relabel, roughMeasure, setDir } from "@/lib/flow/flow";
+import { addAfter, canvasMeasure, deleteNode, drawFlow, type DrawOptions, type Letters, type Look, type Measure, parseFlow, relabel, roughMeasure, setDir } from "@/lib/flow/flow";
 import { cn } from "@/lib/utils";
 
 export interface FlowState {
@@ -22,10 +22,13 @@ const measure: Measure = (t, px, f) => {
   return measureOnce(t, px, f);
 };
 
+/** Before the page is in the browser there is nothing to measure with, so nothing is drawn. */
+const drawEmpty = (src: string): ReturnType<typeof drawState> => ({ model: parseFlow(src), svg: "", w: 0, h: 0, boxes: 0, arrows: 0, rects: new Map(), spots: [] });
+
 /** Draws a flowchart's state; the same drawing the editor shows. */
-export function drawState(st: FlowState, sel: string | null = null) {
+export function drawState(st: FlowState, sel: string | null = null, more: Pick<DrawOptions, "edit" | "arrow"> = {}) {
   const model = parseFlow(st.src);
-  return { model, ...drawFlow(model, { look: st.look, font: st.font, sel }, measure) };
+  return { model, ...drawFlow(model, { look: st.look, font: st.font, sel, ...more }, measure) };
 }
 
 /**
@@ -37,7 +40,7 @@ export function FlowEditor({ value, onChange, figureTools, wide }: { value: Flow
   // Text is measured with a canvas, so the chart is drawn once the page is in the browser.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const out = useMemo(() => (ready ? drawState(value, sel) : { model: parseFlow(value.src), svg: "", w: 0, h: 0, boxes: 0, arrows: 0 }), [value, sel, ready]);
+  const out = useMemo(() => (ready ? drawState(value, sel) : drawEmpty(value.src)), [value, sel, ready]);
   const focusLab = useRef(false);
   const picked = sel ? out.model.nodes.get(sel) : undefined;
 

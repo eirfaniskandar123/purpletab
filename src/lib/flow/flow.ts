@@ -40,6 +40,10 @@ export interface DrawOptions {
   font?: Letters;
   /** The box drawn as picked. */
   sel?: string | null;
+  /** For the editor in a page: the picked box's words are left to the caller, and arrows get a wide edge to click. */
+  edit?: boolean;
+  /** The arrow drawn as picked (its place in `model.edges`). */
+  arrow?: number;
 }
 
 /** Width of a line of text in pixels. In the browser this uses a canvas; tests pass a simple one. */
@@ -168,13 +172,18 @@ export function parseFlow(src: string): FlowModel {
 const OPEN: Record<Shape, [string, string]> = { box: ["[", "]"], round: ["(", ")"], pill: ["([", "])"], circle: ["((", "))"], diamond: ["{", "}"], data: ["[/", "/]"] };
 /** Characters that would end a label early. */
 const cleanLabel = (s: string) => s.replace(/[[\]{}()|;"]/g, "").replace(/\s+/g, " ");
+/** A label as it goes between the brackets. Quotes keep "/path/" from reading as an input box. */
+const inBox = (shape: Shape, s: string) => {
+  const t = cleanLabel(s);
+  return /^\s*\//.test(t) && (shape === "box" || shape === "pill") ? `"${t.trim()}"` : t;
+};
 const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Changes the words in one box, wherever it's first given a label (or first named). */
 export function relabel(src: string, n: FlowNode, label: string): string {
   const [a, b] = OPEN[n.shape];
   const def = new RegExp(String.raw`(^|[^\w\u00C0-\uFFFF-])${reEsc(n.id)}(\s*(\(\[[^\]]*\]\)|\[\([^)]*\)\]|\(\([^)]*\)\)|\{[^}]*\}|\[\/[^\]]*\/\]|\[[^\]]*\]|\([^)]*\)))`, "mu");
-  const next = `${n.id}${a}${cleanLabel(label)}${b}`;
+  const next = `${n.id}${a}${inBox(n.shape, label)}${b}`;
   if (def.test(src)) return src.replace(def, (_all, pre: string) => `${pre}${next}`);
   const bare = new RegExp(String.raw`(^|[^\w\u00C0-\uFFFF-])${reEsc(n.id)}(?![\w\u00C0-\uFFFF-])`, "mu");
   return src.replace(bare, (_all, pre: string) => `${pre}${next}`);
@@ -195,24 +204,104 @@ export function serializeFlow(m: FlowModel): string {
     if (done.has(id)) return id;
     done.add(id);
     const [a, b] = OPEN[n.shape];
-    return `${id}${a}${cleanLabel(n.label)}${b}`;
+    return `${id}${a}${inBox(n.shape, n.label)}${b}`;
   };
   const lines = [`flowchart ${m.dir}`];
   for (const e of m.edges) {
     const arrow = e.dotted ? "-.->" : e.thick ? "==>" : e.plain ? "---" : "-->";
-    const mid = e.label ? (arrow === "-->" ? `-- ${cleanLabel(e.label)} -->` : `${arrow}|${cleanLabel(e.label)}|`) : arrow;
+    const words = cleanLabel(e.label).trim();
+    // Words that start like an arrow, or hold one, are safe between bars.
+    const mid = !words ? arrow : arrow === "-->" && !/^[-.=]|>|-$/.test(words) ? `-- ${words} -->` : `${arrow}|${words}|`;
     lines.push(`  ${ref(e.a)} ${mid} ${ref(e.b)}`);
   }
   for (const id of m.nodes.keys()) if (!done.has(id)) lines.push(`  ${ref(id)}`);
   return lines.join("\n");
 }
 
+/** Lines that are only notes to yourself, kept when the text is written again. */
+const ownNotes = (src: string) => src.split("\n").filter((l) => /^\s*%%/.test(l));
+/** Writes a changed chart, with its notes at the end. */
+const rewrite = (src: string, m: FlowModel) => [serializeFlow(m), ...ownNotes(src)].join("\n");
+
 /** Removes a box and its arrows. */
 export function deleteNode(src: string, id: string): string {
   const m = parseFlow(src);
   m.nodes.delete(id);
   m.edges = m.edges.filter((e) => e.a !== id && e.b !== id);
-  return serializeFlow(m);
+  return rewrite(src, m);
+}
+
+/** The words for a new arrow out of a box: a question's first two are Yes, then No. */
+function nextWords(m: FlowModel, a: string): string {
+  if (m.nodes.get(a)?.shape !== "diamond") return "";
+  const used = m.edges.filter((e) => e.a === a).map((e) => e.label);
+  return !used.includes("Yes") ? "Yes" : !used.includes("No") ? "No" : "";
+}
+
+const FIRST_WORDS: Partial<Record<Shape, string>> = { diamond: "Question?", pill: "End" };
+
+/**
+ * Adds a box after another (or after the last one). When exactly one arrow leaves that box, the new one
+ * goes in between; a question's arrows, and an end, are added to the side instead.
+ */
+export function insertBox(src: string, shape: Shape, from: string | null): { src: string; id: string } {
+  const m = parseFlow(src);
+  const id = newId(m);
+  const a = from && m.nodes.has(from) ? from : ([...m.nodes.keys()].pop() ?? null);
+  m.nodes.set(id, { id, label: FIRST_WORDS[shape] ?? "New step", shape, order: m.nodes.size });
+  if (a) {
+    const outs = m.edges.filter((e) => e.a === a);
+    if (outs.length === 1 && m.nodes.get(a)!.shape !== "diamond" && shape !== "pill") {
+      const i = m.edges.indexOf(outs[0]);
+      const was = outs[0].b;
+      m.edges.splice(i, 1, { ...outs[0], b: id }, { a: id, b: was, label: shape === "diamond" ? "Yes" : "" });
+    } else m.edges.push({ a, b: id, label: nextWords(m, a) });
+  }
+  return { src: rewrite(src, m), id };
+}
+
+/** Changes a box's words in place; if the text can't take that, the chart is written again. */
+export function renameBox(src: string, id: string, label: string): string {
+  const m = parseFlow(src);
+  const n = m.nodes.get(id);
+  if (!n) return src;
+  const want = cleanLabel(label).trim();
+  const out = relabel(src, n, want || " ");
+  const got = parseFlow(out);
+  if (got.nodes.get(id)?.label === want && got.nodes.size === m.nodes.size && got.edges.length === m.edges.length) return out;
+  n.label = want;
+  return rewrite(src, m);
+}
+
+export function setShape(src: string, id: string, shape: Shape): string {
+  const m = parseFlow(src);
+  const n = m.nodes.get(id);
+  if (!n || n.shape === shape) return src;
+  n.shape = shape;
+  return rewrite(src, m);
+}
+
+/** Draws an arrow between two boxes; nothing changes if there already is one. */
+export function connect(src: string, a: string, b: string): string {
+  const m = parseFlow(src);
+  if (!m.nodes.has(a) || !m.nodes.has(b) || m.edges.some((e) => e.a === a && e.b === b)) return src;
+  m.edges.push({ a, b, label: nextWords(m, a) });
+  return rewrite(src, m);
+}
+
+/** Words on an arrow, by its place in the chart. */
+export function setArrowWords(src: string, i: number, words: string): string {
+  const m = parseFlow(src);
+  if (!m.edges[i]) return src;
+  m.edges[i].label = cleanLabel(words).trim();
+  return rewrite(src, m);
+}
+
+export function cutArrow(src: string, i: number): string {
+  const m = parseFlow(src);
+  if (!m.edges[i]) return src;
+  m.edges.splice(i, 1);
+  return rewrite(src, m);
 }
 
 /** Adds a step or a question after a box (or at the end), and gives its name. */
@@ -259,6 +348,10 @@ export interface Drawn {
   h: number;
   boxes: number;
   arrows: number;
+  /** Where each box is, by its name. */
+  rects: Map<string, { x: number; y: number; w: number; h: number; shape: Shape }>;
+  /** Where each arrow's words go, in the order of `model.edges`. */
+  spots: [number, number][];
 }
 
 const FS = 14;
@@ -288,7 +381,8 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
   const font = o.font ?? "sans";
   const colour = o.look !== "plain";
   const TD = model.dir !== "LR";
-  const G = TD ? 58 : 72;
+  // Sideways charts leave room between boxes for the longest words on an arrow.
+  const G = TD ? 58 : Math.min(200, Math.max(72, ...model.edges.filter((e) => e.label && e.a !== e.b).map((e) => measure(e.label, LFS, font) + 54)));
   const PAD = 24;
   const list = [...model.nodes.values()].map((n) => {
     const lines = wrap(n.label || " ", n.shape === "diamond" ? 120 : 150, font, measure);
@@ -305,7 +399,7 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
     }
     return { ...n, w, h, lines };
   });
-  if (!list.length) return { svg: "", w: 0, h: 0, boxes: 0, arrows: 0 };
+  if (!list.length) return { svg: "", w: 0, h: 0, boxes: 0, arrows: 0, rects: new Map(), spots: [] };
   const all = new Map<string, LNode>(list.map((n) => [n.id, { id: n.id, dummy: false, r: 0, cs: TD ? n.w : n.h, ms: TD ? n.h : n.w, order: n.order, i: 0, key: 0, c: 0, m: 0, node: n }]));
   const edges: LEdge[] = model.edges.map((e) => ({ ...e }));
 
@@ -402,7 +496,9 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
     top[r] = acc;
     acc += T[r] + G;
   });
-  const sep = (a: LNode, b: LNode) => (a.cs + b.cs) / 2 + (a.dummy || b.dummy ? 18 : 40);
+  // An arrow passing a question keeps further off, so it isn't taken for one of the question's own.
+  const asks = (n: LNode) => n.node?.shape === "diamond";
+  const sep = (a: LNode, b: LNode) => (a.cs + b.cs) / 2 + (a.dummy || b.dummy ? (asks(a) || asks(b) ? 42 : 18) : 40);
   for (const ly of L) {
     let x = 0;
     ly.forEach((n, i) => {
@@ -429,6 +525,15 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
       place(L[r], want);
     }
   }
+  // A box almost under the one it follows goes right under it, so the arrow between them is straight.
+  for (const ly of L.slice(1))
+    ly.forEach((n, i) => {
+      const p = preds.get(n) ?? [];
+      if (p.length !== 1 || Math.abs(p[0].c - n.c) >= 12) return;
+      const d = p[0].c - n.c;
+      const near = d > 0 ? ly[i + 1] : ly[i - 1];
+      if (!near || Math.abs(near.c - n.c) - Math.abs(d) >= sep(near, n) - 12) n.c = p[0].c;
+    });
   const minC = Math.min(...nodesAll.map((n) => n.c - n.cs / 2));
   for (const n of nodesAll) {
     n.c += PAD - minC;
@@ -438,7 +543,7 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
   // Arrows.
   const P = (c: number, m: number): [number, number] => (TD ? [c, m] : [m, c]);
   const paths: { pts: [number, number][]; e: LEdge }[] = [];
-  const labels: [[number, number], string][] = [];
+  const spot = new Map<LEdge, [number, number]>();
   const forward = edges.filter((x) => !x.back);
   const outsOf = (id: string) => forward.filter((e) => e.a === id).length;
   // Arrows coming into the same box from the same side spread along its edge, so they don't look like one doubled line.
@@ -448,6 +553,10 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
     if (!into.has(k)) into.set(k, []);
     into.get(k)!.push(e);
   }
+  // Left to right in the order they come from, so they don't cross just before the box.
+  for (const g of into.values()) g.sort((x, y) => x.chain![x.chain!.length - 2].c - y.chain![y.chain!.length - 2].c);
+  /** Whether a long arrow can pass a layer at `c`: clear of its boxes, and on the same side of them as planned. */
+  const clear = (v: LNode, c: number) => L[v.r].every((x) => x === v || (Math.abs(x.c - c) >= x.cs / 2 + (asks(x) ? 42 : 14) && x.c > c === x.c > v.c));
   for (const e of forward) {
     const chain = e.chain!;
     const A = chain[0];
@@ -456,46 +565,72 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
     const diff = nxt.c - A.c;
     const side = A.node?.shape === "diamond" && outsOf(A.id) > 1 && Math.abs(diff) > A.cs * 0.3;
     let lab: [number, number];
-    const lw = e.label ? measure(e.label, LFS, font) : 0;
     if (side) {
-      const cx = A.c + (Math.sign(diff) * A.cs) / 2;
-      pts.push([cx, A.m], [nxt.c, A.m]);
-      lab = TD ? [cx + Math.sign(diff) * (lw / 2 + 12), A.m - 14] : [cx + Math.sign(diff) * 16, A.m + lw / 2 + 12];
+      // The words sit on the line: on the way out when there's room, or on the way down.
+      const sg = Math.sign(diff);
+      const cx = A.c + (sg * A.cs) / 2;
+      const half = (TD ? (e.label ? measure(e.label, LFS, font) : 0) + 14 : 20) / 2;
+      const lane = sg * (nxt.c - cx) >= 18 ? nxt.c : cx + sg * 18;
+      pts.push([cx, A.m], [lane, A.m]);
+      lab = Math.abs(lane - cx) > half * 2 + 22 ? [cx + sg * (half + 10), A.m] : [lane, A.m + Math.max(24, A.ms * 0.36)];
     } else {
       pts.push([A.c, A.m + A.ms / 2]);
-      lab = [A.c, A.m + A.ms / 2 + Math.min(20, G / 2.6)];
+      lab = [A.c, A.m + A.ms / 2 + (TD ? 20 : (e.label ? measure(e.label, LFS, font) : 0) / 2 + 13)];
     }
     const B = chain[chain.length - 1];
     const ins = into.get(B.id)!;
     const spread = ins.length > 1 ? (ins.indexOf(e) - (ins.length - 1) / 2) * Math.min(22, (B.cs * 0.6) / ins.length) : 0;
     for (let k = 1; k < chain.length; k++) {
       const v = chain[k];
-      const vc = k === chain.length - 1 ? v.c + spread : v.c;
       const last = pts[pts.length - 1];
+      let vc = k === chain.length - 1 ? v.c + spread : v.c;
+      // A few pixels off is drawn straight, except into a question's point.
+      if (v.dummy ? clear(v, last[0]) : v.node!.shape !== "diamond" && Math.abs(last[0] - vc) < (ins.length === 1 ? 10 : 7)) vc = last[0];
       const ym = top[v.r] - G / 2;
       if (Math.abs(last[0] - vc) > 0.5) pts.push([last[0], ym], [vc, ym]);
       pts.push(v.dummy ? [vc, top[v.r] + T[v.r]] : [vc, v.m - v.ms / 2]);
     }
     paths.push({ pts, e });
-    if (e.label) labels.push([lab, e.label]);
+    spot.set(e, lab);
   }
   edges
     .filter((x) => x.back)
     .forEach((e, k) => {
       const A = all.get(e.a)!;
+      if (e.a === e.b) {
+        // A box's arrow to itself is a small loop on its edge.
+        const x = A.c + A.cs / 2;
+        const q = Math.min(10, A.ms / 4);
+        paths.push({ pts: [[x, A.m - q], [x + 18, A.m - q], [x + 18, A.m + q], [x, A.m + q]], e });
+        spot.set(e, [x + 18, A.m]);
+        return;
+      }
       const B = all.get(e.b)!;
       const lo = Math.min(A.r, B.r);
       const hi = Math.max(A.r, B.r);
       const X = Math.max(...nodesAll.filter((n) => n.r >= lo && n.r <= hi).map((n) => n.c + n.cs / 2)) + 30 + k * 18;
-      const off = A === B ? 10 : 0;
-      const pts: [number, number][] = [
-        [A.c + A.cs / 2, A.m - off],
-        [X, A.m - off],
-        [X, B.m + off],
-        [B.c + B.cs / 2, B.m + off],
-      ];
-      paths.push({ pts, e });
-      if (e.label) labels.push([[X, (A.m + B.m) / 2], e.label]);
+      // A loop leaves and arrives beside the box, or between the layers when another box is in the way.
+      const blocked = (n: LNode) => L[n.r].some((x) => x !== n && !x.dummy && x.c > n.c && x.c < X);
+      const ea = A.c + A.cs / 2;
+      const eb = B.c + B.cs / 2;
+      const ya = top[A.r] + T[A.r] + G * 0.28;
+      const yb = top[B.r] - G * 0.28;
+      const start: [number, number][] = blocked(A)
+        ? [
+            [ea + 14, A.m],
+            [ea + 14, ya],
+            [X, ya],
+          ]
+        : [[X, A.m]];
+      const end: [number, number][] = blocked(B)
+        ? [
+            [X, yb],
+            [eb + 14, yb],
+            [eb + 14, B.m],
+          ]
+        : [[X, B.m]];
+      paths.push({ pts: [[ea, A.m], ...start, ...end, [eb, B.m]], e });
+      spot.set(e, [X, (A.m + B.m) / 2 + k * 28]);
     });
 
   // Drawing.
@@ -519,6 +654,7 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
     const z = p[p.length - 1];
     return `${d} L${f1(z[0])} ${f1(z[1])}`;
   };
+  const rects: Drawn["rects"] = new Map();
   let W = 0;
   let H = 0;
   const grow = ([x, y]: [number, number]) => {
@@ -533,6 +669,7 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
       const [fill, stroke] = FILL ? FILL[n.shape] : ["#ffffff", "#1f2328"];
       const l = x - n.w / 2;
       const t = y - n.h / 2;
+      rects.set(n.id, { x: l, y: t, w: n.w, h: n.h, shape: n.shape });
       const st = `fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"`;
       const shape =
         n.shape === "diamond"
@@ -545,28 +682,34 @@ export function drawFlow(model: FlowModel, o: DrawOptions, measure: Measure): Dr
       const y0 = y - ((n.lines.length - 1) * LH) / 2 + FS * 0.35;
       const txt = `<text x="${f1(x)}" text-anchor="middle" font-size="${FS}" fill="#111111">${n.lines.map((s, i) => `<tspan x="${f1(x)}" y="${f1(y0 + i * LH)}">${xml(s)}</tspan>`).join("")}</text>`;
       const sel = o.sel === n.id ? `<rect x="${f1(l - 6)}" y="${f1(t - 6)}" width="${f1(n.w + 12)}" height="${f1(n.h + 12)}" rx="10" fill="none" stroke="#f25a18" stroke-width="2" stroke-dasharray="5 4"/>` : "";
-      return `<g data-box="${xml(n.id)}" style="cursor:pointer">${sel}${shape}${txt}</g>`;
+      return `<g data-box="${xml(n.id)}" style="cursor:pointer">${sel}${shape}${o.edit && o.sel === n.id ? "" : txt}</g>`;
     })
     .join("");
   const edgeSvg = paths
     .map(({ pts, e }) => {
       for (const [c, m] of pts) grow(P(c, m));
       const dash = e.dotted ? ' stroke-dasharray="5 4"' : "";
-      return `<path d="${rounded(pts)}" fill="none" stroke="${ink}" stroke-width="${e.thick ? 3 : 1.6}"${dash}${e.plain ? "" : ` marker-end="url(#${id})"`}/>`;
+      const i = edges.indexOf(e);
+      const d = rounded(pts);
+      const hit = o.edit ? `<path data-arrow="${i}" d="${d}" fill="none" stroke="transparent" stroke-width="16" style="cursor:pointer"/>` : "";
+      return `<path d="${d}" fill="none" stroke="${o.arrow === i ? "#f25a18" : ink}" stroke-width="${e.thick || o.arrow === i ? 3 : 1.6}"${dash}${e.plain ? "" : ` marker-end="url(#${id})"`}/>${hit}`;
     })
     .join("");
-  const labSvg = labels
-    .map(([[c, m], t]) => {
-      const [x, y] = P(c, m);
+  const spots = edges.map((e) => P(...spot.get(e)!));
+  const labSvg = edges
+    .map((e, i) => {
+      const t = e.label;
+      if (!t) return "";
+      const [x, y] = spots[i];
       const w = measure(t, LFS, font) + 14;
       grow([x + w / 2, y + 10]);
-      return `<g><rect x="${f1(x - w / 2)}" y="${f1(y - 10)}" width="${f1(w)}" height="20" rx="10" fill="#ffffff" stroke="#d0d5dd"/><text x="${f1(x)}" y="${f1(y + 4.3)}" text-anchor="middle" font-size="${LFS}" fill="#344054">${xml(t)}</text></g>`;
+      return `<g${o.edit ? ` data-arrow="${i}" style="cursor:pointer"` : ""}><rect x="${f1(x - w / 2)}" y="${f1(y - 10)}" width="${f1(w)}" height="20" rx="10" fill="#ffffff" stroke="#d0d5dd"/><text x="${f1(x)}" y="${f1(y + 4.3)}" text-anchor="middle" font-size="${LFS}" fill="#344054">${xml(t)}</text></g>`;
     })
     .join("");
   W = Math.ceil(W + PAD);
   H = Math.ceil(H + PAD);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${FONTS[font]}" role="img" aria-label="Flowchart with ${list.length} boxes"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${ink}"/></marker></defs><rect width="${W}" height="${H}" fill="#ffffff"/>${edgeSvg}${labSvg}${nodeSvg}</svg>`;
-  return { svg, w: W, h: H, boxes: list.length, arrows: edges.length };
+  return { svg, w: W, h: H, boxes: list.length, arrows: edges.length, rects, spots };
 }
 
 /** A rough measure for tests and the server: average letter widths of Arial. */
