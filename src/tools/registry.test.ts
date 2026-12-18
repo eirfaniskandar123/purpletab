@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 96 tools", () => {
+  it("ships the current set of 97 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "compress-image",
@@ -66,6 +66,7 @@ describe("tool registry", () => {
         "what-is-this-file",
         "duplicate-finder",
         "mock-data",
+        "match-data",
         "csv-to-table",
         "excel-to-pdf",
         "pdf-to-text",

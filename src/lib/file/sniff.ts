@@ -30,7 +30,7 @@ export const KINDS = {
   svg: { name: "SVG drawing", ext: ["svg"], mime: "image/svg+xml", line: "A drawing made of shapes, so it stays sharp at any size. It's text inside.", tools: ["svg-to-png", "icon-refactor"] },
   pdf: { name: "PDF document", ext: ["pdf"], mime: "application/pdf", line: "A document that looks the same everywhere.", tools: ["compress-pdf", "merge-pdf", "pdf-to-text"] },
   docx: { name: "Word document", ext: ["docx"], mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", line: "A Word document. Word, Google Docs, Pages and LibreOffice open it.", tools: [] },
-  xlsx: { name: "Excel workbook", ext: ["xlsx", "xlsm"], mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", line: "An Excel spreadsheet. Excel, Google Sheets, Numbers and LibreOffice open it.", tools: ["excel-to-pdf"] },
+  xlsx: { name: "Excel workbook", ext: ["xlsx", "xlsm"], mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", line: "An Excel spreadsheet. Excel, Google Sheets, Numbers and LibreOffice open it.", tools: ["excel-to-pdf", "match-data"] },
   pptx: { name: "PowerPoint deck", ext: ["pptx"], mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation", line: "PowerPoint slides. PowerPoint, Google Slides and Keynote open it.", tools: [] },
   ole: { name: "Old Office file", ext: ["doc", "xls", "ppt", "msg"], mime: "application/x-ole-storage", line: "A file from Office 2003 or older (.doc, .xls or .ppt), or an Outlook message.", tools: [] },
   odf: { name: "OpenDocument file", ext: ["odt", "ods", "odp"], mime: "application/vnd.oasis.opendocument", line: "A LibreOffice document. Word and Excel open it too.", tools: ["excel-to-pdf"] },

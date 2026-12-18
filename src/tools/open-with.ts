@@ -41,6 +41,8 @@ interface Opens {
   types?: string[];
   /** Takes several files at once. */
   many?: boolean;
+  /** Endings of the same kind that it doesn't take. */
+  except?: string[];
   /** The largest file it takes, in bytes. */
   max: number;
 }
@@ -54,6 +56,7 @@ const OPENS: Record<string, Opens> = {
   "csv-to-sql": { kinds: ["csv", "text"], max: DATA },
   "json-studio": { kinds: ["json"], max: DATA },
   "excel-to-pdf": { kinds: ["sheet", "csv"], max: DATA },
+  "match-data": { kinds: ["sheet", "csv"], except: [".ods", ".xltx", ".xltm"], many: true, max: DATA },
   "json-to-typescript": { kinds: ["json"], max: DATA },
   "json-formatter": { kinds: ["json"], max: 5 * MIB },
   "word-counter": { kinds: ["text"], max: 5 * MIB },
@@ -101,9 +104,9 @@ const BEST: Record<string, string[]> = {
   "image/heic": ["heic-to-jpg", "convert-to-jpg", "compress-image", "image-to-pdf"],
   "image/svg+xml": ["svg-to-png", "icon-refactor"],
   pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf"],
-  csv: ["csv-studio", "csv-to-json"],
+  csv: ["csv-studio", "csv-to-json", "match-data"],
   refs: ["bibtex-ris-converter", "citation-generator"],
-  sheet: ["excel-to-pdf"],
+  sheet: ["excel-to-pdf", "match-data"],
   json: ["json-studio", "json-formatter"],
   text: ["word-counter", "text-cleaner", "case-converter"],
   html: ["link-extractor", "text-cleaner"],
@@ -151,6 +154,7 @@ export function openWith(files: File[], section?: SectionId): OpenWith {
     const o = opensOf(t);
     if (!o) return false;
     if (o.kinds !== ANY && ![...kinds].every((k) => o.kinds.includes(k))) return false;
+    if (o.except && files.some((f) => o.except!.includes(extOf(f.name)))) return false;
     // PDFs often arrive without a type, and their tools go by the name.
     if (o.types && only !== "pdf" && ![...types].every((ty) => o.types!.includes(ty))) return false;
     if (types.size === 1 && types.has(MAKES[t.slug])) return false;

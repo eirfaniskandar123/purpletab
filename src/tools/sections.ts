@@ -142,10 +142,10 @@ const RAW: Raw[] = [
     title: "Data tools",
     href: "/data-tools",
     icon: Sheet,
-    line: "Look at, clean and convert CSV and JSON files.",
+    line: "Look at, clean, match and convert Excel, CSV and JSON files.",
     popular: ["CSV studio", "JSON studio", "CSV to JSON"],
     groups: [
-      ["View & clean", ["csv-studio", "json-studio"]],
+      ["View & clean", ["csv-studio", "match-data", "json-studio"]],
       ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql", "+csv-to-table"]],
       ["Make", ["charts-from-csv", "mock-data"]],
     ],

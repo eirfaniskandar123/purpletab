@@ -51,6 +51,9 @@ export function SelectMenu<T extends string>({
   id,
   disabled,
   placeholder,
+  text,
+  limit,
+  inDialog,
 }: {
   value: T;
   onChange: (value: T) => void;
@@ -69,6 +72,12 @@ export function SelectMenu<T extends string>({
   disabled?: boolean;
   /** Shown when no item matches `value`. */
   placeholder?: string;
+  /** What the button says, instead of the chosen item's label. */
+  text?: string;
+  /** Show at most this many items; searching finds the rest. For lists with thousands. */
+  limit?: number;
+  /** Open inside the dialog the button is in, so the dialog keeps the keyboard and doesn't close. */
+  inDialog?: boolean;
 }) {
   const all = useMemo<SelectGroup<T>[]>(() => groups ?? [{ items: items ?? [] }], [groups, items]);
   const selected = all.flatMap((g) => g.items).find((i) => i.value === value);
@@ -84,11 +93,17 @@ export function SelectMenu<T extends string>({
   const listId = `${uid}-list`;
 
   const shown = useMemo(() => {
+    if (!open) return [];
     const q = query.trim().toLowerCase();
+    let room = limit ?? Infinity;
     return all
-      .map((g) => ({ ...g, items: g.items.filter((i) => !q || `${i.label} ${i.tag ?? ""} ${i.meta ?? ""}`.toLowerCase().includes(q)) }))
+      .map((g) => {
+        const found = g.items.filter((i) => !q || `${i.label} ${i.tag ?? ""} ${i.meta ?? ""}`.toLowerCase().includes(q)).slice(0, room);
+        room -= found.length;
+        return { ...g, items: found };
+      })
       .filter((g) => g.items.length);
-  }, [all, query]);
+  }, [all, query, open, limit]);
   const rows = useMemo<Row<T>[]>(() => [...shown.flatMap((g) => g.items.map((item) => ({ kind: "item" as const, item }))), ...(actions ?? []).map((action) => ({ kind: "action" as const, action }))], [shown, actions]);
   const enabled = (n: number) => rows[n] && !(rows[n].kind === "item" && (rows[n] as { item: SelectItem<T> }).item.disabled);
 
@@ -238,7 +253,7 @@ export function SelectMenu<T extends string>({
       >
         {selected?.dot && <span className="size-3.5 shrink-0 rounded-full ring-1 ring-inset ring-black/15" style={{ background: selected.dot }} aria-hidden="true" />}
         <span className="min-w-0 flex-1 truncate" style={selected?.font ? { fontFamily: selected.font } : undefined}>
-          {selected?.label ?? <span className="font-normal text-muted-foreground">{placeholder}</span>}
+          {text ?? selected?.label ?? <span className="font-normal text-muted-foreground">{placeholder}</span>}
         </span>
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </button>
@@ -246,6 +261,7 @@ export function SelectMenu<T extends string>({
         createPortal(
           <div
             ref={popRef}
+            data-select-open=""
             className="fixed z-[80] flex max-w-[min(22rem,calc(100vw-16px))] flex-col overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[0_16px_40px_-12px_rgb(0_0_0/0.45),0_2px_8px_rgb(0_0_0/0.15)] motion-safe:animate-[pop-in_.12s_ease-out]"
             style={pos ? { left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: pos.minWidth, maxHeight: pos.maxHeight } : { visibility: "hidden", left: 0, top: 0 }}
           >
@@ -352,7 +368,7 @@ export function SelectMenu<T extends string>({
               )}
             </div>
           </div>,
-          document.body,
+          (inDialog && triggerRef.current?.closest('[role="dialog"]')) || document.body,
         )}
     </>
   );
