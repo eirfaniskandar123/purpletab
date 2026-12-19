@@ -3,7 +3,7 @@ import { SectionPage } from "@/components/site/SectionPage";
 
 export const metadata: Metadata = {
   title: "Design tools",
-  description: "Colour palettes, favicons and graphics for free. Every tool runs in your browser.",
+  description: "Colour palettes, CSS effects, patterns, favicons and graphics for free. Every tool runs in your browser.",
   alternates: { canonical: "/design-tools" },
 };
 

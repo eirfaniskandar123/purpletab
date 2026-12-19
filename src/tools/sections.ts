@@ -77,7 +77,7 @@ const RAW: Raw[] = [
     groups: [
       ["Make smaller", ["compress-image", "resize-image", "crop-image"]],
       ["Change format", ["convert-to-jpg", "convert-to-png", "convert-to-webp", "heic-to-jpg", "svg-to-png"]],
-      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "add-border", "text-on-image", "photo-filters", "adjust-quality", "annotate-screenshot", "Image compare"]],
+      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "add-border", "text-on-image", "photo-filters", "adjust-quality", "annotate-screenshot", "image-compare"]],
       ["Make graphics", ["social-media-sizes", "collage", "gif-maker", "image-splitter", "screenshot-mockups"]],
     ],
   },
@@ -115,10 +115,10 @@ const RAW: Raw[] = [
     line: "Colours, CSS effects, favicons and graphics.",
     popular: ["Color palette", "Icon Refactor", "Pixel Profile Maker"],
     groups: [
-      ["Colour", ["color-palette", "contrast-checker", "Color blindness check"]],
-      ["CSS", ["gradient-generator", "shadow-generator", "CSS effects", "Type scale & fluid sizes"]],
-      ["Icons & favicons", ["icon-refactor", "SVG optimizer"]],
-      ["Graphics", ["pixel-profile-maker", "Patterns & backgrounds", "Link preview image"]],
+      ["Colour", ["color-palette", "contrast-checker", "color-blindness-check"]],
+      ["CSS", ["gradient-generator", "shadow-generator", "css-effects", "type-scale"]],
+      ["Icons & favicons", ["icon-refactor", "svg-optimizer"]],
+      ["Graphics", ["pixel-profile-maker", "pattern-generator", "link-preview-image"]],
     ],
   },
   {
@@ -160,7 +160,7 @@ const RAW: Raw[] = [
     popular: ["Word counter", "QR code generator", "Image to Base64"],
     groups: [
       ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "lorem-ipsum"]],
-      ["Documents", ["docs-builder", "flowchart-maker", "+annotate-screenshot", "Markdown editor"]],
+      ["Documents", ["docs-builder", "flowchart-maker", "+annotate-screenshot", "markdown-editor"]],
       ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
       ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
     ],

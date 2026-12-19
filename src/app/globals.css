@@ -439,3 +439,28 @@
 @utility bg-checker {
   background: repeating-conic-gradient(var(--checker) 0 25%, var(--surface) 0 50%) 0 0 / var(--checker-size, 16px) var(--checker-size, 16px);
 }
+
+/* Rendered Markdown (Markdown editor). */
+.md-view { line-height: 1.65; overflow-wrap: anywhere; }
+.md-view :is(h1, h2, h3, h4, h5, h6) { margin: 1.5em 0 0.5em; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+.md-view h1 { font-size: 1.9rem; }
+.md-view h2 { font-size: 1.4rem; }
+.md-view h3 { font-size: 1.15rem; }
+.md-view :is(p, ul, ol, pre, blockquote, table) { margin: 0.85em 0; }
+.md-view > div > :first-child { margin-top: 0; }
+.md-view :is(ul, ol) { padding-left: 1.5em; }
+.md-view ul { list-style: disc; }
+.md-view ol { list-style: decimal; }
+.md-view li :is(ul, ol) { margin: 0.25em 0; }
+.md-view li.task { list-style: none; margin-left: -1.5em; }
+.md-view li.task input { margin-right: 0.4em; vertical-align: -0.1em; accent-color: var(--foreground); }
+.md-view a { color: var(--link, inherit); text-decoration: underline; text-underline-offset: 3px; }
+.md-view blockquote { border-left: 3px solid var(--border); padding-left: 1.1em; color: var(--muted-foreground); }
+.md-view code { border-radius: 5px; background: var(--muted); padding: 0.15em 0.4em; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.88em; }
+.md-view pre { overflow-x: auto; border-radius: 10px; background: var(--muted); padding: 1em 1.2em; line-height: 1.6; }
+.md-view pre code { background: none; padding: 0; overflow-wrap: normal; white-space: pre; }
+.md-view table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.md-view :is(th, td) { border: 1px solid var(--border); padding: 0.5em 0.85em; text-align: left; overflow-wrap: normal; }
+.md-view th { background: var(--muted); font-weight: 600; }
+.md-view hr { margin: 1.8em 0; border-top: 1px solid var(--border); }
+.md-view img { max-width: 100%; height: auto; border-radius: 8px; }

@@ -1,7 +1,7 @@
 import { HASH_MAX, LOCK_MAX, ZIP_MAX } from "@/lib/file/limits";
 import { fileType } from "@/lib/image/decode";
 import { AUDIO_TYPES, MEDIA_MAX, VIDEO_TYPES } from "@/lib/media/plan";
-import { BASE64_IMAGES, LIVE_TOOLS, type ToolDef } from "./registry";
+import { BASE64_IMAGES, LIVE_TOOLS, STILL_IMAGES, type ToolDef } from "./registry";
 import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./sections";
 
 /**
@@ -72,6 +72,10 @@ const OPENS: Record<string, Opens> = {
   "regex-tester": { kinds: ["text"], max: 5 * MIB },
   "safe-zones": { kinds: ["image", "video"], max: 50 * MIB },
   "image-to-base64": { kinds: ["image"], types: BASE64_IMAGES, max: 10 * MIB },
+  "svg-optimizer": { kinds: ["image"], types: ["image/svg+xml"], many: true, max: 5 * MIB },
+  "image-compare": { kinds: ["image"], types: STILL_IMAGES, many: true, max: 50 * MIB },
+  "color-blindness-check": { kinds: ["image"], types: STILL_IMAGES, max: 50 * MIB },
+  "markdown-editor": { kinds: ["text"], max: 5 * MIB },
   "icon-refactor": { kinds: ["image"], types: ["image/png", "image/jpeg", "image/svg+xml", "image/webp"], max: 15 * MIB },
   "compress-video": { kinds: ["video"], max: MEDIA_MAX },
   "video-to-gif": { kinds: ["video"], max: MEDIA_MAX },
@@ -102,7 +106,7 @@ const MAKES: Record<string, string> = { "convert-to-jpg": "image/jpeg", "convert
 const BEST: Record<string, string[]> = {
   image: ["compress-image", "resize-image", "remove-background", "convert-to-webp", "crop-image", "image-to-pdf"],
   "image/heic": ["heic-to-jpg", "convert-to-jpg", "compress-image", "image-to-pdf"],
-  "image/svg+xml": ["svg-to-png", "icon-refactor"],
+  "image/svg+xml": ["svg-to-png", "svg-optimizer", "icon-refactor"],
   pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf"],
   csv: ["csv-studio", "csv-to-json", "match-data"],
   refs: ["bibtex-ris-converter", "citation-generator"],

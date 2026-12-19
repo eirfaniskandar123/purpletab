@@ -1,8 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ADSENSE_CLIENT, AD_SLOTS, type AdSlotId } from "@/lib/ads";
 import { cn } from "@/lib/utils";
+import { AI_HREF } from "@/tools/ai-tools";
+
+/** Pages without ads: there's nothing to use on them yet. */
+const NO_ADS = [AI_HREF];
 
 declare global {
   interface Window {
@@ -15,7 +20,8 @@ declare global {
  * this spot is configured, so there are never empty boxes.
  */
 export function AdSlot({ id, className }: { id: AdSlotId; className?: string }) {
-  const slot = AD_SLOTS[id];
+  const path = usePathname();
+  const slot = NO_ADS.includes(path) ? "" : AD_SLOTS[id];
   const pushed = useRef(false);
 
   useEffect(() => {

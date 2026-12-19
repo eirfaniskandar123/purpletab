@@ -103,10 +103,10 @@ export async function inspect(file: File): Promise<{ width: number; height: numb
   return { width: d.width, height: d.height, preview: blob ? URL.createObjectURL(blob) : undefined };
 }
 
-/** Draw any supported image file onto a canvas, scaled down so its longest side is at most maxSide. */
-export async function fileToCanvas(file: File, maxSide = Infinity): Promise<HTMLCanvasElement> {
+/** Draw any supported image file onto a canvas, scaled down so its longest side is at most maxSide and it has at most maxArea pixels. */
+export async function fileToCanvas(file: File, maxSide = Infinity, maxArea = Infinity): Promise<HTMLCanvasElement> {
   const d = await decode(file);
-  const k = Math.min(1, maxSide / Math.max(d.width, d.height));
+  const k = Math.min(1, maxSide / Math.max(d.width, d.height), Math.sqrt(maxArea / (d.width * d.height)));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(d.width * k));
   c.height = Math.max(1, Math.round(d.height * k));

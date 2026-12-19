@@ -163,3 +163,15 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Pictures | Screenshots are kept as the original PNG, JPG, WebP or GIF; HEIC and SVG are drawn to a canvas and kept as PNG. Hide paints a solid box into the picture, so what was under it is gone from the downloads. Blur is for looks and the page says so |
 | Storage | Documents and pictures are kept in IndexedDB (`localtab-docs`), the last flowchart and the last open document id in localStorage. Nothing is sent. Disclosed in the Privacy Policy |
 
+
+## Update: 19 December 2026 (design and text tools, AI tools page)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. No new outside address |
+| Dependencies | New: svgo 4.1.0 and markdown-it 15.1.1 (both MIT). `npm audit` shows 3 moderate warnings, all from one package: css-what 7.0.0, used by SVGO through css-select. A selector nested very deeply can overflow the stack, and some selectors are written back wrongly. There is no fixed version that SVGO's ready-made browser file uses, so an override would not help. **Accepted**: the only input is the visitor's own file, SVGO runs in a worker that is stopped after 15 seconds, and a crash there shows as "Can't read it". Update SVGO when a fixed version is out |
+| SVG files | Read as text. Pictures on the page are shown through `<img>`, where an SVG can't run scripts or load other files. The code is shown as text. Nothing from the file becomes part of the page |
+| Markdown | HTML in the text is shown as text, not used (`html: false`). Links keep markdown-it's own check, which drops `javascript:` and similar addresses. Unit and browser tests try both |
+| Pictures in Markdown | A picture linked by address loads from its own site, so that site sees the visit. The page's questions and the Privacy Policy say so |
+| Untrusted pictures | Image compare, Color blindness check and Link preview image check the real type of each file and cap its size before drawing it |
+| Storage | The Markdown text is kept in localStorage (`localtab:markdown`) until it is cleared, and never sent. Disclosed in the Privacy Policy |

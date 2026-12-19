@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Menu } from "lucide-react";
+import { ArrowRight, ChevronDown, type LucideIcon, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { AI_HREF, AI_ICON, AI_LINE, AI_PLANNED } from "@/tools/ai-tools";
 import { barSections, hasPage, liveItemsOf, moreSections, popularOf, type Section, sectionOfHref } from "@/tools/sections";
 import { Logo } from "./Logo";
 import { ModeSwitch } from "./ModeSwitch";
@@ -14,10 +15,14 @@ import { SiteSearch } from "./SiteSearch";
 /** Where a section's link goes: its page, or its first tool until it has a page. */
 const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.href ?? s.href));
 
+/** The phone menu, in the same order as the bar: the main sections, AI tools, then the rest. */
+function phoneRows() {
+  const row = (s: Section) => ({ name: s.name, href: sectionLink(s), icon: s.icon, line: `${s.line} ${liveItemsOf(s).length} tools.` });
+  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_LINE} Coming soon.` }, ...moreSections().map(row)];
+}
+
 /** The small drawing at the top of a preview: the section's sign with three of its tools around it. */
-function Picture({ s }: { s: Section }) {
-  const pop = popularOf(s);
-  const Big = s.icon;
+function Picture({ icon: Big, around: pop }: { icon: LucideIcon; around: { name: string; icon: LucideIcon }[] }) {
   return (
     <div className="relative h-28 overflow-hidden border-b border-border bg-muted" aria-hidden="true">
       <span className="absolute left-1/2 top-1/2 grid size-18 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl border border-border bg-card">
@@ -44,9 +49,17 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
         <p className="font-semibold">More sections</p>
         <p className="mt-1 text-sm text-muted-foreground">The other sections, kept here so the bar stays short.</p>
         <div className="mt-3 flex flex-col gap-1">
+          <Link href={AI_HREF} onClick={onPick} className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted lg:hidden">
+            <AI_ICON className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="min-w-0">
+              <b className="block font-semibold">AI tools</b>
+              <span className="text-[13px] text-muted-foreground">{AI_LINE}</span>
+            </span>
+            <span className="ml-auto font-mono text-xs text-muted-foreground">Soon</span>
+          </Link>
           {moreSections().map((s) => (
             <Link key={s.id} href={sectionLink(s)} onClick={onPick} className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted">
-              <s.icon className="mt-0.5 size-4.5 text-muted-foreground" aria-hidden="true" />
+              <s.icon className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0">
                 <b className="block font-semibold">{s.name}</b>
                 <span className="text-[13px] text-muted-foreground">{s.line}</span>
@@ -58,10 +71,34 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
       </div>
     );
   }
+  if (id === "ai") {
+    return (
+      <>
+        <Picture icon={AI_ICON} around={[AI_PLANNED[0], AI_PLANNED[1], AI_PLANNED[3]]} />
+        <div className="p-4">
+          <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+            AI tools <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold tracking-normal">Coming soon</span>
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{AI_LINE}</p>
+          <ul className="mt-2 flex flex-col">
+            {AI_PLANNED.map((p) => (
+              <li key={p.name} className="flex items-center gap-2.5 py-1.5 text-[14.5px]">
+                <p.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {p.name}
+              </li>
+            ))}
+          </ul>
+          <Link href={AI_HREF} onClick={onPick} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:decoration-cta">
+            See what&apos;s coming <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </>
+    );
+  }
   const s = barSections().find((b) => b.id === id)!;
   return (
     <>
-      <Picture s={s} />
+      <Picture icon={s.icon} around={popularOf(s)} />
       <div className="p-4">
         <p className="text-lg font-semibold tracking-tight">{s.title}</p>
         <p className="mt-1 text-sm text-muted-foreground">{s.line}</p>
@@ -92,7 +129,7 @@ export function Navbar() {
   const [left, setLeft] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const bar = useRef<HTMLDivElement>(null);
-  const items = [...barSections().map((s) => ({ id: s.id as string, name: s.name, href: s.href })), ...(moreSections().length ? [{ id: "more", name: "More", href: "" }] : [])];
+  const items = [...barSections().map((s) => ({ id: s.id as string, name: s.name, href: s.href })), { id: "ai", name: "AI tools", href: AI_HREF }, ...(moreSections().length ? [{ id: "more", name: "More", href: "" }] : [])];
 
   useEffect(() => setOpen(null), [path]);
   useEffect(() => {
@@ -129,11 +166,13 @@ export function Navbar() {
           <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">
             {items.map((it) => {
               const isMore = it.id === "more";
-              const current = isMore ? !!here && !barSections().some((b) => b.id === here) : here === it.id;
+              const current = isMore ? !!here && !barSections().some((b) => b.id === here) : it.id === "ai" ? path === AI_HREF : here === it.id;
               const cls = cn(
                 "relative inline-flex h-10 items-center gap-1 rounded-lg px-3 text-[14.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                 open === it.id && "bg-muted text-foreground",
                 current && "text-foreground after:absolute after:inset-x-3 after:-bottom-3 after:h-0.75 after:rounded-full after:bg-foreground",
+                // Between tablets and laptops there's no room: it's under More there.
+                it.id === "ai" && "hidden lg:inline-flex",
               );
               const handlers = {
                 onPointerEnter: (e: React.PointerEvent<HTMLElement>) => e.pointerType !== "touch" && show(it.id, e.currentTarget),
@@ -171,17 +210,15 @@ export function Navbar() {
               <SheetContent>
                 <SheetTitle>Sections</SheetTitle>
                 <nav aria-label="All sections" className="flex flex-col gap-2 pt-2">
-                  {[...barSections(), ...moreSections()].map((s) => (
-                    <SheetClose asChild key={s.id}>
-                      <Link href={sectionLink(s)} className="flex items-start gap-3 rounded-xl bg-muted p-3">
+                  {phoneRows().map((r) => (
+                    <SheetClose asChild key={r.name}>
+                      <Link href={r.href} className="flex items-start gap-3 rounded-xl bg-muted p-3">
                         <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-card">
-                          <s.icon className="size-5" aria-hidden="true" />
+                          <r.icon className="size-5" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                          <b className="block font-semibold">{s.name}</b>
-                          <span className="text-[13px] text-muted-foreground">
-                            {s.line} {liveItemsOf(s).length} tools.
-                          </span>
+                          <b className="block font-semibold">{r.name}</b>
+                          <span className="text-[13px] text-muted-foreground">{r.line}</span>
                         </span>
                       </Link>
                     </SheetClose>

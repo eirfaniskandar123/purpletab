@@ -121,7 +121,7 @@ export interface ShadowLayer {
 
 const px = (n: number) => (n === 0 ? "0" : `${n}px`);
 
-function rgba(hex: string, opacity: number): string {
+export function rgba(hex: string, opacity: number): string {
   const c = parse(hex);
   if (!c) return hex;
   const rgb = converter("rgb")(c);

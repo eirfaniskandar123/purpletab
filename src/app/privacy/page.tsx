@@ -12,7 +12,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="17 December 2026">
+    <LegalPage title="Privacy Policy" updated="19 December 2026">
       <p>
         LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small
         amount of data involved in hosting the website, measuring visits and showing the advertising that keeps LocalTab free.
@@ -55,6 +55,10 @@ export default function Privacy() {
             details. Like any website, Crossref sees your IP address. Your reference list is never sent. You can fill in the details
             yourself instead.
           </li>
+          <li>
+            In the Markdown editor, a picture you link by its web address loads from that site when you look at the preview. Like any
+            website, that site sees your IP address.
+          </li>
         </ul>
       </section>
 
@@ -79,7 +83,7 @@ export default function Privacy() {
           </li>
           <li>
             The <strong>Docs builder</strong> keeps your documents and their pictures in this browser, so they are there when you come
-            back. The Flowchart maker keeps your last chart. Nothing is uploaded, not even to make a PDF or Word file. Delete a document
+            back. The Flowchart maker keeps your last chart, and the Markdown editor keeps your text until you clear it. Nothing is uploaded, not even to make a PDF or Word file. Delete a document
             from its My documents menu.
           </li>
           <li>

@@ -17,6 +17,9 @@ export function CompareView({
   label = "Before and after",
   maxHeight = 420,
   className,
+  names = ["Before", "After"],
+  tags = true,
+  onSplit,
 }: {
   width: number;
   height: number;
@@ -25,8 +28,18 @@ export function CompareView({
   label?: string;
   maxHeight?: number;
   className?: string;
+  /** What the left and right picture are called. */
+  names?: [string, string];
+  /** Show the names on the picture. */
+  tags?: boolean;
+  /** Where the line is, 0 to 100. */
+  onSplit?: (percent: number) => void;
 }) {
-  const [split, setSplit] = useState(50);
+  const [split, setPlace] = useState(50);
+  const setSplit = (v: number) => {
+    setPlace(v);
+    onSplit?.(v);
+  };
   const box = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const w = Math.max(1, width);
@@ -63,11 +76,11 @@ export function CompareView({
       <button
         type="button"
         role="slider"
-        aria-label="Before and after"
+        aria-label={names.join(" and ")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(split)}
-        aria-valuetext={`${Math.round(split)}% before`}
+        aria-valuetext={`${Math.round(split)}% ${names[0].toLowerCase()}`}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 20 : 5;
           const next = { ArrowLeft: split - step, ArrowDown: split - step, ArrowRight: split + step, ArrowUp: split + step, Home: 0, End: 100 }[e.key];
@@ -80,12 +93,12 @@ export function CompareView({
       >
         <SquareSplitHorizontal className="size-4" aria-hidden="true" />
       </button>
-      <span className={cn("pointer-events-none absolute left-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium text-white transition-opacity", split < 12 && "opacity-0")}>
-        Before
-      </span>
-      <span className={cn("pointer-events-none absolute right-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium text-white transition-opacity", split > 88 && "opacity-0")}>
-        After
-      </span>
+      {tags && (
+        <>
+          <span className={cn("pointer-events-none absolute left-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium text-white transition-opacity", split < 12 && "opacity-0")}>{names[0]}</span>
+          <span className={cn("pointer-events-none absolute right-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium text-white transition-opacity", split > 88 && "opacity-0")}>{names[1]}</span>
+        </>
+      )}
     </div>
   );
 }

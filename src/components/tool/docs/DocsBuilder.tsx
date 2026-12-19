@@ -19,8 +19,9 @@ import { downloadBlob } from "@/lib/image/process";
 import { type Fig, History, newFig, PICKED_NOTHING, whereChanged } from "@/lib/docs/editing";
 import { DOC_EXT, DocFileError, packDoc, unpackDoc } from "@/lib/docs/file";
 import { docFigures, docPdf, todayText } from "@/lib/docs/figures";
-import { type Block, type Doc, type DocSettings, fileName, freshBlock, newDoc, numbering, outline, picsOf, sampleDoc, TEMPLATES, type TemplateId, uid } from "@/lib/docs/model";
+import { type Block, cleanDoc, type Doc, type DocSettings, fileName, freshBlock, newDoc, numbering, outline, picsOf, sampleDoc, TEMPLATES, type TemplateId, uid } from "@/lib/docs/model";
 import { type DocSummary, deleteDoc, getPic, lastDocId, listDocs, loadDoc, putPic, saveDoc, setLastDocId, tidyPics } from "@/lib/docs/store";
+import { takeTextFor } from "@/lib/store/handoff";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 import { DocPages } from "./DocPages";
@@ -441,6 +442,38 @@ export function DocsBuilder() {
   // A saved document dropped on another page and sent here opens once the list is loaded.
   const [handed, setHanded] = useState<File | null>(null);
   useHandoff(useCallback((files: File[]) => setHanded(files.find((x) => x.name.toLowerCase().endsWith(DOC_EXT)) ?? null), []));
+  /** Text sent here by the Markdown editor becomes a new document. */
+  const openMarkdown = async (text: string) => {
+    setBusy("Opening…");
+    try {
+      const { markdownToDoc } = await import("@/lib/text/markdown");
+      const fresh = cleanDoc(markdownToDoc(text));
+      if (!fresh) throw new Error("empty");
+      await flush();
+      await saveDoc(fresh);
+      show(fresh);
+      setView("write");
+      say(`Made “${fresh.title || "Untitled document"}” from your Markdown. It's kept in this browser now.`);
+      void refreshList();
+    } catch {
+      fail("This text couldn't be opened.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  const sent = useRef<string | null>(null);
+  useEffect(() => {
+    sent.current ??= takeTextFor("docs-builder");
+  }, []);
+  const markdownRef = useRef(openMarkdown);
+  markdownRef.current = openMarkdown;
+  useEffect(() => {
+    if (!loaded || sent.current === null) return;
+    const text = sent.current;
+    sent.current = null;
+    void markdownRef.current(text);
+  }, [loaded]);
+
   const openRef = useRef(openSaved);
   openRef.current = openSaved;
   useEffect(() => {
