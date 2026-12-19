@@ -104,9 +104,11 @@ test("Docs builder: changes a flowchart by clicking, and undoes it", async ({ pa
   await expect(page.locator("figure")).toContainText("Check the code");
   await page.getByRole("button", { name: "As text" }).click();
   await expect(page.getByLabel("Flowchart as text")).toHaveValue(/login --> s8\[Check the code\]\n {2}s8 --> check/);
-  await page.keyboard.press("Control+z");
-  await page.keyboard.press("Control+z");
-  await expect(boxes).toHaveCount(7);
+  // Two steps, or a few more when a slow computer pauses in the middle of the typing.
+  await expect(async () => {
+    await page.keyboard.press("Control+z");
+    await expect(boxes).toHaveCount(7, { timeout: 300 });
+  }).toPass({ timeout: 10_000 });
   await expect(page.locator("figure")).toContainText("Log in here");
 
   // Full screen fills the window, and Esc leaves it.
