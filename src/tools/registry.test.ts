@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 105 tools", () => {
+  it("ships the current set of 108 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "css-effects",
@@ -140,6 +140,9 @@ describe("tool registry", () => {
         "statistics-calculator",
         "caption-helper",
         "safe-zones",
+        "thumbnail-maker",
+        "carousel-maker",
+        "feed-planner",
         "password-generator",
         "qr-code-generator",
         "json-formatter",

@@ -95,8 +95,8 @@ function fold(line: string) {
   return out.join("\r\n ");
 }
 
-/** The .ics file. A one-off event is saved in UTC; a repeating one keeps its time zone, so it follows clock changes. */
-export function makeIcs(e: CalendarEvent, uid: string, now = new Date()) {
+/** One event of an .ics file. A one-off event is saved in UTC; a repeating one keeps its time zone, so it follows clock changes. */
+function eventLines(e: CalendarEvent, uid: string, now: Date): string[] {
   const c = checkEvent(e);
   if (!c.ok) throw new Error(c.error);
   const endDate = e.endDate || e.startDate;
@@ -105,12 +105,7 @@ export function makeIcs(e: CalendarEvent, uid: string, now = new Date()) {
     : e.repeat
       ? [`DTSTART;TZID=${e.timeZone}:${localStamp(e.startDate, e.startTime)}`, `DTEND;TZID=${e.timeZone}:${localStamp(endDate, e.endTime || e.startTime)}`]
       : [`DTSTART:${utcStamp(c.start)}`, `DTEND:${utcStamp(c.end)}`];
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//LocalTab//Calendar event maker//EN",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
+  return [
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTAMP:${utcStamp(now)}`,
@@ -121,10 +116,25 @@ export function makeIcs(e: CalendarEvent, uid: string, now = new Date()) {
     ...(e.repeat ? [`RRULE:FREQ=${e.repeat}`] : []),
     ...(e.reminder > 0 ? ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(e.title.trim() || "Event")}`, `TRIGGER:-PT${e.reminder}M`, "END:VALARM"] : []),
     "END:VEVENT",
+  ];
+}
+
+/** One .ics file with several events. An event keeps its place in the calendar when its uid stays the same. */
+export function makeIcsMany(events: { event: CalendarEvent; uid: string }[], now = new Date(), maker = "Calendar event maker") {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    `PRODID:-//LocalTab//${maker}//EN`,
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    ...events.flatMap(({ event, uid }) => eventLines(event, uid, now)),
     "END:VCALENDAR",
   ];
   return `${lines.map(fold).join("\r\n")}\r\n`;
 }
+
+/** The .ics file for one event. */
+export const makeIcs = (e: CalendarEvent, uid: string, now = new Date()) => makeIcsMany([{ event: e, uid }], now);
 
 /** A Google Calendar "add event" link. */
 export function googleLink(e: CalendarEvent) {

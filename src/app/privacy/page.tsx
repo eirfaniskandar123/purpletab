@@ -12,7 +12,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="19 December 2026">
+    <LegalPage title="Privacy Policy" updated="22 December 2026">
       <p>
         LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small
         amount of data involved in hosting the website, measuring visits and showing the advertising that keeps LocalTab free.
@@ -43,7 +43,7 @@ export default function Privacy() {
           <li>
             Remove background&apos;s Auto mode uses a small AI model, and its Select tool uses a second one. The first time you use each, your
             browser downloads it from LocalTab, the same way it downloads the page. The AI then runs on your device. Your photo is never
-            sent anywhere.
+            sent anywhere. Thumbnail maker&apos;s <strong>Cut out the person</strong> uses the same first model, in the same way.
           </li>
           <li>
             Screen &amp; voice recorder uses your screen, camera or microphone only after you allow it in your browser, and only while you
@@ -85,6 +85,10 @@ export default function Privacy() {
             The <strong>Docs builder</strong> keeps your documents and their pictures in this browser, so they are there when you come
             back. The Flowchart maker keeps your last chart, and the Markdown editor keeps your text until you clear it. Nothing is uploaded, not even to make a PDF or Word file. Delete a document
             from its My documents menu.
+          </li>
+          <li>
+            The <strong>Feed planner</strong> keeps your plan in this browser: the photos you add, your captions and your posting days. Nothing is
+            uploaded. <strong>Delete this plan</strong> on its page takes all of it out.
           </li>
           <li>
             For <strong>offline use</strong> and the installable app, your browser keeps a copy of LocalTab&apos;s own pages, code and

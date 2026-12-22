@@ -71,6 +71,8 @@ const OPENS: Record<string, Opens> = {
   "text-compare": { kinds: ["text"], max: 20 * MIB },
   "regex-tester": { kinds: ["text"], max: 5 * MIB },
   "safe-zones": { kinds: ["image", "video"], max: 50 * MIB },
+  "thumbnail-maker": { kinds: ["image"], types: STILL_IMAGES, max: 50 * MIB },
+  "feed-planner": { kinds: ["image"], types: STILL_IMAGES, many: true, max: 50 * MIB },
   "image-to-base64": { kinds: ["image"], types: BASE64_IMAGES, max: 10 * MIB },
   "svg-optimizer": { kinds: ["image"], types: ["image/svg+xml"], many: true, max: 5 * MIB },
   "image-compare": { kinds: ["image"], types: STILL_IMAGES, many: true, max: 50 * MIB },

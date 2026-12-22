@@ -132,7 +132,7 @@ const RAW: Raw[] = [
     groups: [
       ["Links", ["link-cleaner", "utm-builder", "whatsapp-link", "email-sms-link", "calendar-event", "link-extractor", "+qr-code-generator"]],
       ["Write posts", ["caption-helper", "fancy-text", "+word-counter", "+case-converter"]],
-      ["Pictures for posts", ["+social-media-sizes", "+image-splitter", "+collage", "+text-on-image", "+screenshot-mockups", "safe-zones", "Thumbnail maker", "Feed planner"]],
+      ["Pictures for posts", ["+social-media-sizes", "+image-splitter", "+collage", "+text-on-image", "+screenshot-mockups", "safe-zones", "thumbnail-maker", "carousel-maker", "feed-planner"]],
       ["Video for posts", ["+video-to-gif", "+compress-video", "+trim-video", "Vertical video"]],
     ],
   },

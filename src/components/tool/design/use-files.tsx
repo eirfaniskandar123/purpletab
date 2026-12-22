@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useRef } from "react";
 
 /**
  * Files for a tool that already shows something: a button opens the picker, and files can be dropped anywhere on the
- * page or pasted. `onFiles` also gets the element they were dropped on. Put `input` somewhere in the tool. Turn it off
+ * page or pasted. `onFiles` also gets the element they were dropped on (the page itself for a paste), or null from the picker. Put `input` somewhere in the tool. Turn it off
  * with `on` while a Dropzone is showing, because that takes files by itself.
  */
 export function useFiles({ accept, multiple = false, on = true, onFiles }: { accept: string; multiple?: boolean; on?: boolean; onFiles: (files: File[], on: Element | null) => void }): { open: () => void; input: ReactNode } {
@@ -32,7 +32,7 @@ export function useFiles({ accept, multiple = false, on = true, onFiles }: { acc
       const t = e.target as HTMLElement | null;
       if (t?.closest?.("input, textarea, [contenteditable=true]") && e.clipboardData?.types.includes("text/plain")) return;
       const files = Array.from(e.clipboardData?.files ?? []);
-      if (files.length) keep.current(files, null);
+      if (files.length) keep.current(files, document.body);
     };
     window.addEventListener("dragover", over);
     window.addEventListener("drop", drop);

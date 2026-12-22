@@ -291,3 +291,22 @@ test("Image compare takes a dropped picture on the empty side", async ({ page })
   await expect(page.locator('[data-slot="1"]')).toContainText("second.png");
   await expect(page.locator('[data-slot="0"]')).toContainText("First picture");
 });
+
+test("Image compare: the first paste goes on the left and the second on the right", async ({ page }) => {
+  await page.goto("/image-compare");
+  await page.getByRole("button", { name: "Start again" }).click();
+  const paste = (name: string) =>
+    page.evaluate(
+      ([b64, n]) => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], n, { type: "image/png" }));
+        document.body.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+      },
+      [makePng(60, 40).toString("base64"), name],
+    );
+  await paste("one.png");
+  await expect(page.locator('[data-slot="0"]')).toContainText("one.png");
+  await paste("two.png");
+  await expect(page.locator('[data-slot="1"]')).toContainText("two.png");
+  await expect(page.locator('[data-slot="0"]')).toContainText("one.png");
+});

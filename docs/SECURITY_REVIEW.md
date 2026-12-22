@@ -175,3 +175,14 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Pictures in Markdown | A picture linked by address loads from its own site, so that site sees the visit. The page's questions and the Privacy Policy say so |
 | Untrusted pictures | Image compare, Color blindness check and Link preview image check the real type of each file and cap its size before drawing it |
 | Storage | The Markdown text is kept in localStorage (`localtab:markdown`) until it is cleared, and never sent. Disclosed in the Privacy Policy |
+
+## Update: 22 December 2026 (thumbnail maker, carousel maker, feed planner)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. No new outside address |
+| Dependencies | None added. Thumbnail maker uses the AI model and runtime that Remove background already ships, loaded from LocalTab on first use |
+| Untrusted pictures | Every photo has its real type checked and its size capped at 50 MB before it is drawn. Pictures are shown from copies made on a canvas, so an SVG can't run scripts or load other files |
+| Text | Words are drawn on a canvas, never put in the page as markup. Captions in the calendar file are escaped for that format; a unit test covers it |
+| Storage | Feed planner keeps the plan and the original photos in IndexedDB (`localtab-feed`), apart from the Docs builder. A stored plan is rebuilt field by field when it is read. Photos the plan no longer uses are dropped on the next save, and Delete this plan clears both. Nothing is sent. Disclosed in the Privacy Policy |
+| File names | Photo names in the download lose characters that can't be used in a file name, and each gets a number in front |
