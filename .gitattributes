@@ -1,3 +1,4 @@
 # Models and WebAssembly must never have their line endings changed.
 *.onnx binary
 *.wasm binary
+*.xlsx binary

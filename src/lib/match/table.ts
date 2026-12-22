@@ -19,6 +19,19 @@ export interface Cell {
   show?: string;
   /** Its number format, such as d/m/yyyy. */
   fmt?: string;
+  /** It's worked out by a formula. */
+  f?: true;
+  /** A formula with no result stored in the file, so there's nothing to show. */
+  bare?: true;
+  /** TRUE or FALSE, or an error such as #N/A. Neither is text. */
+  k?: "b" | "e";
+}
+/** Cells from one corner to the other. Rows as Excel counts them, columns from 0. */
+export interface Area {
+  r1: number;
+  c1: number;
+  r2: number;
+  c2: number;
 }
 export interface Row {
   /** The row number in Excel. */
@@ -46,6 +59,11 @@ export interface SheetTable {
   /** Which of `all` has the headings. */
   hi: number;
   date1904: boolean;
+  merges?: Area[];
+  hiddenRows?: Set<number>;
+  hiddenCols?: Set<number>;
+  /** The sheet itself is hidden in Excel. */
+  hidden?: boolean;
 }
 export interface Book {
   id: string;
@@ -68,7 +86,7 @@ function headRow(all: Row[]): number {
   return Math.max(0, at);
 }
 
-function table(base: Pick<SheetTable, "id" | "bookId" | "bookName" | "name" | "path" | "date1904">, all: Row[], hi = headRow(all)): SheetTable | null {
+function table(base: Pick<SheetTable, "id" | "bookId" | "bookName" | "name" | "path" | "date1904" | "merges" | "hiddenRows" | "hiddenCols" | "hidden">, all: Row[], hi = headRow(all)): SheetTable | null {
   const head = all[hi];
   if (!head || !filled(head)) return null;
   const rows = all.slice(hi + 1).filter(filled);
@@ -92,20 +110,20 @@ export function withHeadRow(s: SheetTable, hi: number): SheetTable | null {
 
 /* ---------- reading ---------- */
 
-const attr = (s: string, name: string) => {
+export const attr = (s: string, name: string) => {
   const m = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(s);
   return m ? (m[1] ?? m[2]) : undefined;
 };
 
 /** Where the rows are in a sheet's XML, and the prefix its tags use ("x:" in some files). */
-function sheetData(xml: string): { from: number; to: number; p: string } | null {
+export function sheetData(xml: string): { from: number; to: number; p: string } | null {
   const open = /<((?:[\w.-]+:)?)sheetData\b[^>]*?(\/?)>/.exec(xml);
   if (!open || open[2]) return null;
   const from = open.index + open[0].length;
   const to = xml.indexOf(`</${open[1]}sheetData>`, from);
   return to < 0 ? null : { from, to, p: open[1] };
 }
-const tagRe = (p: string, name: string) => new RegExp(`<${p}${name}(?=[\\s/>])([^>]*?)(?:/>|>([\\s\\S]*?)</${p}${name}>)`, "g");
+export const tagRe = (p: string, name: string) => new RegExp(`<${p}${name}(?=[\\s/>])([^>]*?)(?:/>|>([\\s\\S]*?)</${p}${name}>)`, "g");
 
 /** Text in a string item: plain, or pieces with their own looks. Phonetic guides are left out. */
 const itemText = (si: El) => {
@@ -116,7 +134,7 @@ const itemText = (si: El) => {
     .join("");
 };
 
-function join(dir: string, target: string): string {
+export function join(dir: string, target: string): string {
   if (target.startsWith("/")) return target.slice(1);
   const out: string[] = [];
   for (const p of (dir + target).split("/")) {
@@ -126,7 +144,7 @@ function join(dir: string, target: string): string {
   return out.join("/");
 }
 
-async function unzip(bytes: Uint8Array) {
+export async function unzip(bytes: Uint8Array) {
   if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new SheetError("it’s an older .xls file, or it’s locked with a password. Open it in Excel and save it as .xlsx without a password first");
   const { default: Zip } = await import("jszip");
   try {
@@ -135,6 +153,16 @@ async function unzip(bytes: Uint8Array) {
     throw new SheetError("it doesn’t open as a spreadsheet");
   }
 }
+
+/** "B3:D7" as an area. */
+export function areaOf(ref: string): Area | null {
+  const m = /^\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$/i.exec(ref.trim());
+  if (!m) return null;
+  const [c1, r1] = [colIndex(m[1]), Number(m[2])];
+  const [c2, r2] = m[3] ? [colIndex(m[3]), Number(m[4])] : [c1, r1];
+  return { r1: Math.min(r1, r2), c1: Math.min(c1, c2), r2: Math.max(r1, r2), c2: Math.max(c1, c2) };
+}
+export const isOn = (v: string | undefined) => v === "1" || v === "true";
 
 /** Open an .xlsx or .xlsm file. */
 export async function readExcel(bytes: Uint8Array, name: string, locale?: string): Promise<Book> {
@@ -186,9 +214,18 @@ export async function readExcel(bytes: Uint8Array, name: string, locale?: string
     const cellRe = tagRe(at.p, "c");
     const value = new RegExp(`<${at.p}v(?:\\s[^>]*)?>([\\s\\S]*?)</${at.p}v>`);
     const formula = `<${at.p}f`;
+    const hiddenRows = new Set<number>();
+    const hiddenCols = new Set<number>();
+    for (const m of body.slice(0, at.from).matchAll(tagRe(at.p, "col"))) {
+      if (!isOn(attr(m[1], "hidden"))) continue;
+      const to = Number(attr(m[1], "max"));
+      for (let c = Number(attr(m[1], "min")); c <= to && hiddenCols.size < 500; c++) hiddenCols.add(c - 1);
+    }
+    const merges = [...body.slice(at.to).matchAll(tagRe(at.p, "mergeCell"))].flatMap((m) => areaOf(attr(m[1], "ref") ?? "") ?? []);
     let r = 0;
     for (let m = rowRe.exec(inner); m; m = rowRe.exec(inner)) {
       r = Number(attr(m[1], "r")) || r + 1;
+      if (isOn(attr(m[1], "hidden"))) hiddenRows.add(r);
       if (!m[2]) continue;
       const cells: Row["cells"] = [];
       let c = -1;
@@ -202,15 +239,21 @@ export async function readExcel(bytes: Uint8Array, name: string, locale?: string
         let cell: Cell;
         if (type === "s") cell = { t: strings[Number(v)] ?? "", n: null };
         else if (type === "inlineStr") cell = { t: kids(parseXml(`<c>${x[2]}</c>`), "is").map(itemText).join(""), n: null };
-        else if (type === "b") cell = { t: v === "1" ? "TRUE" : "FALSE", n: null };
-        else if (type === "str" || type === "e" || type === "d") cell = { t: v, n: null };
+        else if (type === "b") cell = { t: v === "1" ? "TRUE" : "FALSE", n: null, k: "b" };
+        else if (type === "e") cell = { t: v, n: null, k: "e" };
+        else if (type === "str" || type === "d") cell = { t: v, n: null };
         else cell = v === "" ? { t: "", n: null } : number(v, Number(attr(x[1], "s") ?? 0));
         // An empty cell with only a colour is free. One with a formula isn't.
-        if (cell.t || x[2].includes(formula)) cells[c] = cell;
+        const made = x[2].includes(formula);
+        if (made) {
+          cell.f = true;
+          if (!v && type !== "str") cell.bare = true;
+        }
+        if (cell.t || made) cells[c] = cell;
       }
       if (cells.length) all.push({ r, cells });
     }
-    const t = table({ id: newId("s"), bookId: book.id, bookName: name, name: s.a.name ?? "Sheet", path, date1904 }, all);
+    const t = table({ id: newId("s"), bookId: book.id, bookName: name, name: s.a.name ?? "Sheet", path, date1904, merges, hiddenRows, hiddenCols, hidden: /hidden/i.test(s.a.state ?? "") }, all);
     if (t) book.sheets.push(t);
   }
   if (!book.sheets.length) throw new SheetError("it has no sheets with data");
@@ -263,7 +306,7 @@ export interface Put {
   f?: string;
 }
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s
     // Characters XML can't hold.
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")
