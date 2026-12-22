@@ -1,16 +1,16 @@
-import { AudioLines, BrainCircuit, Captions, ImageUpscale, type LucideIcon, ScanText } from "lucide-react";
+import { BrainCircuit, Captions, type LucideIcon } from "lucide-react";
+import { getTool, type ToolDef } from "@/tools/registry";
 
 /**
- * The AI tools menu. None of its own tools is live yet, so its page says Coming soon: it has no ads, asks search
- * engines not to list it and isn't in the sitemap. Change that when the first of these tools goes live.
+ * The AI tools page and its menu. The tools themselves live in their own sections (Image, Text & code, Media), and this
+ * page gathers them.
  */
 export const AI_HREF = "/ai-tools";
 export const AI_ICON = BrainCircuit;
-export const AI_LINE = "Tools that understand your pictures, sound and video, right in your browser.";
+export const AI_LINE = "Tools that understand your pictures and sound, right in your browser.";
+/** The shorter line for the More menu and the phone menu. */
+export const AI_SHORT = "Read text from pictures, enlarge photos and clean up voices.";
 
-export const AI_PLANNED: { name: string; icon: LucideIcon; line: string }[] = [
-  { name: "Text from a picture", icon: ScanText, line: "Copy the words out of a photo, a scan or a screenshot." },
-  { name: "Upscale image", icon: ImageUpscale, line: "Make a small photo larger without it going soft." },
-  { name: "Voice cleanup", icon: AudioLines, line: "Take the noise out of a recording and keep the voice." },
-  { name: "Automatic captions", icon: Captions, line: "Turn the speech in a video into captions you can edit." },
-];
+export const AI_TOOLS: ToolDef[] = ["text-from-picture", "upscale-image", "voice-cleanup", "remove-background"].map((slug) => getTool(slug)!);
+
+export const AI_PLANNED: { name: string; icon: LucideIcon; line: string }[] = [{ name: "Automatic captions", icon: Captions, line: "Turn the speech in a video into captions you can edit." }];

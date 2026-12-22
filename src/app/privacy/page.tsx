@@ -41,9 +41,10 @@ export default function Privacy() {
             Color palette, Blur &amp; pixelate, Image to PDF and the other tools work the same way: on your device only.
           </li>
           <li>
-            Remove background&apos;s Auto mode uses a small AI model, and its Select tool uses a second one. The first time you use each, your
-            browser downloads it from LocalTab, the same way it downloads the page. The AI then runs on your device. Your photo is never
-            sent anywhere. Thumbnail maker&apos;s <strong>Cut out the person</strong> uses the same first model, in the same way.
+            The <strong>AI tools</strong> (Text from a picture, Upscale image, Voice cleanup and Remove background) each use small AI models. The
+            first time you use one, your browser downloads its model from LocalTab, the same way it downloads the page. The AI then runs on
+            your device. Your pictures and recordings are never sent anywhere, and never used to train AI. Thumbnail maker&apos;s{" "}
+            <strong>Cut out the person</strong> works the same way.
           </li>
           <li>
             Screen &amp; voice recorder uses your screen, camera or microphone only after you allow it in your browser, and only while you

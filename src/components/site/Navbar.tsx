@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { AI_HREF, AI_ICON, AI_LINE, AI_PLANNED } from "@/tools/ai-tools";
+import { AI_HREF, AI_ICON, AI_LINE, AI_SHORT, AI_TOOLS } from "@/tools/ai-tools";
 import { barSections, hasPage, liveItemsOf, moreSections, popularOf, type Section, sectionOfHref } from "@/tools/sections";
 import { Logo } from "./Logo";
 import { ModeSwitch } from "./ModeSwitch";
@@ -18,7 +18,7 @@ const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.h
 /** The phone menu, in the same order as the bar: the main sections, AI tools, then the rest. */
 function phoneRows() {
   const row = (s: Section) => ({ name: s.name, href: sectionLink(s), icon: s.icon, line: `${s.line} ${liveItemsOf(s).length} tools.` });
-  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_LINE} Coming soon.` }, ...moreSections().map(row)];
+  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_SHORT} ${AI_TOOLS.length} tools.` }, ...moreSections().map(row)];
 }
 
 /** The small drawing at the top of a preview: the section's sign with three of its tools around it. */
@@ -53,9 +53,9 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
             <AI_ICON className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="min-w-0">
               <b className="block font-semibold">AI tools</b>
-              <span className="text-[13px] text-muted-foreground">{AI_LINE}</span>
+              <span className="text-[13px] text-muted-foreground">{AI_SHORT}</span>
             </span>
-            <span className="ml-auto font-mono text-xs text-muted-foreground">Soon</span>
+            <span className="ml-auto font-mono text-xs text-muted-foreground">{AI_TOOLS.length}</span>
           </Link>
           {moreSections().map((s) => (
             <Link key={s.id} href={sectionLink(s)} onClick={onPick} className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted">
@@ -71,40 +71,19 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
       </div>
     );
   }
-  if (id === "ai") {
-    return (
-      <>
-        <Picture icon={AI_ICON} around={[AI_PLANNED[0], AI_PLANNED[1], AI_PLANNED[3]]} />
-        <div className="p-4">
-          <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-            AI tools <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold tracking-normal">Coming soon</span>
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">{AI_LINE}</p>
-          <ul className="mt-2 flex flex-col">
-            {AI_PLANNED.map((p) => (
-              <li key={p.name} className="flex items-center gap-2.5 py-1.5 text-[14.5px]">
-                <p.icon className="size-4 text-muted-foreground" aria-hidden="true" />
-                {p.name}
-              </li>
-            ))}
-          </ul>
-          <Link href={AI_HREF} onClick={onPick} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:decoration-cta">
-            See what&apos;s coming <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-      </>
-    );
-  }
-  const s = barSections().find((b) => b.id === id)!;
+  const s = barSections().find((b) => b.id === id);
+  // AI tools has its own page and gathers tools from several sections.
+  const top = AI_TOOLS.slice(0, 3).map((t) => ({ name: t.name, icon: t.icon, href: `/${t.slug}`, live: true }));
+  const { icon, title, line, count, href, popular } = s ? { icon: s.icon, title: s.title, line: s.line, count: liveItemsOf(s).length, href: s.href, popular: popularOf(s) } : { icon: AI_ICON, title: "AI tools", line: AI_LINE, count: AI_TOOLS.length, href: AI_HREF, popular: top };
   return (
     <>
-      <Picture icon={s.icon} around={popularOf(s)} />
+      <Picture icon={icon} around={popular} />
       <div className="p-4">
-        <p className="text-lg font-semibold tracking-tight">{s.title}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{s.line}</p>
-        <p className="mt-2 text-[13px] text-muted-foreground">{liveItemsOf(s).length} tools · runs in your browser</p>
+        <p className="text-lg font-semibold tracking-tight">{title}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{line}</p>
+        <p className="mt-2 text-[13px] text-muted-foreground">{count} tools · runs in your browser</p>
         <div className="-mx-2 mt-2 flex flex-col">
-          {popularOf(s)
+          {popular
             .filter((p) => p.live)
             .map((p) => (
               <Link key={p.name} href={p.href} onClick={onPick} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14.5px] hover:bg-muted">
@@ -113,8 +92,8 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
               </Link>
             ))}
         </div>
-        <Link href={s.href} onClick={onPick} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:decoration-cta">
-          Open {s.title} <ArrowRight className="size-3.5" aria-hidden="true" />
+        <Link href={href} onClick={onPick} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:decoration-cta">
+          Open {title} <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
     </>

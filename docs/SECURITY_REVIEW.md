@@ -208,3 +208,15 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Spreadsheets with personal details | Read in the browser, never stored or sent. The new file is written from nothing with only the chosen sheet, so other sheets, notes, hidden columns, formulas and the author's name can't be left in it. A browser test unpacks the saved Excel file and looks for the names. Codes and secret days come from `crypto.getRandomValues`. The page says that names in comments can be missed, and doesn't promise that nobody can be found |
 | Figures | The real type of each picture is checked and its size capped at 50 MB. PDFs are drawn by PDF.js, or placed whole inside the new PDF |
 | Storage | Equations are kept in localStorage (`localtab:equations`) only when someone presses Keep, checked when they are read, and never sent. Disclosed in the Privacy Policy. The other two tools store nothing |
+
+## Update: 22 December 2026 (AI tools: text from a picture, upscale image, voice cleanup)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. The models and the engine come from this site, in `public/ai`. The AI runs in up to three workers of this site. A browser test fails if a tool asks another site for anything |
+| Dependencies | None added. onnxruntime-web 1.20.1 was already used by Remove background |
+| Models | Four files, each checked by size after the download, so a wrong or cut-off file is refused. A model file holds numbers and a list of steps, and the engine runs it inside WebAssembly, without access to the page |
+| Files | The real type of each picture is checked and capped at 50 MB. PDFs are drawn by PDF.js, up to 30 pages. Recordings and videos are limited by length, so they fit in memory. Text that was read is shown as a value in a text box, never as HTML |
+| Privacy | Pictures, recordings and the text read from them are never stored or sent. Disclosed in the Privacy Policy |
+| Accuracy | The pages say that the AI makes mistakes, list the words the reader wasn't sure about, and warn against using Upscale image for number plates and documents |
+| AI tools page | Live, so it's in the sitemap, may be indexed and may show ads |

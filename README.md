@@ -29,7 +29,7 @@ The navbar has a **Tools** menu (every group, five columns), direct links to **T
 Every image tool handles up to 50 files at once, shows a before/after comparison, downloads one file or a ZIP, and can pass its results straight to the next tool ("Continue with"). iPhone photos (HEIC) work in every image tool, not only HEIC to JPG.
 
 - **Pixel Profile Maker**: a 16 × 16 or 32 × 32 pixel editor with mirror drawing, five palettes, undo, ten original starter characters and PNG export at 512 or 1024 px (square or round).
-- **Remove background** works by colour, not AI: it finds the background colour at the edges and clears it, with tolerance, soft edges and click-to-remove. It suits logos, products and screenshots, not busy photos.
+- **AI tools** (Text from a picture, Upscale image, Voice cleanup and Remove background) run small models in the browser, with onnxruntime-web in workers. The models are in `public/ai` and load on first use. Remove background can also work by colour, for logos and screenshots.
 - **Installable and offline**: LocalTab is a PWA. Tools you have opened keep working without a connection.
 - Each tool page has how-to steps, an About section and an FAQ, plus a share image (`/og/<slug>`) for links.
 

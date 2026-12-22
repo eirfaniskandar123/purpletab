@@ -252,19 +252,24 @@ test("Markdown editor: opens a file and carries on in the Docs builder", async (
   expect(errors).toEqual([]);
 });
 
-test("AI tools: in the bar from a laptop up, under More below that, and a Coming soon page", async ({ page }) => {
+test("AI tools: in the bar from a laptop up, under More below that, and a page with links to each tool", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
   const bar = page.locator("header");
   await bar.getByRole("link", { name: "AI tools" }).hover();
-  await expect(page.getByText("See what's coming")).toBeVisible();
+  const card = page.getByRole("region", { name: "Section preview" });
+  await expect(card.getByText("4 tools · runs in your browser")).toBeVisible();
+  await expect(card.getByRole("link", { name: "Voice cleanup" })).toHaveAttribute("href", "/voice-cleanup");
   await bar.getByRole("link", { name: "AI tools" }).click();
   await expect(page).toHaveURL(/\/ai-tools/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("AI tools");
-  await expect(page.getByText("Coming soon").first()).toBeVisible();
-  for (const name of ["Text from a picture", "Upscale image", "Voice cleanup", "Automatic captions"]) await expect(page.getByRole("main").getByText(name)).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.getByRole("complementary", { name: "Advertisement" })).toHaveCount(0);
+  const main = page.getByRole("main");
+  for (const slug of ["text-from-picture", "upscale-image", "voice-cleanup", "remove-background"]) await expect(main.locator(`a[href="/${slug}"]`)).toBeVisible();
+  // Captions aren't built yet, so they're named without a link.
+  await expect(main.getByRole("heading", { name: "Automatic captions" })).toBeVisible();
+  await expect(main.getByRole("link", { name: /Automatic captions/ })).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/ai-tools</loc>");
 
   await page.setViewportSize({ width: 820, height: 900 });
   await page.goto("/");

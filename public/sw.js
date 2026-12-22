@@ -4,7 +4,7 @@
  * - Pages: network first, so visitors always get the latest version; the cached copy is used offline.
  * - Build files (/_next/static, icons): cache first. Their names change with every release.
  * - /vendor (Bootstrap and fonts for the Theme Studio preview): cache first. Bump VERSION when they or the app icons change.
- * - /ai (the Remove background AI, about 16 MB): cache first, so it downloads once. Its file names change with each version.
+ * - /ai (the AI tools' engine and models, 4 to 11 MB each): cache first, so each downloads once. Its file names change with each version.
  * - Your images are never fetched over the network, so they are never cached here.
  */
 const VERSION = "v3";
