@@ -40,7 +40,7 @@ describe("which tools can open a file", () => {
     expect(slugs([file("budget.ods")])).not.toContain("match-data");
     expect(slugs([file("budget.ods")])[0]).toBe("excel-to-pdf");
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
-    expect(slugs([file("a.mp4")]).slice(0, 5)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "safe-zones"]);
+    expect(slugs([file("a.mp4")]).slice(0, 10)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video", "safe-zones"]);
     expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);
     expect(slugs([file("a.zip")])[0]).toBe("zip-files");
     expect(slugs([file("refs.bib")]).slice(0, 2)).toEqual(["bibtex-ris-converter", "citation-generator"]);

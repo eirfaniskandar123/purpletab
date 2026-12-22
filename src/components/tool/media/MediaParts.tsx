@@ -16,12 +16,22 @@ export const MEDIA_ACCEPT = ["video/*", "audio/*", ...VIDEO_TYPES, ...AUDIO_TYPE
 
 export const isMedia = (f: File) => /^(video|audio)\//.test(f.type) || fitsAccept(f, MEDIA_ACCEPT);
 
+const NOT_LOADED = "The tool couldn't finish loading. Check your connection and try again.";
+
 /** The engine is a large download, so it waits until someone opens a file. */
 export async function loadEngine() {
   try {
     return await import("@/lib/media/engine");
   } catch {
-    throw new Error("The tool couldn't finish loading. Check your connection and try again.");
+    throw new Error(NOT_LOADED);
+  }
+}
+/** The video editing jobs on top of it: frames, speed, drawing on a video, and new shapes. */
+export async function loadEdit() {
+  try {
+    return await import("@/lib/media/edit");
+  } catch {
+    throw new Error(NOT_LOADED);
   }
 }
 

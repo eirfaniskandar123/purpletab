@@ -133,7 +133,7 @@ const RAW: Raw[] = [
       ["Links", ["link-cleaner", "utm-builder", "whatsapp-link", "email-sms-link", "calendar-event", "link-extractor", "+qr-code-generator"]],
       ["Write posts", ["caption-helper", "fancy-text", "+word-counter", "+case-converter"]],
       ["Pictures for posts", ["+social-media-sizes", "+image-splitter", "+collage", "+text-on-image", "+screenshot-mockups", "safe-zones", "thumbnail-maker", "carousel-maker", "feed-planner"]],
-      ["Video for posts", ["+video-to-gif", "+compress-video", "+trim-video", "Vertical video"]],
+      ["Video for posts", ["+vertical-video", "+subtitles", "+logo-on-video", "+video-to-gif", "+compress-video", "+trim-video"]],
     ],
   },
   {
@@ -185,10 +185,10 @@ const RAW: Raw[] = [
     title: "Media tools",
     href: "/media-tools",
     icon: Clapperboard,
-    line: "Trim, convert and record video and audio.",
+    line: "Trim, edit, convert and record video and audio.",
     popular: ["Video to GIF", "Compress video", "Extract audio"],
     groups: [
-      ["Video", ["video-to-gif", "compress-video", "trim-video"]],
+      ["Video", ["video-to-gif", "compress-video", "trim-video", "save-a-frame", "video-speed", "logo-on-video", "vertical-video", "subtitles"]],
       ["Audio", ["extract-audio", "audio-converter"]],
       ["Record", ["screen-recorder"]],
     ],

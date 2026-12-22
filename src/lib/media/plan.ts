@@ -9,13 +9,13 @@ export const AUDIO_TYPES = [".mp3", ".m4a", ".wav", ".ogg", ".oga", ".opus", ".f
 export const MB = 1_000_000;
 
 /** 65.34 → "1:05.3", 3723 → "1:02:03.0". */
-export function clock(seconds: number, decimals: 0 | 1 = 1): string {
-  const unit = decimals ? 10 : 1;
+export function clock(seconds: number, decimals: 0 | 1 | 2 = 1): string {
+  const unit = 10 ** decimals;
   const t = Math.round(Math.max(0, seconds) * unit); // whole tenths, so 59.96 becomes 1:00.0 and not 0:60.0
   const h = Math.floor(t / (3600 * unit));
   const m = Math.floor(t / (60 * unit)) % 60;
   const s = (t % (60 * unit)) / unit;
-  const sec = s.toFixed(decimals).padStart(decimals ? 4 : 2, "0");
+  const sec = s.toFixed(decimals).padStart(decimals ? decimals + 3 : 2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
 
@@ -55,7 +55,7 @@ const SIDES = [2160, 1440, 1080, 720, 540, 480, 360, 240, 180];
 /** Bits per pixel H.264 needs to look decent, and the least that's still worth watching. */
 const GOOD_BPP = 0.05;
 const LEAST_BPP = 0.02;
-const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
+export const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
 
 /** Frame size with the shorter side at `side`, never larger than the original. Sides are even, as H.264 needs. */
 export function fitSide(w: number, h: number, side: number): { width: number; height: number } {
@@ -91,6 +91,22 @@ export function planVideo(o: { targetBytes: number; duration: number; width: num
 
 /** The bitrate for another try after a result came out too large. */
 export const retryBps = (videoBps: number, got: number, target: number) => Math.floor(videoBps * (target / got) * 0.93);
+
+/** Bits per pixel that look as good as the original, and the least a new copy should get. */
+const KEEP_BPP = 0.11;
+const FLOOR_BPP = 0.03;
+
+/**
+ * The bitrate for saving a video again without a visible loss. A file that was small to begin with stays fairly small:
+ * a screen recording doesn't need the bits of a film.
+ */
+export function keepBps({ width, height, fps, source }: { width: number; height: number; fps: number; source?: { width: number; height: number; fps: number; bps: number } }): number {
+  const pixels = width * height * Math.max(1, fps);
+  const good = pixels * KEEP_BPP;
+  if (!source) return Math.round(Math.max(400_000, good));
+  const had = source.bps * (pixels / Math.max(1, source.width * source.height * source.fps));
+  return Math.round(Math.max(400_000, Math.min(good * 1.6, Math.max(pixels * FLOOR_BPP, had * 1.4))));
+}
 
 /* ---------------- Video to GIF ---------------- */
 

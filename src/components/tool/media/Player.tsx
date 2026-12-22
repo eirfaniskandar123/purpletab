@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { clampRange, clock, readClock } from "@/lib/media/plan";
+import { cn } from "@/lib/utils";
+import { Filmstrip, useFilmstrip } from "./Filmstrip";
 import { loadEngine, type OpenMedia, useBlobUrl } from "./MediaParts";
 
 /** Follows a video or sound: is it playing, and where is it. Calls `onTime` on every frame while it plays. */
@@ -94,7 +96,8 @@ export function Player({ blob, duration, video, label }: { blob: Blob; duration:
   );
 }
 
-function TimeField({ id, label, value, onCommit, onHere }: { id: string; label: string; value: number; onCommit: (t: number) => void; onHere: () => void }) {
+/** A time to type. Shows what's typed until it's done, and goes back to the old time when it can't be read. */
+export function TimeInput({ id, value, onCommit, label, decimals = 1, className }: { id?: string; value: number; onCommit: (t: number) => void; label?: string; decimals?: 1 | 2; className?: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   const commit = () => {
     const t = draft === null ? null : readClock(draft);
@@ -102,20 +105,27 @@ function TimeField({ id, label, value, onCommit, onHere }: { id: string; label: 
     if (t !== null) onCommit(t);
   };
   return (
+    <Input
+      id={id}
+      aria-label={label}
+      inputMode="decimal"
+      autoComplete="off"
+      value={draft ?? clock(value, decimals)}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === "Enter" && commit()}
+      className={cn("font-mono tabular-nums", className)}
+    />
+  );
+}
+
+export function TimeField({ id, label, value, onCommit, onHere }: { id: string; label: string; value: number; onCommit: (t: number) => void; onHere: () => void }) {
+  return (
     <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex gap-2">
-        <Input
-          id={id}
-          inputMode="decimal"
-          autoComplete="off"
-          value={draft ?? clock(value)}
-          onFocus={(e) => e.target.select()}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => e.key === "Enter" && commit()}
-          className="font-mono tabular-nums"
-        />
+        <TimeInput id={id} value={value} onCommit={onCommit} />
         <Button variant="outline" size="sm" className="h-10 shrink-0" onClick={onHere} aria-label={`Set the ${label.toLowerCase()} to the current spot`}>
           Set here
         </Button>
@@ -124,7 +134,6 @@ function TimeField({ id, label, value, onCommit, onHere }: { id: string; label: 
   );
 }
 
-const COUNT = 14;
 const THUMB =
   "relative z-10 block h-16 w-3.5 cursor-ew-resize rounded-md border-2 border-card bg-primary shadow-[0_0_0_1px_var(--border)] after:absolute after:left-1/2 after:top-1/2 after:h-5 after:w-0.5 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -147,7 +156,7 @@ export function RangePlayer({
 }) {
   const { file, info } = media;
   const ref = useRef<HTMLVideoElement>(null);
-  const strip = useRef<HTMLCanvasElement>(null);
+  const film = useFilmstrip(info.video ? file : null);
   const [wave, setWave] = useState<number[]>([]);
   const url = useBlobUrl(file);
   const duration = info.duration;
@@ -158,15 +167,12 @@ export function RangePlayer({
   });
 
   useEffect(() => {
+    if (info.video) return;
     const c = new AbortController();
     void loadEngine()
       .then(async (e) => {
-        if (info.video) {
-          if (strip.current) await e.filmstrip(file, strip.current, COUNT, c.signal);
-        } else {
-          const peaks = await e.waveform(file, 160, c.signal);
-          if (!c.signal.aborted) setWave(peaks);
-        }
+        const peaks = await e.waveform(file, 160, c.signal);
+        if (!c.signal.aborted) setWave(peaks);
       })
       .catch(() => {}); // the strip is there to help, the marks work without it
     return () => c.abort();
@@ -200,7 +206,7 @@ export function RangePlayer({
       >
         <SliderPrimitive.Track className="relative h-14 w-full overflow-hidden rounded-lg bg-muted">
           {info.video ? (
-            <canvas ref={strip} width={1120} height={96} className="size-full object-cover" aria-hidden="true" />
+            <Filmstrip film={film} />
           ) : (
             <svg viewBox="0 0 160 40" preserveAspectRatio="none" className="size-full fill-current text-muted-foreground" aria-hidden="true">
               {wave.map((h, i) => (

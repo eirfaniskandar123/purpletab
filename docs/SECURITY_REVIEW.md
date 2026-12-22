@@ -186,3 +186,14 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Text | Words are drawn on a canvas, never put in the page as markup. Captions in the calendar file are escaped for that format; a unit test covers it |
 | Storage | Feed planner keeps the plan and the original photos in IndexedDB (`localtab-feed`), apart from the Docs builder. A stored plan is rebuilt field by field when it is read. Photos the plan no longer uses are dropped on the next save, and Delete this plan clears both. Nothing is sent. Disclosed in the Privacy Policy |
 | File names | Photo names in the download lose characters that can't be used in a file name, and each gets a number in front |
+
+## Update: 22 December 2026 (save a frame, video speed, logo on video, vertical video, subtitles)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. No new outside address |
+| Dependencies | None added. The five tools use Mediabunny and the browser's own video support, like the other media tools |
+| Videos | Read in pieces from the visitor's own file, up to 2 GB. The place and phone model stored in a video are left out of the new file |
+| Logos | The real type of each picture is checked and its size capped at 50 MB before it is drawn on a canvas, so an SVG can't run scripts or load other files |
+| Subtitle files | Capped at 5 MB and 5,000 lines, and read as text. Tags and styling are dropped. Words are drawn on a canvas or shown in text boxes, never put in the page as markup. In a VTT file `&`, `<` and `>` are escaped; a unit test covers it |
+| Storage | Nothing is stored. The page warns before it closes when subtitles haven't been saved |

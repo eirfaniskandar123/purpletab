@@ -55,6 +55,18 @@ const cantRead = (what: string, codec: string | null) => `This browser can't rea
 
 const openInput = (file: Blob) => new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
 
+/**
+ * Many small videos don't say how their colours are stored. Players then take the old TV standard for them, but the
+ * engine takes the HD one, and greens and reds come out a little off. This makes it read them the way players do.
+ */
+export async function matchPlayers(input: Input): Promise<void> {
+  const track = await input.getPrimaryVideoTrack();
+  const config = await track?.getDecoderConfig();
+  if (!track || !config || config.colorSpace?.matrix || (config.codedHeight ?? Infinity) >= 720) return;
+  const old = "smpte170m" as const;
+  track.getDecoderConfig = async () => ({ ...config, colorSpace: { primaries: old, transfer: old, matrix: old, fullRange: config.colorSpace?.fullRange ?? false } });
+}
+
 /** Reads what's in a file without decoding it. */
 export async function readMedia(file: Blob): Promise<MediaInfo> {
   const input = openInput(file);
@@ -135,7 +147,7 @@ export const MIME: Record<string, string> = {
 const added = new Set<string>();
 
 /** Browsers can't make MP3s, and some can't make AAC. Then a small encoder is loaded: LAME or FFmpeg's AAC (both LGPL). */
-async function ensureAudioEncoder(codec: "mp3" | "aac", o: { numberOfChannels: number; sampleRate: number; quality: Quality }) {
+export async function ensureAudioEncoder(codec: "mp3" | "aac", o: { numberOfChannels: number; sampleRate: number; quality: Quality }) {
   if (added.has(codec) || (await canEncodeAudio(codec, o).catch(() => false))) return;
   if (codec === "mp3") (await import("@mediabunny/mp3-encoder")).registerMp3Encoder();
   else (await import("@mediabunny/aac-encoder")).registerAacEncoder();
@@ -152,10 +164,11 @@ function explain(lost: DiscardedTrack[], need: "video" | "audio" | "either"): st
 }
 
 /** Runs one conversion with progress and cancel, and turns every failure into a sentence. */
-async function convert(file: Blob, ext: string, options: Omit<ConversionOptions, "input" | "output">, job: Job, must: "video" | "audio" | "either"): Promise<Blob> {
+export async function convert(file: Blob, ext: string, options: Omit<ConversionOptions, "input" | "output">, job: Job, must: "video" | "audio" | "either"): Promise<Blob> {
   const input = openInput(file);
   const target = new BufferTarget();
   try {
+    await matchPlayers(input);
     // Phones write the place and the phone's model into videos, so a video's own tags are left behind. Songs keep their title and artist.
     const tags = (await input.getPrimaryVideoTrack()) ? {} : undefined;
     const c = await Conversion.init({ input, output: new Output({ format: formatFor(ext), target }), tracks: "primary", showWarnings: false, ...(tags && { tags }), ...options });
@@ -258,6 +271,7 @@ export async function waveform(file: Blob, count: number, signal?: AbortSignal):
 export async function filmstrip(file: Blob, canvas: HTMLCanvasElement, count: number, signal?: AbortSignal): Promise<void> {
   const input = openInput(file);
   try {
+    await matchPlayers(input);
     const track = await input.getPrimaryVideoTrack();
     if (!track || !(await track.canDecode())) return;
     const from = Math.max(0, await track.getFirstTimestamp());
@@ -360,6 +374,7 @@ export interface GifOptions {
 async function buildGif(file: Blob, o: GifOptions, job: Job, sample?: number) {
   const input = openInput(file);
   try {
+    await matchPlayers(input);
     const track = await input.getPrimaryVideoTrack();
     if (!track) throw new MediaError("This file has no picture to make a GIF from.");
     if (!(await track.canDecode())) throw new MediaError(cantRead("picture", await track.getCodec()));

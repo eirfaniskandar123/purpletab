@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 108 tools", () => {
+  it("ships the current set of 113 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "css-effects",
@@ -106,6 +106,11 @@ describe("tool registry", () => {
         "video-to-gif",
         "compress-video",
         "trim-video",
+        "save-a-frame",
+        "video-speed",
+        "logo-on-video",
+        "vertical-video",
+        "subtitles",
         "screen-recorder",
         "extract-audio",
         "audio-converter",
