@@ -203,7 +203,8 @@ export function dragLine(lines: Span[], i: number, part: "start" | "end" | "all"
   const { start, end } = lines[i];
   const low = Math.min(start, lines[i - 1]?.end ?? 0);
   const high = Math.max(end, lines[i + 1]?.start ?? duration);
-  if (part === "start") return [tidy(Math.max(low, Math.min(end - MIN_LINE, start + by))), end];
+  // Never past the start of the next line, also when the two overlap: the lines have to stay in order.
+  if (part === "start") return [tidy(Math.max(low, Math.min(end - MIN_LINE, lines[i + 1]?.start ?? duration, start + by))), end];
   if (part === "end") return [start, tidy(Math.min(high, Math.max(start + MIN_LINE, end + by)))];
   const d = Math.max(low - start, Math.min(high - end, by));
   return [tidy(start + d), tidy(end + d)];

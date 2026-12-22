@@ -12,7 +12,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { siteFontReady } from "@/lib/design/samples";
 import { fileToCanvas } from "@/lib/image/decode";
 import { type Behind, clamp, drawLogo, logoBox, logoSpot, type LogoSpec, wordsLogo } from "@/lib/media/draw";
-import { stem } from "@/lib/media/plan";
+import { clampRange, stem } from "@/lib/media/plan";
 import { Section } from "@/tools/image-tools";
 import { STILL_IMAGES } from "@/tools/registry";
 import { useFilmstrip } from "./Filmstrip";
@@ -96,7 +96,8 @@ function Editor({ media, onClose }: { media: OpenVideo; onClose: () => void }) {
   const { part } = spec;
   const setPart = (which: "start" | "end", t: number) => {
     if (!part) return;
-    const next: [number, number] = which === "start" ? [clamp(t, 0, part[1] - SHORTEST), part[1]] : [part[0], clamp(t, part[0] + SHORTEST, info.duration)];
+    // A start after the end takes the end along, and the other way round.
+    const next = which === "start" ? clampRange(t, part[1], info.duration, which, { min: SHORTEST }) : clampRange(part[0], t, info.duration, which, { min: SHORTEST });
     change({ part: next });
     show(next, which);
   };
@@ -159,7 +160,7 @@ function Editor({ media, onClose }: { media: OpenVideo; onClose: () => void }) {
               <>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="logo-words">Words</Label>
-                  <Input id="logo-words" value={words} maxLength={80} placeholder="Your name or handle" autoComplete="off" onChange={(e) => setWords(e.target.value)} />
+                  <Input id="logo-words" dir="auto" value={words} maxLength={80} placeholder="Your name or handle" autoComplete="off" onChange={(e) => setWords(e.target.value)} />
                 </div>
                 <ColourRow label="Colour" value={ink} onChange={setInk} />
                 <Segmented<Behind>

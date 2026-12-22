@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cropRect, fitRect, logoAlpha, logoBox, logoSpot } from "./draw";
+import { cropRect, fitRect, logoAlpha, logoBox, logoSpot, textDirection } from "./draw";
 import { clock, keepBps } from "./plan";
 
 const wide = { w: 1920, h: 1080 };
+
+it("knows which way a text runs", () => {
+  expect(["Hello!", "مرحبا بكم!", "שלום.", "1. שלום", "2026 (OK) مرحبا", "你好", "", "123"].map(textDirection)).toEqual(["ltr", "rtl", "rtl", "rtl", "ltr", "ltr", "ltr", "ltr"]);
+});
 
 describe("logo", () => {
   const logo = { w: 400, h: 200 };

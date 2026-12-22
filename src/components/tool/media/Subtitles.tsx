@@ -331,7 +331,7 @@ function Editor({ media, onClose, before, onLeave }: { media: OpenVideo; onClose
             ) : script !== null ? (
               <div className="flex flex-col gap-3">
                 <Label htmlFor="subtitle-script">Paste everything that is said</Label>
-                <Textarea id="subtitle-script" autoFocus rows={7} className="font-sans" value={script} placeholder="Hi, welcome back. Today…" onChange={(e) => setScript(e.target.value)} />
+                <Textarea id="subtitle-script" dir="auto" autoFocus rows={7} className="font-sans" value={script} placeholder="Hi, welcome back. Today…" onChange={(e) => setScript(e.target.value)} />
                 <p className="text-xs leading-relaxed text-muted-foreground">It gets cut into short lines and spread over the video. Then you fix the times.{lines.length > 0 && " This replaces the lines you have now."}</p>
                 <div className="flex flex-wrap gap-2.5">
                   <Button variant="outline" className="border-foreground bg-foreground text-background hover:bg-foreground/85" onClick={makeLines}>
@@ -521,6 +521,7 @@ const Row = memo(function Row({ line, index, on, problems, onText, onTime, onEnt
       <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5">
         <Textarea
           aria-label={`Words of line ${n}`}
+          dir="auto"
           rows={2}
           value={line.text}
           placeholder="Write what is said"

@@ -17,6 +17,11 @@ export interface Frame extends Size {
 
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
+/** Which way a text runs, from its first letter. A canvas doesn't work it out, and puts the full stop on the wrong side. */
+export function textDirection(text: string): "rtl" | "ltr" {
+  return /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]|[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(text.match(/\p{L}/u)?.[0] ?? "") ? "rtl" : "ltr";
+}
+
 function newCanvas(w: number, h: number): [HTMLCanvasElement, Ctx] {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
@@ -115,6 +120,7 @@ export function wordsLogo(words: string, ink: string, behind: Behind): HTMLCanva
   }
   y.font = siteFont(700, px * k);
   y.fillStyle = ink;
+  y.direction = textDirection(text);
   y.textAlign = "center";
   y.textBaseline = "middle";
   if (behind === "shadow") [y.shadowColor, y.shadowBlur, y.shadowOffsetY] = ["rgba(0,0,0,.75)", 18 * k, 4 * k];
@@ -141,14 +147,15 @@ export function drawCaption(x: Ctx, frame: Size, text: string, look: CaptionLook
   const lead = px * 1.28;
   x.save();
   x.font = siteFont(600, px);
-  const rows = text.split("\n").flatMap((p) => breakLines(p, frame.w * 0.84, (t) => x.measureText(t).width));
+  const rows = text.split("\n").flatMap((p) => breakLines(p, frame.w * 0.84, (t) => x.measureText(t).width).map((row) => ({ row, way: textDirection(p) })));
   const height = rows.length * lead;
   const edge = frame.h * 0.07;
   const top = look.place === "top" ? edge : look.place === "middle" ? (frame.h - height) / 2 : frame.h - edge - height;
   x.textAlign = "center";
   x.textBaseline = "middle";
   x.lineJoin = "round";
-  rows.forEach((row, i) => {
+  rows.forEach(({ row, way }, i) => {
+    x.direction = way;
     const mid = top + (i + 0.5) * lead;
     if (look.style === "box") {
       const w = x.measureText(row).width + px * 0.9;

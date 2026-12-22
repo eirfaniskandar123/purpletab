@@ -108,5 +108,7 @@ describe("editing", () => {
     expect(dragLine(lines, 2, "all", 99, 10)).toEqual([9, 10]);
     // Lines that already overlap can still be moved apart.
     expect(dragLine(L([0, 3, "a"], [2, 4, "b"]), 1, "all", 1, 10)).toEqual([3, 5]);
+    // But the first one never starts after the second.
+    expect(dragLine(L([0, 3, "a"], [2, 4, "b"]), 0, "start", 9, 10)).toEqual([2, 3]);
   });
 });
