@@ -77,7 +77,7 @@ const RAW: Raw[] = [
     groups: [
       ["Make smaller", ["compress-image", "resize-image", "crop-image"]],
       ["Change format", ["convert-to-jpg", "convert-to-png", "convert-to-webp", "heic-to-jpg", "svg-to-png"]],
-      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "Upscale image", "add-border", "text-on-image", "photo-filters", "adjust-quality", "annotate-screenshot", "image-compare"]],
+      ["Fix & edit", ["rotate-image", "add-watermark", "blur-image", "remove-metadata", "remove-background", "upscale-image", "add-border", "text-on-image", "photo-filters", "adjust-quality", "annotate-screenshot", "image-compare", "+text-from-picture"]],
       ["Make graphics", ["social-media-sizes", "collage", "gif-maker", "image-splitter", "screenshot-mockups"]],
     ],
   },
@@ -91,7 +91,7 @@ const RAW: Raw[] = [
     popular: ["Merge PDF", "Compress PDF", "Sign PDF"],
     groups: [
       ["Organise", ["merge-pdf", "split-pdf", "organize-pdf", "crop-pdf"]],
-      ["Convert", ["image-to-pdf", "excel-to-pdf", "pdf-to-jpg", "pdf-to-text"]],
+      ["Convert", ["image-to-pdf", "excel-to-pdf", "pdf-to-jpg", "pdf-to-text", "+text-from-picture"]],
       ["Edit & compress", ["compress-pdf", "add-page-numbers", "watermark-pdf"]],
       ["Sign & protect", ["sign-pdf", "protect-pdf", "redact-pdf"]],
     ],
@@ -159,7 +159,7 @@ const RAW: Raw[] = [
     line: "Count, convert and clean text, plus everyday developer helpers.",
     popular: ["Word counter", "QR code generator", "Image to Base64"],
     groups: [
-      ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "lorem-ipsum"]],
+      ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "text-from-picture", "lorem-ipsum"]],
       ["Documents", ["docs-builder", "flowchart-maker", "+annotate-screenshot", "markdown-editor"]],
       ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
       ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
@@ -189,7 +189,7 @@ const RAW: Raw[] = [
     popular: ["Video to GIF", "Compress video", "Extract audio"],
     groups: [
       ["Video", ["video-to-gif", "compress-video", "trim-video", "save-a-frame", "video-speed", "logo-on-video", "vertical-video", "subtitles"]],
-      ["Audio", ["extract-audio", "audio-converter"]],
+      ["Audio", ["extract-audio", "audio-converter", "voice-cleanup"]],
       ["Record", ["screen-recorder"]],
     ],
   },

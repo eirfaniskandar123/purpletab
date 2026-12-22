@@ -1,7 +1,7 @@
 import { HASH_MAX, LOCK_MAX, ZIP_MAX } from "@/lib/file/limits";
 import { fileType } from "@/lib/image/decode";
 import { AUDIO_TYPES, MEDIA_MAX, VIDEO_TYPES } from "@/lib/media/plan";
-import { BASE64_IMAGES, LIVE_TOOLS, STILL_IMAGES, type ToolDef } from "./registry";
+import { BASE64_IMAGES, LIVE_TOOLS, STILL_IMAGES, STILL_PHOTOS, type ToolDef } from "./registry";
 import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./sections";
 
 /**
@@ -89,6 +89,9 @@ const OPENS: Record<string, Opens> = {
   subtitles: { kinds: ["video"], max: MEDIA_MAX },
   "extract-audio": { kinds: ["video"], many: true, max: MEDIA_MAX },
   "audio-converter": { kinds: ["audio", "video"], many: true, max: MEDIA_MAX },
+  "voice-cleanup": { kinds: ["audio", "video"], max: MEDIA_MAX },
+  "upscale-image": { kinds: ["image"], types: STILL_PHOTOS, max: 50 * MIB },
+  "text-from-picture": { kinds: ["image", "pdf"], types: [...STILL_PHOTOS, "application/pdf"], many: true, max: 50 * MIB },
   "zip-files": { kinds: ANY, many: true, max: ZIP_MAX },
   "file-hash": { kinds: ANY, max: HASH_MAX },
   "encrypt-file": { kinds: ANY, max: LOCK_MAX },
@@ -123,8 +126,8 @@ const BEST: Record<string, string[]> = {
   json: ["json-studio", "json-formatter"],
   text: ["word-counter", "text-cleaner", "case-converter"],
   html: ["link-extractor", "text-cleaner"],
-  video: ["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video"],
-  audio: ["audio-converter", "trim-video"],
+  video: ["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video", "voice-cleanup"],
+  audio: ["audio-converter", "voice-cleanup", "trim-video"],
   zip: ["zip-files"],
   locked: ["encrypt-file"],
   doc: ["docs-builder"],

@@ -1,6 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -189,8 +190,12 @@ export function PdfToText() {
               <div className="border-t border-border px-5 py-4">
                 <Note tone="warn">
                   {empty.length === pages
-                    ? "This PDF has no text you can copy: it looks like scanned pictures. Reading text inside pictures (OCR) isn’t included yet."
-                    : `${empty.length === 1 ? "Page" : "Pages"} ${empty.join(", ")} ${empty.length === 1 ? "has" : "have"} no text: ${empty.length === 1 ? "it looks" : "they look"} like scanned pictures. Reading text inside pictures (OCR) isn’t included yet.`}
+                    ? "This PDF has no text you can copy: it looks like scanned pictures. "
+                    : `${empty.length === 1 ? "Page" : "Pages"} ${empty.join(", ")} ${empty.length === 1 ? "has" : "have"} no text: ${empty.length === 1 ? "it looks" : "they look"} like scanned pictures. `}
+                  <Link href="/text-from-picture" className="font-medium text-foreground underline underline-offset-4">
+                    Text from a picture
+                  </Link>{" "}
+                  can read {empty.length === 1 ? "it" : "them"}.
                 </Note>
               </div>
             )}

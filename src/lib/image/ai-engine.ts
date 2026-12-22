@@ -22,8 +22,8 @@ export type Ort = {
 };
 
 /** Downloads a file, reporting each chunk's size as it arrives. */
-export async function download(url: string, onBytes: (n: number) => void): Promise<Uint8Array> {
-  const res = await fetch(url);
+export async function download(url: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<Uint8Array> {
+  const res = await fetch(url, { signal });
   if (!res.ok || !res.body) throw new Error(`Couldn't download ${url} (${res.status}).`);
   const reader = res.body.getReader();
   const parts: Uint8Array[] = [];

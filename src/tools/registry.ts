@@ -105,7 +105,7 @@ import {
   Video,
   Clapperboard,
   MonitorUp,
-  ZoomIn,
+  ImageUpscale,
   Microscope,
   Radical,
 } from "lucide-react";
@@ -194,6 +194,11 @@ const MEDIA_PRIVACY_FAQ: Faq = {
 const MEDIA_BROWSER_FAQ: Faq = {
   q: "Which browsers does it work in?",
   a: "The newest Chrome, Edge and Firefox on a computer, Chrome on Android, and Safari 26 or later on a Mac, iPhone or iPad. The tool uses your browser's own video support, so a file that won't open in one browser may open in another.",
+};
+
+const AI_FAQ: Faq = {
+  q: "Why does the first time take longer?",
+  a: "The AI is a download, and it comes from this site once. Your browser keeps it, so the next time it starts at once, even without a connection.",
 };
 
 const FILE_PRIVACY_FAQ: Faq = {
@@ -341,11 +346,30 @@ const ALL_TOOLS: ToolDef[] = [
   {
     slug: "upscale-image",
     name: "Upscale image",
-    short: "Enlarge small images up to 4x with AI.",
+    short: "Make a small picture larger without it going soft.",
     category: "optimize",
-    icon: ZoomIn,
-    status: "soon",
-    kind: "image",
+    icon: ImageUpscale,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Upscale image: 2× or 4× larger with AI, free, no upload",
+    description: "Make a small picture two or four times as large with AI that runs in your browser. Works with JPG, PNG, WebP and HEIC, and keeps see-through backgrounds. Nothing is uploaded.",
+    howTo: ["Drop a small picture.", "Slide to compare, then pick 2× or 4× and how much AI detail you want.", "Download it as JPG, PNG or WebP."],
+    details: [
+      "Stretching a small picture makes it soft. This tool uses an AI that has seen how sharp pictures look, so it draws clean edges and texture where a stretched picture only has blur.",
+      "The new detail is a good guess, not something that was in your photo. The AI detail slider mixes it with a plain enlargement. Turn it down for faces, where a guess is easy to spot.",
+      "Logos and icons with a see-through background keep it when you save as PNG or WebP.",
+      "Pictures over 2 megapixels, or 1 megapixel on a phone, are enlarged a part at a time. At 4× the result has sixteen times the pixels, and a browser tab can't hold much more than that.",
+      "The sample photo, Hawksbill Turtle, is from Wikimedia Commons and in the public domain.",
+    ],
+    faq: [
+      { q: "How long does it take?", a: "It depends on your device. A small picture takes about a minute on a laptop, and one near the size limit can take several. Phones take longer. The tool shows the time left once it has started." },
+      { q: "Can it make a blurry number plate readable?", a: "No. It can draw sharp letters that aren't the right ones. Don't use it to read number plates, serial numbers or documents." },
+      { q: "Can it fix a photo that's out of focus?", a: "Not really. It's made for pictures that are small, not for photos that are blurred. You can try it, and the Before and After view shows if it helped." },
+      AI_FAQ,
+      PRIVACY_FAQ,
+    ],
+    next: ["compress-image", "remove-background", "crop-image"],
   },
 
   // ---------- Convert ----------
@@ -761,7 +785,7 @@ const ALL_TOOLS: ToolDef[] = [
       "Keep the layout when the columns matter, such as a table or a form: spaces line the text up the way it sits on the page. Pages that are scanned pictures have no text to copy, and the tool tells you which ones they are.",
     ],
     faq: [
-      { q: "Why is some text missing?", a: "Pages that were scanned or photographed are pictures of text, not text. Reading text inside pictures (OCR) isn't included yet." },
+      { q: "Why is some text missing?", a: "Pages that were scanned or photographed are pictures of text, not text. Use Text from a picture for those." },
       { q: "Does it work with tables?", a: "Pick Keep the layout. Spaces keep the columns lined up, so you can paste the table into a code editor or a plain text file." },
       PDF_PRIVACY_FAQ,
     ],
@@ -889,6 +913,33 @@ const ALL_TOOLS: ToolDef[] = [
       TEXT_PRIVACY_FAQ,
     ],
     next: ["word-counter", "case-converter"],
+  },
+  {
+    slug: "text-from-picture",
+    name: "Text from a picture",
+    short: "Copy the words out of a photo, a scan or a screenshot.",
+    category: "text",
+    icon: ScanText,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Text from a picture: copy words from a photo or a scanned PDF",
+    description: "Turn a photo, a screenshot or a scanned PDF into text you can copy and edit. The AI runs in your browser, reads English, Malay and more, and uploads nothing.",
+    howTo: ["Drop photos, screenshots, scans or a scanned PDF, or paste a screenshot.", "Check the words the reader wasn't sure about against the picture.", "Copy the text, or download it as a TXT file."],
+    details: [
+      "Typing out a notice, a receipt or a page from a book takes time. This tool finds the lines of text in a picture and reads them for you.",
+      "Click a word in the picture to find it in the text. Words the reader wasn't sure about are listed with a close-up, so you can fix them without searching.",
+      "Lines as in the picture keeps every line where it was. Joined up turns them into flowing paragraphs, which suits a letter or a book page. Wide gaps become tabs, so a receipt or a price list pastes into Excel in columns.",
+      "It reads printed text in English, Malay and other languages that use Latin letters. It can't read handwriting, Chinese, Tamil or Jawi yet.",
+    ],
+    faq: [
+      { q: "How do I get a better result?", a: "Take the photo straight from above, in good light, and close enough that the letters are clear. If the picture is on its side, turn it first." },
+      { q: "Can it read a scanned PDF?", a: "Yes. Each page is read like a picture, up to 30 pages at a time. If you can select the words in the PDF, use PDF to text instead. It's quicker and makes no reading mistakes." },
+      { q: "Can I trust the text?", a: "Mostly, but look it over. An AI can mix up letters that look alike, such as 0 and O. Check names, amounts and phone numbers yourself." },
+      AI_FAQ,
+      PRIVACY_FAQ,
+    ],
+    next: ["text-cleaner", "pdf-to-text", "docs-builder"],
   },
   {
     slug: "text-compare",
@@ -3126,6 +3177,36 @@ const ALL_TOOLS: ToolDef[] = [
       MEDIA_BROWSER_FAQ,
     ],
     next: ["trim-video", "audio-converter"],
+  },
+  {
+    slug: "voice-cleanup",
+    name: "Voice cleanup",
+    short: "Take the noise out of a recording and keep the voice.",
+    category: "media",
+    icon: AudioLines,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Voice cleanup: remove background noise from a recording, free",
+    description: "Take fans, traffic and hiss out of a voice recording or a video with AI that runs in your browser. Compare before and after, then save it. Nothing is uploaded.",
+    howTo: ["Drop a recording or a video.", "Press play, and switch between Before and After to hear the difference.", "Set how much noise to take out, and download it."],
+    details: [
+      "A fan, an air conditioner or traffic can make a good recording hard to follow. This tool finds the voice in the sound and takes the rest down, so a lesson, an interview or a voice message is easier to listen to.",
+      "Full strength isn't always best. If the voice sounds thin, or you want to keep a little of the room, turn the slider down until it sounds natural.",
+      "For a video, only the sound changes. The picture is copied as it is, so it loses nothing.",
+      "It's made for speech. Music, singing and applause are treated as noise, so they may be taken out too. The result has one channel, which plays the same in both ears.",
+      "The sample voice is from Google's FLEURS recordings (CC BY 4.0), with noise added.",
+    ],
+    faq: [
+      { q: "How long can the recording be?", a: "Up to 20 minutes on a computer and 10 on a phone or a computer with little memory. For a longer one, cut it into parts first with Trim video & audio." },
+      { q: "How long does it take?", a: "On most computers, a minute of sound takes 10 to 30 seconds. Phones take longer. The tool shows the time left once it has started." },
+      { q: "Can it take out another person talking?", a: "No. It keeps every voice it hears. It takes out sounds that aren't speech." },
+      { q: "Can it fix an echo?", a: "A little. It's made for noise, so an echo gets quieter in the gaps but doesn't go away." },
+      AI_FAQ,
+      MEDIA_PRIVACY_FAQ,
+      MEDIA_BROWSER_FAQ,
+    ],
+    next: ["trim-video", "extract-audio", "subtitles"],
   },
   {
     slug: "audio-converter",

@@ -31,7 +31,7 @@ describe("tool registry", () => {
 
   it("never shows planned tools on the site", () => {
     expect(TOOLS.every((t) => t.status === "live")).toBe(true);
-    expect(PLANNED_TOOLS.map((t) => t.slug).sort()).toEqual(["upscale-image"]);
+    expect(PLANNED_TOOLS.map((t) => t.slug).sort()).toEqual([]);
     for (const p of PLANNED_TOOLS) expect(getTool(p.slug)).toBeUndefined();
   });
 
@@ -52,9 +52,12 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 116 tools", () => {
+  it("ships the current set of 119 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
+        "text-from-picture",
+        "voice-cleanup",
+        "upscale-image",
         "css-effects",
         "type-scale",
         "pattern-generator",

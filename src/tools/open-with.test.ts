@@ -42,13 +42,15 @@ describe("which tools can open a file", () => {
     expect(slugs([file("cells.png", "image/png"), file("growth.png", "image/png")])).toContain("journal-figure");
     expect(slugs([file("budget.ods")])[0]).toBe("excel-to-pdf");
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
-    expect(slugs([file("a.mp4")]).slice(0, 10)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video", "safe-zones"]);
-    expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "trim-video", ...ANY]);
+    expect(slugs([file("a.mp4")]).slice(0, 11)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video", "voice-cleanup", "safe-zones"]);
+    expect(slugs([file("a.mp3")])).toEqual(["audio-converter", "voice-cleanup", "trim-video", ...ANY]);
     expect(slugs([file("a.zip")])[0]).toBe("zip-files");
     expect(slugs([file("refs.bib")]).slice(0, 2)).toEqual(["bibtex-ris-converter", "citation-generator"]);
     expect(slugs([file("a.pdf.locked")])[0]).toBe("encrypt-file");
     expect(slugs([file("review.localtab-doc")])[0]).toBe("docs-builder");
     expect(slugs([file("shot.png", "image/png")])).toContain("annotate-screenshot");
+    expect(slugs([file("notice.jpg", "image/jpeg"), file("scan.jpg", "image/jpeg")])).toContain("text-from-picture");
+    expect(slugs([file("small.png", "image/png")])).toContain("upscale-image");
     // A file nothing here opens: first find out what it is.
     expect(slugs([file("a.docx")])).toEqual(["what-is-this-file", ...ANY.filter((s) => s !== "what-is-this-file")]);
   });
@@ -67,7 +69,7 @@ describe("which tools can open a file", () => {
 
   it("offers several files only to tools that take several", () => {
     const pdfs = openWith([file("a.pdf"), file("b.pdf")]);
-    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", "journal-figure", ...MANY_ANY]);
+    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", "text-from-picture", "journal-figure", ...MANY_ANY]);
     expect(pdfs.oneOnly).toBe(true);
     expect(slugs([file("a.jpg", "image/jpeg"), file("b.pdf")])).toEqual(MANY_ANY);
     expect(describeFiles([file("a.jpg", "image/jpeg"), file("b.pdf")])).toBe("Different kinds of files");
