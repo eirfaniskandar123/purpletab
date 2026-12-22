@@ -56,6 +56,23 @@ test("Regex tester: matches, groups, flags, replace, a broken pattern and a runa
   expect(errors).toEqual([]);
 });
 
+test("Regex tester: a slow start isn't blamed on the pattern", async ({ page }) => {
+  // The worker answers 3 seconds late, longer than a pattern may run, like on a busy computer.
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    window.Worker = class extends Real {
+      private late = new Promise((r) => setTimeout(r, 3000));
+      postMessage(message: unknown) {
+        void this.late.then(() => super.postMessage(message));
+      }
+    };
+  });
+  await page.goto("/regex-tester");
+  await page.waitForTimeout(2200);
+  await expect(page.getByText(/takes too long|couldn't load/)).toHaveCount(0);
+  await expect(page.getByText("3 matches")).toBeVisible({ timeout: 15_000 });
+});
+
 test("JWT decoder: the sample, claims, signature check and a bad token", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/jwt-decoder");

@@ -52,7 +52,7 @@ export function RegexTester() {
   useEffect(() => {
     if (!job.pattern || "error" in compile(job.pattern, job.flags)) return setResult(null);
     let live = true;
-    void runRegex(job.pattern, job.flags, job.text, job.replace).then((r) => live && setResult(r));
+    void runRegex(job.pattern, job.flags, job.text, job.replace).then((r) => live && r && setResult(r));
     return () => {
       live = false;
     };

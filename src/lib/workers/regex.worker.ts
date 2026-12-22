@@ -11,6 +11,8 @@ interface Request {
 
 self.onmessage = (e: MessageEvent<Request>) => {
   const { id, pattern, flags, text, replacement } = e.data;
+  // The time limit counts from here, not from when the page asked.
+  self.postMessage({ id, started: true });
   try {
     const found = findMatches(pattern, flags, text);
     const replaced = replacement === null ? null : text.replace(new RegExp(pattern, flags), replacement);
