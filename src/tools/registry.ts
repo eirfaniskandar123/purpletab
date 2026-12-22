@@ -2671,10 +2671,10 @@ const ALL_TOOLS: ToolDef[] = [
     badge: "new",
     kind: "custom",
     title: "Remove personal details from Excel and CSV files",
-    description: "Take names, emails, phone numbers and ID numbers out of a spreadsheet before you share it. Swap people for codes, turn birthdays into ages, cover names in comments and see who could still be found. It all happens in your browser.",
+    description: "Take names, emails, phone numbers and ID numbers out of a spreadsheet before you share it. Swap people for codes, make birthdays less exact, cover names in comments and see who could still be found. It all happens in your browser.",
     howTo: ["Open an Excel or CSV file. Each column is read, and gets a suggestion.", "Check what happens to each column, and read the comments.", "Download the new file. Share that one, and keep the key file to yourself."],
     details: [
-      "Names, emails, phone numbers, addresses, ID and card numbers are found by their headings and by what's in the cells, in English and Malay. Take a column out, swap it for a code, or make it less exact: a birthday becomes an age group, and a postcode keeps its first digits.",
+      "Names, emails, phone numbers, addresses, ID and card numbers are found by their headings and by what's in the cells, in English and Malay. Take a column out, swap it for a code, or make it less exact: a birthday becomes a range of ten years, and a postcode keeps its first digits.",
       "The same person gets the same code in every row, so you can still follow them over time. The codes are random. The key file says who each code is, and is saved on its own.",
       "In comments, emails, phone numbers, ID numbers and the names from your name columns are covered. Press any other word to cover it, in one comment or in all of them.",
       "Someone can be found without a name, by a rare mix of details such as age, town and job. The page counts the people whose mix nobody else has, and suggests what to change. The new file is also read again, to look for names and numbers that were left in.",
@@ -2728,7 +2728,7 @@ const ALL_TOOLS: ToolDef[] = [
     details: [
       "Type in the box and the equation takes shape as you go: / makes a fraction, ^ a power and _ a lower index. The LaTeX is always below it, and you can change either one.",
       "Eleven formulas are ready to use, from the mean and standard deviation to a t test, chi-square, logistic regression and sample size. Buttons add fractions, roots, sums, integrals, matrices, Greek letters and signs.",
-      "PNG comes at 150, 300 or 600 dpi, with a clear or white background, and the size on paper is written in the file. SVG stays sharp at any size, and its letters are shapes, so it needs no fonts.",
+      "PNG comes at 150, 300 or 600 dpi, with a clear or white background, and the size on paper is written in the file. SVG stays sharp at any size, and its math signs and letters are shapes, so it needs no math fonts.",
       "Keep the equations of a paper in a list, and open one again to change it. When the LaTeX has a mistake, the page says what to fix.",
     ],
     faq: [

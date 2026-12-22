@@ -174,7 +174,36 @@ test("Equation editor: a file that doesn't load can be tried again", async ({ pa
   await expect(page.getByText("The editor didn’t load")).toBeVisible();
   await page.unroute("**/startup.js");
   await press(page, "Try again");
-  await expect(box(page)).toBeVisible();
+  await expect(box(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Mean", exact: false }).first().click();
   await expect(picture(page)).toBeVisible();
+});
+
+test.describe("with a shaky connection", () => {
+  // Past the service worker, so the files can be held back.
+  test.use({ serviceWorkers: "block" });
+  test("Equation editor: letters that don't arrive aren't blamed on the LaTeX, and come with the next try", async ({ page }) => {
+    await page.goto("/equation-editor");
+    await expect(box(page)).toBeVisible({ timeout: 20_000 });
+    const ready = page.getByRole("button", { name: "Download PNG" });
+    // Lost once: it loads again by itself.
+    let lose = 1;
+    await page.route("**/dynamic/fraktur.js", (r) => (lose-- > 0 ? r.abort() : r.continue()));
+    await latex(page).fill("\\mathfrak{g}");
+    await expect(ready).toBeEnabled({ timeout: 15_000 });
+    // Lost for longer: it says so, and other equations still draw.
+    let off = true;
+    await page.route("**/extensions/enclose.js", (r) => (off ? r.abort() : r.continue()));
+    await latex(page).fill("\\cancel{x}");
+    await expect(page.locator("#eq-wrong")).toContainText("didn’t load", { timeout: 15_000 });
+    await expect(ready).toBeDisabled();
+    await latex(page).fill("x+1");
+    await expect(ready).toBeEnabled({ timeout: 15_000 });
+    await latex(page).fill("\\cancel{y}");
+    await expect(page.locator("#eq-wrong")).toContainText("didn’t load", { timeout: 15_000 });
+    off = false;
+    await press(page, "Try again");
+    await expect(ready).toBeEnabled({ timeout: 15_000 });
+    await expect(page.locator("#eq-wrong")).toBeEmpty();
+  });
 });

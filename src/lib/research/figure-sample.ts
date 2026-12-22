@@ -145,5 +145,5 @@ export const samplePictures = (): [string, HTMLCanvasElement][] => [
   ["survival.png", make(2000, 1500, survival)],
   ["screenshot.jpg", make(640, 480, speed)],
 ];
-/** Where the marker starts in the sample: on the 80 of the second picture. */
-export const SAMPLE_MARK: [number, number, number] = [0.5638, 0.0186, 0.0114];
+/** Where the marker starts in the sample: on the 80 of the second picture, as shares of that picture's width. */
+export const SAMPLE_MARK: [number, number, number] = [0.1088, 0.038, 0.0233];

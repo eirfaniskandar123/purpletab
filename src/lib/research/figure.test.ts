@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { check, JOURNALS, layout, letterPoints, pixelsAt, realDpi, type Shape } from "./figure";
+import { check, JOURNALS, layout, letterPoints, pin, pixelsAt, realDpi, type Shape, unpin } from "./figure";
 
 const pic = (pixels: number | null, ratio = 4 / 3, name = "a.png"): Shape => ({ name, ratio, pixels });
 
@@ -25,6 +25,23 @@ describe("the checks", () => {
     const l = run("elsevier", [pic(2400), pic(640, 4 / 3, "screenshot.jpg")], 190, 500);
     expect(l[0]).toEqual({ ok: false, title: "B isn’t sharp enough.", text: "screenshot.jpg has 640 pixels for 93 mm, so 174 dpi of the 500 needed. It passes up to 32.5 mm wide, or save it larger from the program that made it." });
     expect(l[1]).toEqual({ ok: true, text: "The others have at least 500 dpi at this size." });
+  });
+  it("keeps the marker on its letter when the layout changes", () => {
+    const shapes = Array.from({ length: 4 }, () => ({ ratio: 4 / 3 }));
+    const ids = [7, 8, 9, 10];
+    const two = layout(shapes, { width: 190, cols: 2, gap: 4, line: "width" });
+    const kept = pin([0.6, 0.3, 0.0114], ids, two);
+    expect(kept.pic).toBe(8);
+    // In the space between the rows, it belongs to the nearest picture.
+    expect(pin([0.6, 0.39, 0.0114], ids, two).pic).toBe(10);
+    expect(unpin(kept, ids, two)!.map((v) => +v.toFixed(6))).toEqual([0.6, 0.3, 0.0114]);
+    const four = layout(shapes, { width: 190, cols: 4, gap: 4, line: "width" });
+    const now = unpin(kept, ids, four)!;
+    // Pictures go from 93 mm to 44.5 mm wide, so the letters are less than half as big.
+    expect(letterPoints(now[2], 190) / letterPoints(0.0114, 190)).toBeCloseTo(44.5 / 93, 4);
+    expect(now[0] * 190).toBeGreaterThan(four.boxes[1].x);
+    expect(now[0] * 190).toBeLessThan(four.boxes[2].x);
+    expect(unpin(kept, [7, 9, 10], four)).toBeNull();
   });
   it("passes a picture that has exactly enough", () => {
     expect(run("elsevier", [pic(pixelsAt(90, 1000) + 1)], 90, 1000).every((x) => x.ok)).toBe(true);

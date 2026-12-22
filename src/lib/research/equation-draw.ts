@@ -24,7 +24,22 @@ const add = <T extends HTMLScriptElement | HTMLLinkElement>(el: T) =>
     document.head.append(el);
   });
 
+/** True after one of MathJax's files didn't arrive. MathJax won't ask for it again, so it has to start afresh. */
+let broken = false;
+const listen = () =>
+  window.addEventListener(
+    "error",
+    (e) => {
+      if (e.target instanceof HTMLScriptElement && e.target.src.includes(MATHJAX)) broken = true;
+    },
+    true,
+  );
+let listening = false;
+
 async function loadPictures() {
+  if (!listening) listen();
+  listening = true;
+  broken = false;
   (window as unknown as { MathJax: unknown }).MathJax = {
     loader: { load: ["core", "input/tex", "output/svg"], paths: { mathjax: MATHJAX, font: `${MATHJAX}/font`, "mathjax-newcm": `${MATHJAX}/font` } },
     startup: { typeset: false },
@@ -74,6 +89,15 @@ function ownStyles(svg: SVGSVGElement) {
   for (const e of [svg, ...svg.querySelectorAll("*")]) for (const { name } of [...e.attributes]) if (/^(data-|class$|role$|focusable$|aria-)/.test(name)) e.removeAttribute(name);
 }
 
+/** A file didn't arrive. The LaTeX may be fine. */
+export class LostError extends Error {
+  constructor() {
+    super("Some letters or signs didn’t load. Check your connection.");
+  }
+}
+let restart: Promise<void> | null = null;
+const startAgain = () => (restart ??= loadPictures().finally(() => (restart = null)));
+
 export interface Drawing {
   /** The drawing without a size. Its units are thousandths of the letter size. */
   svg: SVGSVGElement;
@@ -84,6 +108,18 @@ const drawn = new Map<string, Promise<Drawing>>();
 async function make(tex: string): Promise<Drawing> {
   const own = definesOwn(tex);
   if (own) throw new Error(own);
+  // Once more after a file got lost, and then it's up to the person.
+  for (let left = 1; ; left--) {
+    try {
+      if (broken || restart) await startAgain();
+      return await attempt(tex);
+    } catch (e) {
+      if (!broken) throw e;
+      if (!left) throw new LostError();
+    }
+  }
+}
+async function attempt(tex: string): Promise<Drawing> {
   // Labels and numbers of the equation before are forgotten.
   mj().texReset();
   let node: HTMLElement;

@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Segmented } from "@/components/ui/segmented";
 import { downloadBlob } from "@/lib/image/process";
 import { FORMULAS, hasGaps, KEYS, loadKept, MOST_KEPT, pixelsOf, saveKept, standardTex, type Tab, tooBig } from "@/lib/research/equation";
-import { draw, type Drawing, type EquationLook, loadMath, mathMl, pngFile, sizeOf, svgFile } from "@/lib/research/equation-draw";
+import { draw, type Drawing, type EquationLook, loadMath, LostError, mathMl, pngFile, sizeOf, svgFile } from "@/lib/research/equation-draw";
 import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 
@@ -65,7 +65,8 @@ function Editor({ make }: { make: () => Box }) {
   const [type, setType] = useState<"png" | "svg">("png");
   const [dpi, setDpi] = useState(300);
   const [last, setLast] = useState<{ tex: string; d: Drawing } | null>(null);
-  const [bad, setBad] = useState<{ tex: string; text: string } | null>(null);
+  const [bad, setBad] = useState<{ tex: string; text: string; lost: boolean } | null>(null);
+  const [tries, setTries] = useState(0);
   const [said, setSaid] = useState("");
   const [saving, setSaving] = useState(false);
   const { copied, copy } = useCopy();
@@ -106,10 +107,10 @@ function Editor({ make }: { make: () => Box }) {
     let here = true;
     draw(tex).then(
       (d) => here && (setLast({ tex, d }), setBad(null)),
-      (e: Error) => here && setBad({ tex, text: e.message }),
+      (e: Error) => here && setBad({ tex, text: e.message, lost: e instanceof LostError }),
     );
     return () => void (here = false);
-  }, [tex, empty, gaps]);
+  }, [tex, empty, gaps, tries]);
 
   const wrong = !empty && !gaps && bad?.tex === tex ? bad.text : "";
   const now = !empty && !gaps && last?.tex === tex ? last.d : null;
@@ -122,7 +123,9 @@ function Editor({ make }: { make: () => Box }) {
     : gaps
       ? "Fill in the empty boxes first."
       : wrong
-        ? "Fix the LaTeX first."
+        ? bad?.lost
+          ? "Not drawn yet."
+          : "Fix the LaTeX first."
         : !now
           ? "Drawing…"
           : large
@@ -226,6 +229,11 @@ function Editor({ make }: { make: () => Box }) {
               <>
                 <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 <span>{wrong}</span>
+                {bad?.lost && (
+                  <button type="button" onClick={() => setTries(tries + 1)} className="rounded-sm font-medium underline decoration-input underline-offset-4 hover:decoration-current">
+                    Try again
+                  </button>
+                )}
               </>
             )}
           </p>

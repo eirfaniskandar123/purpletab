@@ -151,6 +151,27 @@ export const pixelsAt = (mm: number, dpi: number) => Math.max(1, Math.round((mm 
 export const CAP = 0.716;
 export const letterPoints = (share: number, width: number) => (share * width * 72) / INCH / CAP;
 
+/** The letter marker on the figure: from the left, from the top, and its height, as shares of the figure's width. */
+export type Mark = [x: number, y: number, h: number];
+/** The marker as it's kept: on one picture, as shares of that picture's width. So it stays on its letter when the layout changes. */
+export interface Pinned {
+  pic: number;
+  at: Mark;
+}
+export function pin([x, y, h]: Mark, ids: number[], l: Layout): Pinned {
+  const [cx, cy] = [x * l.w, (y + h / 2) * l.w];
+  const far = (b: Box) => Math.hypot(Math.max(b.x - cx, 0, cx - b.x - b.w), Math.max(b.y - cy, 0, cy - b.y - b.h));
+  let i = 0;
+  l.boxes.forEach((b, n) => far(b) < far(l.boxes[i]) && (i = n));
+  const b = l.boxes[i];
+  return { pic: ids[i], at: [(x * l.w - b.x) / b.w, (y * l.w - b.y) / b.w, (h * l.w) / b.w] };
+}
+/** Where a kept marker is now, or null when its picture is gone. */
+export function unpin(p: Pinned, ids: number[], l: Layout): Mark | null {
+  const b = l.boxes[ids.indexOf(p.pic)];
+  return b ? [(b.x + p.at[0] * b.w) / l.w, (b.y + p.at[1] * b.w) / l.w, (p.at[2] * b.w) / l.w] : null;
+}
+
 const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
 export interface Finding {
   ok: boolean;

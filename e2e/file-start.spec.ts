@@ -122,8 +122,8 @@ test("mixed files and files that are too big get a plain answer", async ({ page 
   await page.goto("/");
   await choose(page, [pngWithBox("photo.png"), await pdf("report.pdf")]);
   await expect(panel(page)).toContainText("Different kinds of files");
-  // Only the tools that take any kind of file, several at once.
-  await expect(panel(page).getByRole("listitem").locator("b")).toHaveText(["ZIP maker & opener", "Batch rename", "Duplicate finder"]);
+  // Journal figure takes pictures and PDFs together. The others take any kind of file, several at once.
+  await expect(panel(page).getByRole("listitem").locator("b")).toHaveText(["Journal figure", "ZIP maker & opener", "Batch rename", "Duplicate finder"]);
   await expect(panel(page)).toContainText("Some tools take one file at a time.");
   await page.keyboard.press("Escape");
   await page.evaluate(() => {

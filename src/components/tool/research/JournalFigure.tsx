@@ -17,7 +17,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { simulate, visionMatrix } from "@/lib/design/vision";
 import { downloadBlob } from "@/lib/image/process";
-import { check, type Contents, EXT, type FileType, type JournalId, JOURNALS, layout, letterPoints, type LetterStyle, MAX_PICTURES, pixelsAt, RULES_READ, TYPE_NAMES } from "@/lib/research/figure";
+import { check, type Contents, EXT, type FileType, type JournalId, JOURNALS, layout, letterPoints, type LetterStyle, type Mark, MAX_PICTURES, pin, type Pinned, pixelsAt, RULES_READ, TYPE_NAMES, unpin } from "@/lib/research/figure";
 import { closePicture, type FigureLook, fromPixels, openPicture, paintFigure, type Picture, saveFigure } from "@/lib/research/figure-draw";
 import { SAMPLE_MARK, samplePictures } from "@/lib/research/figure-sample";
 import { useHandoff } from "@/lib/store/use-handoff";
@@ -28,8 +28,6 @@ import { STILL_IMAGES } from "@/tools/registry";
 const ACCEPT = [...STILL_IMAGES, "application/pdf"];
 const MAX_BYTES = 50 * 1024 * 1024;
 type See = "page" | "close" | "cvd" | "grey";
-/** Where the marker is, from the left and the top, and its height. All are shares of the figure's width. */
-type Mark = [number, number, number];
 const PAGE_W = 210;
 const MARGIN = 10;
 const COLUMN = 90;
@@ -37,7 +35,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export function JournalFigure() {
   const [pics, setPics] = useState<Picture[]>([]);
-  const [mark, setMark] = useState<Mark | null>(null);
+  const [mark, setMark] = useState<Pinned | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const [opening, setOpening] = useState("");
   const now = useRef(pics);
@@ -72,7 +70,6 @@ export function JournalFigure() {
           file = v.file;
         }
         const p = await openPicture(file);
-        if (p.note) said.push(p.note);
         made.push(p);
         left--;
       } catch (e) {
@@ -83,7 +80,6 @@ export function JournalFigure() {
     setProblems(said);
     if (made.length) {
       setPics((was) => [...was, ...made].slice(0, MAX_PICTURES));
-      setMark(null);
     }
   }, []);
   useHandoff(add);
@@ -106,8 +102,9 @@ export function JournalFigure() {
             variant="outline"
             onClick={() => {
               setProblems([]);
-              setPics(samplePictures().map(([name, c]) => fromPixels(name, c)));
-              setMark(SAMPLE_MARK);
+              const made = samplePictures().map(([name, c]) => fromPixels(name, c));
+              setPics(made);
+              setMark({ pic: made[1].id, at: SAMPLE_MARK });
             }}
           >
             Try the sample
@@ -131,15 +128,13 @@ export function JournalFigure() {
           for (const p of pics) if (!next.includes(p)) closePicture(p);
           setPics(next);
           setProblems([]);
-          // The marker was on a letter of the figure as it was.
-          setMark(null);
         }}
       />
     </div>
   );
 }
 
-function Editor({ pics, mark, onMark, opening, onAdd, onPics }: { pics: Picture[]; mark: Mark | null; onMark: (m: Mark | null) => void; opening: string; onAdd: (f: File[]) => void; onPics: (p: Picture[]) => void }) {
+function Editor({ pics, mark: kept, onMark: onKept, opening, onAdd, onPics }: { pics: Picture[]; mark: Pinned | null; onMark: (m: Pinned) => void; opening: string; onAdd: (f: File[]) => void; onPics: (p: Picture[]) => void }) {
   const [id, setId] = useState<JournalId>("elsevier");
   const [wide, setWide] = useState(2);
   const [ownWidth, setOwnWidth] = useState(120);
@@ -164,6 +159,10 @@ function Editor({ pics, mark, onMark, opening, onAdd, onPics }: { pics: Picture[
   const type = types.includes(wantType) ? wantType : types[0];
   const l = useMemo(() => layout(pics, { width, cols, gap, line }), [pics, width, cols, gap, line]);
   const look = useMemo<FigureLook>(() => ({ letters, points }), [letters, points]);
+  // The marker moves and shrinks with its picture, so its size in print is always the one in this layout.
+  const ids = useMemo(() => pics.map((p) => p.id), [pics]);
+  const mark = useMemo(() => kept && unpin(kept, ids, l), [kept, ids, l]);
+  const onMark = (m: Mark) => onKept(pin(m, ids, l));
   const pt = mark ? letterPoints(mark[2], width) : null;
   const found = check(j, pics, l, { dpi, letters, pt });
   const bad = found.filter((x) => !x.ok).length;
@@ -315,6 +314,7 @@ function Editor({ pics, mark, onMark, opening, onAdd, onPics }: { pics: Picture[
               </li>
             ))}
           </ul>
+          {pics.map((p) => p.note && <p key={p.id} className="text-xs leading-relaxed text-muted-foreground">{p.note}</p>)}
           <Button variant="outline" onClick={open} disabled={pics.length >= MAX_PICTURES || !!opening}>
             <Plus aria-hidden="true" /> {opening || "Add a picture"}
           </Button>

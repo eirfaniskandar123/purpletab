@@ -122,6 +122,15 @@ test("Journal figure: the sample's checks, the marker, and TIFF and PNG with the
   await expect(page.getByText("screenshot.jpg has 640 pixels")).toBeVisible();
   await expect(page.getByText("The marked letter prints at 8.6 pt.")).toBeVisible();
 
+  // Smaller pictures mean smaller letters, and the marker goes with its picture.
+  const row = page.getByRole("group", { name: "In a row" });
+  await row.getByRole("button", { name: "4" }).click();
+  await expect(page.getByText("The marked one prints at 4.1 pt, and 7 pt is the least.")).toBeVisible();
+  await row.getByRole("button", { name: "2" }).click();
+  await page.getByRole("button", { name: "Move growth.png earlier" }).click();
+  await expect(page.getByText("The marked letter prints at 8.6 pt.")).toBeVisible();
+  await page.getByRole("button", { name: "Move cells.png earlier" }).click();
+
   await tab(page, "Up close").click();
   const marker = page.getByRole("slider", { name: /^Letter marker/ });
   await marker.focus();
