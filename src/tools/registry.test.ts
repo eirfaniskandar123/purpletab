@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 113 tools", () => {
+  it("ships the current set of 115 tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "css-effects",
@@ -67,6 +67,8 @@ describe("tool registry", () => {
         "citation-generator",
         "bibtex-ris-converter",
         "charts-from-csv",
+        "remove-personal-details",
+        "journal-figure",
         "flowchart-maker",
         "annotate-screenshot",
         "docs-builder",

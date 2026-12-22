@@ -145,7 +145,7 @@ const RAW: Raw[] = [
     line: "Look at, clean, match and convert Excel, CSV and JSON files.",
     popular: ["CSV studio", "JSON studio", "CSV to JSON"],
     groups: [
-      ["View & clean", ["csv-studio", "match-data", "json-studio"]],
+      ["View & clean", ["csv-studio", "match-data", "json-studio", "+remove-personal-details"]],
       ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql", "+csv-to-table"]],
       ["Make", ["charts-from-csv", "mock-data"]],
     ],
@@ -199,11 +199,12 @@ const RAW: Raw[] = [
     title: "Research tools",
     href: "/research-tools",
     icon: GraduationCap,
-    line: "Plan a study, see what your numbers say, and write it up with references, tables and charts.",
+    line: "Plan a study, get your data ready, and write it up with references, figures and equations.",
     popular: ["Citation generator", "Statistics calculator", "Charts from CSV"],
     groups: [
       ["Plan a study", ["statistics-calculator", "sample-size-calculator", "random-groups"]],
-      ["Write it up", ["citation-generator", "bibtex-ris-converter", "csv-to-table", "+charts-from-csv"]],
+      ["Get your data ready", ["remove-personal-details", "+csv-studio"]],
+      ["Write it up", ["citation-generator", "bibtex-ris-converter", "journal-figure", "csv-to-table", "+charts-from-csv"]],
     ],
   },
 ];

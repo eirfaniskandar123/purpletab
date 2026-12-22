@@ -34,10 +34,12 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
     expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
     expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
-    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "match-data", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "csv-to-table", "charts-from-csv", ...ANY]);
-    expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", "match-data", ...ANY]);
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "match-data", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "csv-to-table", "remove-personal-details", "charts-from-csv", ...ANY]);
+    expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", "match-data", "remove-personal-details", ...ANY]);
     expect(slugs([file("data.xlsx"), file("list.xlsx")])).toEqual(["match-data", ...MANY_ANY]);
     expect(slugs([file("budget.ods")])).not.toContain("match-data");
+    expect(slugs([file("budget.ods")])).not.toContain("remove-personal-details");
+    expect(slugs([file("cells.png", "image/png"), file("growth.png", "image/png")])).toContain("journal-figure");
     expect(slugs([file("budget.ods")])[0]).toBe("excel-to-pdf");
     expect(slugs([file("a.json")])).toEqual(["json-studio", "json-formatter", "json-to-typescript", ...ANY]);
     expect(slugs([file("a.mp4")]).slice(0, 10)).toEqual(["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video", "safe-zones"]);
@@ -65,7 +67,7 @@ describe("which tools can open a file", () => {
 
   it("offers several files only to tools that take several", () => {
     const pdfs = openWith([file("a.pdf"), file("b.pdf")]);
-    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", ...MANY_ANY]);
+    expect(pdfs.tools.map((t) => t.slug)).toEqual(["compress-pdf", "merge-pdf", "journal-figure", ...MANY_ANY]);
     expect(pdfs.oneOnly).toBe(true);
     expect(slugs([file("a.jpg", "image/jpeg"), file("b.pdf")])).toEqual(MANY_ANY);
     expect(describeFiles([file("a.jpg", "image/jpeg"), file("b.pdf")])).toBe("Different kinds of files");

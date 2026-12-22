@@ -98,6 +98,8 @@ const OPENS: Record<string, Opens> = {
   "duplicate-finder": { kinds: ANY, many: true, max: Infinity },
   "csv-to-table": { kinds: ["csv", "text"], max: 5 * MIB },
   "charts-from-csv": { kinds: ["csv"], max: DATA },
+  "remove-personal-details": { kinds: ["sheet", "csv"], except: [".ods", ".xltx", ".xltm"], max: DATA },
+  "journal-figure": { kinds: ["image", "pdf"], types: [...STILL_IMAGES, "application/pdf"], many: true, max: 50 * MIB },
   "docs-builder": { kinds: ["doc"], max: 300 * MIB },
   "bibtex-ris-converter": { kinds: ["refs"], max: 20 * MIB },
   "citation-generator": { kinds: ["refs"], max: 20 * MIB },
