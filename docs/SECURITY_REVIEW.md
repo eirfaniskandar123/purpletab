@@ -220,3 +220,15 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Privacy | Pictures, recordings and the text read from them are never stored or sent. Disclosed in the Privacy Policy |
 | Accuracy | The pages say that the AI makes mistakes, list the words the reader wasn't sure about, and warn against using Upscale image for number plates and documents |
 | AI tools page | Live, so it's in the sitemap, may be indexed and may show ads |
+
+## Update: 23 December 2026 (Excel tools: combine, split, compare, clean up, PDF to Excel)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. No new outside address. A browser test fails if reading a scan asks another site for anything |
+| Dependencies | None added. The tools use JSZip, PDF.js and the text reader that were already here |
+| Excel files | Untrusted. Capped at 50 MB. Read as text with the site's own reader, never run: macros and formulas aren't executed. Everything written into a new file is escaped, and a browser test reads each part of each saved file with a strict XML reader |
+| Split files | Written from nothing with only that part's rows, so other branches' figures can't be left inside. Hidden rows and columns are pointed out before saving |
+| Clean up a sheet | Changes a copy of the visitor's own file. When removing rows could upset a formula, a table or a pivot table, the page says so, or doesn't remove them |
+| PDFs | Capped at 50 MB and 500 pages, opened by PDF.js in its worker. Words are shown as text, never as HTML. Copied tables are escaped |
+| Privacy | Files are never stored or sent, and nothing is kept after the page closes |

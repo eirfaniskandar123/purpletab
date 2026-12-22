@@ -44,7 +44,7 @@ export default function Privacy() {
             The <strong>AI tools</strong> (Text from a picture, Upscale image, Voice cleanup and Remove background) each use small AI models. The
             first time you use one, your browser downloads its model from LocalTab, the same way it downloads the page. The AI then runs on
             your device. Your pictures and recordings are never sent anywhere, and never used to train AI. Thumbnail maker&apos;s{" "}
-            <strong>Cut out the person</strong> works the same way.
+            <strong>Cut out the person</strong> and reading a scan in <strong>PDF to Excel</strong> work the same way.
           </li>
           <li>
             Screen &amp; voice recorder uses your screen, camera or microphone only after you allow it in your browser, and only while you
