@@ -28,7 +28,7 @@ import { Grid, type GridCell, type GridRow, Hint, listOf, paint, Sum, useSay, Wa
 
 const ACCEPT = [".pdf", "application/pdf"];
 const MAX_PAGES = 500;
-/** A page with fewer letters than this is most likely a picture of a page. */
+/** A page without tables and with fewer letters than this is most likely a picture of a page. */
 const FEW = 40;
 
 interface Page {
@@ -115,8 +115,9 @@ export function PdfToExcel() {
         const page = await pdf.getPage(n);
         const { width: w, height: h } = page.getViewport({ scale: 1 });
         const words = await readWords(page);
-        const scan = words.reduce((a, x) => a + x.s.length, 0) < FEW;
-        if (!scan) tables.push(...tablesOn(n, findTables(linesFrom(words), await readRuling(page, OPS)), false));
+        const found = words.length ? findTables(linesFrom(words), await readRuling(page, OPS)) : [];
+        const scan = !found.length && words.reduce((a, x) => a + x.s.length, 0) < FEW;
+        tables.push(...tablesOn(n, found, false));
         pages.push({ n, w, h, end: endOf(words, h), scan: scan ? "waiting" : "no", url: "", tilt: 0 });
         page.cleanup();
       }

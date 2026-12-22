@@ -2,6 +2,7 @@ import fs from "node:fs";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { readBook, shown } from "@/lib/match/table";
+import { sheetNames } from "./out";
 import { copyTables, doubts, findTables, joinPieces, kindsOf, linesFrom, type Piece, readRuling, readWords, recut, type Ruling, scanWords, styleOf, tablesFile, type Word, withFixes } from "./pdf-tables";
 
 const root = process.cwd().replace(/\\/g, "/");
@@ -66,6 +67,19 @@ describe("finding tables", () => {
     expect(cells(recut(t, [t.x[0], 240, t.x[2] + 5, t.x[3]]))[1]).toEqual(["A1 Pens", "", "3.20"]);
   });
 
+  it("keeps the parts of one number together in a ruled table when a line moves a little", () => {
+    const words = grid([["Item", "Total"], ["Toner", ""], ["Pens", "18.00"]], [55, 155], 112, 20);
+    // Some PDFs write one number in two touching parts.
+    words.push({ s: "1,2", x: 155, y: 132, w: 15, h: 10 }, { s: "15.00", x: 170, y: 132, w: 25, h: 10 });
+    const H = [98, 118, 138, 158].map((y) => ({ y, a: 50, b: 250 }));
+    const V = [50, 150, 250].map((x) => ({ x, a: 98, b: 158 }));
+    const [t] = findTables(linesFrom(words), { H, V });
+    const want = [["Item", "Total"], ["Toner", "1,215.00"], ["Pens", "18.00"]];
+    expect(cells(t.rows)).toEqual(want);
+    expect(cells(recut(t, [50, 151, 250]))).toEqual(want);
+    expect(cells(recut(t, [50, 100, 151, 250]))[1]).toEqual(["Toner", "", "1,215.00"]);
+  });
+
   it("straightens the words of a tilted scan", () => {
     const t = 0.03;
     const word = (text: string, x: number, y: number) => ({ text, sure: 0.99, x: (x * Math.cos(t) - y * Math.sin(t)) * 2, y: (x * Math.sin(t) + y * Math.cos(t)) * 2, w: 80, h: 20, t });
@@ -94,6 +108,13 @@ describe("from tables to a sheet", () => {
     expect(joinPieces([a, { ...b, first: false }], true)).toHaveLength(2);
   });
 
+  it("keeps a different table on the next page apart, by its headings", () => {
+    const other = piece("2-0", 2, "Staff", [["No", "Name", "Phone"], ["1", "Mei", "5550117"]], X);
+    expect(joinPieces([a, other], true)).toHaveLength(2);
+    // The same table without its headings again.
+    expect(joinPieces([a, piece("2-0", 2, "", [["00533", "Pens", "18.00"]], X)], true)[0].rows).toHaveLength(4);
+  });
+
   it("knows numbers from codes, and commas for decimals", () => {
     const rows = [head, ["00417", "Paper", "13.90"], ["00418", "Card", "n/a"]].map((x) => ({ cells: x }));
     expect(kindsOf(rows, true)).toEqual(["Text", "Text", "Mixed"]);
@@ -117,6 +138,17 @@ describe("from tables to a sheet", () => {
     const all = (await readBook(new File([one as BlobPart], "b.xlsx"))).sheets;
     expect(all).toHaveLength(1);
     expect(all[0].all.find((r) => r.r === 6)!.cells.map(shown).slice(0, 2)).toEqual(["Area", "Days"]);
+  });
+
+  it("leaves out characters that Excel's files can't hold", async () => {
+    const odd = piece("1-0", 1, "Pri\u0001ce\ufffe \ud800 & <b>", [["A\u0001", "B\ufffe"], ["\ud800x", "a & <b>"]], [0, 10, 20]);
+    const bytes = await tablesFile(joinPieces([odd], true), sheetNames([odd.name]), { numbers: true, one: false });
+    if (process.env.OFFICE_OUT) fs.writeFileSync(`${process.env.OFFICE_OUT}/pdf odd.xlsx`, bytes);
+    const zip = await JSZip.loadAsync(bytes);
+    for (const f of Object.values(zip.files).filter((x) => /\.(xml|rels)$/.test(x.name))) {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(await f.async("uint8array"));
+      expect(text).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/);
+    }
   });
 
   it("copies codes as text", () => {

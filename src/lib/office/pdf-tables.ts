@@ -407,31 +407,45 @@ function titleFor(t: Found, lines: TextLine[], all: Found[]): string {
 export function recut(t: Found, x: number[]): TableRow[] {
   if (x.length === t.x.length && x.every((v, i) => v === t.x[i])) return t.rows;
   const n = x.length - 1;
-  const lay = (r: TableRow, l: TextLine) => {
-    for (const p of glue(l.i)) {
-      const c = clampAt(x, p.x + p.w / 2);
-      const inside = Math.min(p.x + p.w, x[c + 1]) - Math.max(p.x, x[c]);
-      // A piece that crosses a line is shared out word by word.
-      if (inside >= p.w * 0.85) put(r, c, p.s, p.sure);
-      else for (const m of p.s.matchAll(/\S+/g)) put(r, clampAt(x, p.x + (p.w * (m.index + m[0].length / 2)) / p.s.length), m[0], p.sure);
+  const fits = (r: TableRow, p: Word) => {
+    const c = clampAt(x, p.x + p.w / 2);
+    const ok = Math.min(p.x + p.w, x[c + 1]) - Math.max(p.x, x[c]) >= p.w * 0.85;
+    if (ok) put(r, c, p.s, p.sure);
+    return ok;
+  };
+  const lay = (r: TableRow, words: Word[]) => {
+    for (const p of glue(words)) {
+      if (fits(r, p)) continue;
+      // A piece that crosses a line is shared out word by word. Letters that touch, such as the parts of one number, stay together.
+      const own = words.filter((w) => w.x >= p.x - 0.01 && w.x + w.w <= p.x + p.w + 0.01);
+      for (const q of glue(own, 0.12)) {
+        if (fits(r, q)) continue;
+        for (const m of q.s.matchAll(/\S+/g)) put(r, clampAt(x, q.x + (q.w * (m.index + m[0].length / 2)) / q.s.length), m[0], q.sure);
+      }
     }
   };
   if (t.band) {
     const rows = new Map<number, TableRow>();
-    for (const l of t.words)
+    for (const l of t.words) {
+      // On one line of text, words can sit in different rows, next to a cell merged downwards.
+      const at = new Map<number, Word[]>();
       for (const w of l.i) {
         const b = t.band(w.x + w.w / 2, w.y - w.h * 0.3);
-        const r = rows.get(b) ?? blankRow(n, w.y - w.h, w.y + 2);
-        rows.set(b, r);
-        r.bottom = w.y + 2;
-        lay(r, { ...l, i: [w] });
+        at.set(b, [...(at.get(b) ?? []), w]);
       }
+      for (const [b, words] of at) {
+        const r = rows.get(b) ?? blankRow(n, l.y - l.h, l.y + 2);
+        rows.set(b, r);
+        r.bottom = Math.max(r.bottom, l.y + 2);
+        lay(r, words);
+      }
+    }
     return [...rows].sort((a, b) => a[0] - b[0]).map((r) => r[1]);
   }
   return carryOn(
     t.words.map((l) => {
       const r = blankRow(n, l.y - l.h, l.y + l.h * 0.3);
-      lay(r, l);
+      lay(r, l.i);
       return r;
     }),
     t.rows,
@@ -460,14 +474,20 @@ export interface Joined {
 /** Whether a table goes on from the last one on the page before. */
 export const goesOn = (a: Piece, b: Piece) => b.page === a.page + 1 && a.last && b.first && a.x.length === b.x.length && a.x.every((v, i) => Math.abs(v - b.x[i]) < 40);
 
+/** Another table's headings: words where the table above has numbers. */
+const startsNew = (above: { cells: string[] }[], row: { cells: string[] }) => {
+  const [style, kinds] = [styleOf(above), kindsOf(above, true)];
+  const seen = row.cells.filter((v, c) => v && kinds[c] === "Number");
+  return seen.length > 0 && !seen.some((v) => readNumber(v, style));
+};
 export function joinPieces(pieces: Piece[], join: boolean): Joined[] {
   const out: Joined[] = [];
   let before: Piece | null = null;
   for (const p of pieces) {
     const rows = p.rows.map((r, at) => ({ cells: r.cells, from: p.id, at }));
     const a = out.at(-1);
-    if (join && before && a && goesOn(before, p)) {
-      const same = rows[0].cells.join("\u0001").toLowerCase() === a.rows[0].cells.join("\u0001").toLowerCase();
+    const same = !!a && rows[0].cells.join("\u0001").toLowerCase() === a.rows[0].cells.join("\u0001").toLowerCase();
+    if (join && before && a && goesOn(before, p) && (same || !startsNew(a.rows, rows[0]))) {
       a.rows.push(...rows.slice(same ? 1 : 0));
       a.pages.push(p.page);
     } else out.push({ name: p.name, rows, pages: [p.page] });
