@@ -362,13 +362,19 @@ export function findTables(lines: TextLine[], { H, V }: Ruling): Found[] {
 const clampAt = (x: number[], v: number) => Math.min(x.length - 2, Math.max(0, x.findLastIndex((e) => e <= v)));
 
 /** A line with nothing in the first column, close under the one above, goes on with that row's cells. */
-function carryOn(rows: TableRow[]): TableRow[] {
+function carryOn(rows: TableRow[], before: TableRow[] = []): TableRow[] {
   const gap = middle(rows.slice(1).map((r, i) => r.bottom - rows[i].bottom));
   const out: TableRow[] = [];
+  // Lines that made one row before stay together, whatever happens to the columns.
+  const rowOf = (r: TableRow) => before.findIndex((b) => b.bottom >= r.bottom - 0.01);
+  let last = -1;
   for (const r of rows) {
     const p = out.at(-1);
+    const own = rowOf(r);
+    const same = own >= 0 && own === last;
+    last = own;
     const full = r.cells.filter(Boolean).length;
-    if (p && !r.cells[0] && full <= Math.max(1, r.cells.length / 3) && r.bottom - p.bottom < gap * 0.95 && r.cells.every((v, i) => !v || p.cells[i])) {
+    if (p && (same || (!r.cells[0] && full <= Math.max(1, r.cells.length / 3) && r.bottom - p.bottom < gap * 0.95 && r.cells.every((v, i) => !v || p.cells[i])))) {
       r.cells.forEach((v, i) => v && put(p, i, v, r.sure[i]));
       p.bottom = r.bottom;
     } else out.push(r);
@@ -428,6 +434,7 @@ export function recut(t: Found, x: number[]): TableRow[] {
       lay(r, l);
       return r;
     }),
+    t.rows,
   );
 }
 

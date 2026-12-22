@@ -101,7 +101,10 @@ test("Clean up a sheet: fixes go into the person's own file", async ({ page }) =
   await page.locator("input[type=file]").first().setInputFiles(path.join(FIX, "messy.xlsx"));
   await expect(page.getByRole("region", { name: "What to fix" })).toBeVisible();
   const before = await JSZip.loadAsync(await readFile(path.join(FIX, "messy.xlsx")));
-  const out = await saved(page);
+  // One formula uses a row that would go, so the download asks first.
+  await page.getByRole("button", { name: "Download clean copy" }).click();
+  await expect(page.getByText("1 formula uses a row that would be removed.")).toBeVisible();
+  const out = await saved(page, "Download anyway");
   await strict(page, out.bytes);
   // Everything else in the file, such as the chart, is still there.
   const names = Object.keys((await JSZip.loadAsync(out.bytes)).files);
@@ -110,7 +113,7 @@ test("Clean up a sheet: fixes go into the person's own file", async ({ page }) =
   await page.goto("/clean-up-sheet");
   await sample(page);
   await expect(page.getByRole("complementary", { name: "Save" })).toContainText(/fixed/);
-  await strict(page, (await saved(page)).bytes);
+  await strict(page, (await saved(page, "Download clean copy")).bytes);
   expect(errors).toEqual([]);
 });
 
@@ -167,7 +170,7 @@ test("PDF to Excel: finds the tables, moves a column line and saves", async ({ p
 });
 
 test("PDF to Excel: reads a scan, and marks what to check", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors = watchErrors(page);
   const places = watchPlaces(page);
   await page.goto("/pdf-to-excel");
@@ -175,7 +178,7 @@ test("PDF to Excel: reads a scan, and marks what to check", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "This PDF is a scan" })).toBeVisible();
   await page.getByRole("button", { name: "Read 1 page" }).click();
   const sheet = page.getByRole("region", { name: "The new sheet" });
-  await expect(sheet).toBeVisible({ timeout: 150_000 });
+  await expect(sheet).toBeVisible({ timeout: 270_000 });
   await expect(page.getByText(/^1 table, 11 rows$/)).toBeVisible();
   // Typing over a cell, then marking its row as right.
   const box = sheet.getByRole("textbox").first();

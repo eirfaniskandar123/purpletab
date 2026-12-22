@@ -439,11 +439,12 @@ function PagePanel({ file, page, table: t, tables, onAt, onTable }: { file: File
   const v = viewOf(t);
   const moved = x.length !== t.found.x.length || x.some((n, i) => n !== t.found.x[i]);
 
-  // Rows keep their checks when a line is moved, unless the columns themselves change.
+  // Rows keep their checks when a line is moved, unless there are more or fewer columns or rows.
   const lay = (f: (x: number[]) => number[]) =>
     onTable((was) => {
       const next = f(was.x);
-      return { x: next, ...(next.length === was.x.length ? {} : { fixes: {}, right: [] }) };
+      const same = next.length === was.x.length && recut(was.found, next).length === viewOf(was).raw.length;
+      return { x: next, ...(same ? {} : { fixes: {}, right: [] }) };
     });
   const move = (k: number, to: number) => lay((l) => l.map((n, i) => (i === k ? Math.max(l[k - 1] + NARROW, Math.min(l[k + 1] - NARROW, to)) : n)));
   const add = () => {

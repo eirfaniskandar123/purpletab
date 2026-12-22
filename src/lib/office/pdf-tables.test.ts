@@ -31,6 +31,11 @@ describe("finding tables", () => {
     expect(rows[0]).toEqual(["Code", "Item", "Sold as", "Price (RM)", "In stock"]);
     expect(rows).toHaveLength(12);
     expect(rows[3]).toEqual(["00532", "Ballpoint pens, blue, medium point, with rubber grip", "Box of 50", "18.00", "112"]);
+    // Without the first line, a wrapped line stays in its row.
+    const [t] = one.tables;
+    const wide = cells(recut(t, [t.x[0], ...t.x.slice(2)]));
+    expect(wide).toHaveLength(12);
+    expect(wide[3][0]).toBe("00532 Ballpoint pens, blue, medium point, with rubber grip");
     expect(two.tables.map((t) => t.how).sort()).toEqual(["lines", "space"]);
     expect(two.tables.every((t) => !t.weak)).toBe(true);
   }, 30_000);
