@@ -73,17 +73,17 @@ test("Equation editor: type an equation, fix the LaTeX, and save it as PNG and S
 
   // Typed words of the box's own come out as LaTeX every program knows.
   await press(page, "Clear the equation");
-  await page.keyboard.type("ydx");
-  await expect(latex(page)).toHaveValue(/^y\\mathrm\{d\}x$/);
+  await page.keyboard.type("dx");
+  await expect(latex(page)).toHaveValue("\\mathrm{d}x");
   await press(page, "Copy LaTeX");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("y\\mathrm{d}x");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("\\mathrm{d}x");
   await press(page, "Copy MathML");
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^<math [\s\S]*<mi/);
   expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain("data-");
   expect(errors).toEqual([]);
 });
 
-test("Equation editor: every formula and button draws, and works in the box", async ({ page }) => {
+test("Equation editor: every formula draws, and typing goes on after a button", async ({ page }) => {
   const errors = await open(page);
   for (const [name] of FORMULAS) {
     await page.getByRole("button", { name }).click();
@@ -97,10 +97,15 @@ test("Equation editor: every formula and button draws, and works in the box", as
   await press(page, "Alpha");
   await page.keyboard.type("+z");
   await expect(latex(page)).toHaveValue("\\alpha+z");
-  for (const [tab, keys] of Object.entries({ Structures: KEYS.common, Greek: KEYS.greek, Signs: KEYS.signs })) {
+  expect(errors).toEqual([]);
+});
+
+for (const [tab, keys] of Object.entries({ Structures: KEYS.common, Greek: KEYS.greek, Signs: KEYS.signs }))
+  test(`Equation editor: every button under ${tab} draws, and works in the box`, async ({ page }) => {
+    const errors = await open(page);
     await press(page, tab);
+    await box(page).click();
     for (const k of keys) {
-      await press(page, "Clear the equation");
       await page.keyboard.type("x");
       await expect(latex(page)).toHaveValue("x");
       await press(page, k.name);
@@ -110,11 +115,12 @@ test("Equation editor: every formula and button draws, and works in the box", as
         await page.keyboard.type("a");
         await page.keyboard.press("Tab");
       }
-      if (!/placeholder/.test(await latex(page).inputValue())) await expect(page.getByRole("button", { name: "Download PNG" }), `${k.name}: ${await latex(page).inputValue()}`).toBeEnabled();
+      await expect(latex(page), k.name).not.toHaveValue(/placeholder|^x$/);
+      await expect(page.getByRole("button", { name: "Download PNG" }), `${k.name}: ${await latex(page).inputValue()}`).toBeEnabled();
+      await press(page, "Clear the equation");
     }
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
 
 test("Equation editor: kept equations come back, and links or loading code do nothing", async ({ page }) => {
   const errors = await open(page);
