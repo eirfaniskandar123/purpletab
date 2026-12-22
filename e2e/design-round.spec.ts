@@ -260,7 +260,7 @@ test("AI tools: in the bar from a laptop up, under More below that, and a page w
   const card = page.getByRole("region", { name: "Section preview" });
   await expect(card.getByText("4 tools · runs in your browser")).toBeVisible();
   await expect(card.getByRole("link", { name: "Voice cleanup" })).toHaveAttribute("href", "/voice-cleanup");
-  await bar.getByRole("link", { name: "AI tools" }).click();
+  await bar.getByRole("link", { name: "AI tools", exact: true }).click();
   await expect(page).toHaveURL(/\/ai-tools/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("AI tools");
   const main = page.getByRole("main");
