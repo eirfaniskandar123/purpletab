@@ -272,12 +272,13 @@ export function FeedPlanner() {
   const wipe = async () => {
     setAsking(false);
     fresh.current = [];
-    // The empty plan is saved a moment later, so the photos are gone from the store either way.
-    setPlan(emptyPlan(today));
+    const none = emptyPlan(today);
+    setPlan(none);
     setPics(new Map());
     setSel("");
     say("Your plan is deleted from this browser.");
-    await clearPlan().catch(() => setKept(false));
+    // Saved now, in one step that also drops every photo. A quick reload then shows the empty plan, not the sample.
+    await savePlan(none, []).catch(() => setKept(false));
   };
 
   const at = plan?.posts.findIndex((p) => p.id === sel) ?? -1;
