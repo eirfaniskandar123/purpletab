@@ -52,6 +52,11 @@ const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; r
     p: "Pick by what you need to do with your file.",
     first: "Tool",
     rows: [
+      ["Combine Excel files", "The same sheet from several people or months", "Matches the columns by name"],
+      ["Split a sheet", "One long sheet to share out by branch or month", "A file for each, in a ZIP"],
+      ["Compare two sheets", "Two versions of a list", "Shows what changed, row by row"],
+      ["Clean up a sheet", "Repeats, extra spaces and mixed dates", "Keeps your file’s look"],
+      ["PDF to Excel", "Tables stuck in a PDF or a scan", "Numbers you can add up"],
       ["CSV studio", "A CSV to look through or tidy up", "Sort, search, remove repeats"],
       ["JSON studio", "A big JSON file or API reply to explore", "Tree, search, paths, CSV"],
       ["CSV to JSON", "Data for an app, an API or a chart", "Numbers kept exactly"],

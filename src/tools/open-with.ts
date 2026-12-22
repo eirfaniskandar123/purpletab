@@ -48,6 +48,8 @@ interface Opens {
 }
 
 const DATA = 50 * MIB;
+/** Spreadsheets that only Excel to PDF reads. */
+const OLD = [".ods", ".xltx", ".xltm"];
 
 /** Tools without a list of types in the registry. */
 const OPENS: Record<string, Opens> = {
@@ -56,7 +58,11 @@ const OPENS: Record<string, Opens> = {
   "csv-to-sql": { kinds: ["csv", "text"], max: DATA },
   "json-studio": { kinds: ["json"], max: DATA },
   "excel-to-pdf": { kinds: ["sheet", "csv"], max: DATA },
-  "match-data": { kinds: ["sheet", "csv"], except: [".ods", ".xltx", ".xltm"], many: true, max: DATA },
+  "match-data": { kinds: ["sheet", "csv"], except: OLD, many: true, max: DATA },
+  "combine-excel": { kinds: ["sheet", "csv"], except: OLD, many: true, max: DATA },
+  "split-sheet": { kinds: ["sheet", "csv"], except: OLD, max: DATA },
+  "compare-sheets": { kinds: ["sheet", "csv"], except: OLD, many: true, max: DATA },
+  "clean-up-sheet": { kinds: ["sheet", "csv"], except: OLD, max: DATA },
   "json-to-typescript": { kinds: ["json"], max: DATA },
   "json-formatter": { kinds: ["json"], max: 5 * MIB },
   "word-counter": { kinds: ["text"], max: 5 * MIB },
@@ -101,7 +107,7 @@ const OPENS: Record<string, Opens> = {
   "duplicate-finder": { kinds: ANY, many: true, max: Infinity },
   "csv-to-table": { kinds: ["csv", "text"], max: 5 * MIB },
   "charts-from-csv": { kinds: ["csv"], max: DATA },
-  "remove-personal-details": { kinds: ["sheet", "csv"], except: [".ods", ".xltx", ".xltm"], max: DATA },
+  "remove-personal-details": { kinds: ["sheet", "csv"], except: OLD, max: DATA },
   "journal-figure": { kinds: ["image", "pdf"], types: [...STILL_IMAGES, "application/pdf"], many: true, max: 50 * MIB },
   "docs-builder": { kinds: ["doc"], max: 300 * MIB },
   "bibtex-ris-converter": { kinds: ["refs"], max: 20 * MIB },
@@ -119,10 +125,10 @@ const BEST: Record<string, string[]> = {
   image: ["compress-image", "resize-image", "remove-background", "convert-to-webp", "crop-image", "image-to-pdf"],
   "image/heic": ["heic-to-jpg", "convert-to-jpg", "compress-image", "image-to-pdf"],
   "image/svg+xml": ["svg-to-png", "svg-optimizer", "icon-refactor"],
-  pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf"],
-  csv: ["csv-studio", "csv-to-json", "match-data"],
+  pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf", "pdf-to-excel"],
+  csv: ["csv-studio", "clean-up-sheet", "csv-to-json", "match-data", "combine-excel"],
   refs: ["bibtex-ris-converter", "citation-generator"],
-  sheet: ["excel-to-pdf", "match-data"],
+  sheet: ["excel-to-pdf", "clean-up-sheet", "combine-excel", "split-sheet", "compare-sheets", "match-data"],
   json: ["json-studio", "json-formatter"],
   text: ["word-counter", "text-cleaner", "case-converter"],
   html: ["link-extractor", "text-cleaner"],

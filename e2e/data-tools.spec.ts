@@ -93,11 +93,11 @@ test("CSV to SQL: types, dialects and escaping", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Data tools section page lists the CSV tools", async ({ page }) => {
+test("Excel & data section page lists the CSV tools", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/data-tools");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data tools");
-  for (const name of ["CSV studio", "JSON studio", "CSV to JSON", "JSON to TypeScript", "CSV to SQL"]) await expect(page.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Excel & data tools");
+  for (const name of ["Combine Excel files", "PDF to Excel", "CSV studio", "JSON studio", "CSV to JSON", "JSON to TypeScript", "CSV to SQL"]) await expect(page.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

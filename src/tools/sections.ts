@@ -91,7 +91,7 @@ const RAW: Raw[] = [
     popular: ["Merge PDF", "Compress PDF", "Sign PDF"],
     groups: [
       ["Organise", ["merge-pdf", "split-pdf", "organize-pdf", "crop-pdf"]],
-      ["Convert", ["image-to-pdf", "excel-to-pdf", "pdf-to-jpg", "pdf-to-text", "+text-from-picture"]],
+      ["Convert", ["image-to-pdf", "excel-to-pdf", "pdf-to-excel", "pdf-to-jpg", "pdf-to-text", "+text-from-picture"]],
       ["Edit & compress", ["compress-pdf", "add-page-numbers", "watermark-pdf"]],
       ["Sign & protect", ["sign-pdf", "protect-pdf", "redact-pdf"]],
     ],
@@ -138,14 +138,14 @@ const RAW: Raw[] = [
   },
   {
     id: "data",
-    name: "Data",
-    title: "Data tools",
+    name: "Excel & data",
+    title: "Excel & data tools",
     href: "/data-tools",
     icon: Sheet,
-    line: "Look at, clean, match and convert Excel, CSV and JSON files.",
-    popular: ["CSV studio", "JSON studio", "CSV to JSON"],
+    line: "Combine, split, compare and clean Excel files, and work with CSV and JSON.",
+    popular: ["Combine Excel files", "PDF to Excel", "CSV studio"],
     groups: [
-      ["Excel files", ["combine-excel", "split-sheet", "compare-sheets", "clean-up-sheet"]],
+      ["Excel files", ["combine-excel", "split-sheet", "compare-sheets", "clean-up-sheet", "+pdf-to-excel", "+excel-to-pdf"]],
       ["View & clean", ["csv-studio", "match-data", "json-studio", "+remove-personal-details"]],
       ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql", "+csv-to-table"]],
       ["Make", ["charts-from-csv", "mock-data"]],

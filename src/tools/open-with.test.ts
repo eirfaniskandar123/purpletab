@@ -34,9 +34,11 @@ describe("which tools can open a file", () => {
     expect(slugs([file("a.heic")])[0]).toBe("heic-to-jpg");
     expect(slugs([file("a.svg", "image/svg+xml")])[0]).toBe("svg-to-png");
     expect(slugs([file("a.pdf")])[0]).toBe("compress-pdf");
-    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "csv-to-json", "match-data", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "csv-to-table", "remove-personal-details", "charts-from-csv", ...ANY]);
-    expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", "match-data", "remove-personal-details", ...ANY]);
-    expect(slugs([file("data.xlsx"), file("list.xlsx")])).toEqual(["match-data", ...MANY_ANY]);
+    expect(slugs([file("a.csv")])).toEqual(["csv-studio", "clean-up-sheet", "csv-to-json", "match-data", "combine-excel", "excel-to-pdf", "statistics-calculator", "csv-to-sql", "split-sheet", "compare-sheets", "csv-to-table", "remove-personal-details", "charts-from-csv", ...ANY]);
+    expect(slugs([file("Q4 sales.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")])).toEqual(["excel-to-pdf", "clean-up-sheet", "combine-excel", "split-sheet", "compare-sheets", "match-data", "remove-personal-details", ...ANY]);
+    expect(slugs([file("data.xlsx"), file("list.xlsx")])).toEqual(["combine-excel", "compare-sheets", "match-data", ...MANY_ANY]);
+    for (const s of ["combine-excel", "split-sheet", "compare-sheets", "clean-up-sheet"]) expect(slugs([file("budget.ods")])).not.toContain(s);
+    expect(slugs([file("a.pdf")])).toContain("pdf-to-excel");
     expect(slugs([file("budget.ods")])).not.toContain("match-data");
     expect(slugs([file("budget.ods")])).not.toContain("remove-personal-details");
     expect(slugs([file("cells.png", "image/png"), file("growth.png", "image/png")])).toContain("journal-figure");
