@@ -311,7 +311,7 @@ function Editor({ media, onClose, before, onLeave }: { media: OpenVideo; onClose
                   Line {Math.min(tap + 1, lines.length)} of {lines.length}. Press the button, or the space bar, the moment each line is spoken.
                 </p>
                 <p className="text-xl font-semibold wrap-anywhere">{lines[tap]?.text || "That was the last line."}</p>
-                <p className="min-h-5 text-sm text-muted-foreground">{lines[tap + 1] && `Next: ${lines[tap + 1].text}`}</p>
+                <p className="min-h-5 text-sm text-muted-foreground">{lines[tap + 1] && <>Next: <bdi>{lines[tap + 1].text}</bdi></>}</p>
                 <div className="flex flex-wrap justify-center gap-2.5">
                   <Button ref={tapButton} variant="outline" size="lg" className="border-foreground bg-foreground text-background hover:bg-foreground/85" onPointerDown={(e) => !e.button && hit()} onClick={(e) => e.detail === 0 && hit()}>
                     <Timer /> {tap < lines.length ? "This line starts now" : "The last line ends now"}
@@ -643,7 +643,7 @@ function Timeline({ stage, film, lines, active, problems, still, onChange }: Tim
                   )}
                   style={{ left: `${pct(l.start)}%`, width: `max(6px, ${((l.end - l.start) / width) * 100}% - 2px)` }}
                 >
-                  <span className="truncate">{l.text}</span>
+                  <span dir="auto" className="truncate">{l.text}</span>
                 </button>
               ),
             )}
