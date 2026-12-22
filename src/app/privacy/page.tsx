@@ -75,6 +75,9 @@ export default function Privacy() {
             <strong>Citation generator</strong> keeps your reference list and the style you picked, so they&apos;re there next time.
           </li>
           <li>
+            <strong>Equation editor</strong> keeps the equations you choose to keep. Remove them on its page.
+          </li>
+          <li>
             <strong>Pixel Profile Maker</strong> keeps your current drawing and recently used colours, so you can continue later.
           </li>
           <li>

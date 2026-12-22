@@ -107,6 +107,7 @@ import {
   MonitorUp,
   ZoomIn,
   Microscope,
+  Radical,
 } from "lucide-react";
 
 export type Category = "optimize" | "convert" | "edit" | "create" | "text" | "media" | "data" | "code";
@@ -2711,6 +2712,32 @@ const ALL_TOOLS: ToolDef[] = [
       PRIVACY_FAQ,
     ],
     next: ["color-blindness-check", "charts-from-csv", "annotate-screenshot"],
+  },
+  {
+    slug: "equation-editor",
+    name: "Equation editor",
+    short: "Write an equation the way it looks, or in LaTeX, and save it as a picture.",
+    category: "create",
+    icon: Radical,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Equation editor: write equations and save them as PNG or SVG",
+    description: "Write an equation the way it looks, or in LaTeX, and save it as a sharp PNG or SVG for a paper, slides or a poster. With ready-made statistics formulas, Greek letters and signs. Free, in your browser.",
+    howTo: ["Type your equation, or start from a ready-made one.", "Set the size, the colour and the background.", "Download it as PNG or SVG, or copy the LaTeX or MathML."],
+    details: [
+      "Type in the box and the equation takes shape as you go: / makes a fraction, ^ a power and _ a lower index. The LaTeX is always below it, and you can change either one.",
+      "Eleven formulas are ready to use, from the mean and standard deviation to a t test, chi-square, logistic regression and sample size. Buttons add fractions, roots, sums, integrals, matrices, Greek letters and signs.",
+      "PNG comes at 150, 300 or 600 dpi, with a clear or white background, and the size on paper is written in the file. SVG stays sharp at any size, and its letters are shapes, so it needs no fonts.",
+      "Keep the equations of a paper in a list, and open one again to change it. When the LaTeX has a mistake, the page says what to fix.",
+    ],
+    faq: [
+      { q: "Where are my kept equations?", a: "In this browser, on this device. They aren't uploaded. Remove them one by one, or clear the site's data in your browser to delete them all." },
+      { q: "PNG or SVG?", a: "SVG if your program takes it, because it can be made larger without blur. PNG works everywhere: use 300 dpi for a paper and 600 for a poster." },
+      { q: "Which LaTeX does it know?", a: "The usual math commands, with matrices, cases, aligned lines and AMS symbols. Your own \\newcommand definitions, chemistry with \\ce, and equation numbers from \\tag don't work here." },
+      { q: "Is my equation uploaded?", a: "No. It's drawn in your browser. The editor's own code and letters load from this site the first time you open the page." },
+    ],
+    next: ["citation-generator", "journal-figure", "statistics-calculator"],
   },
   {
     slug: "charts-from-csv",

@@ -89,6 +89,9 @@ export function headerRules(dev = false) {
     { path: "/ai/*", headers: [["Cache-Control", year]] },
     // The PDF fonts live in a numbered folder, so a new version gets a new address.
     { path: "/vendor/pdf-fonts-1/*", headers: [["Cache-Control", year]] },
+    // The Equation editor's files: the folder names have the versions in them.
+    { path: "/vendor/mathjax-*", headers: [["Cache-Control", year]] },
+    { path: "/vendor/mathlive-*", headers: [["Cache-Control", year]] },
     // The service worker must be checked on every visit, so updates arrive straight away.
     { path: "/sw.js", headers: [["Cache-Control", "no-cache, no-store, must-revalidate"]] },
     ...["/ui.css", "/ui.js", "/ui.min.css", "/ui.min.js"].map((path) => ({ path, headers: /** @type {[string, string][]} */ ([["Cache-Control", hour]]) })),

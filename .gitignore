@@ -41,6 +41,8 @@ yarn-error.log*
 /public/_headers
 /public/_redirects
 /public/ai/ort-*/
+/public/vendor/mathjax-*/
+/public/vendor/mathlive-*/
 
 # typescript
 *.tsbuildinfo

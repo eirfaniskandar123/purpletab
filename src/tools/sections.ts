@@ -204,7 +204,7 @@ const RAW: Raw[] = [
     groups: [
       ["Plan a study", ["statistics-calculator", "sample-size-calculator", "random-groups"]],
       ["Get your data ready", ["remove-personal-details", "+csv-studio"]],
-      ["Write it up", ["citation-generator", "bibtex-ris-converter", "journal-figure", "csv-to-table", "+charts-from-csv"]],
+      ["Write it up", ["citation-generator", "bibtex-ris-converter", "journal-figure", "equation-editor", "csv-to-table", "+charts-from-csv"]],
     ],
   },
 ];

@@ -23,6 +23,8 @@ LocalTab ships with the following runtime dependencies. Each is used under its o
 | [uqr](https://github.com/unjs/uqr) | MIT | Making QR codes in the QR code generator |
 | [svgo](https://github.com/svg/svgo) | MIT | Making files smaller in SVG optimizer. Runs in a worker, loaded only on that page |
 | [markdown-it](https://github.com/markdown-it/markdown-it) | MIT | Reading Markdown in the Markdown editor |
+| [MathJax](https://github.com/mathjax/MathJax) and its New Computer Modern letter shapes | **Apache-2.0** | Drawing equations in the Equation editor. `scripts/copy-math-files.mjs` copies its files, unmodified, into `public/vendor/mathjax-<version>/` with the licence. Loaded only on that page |
+| [MathLive](https://github.com/arnog/mathlive), with the [KaTeX](https://github.com/KaTeX/KaTeX) fonts | MIT | The box people type equations in. Its fonts are copied into `public/vendor/mathlive-<version>/` with the licence. Loaded only on that page |
 | [gifenc](https://github.com/mattdesl/gifenc) | MIT | Making animated GIFs in the GIF maker |
 | [heic-to](https://github.com/hoppergee/heic-to), which bundles [libheif](https://github.com/strukturag/libheif) and [libde265](https://github.com/strukturag/libde265) | **LGPL-3.0** | Opening iPhone (HEIC) photos in browsers that can't open them natively |
 | [mediabunny](https://github.com/Vanilagy/mediabunny) | **MPL-2.0** | Reading and writing video and sound files in the media tools. Used unmodified and loaded only when someone opens a file there |

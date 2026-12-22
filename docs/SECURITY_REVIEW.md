@@ -197,3 +197,14 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Logos | The real type of each picture is checked and its size capped at 50 MB before it is drawn on a canvas, so an SVG can't run scripts or load other files |
 | Subtitle files | Capped at 5 MB and 5,000 lines, and read as text. Tags and styling are dropped. Words are drawn on a canvas or shown in text boxes, never put in the page as markup. In a VTT file `&`, `<` and `>` are escaped; a unit test covers it |
 | Storage | Nothing is stored. The page warns before it closes when subtitles haven't been saved |
+
+## Update: 22 December 2026 (remove personal details, journal figure, equation editor)
+
+| Item | Result |
+| --- | --- |
+| CSP | Unchanged. No new outside address. A browser test fails if the Equation editor asks another site for anything |
+| Dependencies | New: MathJax 4.1.3 (Apache-2.0) and MathLive 0.111.4 (MIT), used only by the Equation editor and served from this site. `npm audit` shows only the 3 moderate css-what warnings accepted on 19 December |
+| LaTeX | Untrusted. Commands that add links, ids or styles (`html`), load extensions (`\require`) or define commands are off, so nothing typed becomes a link or loads a file. The picture is an SVG made of shapes, shown through `<img>` or as nodes MathJax made. Its text parts are text nodes |
+| Spreadsheets with personal details | Read in the browser, never stored or sent. The new file is written from nothing with only the chosen sheet, so other sheets, notes, hidden columns, formulas and the author's name can't be left in it. A browser test unpacks the saved Excel file and looks for the names. Codes and secret days come from `crypto.getRandomValues`. The page says that names in comments can be missed, and doesn't promise that nobody can be found |
+| Figures | The real type of each picture is checked and its size capped at 50 MB. PDFs are drawn by PDF.js, or placed whole inside the new PDF |
+| Storage | Equations are kept in localStorage (`localtab:equations`) only when someone presses Keep, checked when they are read, and never sent. Disclosed in the Privacy Policy. The other two tools store nothing |
