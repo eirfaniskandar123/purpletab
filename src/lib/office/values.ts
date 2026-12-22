@@ -108,7 +108,7 @@ export function typeTable(s: SheetTable): { sheet: SheetTable; unsure: string[] 
   const unsure: string[] = [];
   const jobs: ((c: Cell) => Cell)[] = [];
   for (const { c, name } of s.cols) {
-    const cells = s.rows.flatMap((r) => (r.cells[c]?.t.trim() ? r.cells[c]! : []));
+    const cells = s.rows.flatMap((r) => (r.cells[c]?.t.trim() && !r.cells[c]!.fmt ? r.cells[c]! : []));
     const values = cells.map((x) => x.t.trim());
     if (!values.length) continue;
     // One 00417 makes the whole column codes, so 10418 stays text beside it.
@@ -140,7 +140,7 @@ export function typeTable(s: SheetTable): { sheet: SheetTable; unsure: string[] 
     };
   }
   if (!jobs.length) return { sheet: s, unsure };
-  const make = (r: Row): Row => ({ r: r.r, cells: r.cells.map((x, c) => (x && jobs[c] ? jobs[c](x) : x)) });
+  const make = (r: Row): Row => ({ r: r.r, cells: r.cells.map((x, c) => (x && !x.fmt && jobs[c] ? jobs[c](x) : x)) });
   const all = s.all.map((r, i) => (i > s.hi ? make(r) : r));
   const byRow = new Map(all.map((r) => [r.r, r]));
   return { sheet: { ...s, all, rows: s.rows.map((r) => byRow.get(r.r)!) }, unsure };

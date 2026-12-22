@@ -112,7 +112,7 @@ function Editor({ book, raw }: { book: Book; raw: SheetTable }) {
             options={[
               { value: "col", label: "By a column" },
               { value: "date", label: "By date" },
-              { value: "rows", label: "By number of rows" },
+              { value: "rows", label: "By row count" },
             ]}
             onChange={(how) => set({ how })}
           />

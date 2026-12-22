@@ -145,6 +145,7 @@ const RAW: Raw[] = [
     line: "Look at, clean, match and convert Excel, CSV and JSON files.",
     popular: ["CSV studio", "JSON studio", "CSV to JSON"],
     groups: [
+      ["Excel files", ["combine-excel", "split-sheet", "compare-sheets"]],
       ["View & clean", ["csv-studio", "match-data", "json-studio", "+remove-personal-details"]],
       ["Convert", ["csv-to-json", "json-to-typescript", "csv-to-sql", "+csv-to-table"]],
       ["Make", ["charts-from-csv", "mock-data"]],

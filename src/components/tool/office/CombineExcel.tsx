@@ -164,7 +164,7 @@ function Editor({ job, busy, onJob, onAdd }: { job: Job; busy: string; onJob: (j
         <Settings label="Settings">
           {long && (
             <Section title="Rows">
-              <SwitchRow id="combine-from" label="Add a column with the file name" hint="So you can see where each row came from" checked={from} onChange={setFrom} />
+              <SwitchRow id="combine-from" label="Add a file name column" hint="So you can see where each row came from" checked={from} onChange={setFrom} />
               {all.totals > 0 && <SwitchRow id="combine-totals" label="Leave out total rows" hint={`${many(all.totals, "row")} found, so sums aren’t counted twice`} checked={totals} onChange={setTotals} />}
               {all.repeats > 0 && <SwitchRow id="combine-repeats" label="Leave out repeated rows" hint={`${many(all.repeats, "row")} in the same file, the same in every column`} checked={repeats} onChange={setRepeats} />}
             </Section>
@@ -192,7 +192,7 @@ function Editor({ job, busy, onJob, onAdd }: { job: Job; busy: string; onJob: (j
 }
 
 function FileCard({ piece: p, label, first, only, rest, onUp, onDrop, onSheet, onAll }: { piece: Piece; label: string; first: boolean; only: boolean; rest: number; onUp: () => void; onDrop: () => void; onSheet: (s: SheetTable) => void; onAll: () => void }) {
-  const small = "grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-35";
+  const small = "grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-35";
   return (
     <li data-file={p.book.name} className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-card p-2.5">
       <div className="flex items-center gap-2.5">
@@ -203,16 +203,18 @@ function FileCard({ piece: p, label, first, only, rest, onUp, onDrop, onSheet, o
           <p className="truncate text-sm font-semibold" title={p.book.name}>
             {p.book.name}
           </p>
-          <p className="truncate text-[13px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {many(p.sheet.rows.length, "row")}, <HeadRow sheet={p.sheet} onSheet={onSheet} />
           </p>
         </div>
-        <button type="button" className={small} aria-label={`Move ${label} up`} disabled={first} onClick={onUp}>
-          <ArrowUp className="size-4" aria-hidden="true" />
-        </button>
-        <button type="button" className={small} aria-label={`Leave out ${label}`} disabled={only} onClick={onDrop}>
-          <X className="size-4" aria-hidden="true" />
-        </button>
+        <div className="-mr-1 flex shrink-0">
+          <button type="button" className={small} aria-label={`Move ${label} up`} disabled={first} onClick={onUp}>
+            <ArrowUp className="size-4" aria-hidden="true" />
+          </button>
+          <button type="button" className={small} aria-label={`Leave out ${label}`} disabled={only} onClick={onDrop}>
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
       {p.book.sheets.length > 1 && (
         <SelectMenu
@@ -279,7 +281,7 @@ function Columns({ job, label, onCols }: { job: Job; label: string[]; onCols: (c
                       value={c.at[p.id] == null ? "" : String(c.at[p.id])}
                       items={[{ value: "", label: "Leave empty" }, ...p.sheet.cols.map((x) => ({ value: String(x.c), label: x.name }))]}
                       onChange={(v) => onCols(setColumn(cols, c.id, p.id, v === "" ? null : Number(v)))}
-                      className={cn("w-40 justify-between", c.guess[p.id] && "border-amber-500", c.at[p.id] == null && "text-muted-foreground")}
+                      className={cn("w-36 justify-between", c.guess[p.id] && "border-amber-500", c.at[p.id] == null && "text-muted-foreground")}
                     />
                   </td>
                 ))}

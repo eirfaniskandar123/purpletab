@@ -4,7 +4,7 @@
  * cells that change. The rest of the sheet's XML is left as it was, so colours, widths, formulas
  * and the other sheets stay the same.
  */
-import { decodeText, detectDelimiter, parseRows } from "@/lib/data/csv";
+import { decodeText, type Delimiter, detectDelimiter, parseRows } from "@/lib/data/csv";
 import { builtInFormat, formatNumber, isDateFormat } from "@/lib/sheet/numfmt";
 import { colIndex, colName } from "@/lib/sheet/types";
 import { SheetError } from "@/lib/sheet/xlsx";
@@ -70,6 +70,8 @@ export interface Book {
   name: string;
   bytes: Uint8Array | null;
   sheets: SheetTable[];
+  /** What separates the values, for a CSV. */
+  sep?: Delimiter;
 }
 
 export const MAX_BOOK_BYTES = 50 * 1024 * 1024;
@@ -281,14 +283,16 @@ export function fromTables(name: string, tables: [name: string, rows: (string | 
 export const sheetName = (s: string) => s.replace(/[\\/?*[\]:]/g, " ").trim().slice(0, 31) || "Data";
 
 /** Rows from CSV text or cells copied from a spreadsheet. */
-export const textRows = (text: string) => parseRows(text, text.split("\n", 1)[0].includes("\t") ? "\t" : detectDelimiter(text));
+export const textRows = (text: string) => parseRows(text, separator(text));
+const separator = (text: string): Delimiter => (text.split("\n", 1)[0].includes("\t") ? "\t" : detectDelimiter(text));
 
 /** Open a spreadsheet file, or say in plain words why not. */
 export async function readBook(file: File, locale?: string): Promise<Book> {
   if (file.size > MAX_BOOK_BYTES) throw new SheetError("it’s larger than 50 MB");
   const buf = await file.arrayBuffer();
   if (/\.(csv|tsv|txt)$/i.test(file.name)) {
-    const book = fromTables(file.name, [[sheetName(file.name.replace(/\.\w+$/, "")), textRows(decodeText(buf).text)]]);
+    const { text } = decodeText(buf);
+    const book: Book = { ...fromTables(file.name, [[sheetName(file.name.replace(/\.\w+$/, "")), textRows(text)]]), sep: separator(text) };
     if (!book.sheets.length) throw new SheetError("it has no rows");
     return book;
   }
@@ -317,6 +321,7 @@ function cellXml(p: string, put: Put, s: string | number | null | undefined): st
   const open = `<${p}c r="${colName(put.c)}${put.r}"${s != null ? ` s="${s}"` : ""}`;
   const { t, n } = put.cell;
   if (put.f != null) return `${open}${n == null ? ' t="str"' : ""}><${p}f>${esc(put.f)}</${p}f><${p}v>${n ?? esc(t)}</${p}v></${p}c>`;
+  if (!t && n == null) return `${open}/>`;
   if (n != null) return `${open}><${p}v>${n}</${p}v></${p}c>`;
   return `${open} t="inlineStr"><${p}is><${p}t xml:space="preserve">${esc(t)}</${p}t></${p}is></${p}c>`;
 }
@@ -415,6 +420,7 @@ export function stylesPatcher(xml: string) {
   const idOf = (fmt: string, locale?: string) => {
     const known = codes.get(fmt);
     if (known != null) return known;
+    if (fmt === "General") return 0;
     for (let i = 1; i < 50; i++) if (builtInFormat(i, locale) === fmt) return i;
     const id = Math.max(163, ...codes.values()) + 1;
     codes.set(fmt, id);
@@ -431,7 +437,7 @@ export function stylesPatcher(xml: string) {
       const from = list[Number(base ?? 0)] ?? list[0];
       list.push(
         from.replace(/^<([^\s/>]+)([^>]*?)(\/?)>/, (_, tag: string, attrs: string, end: string) => {
-          const rest = attrs.replace(/\s(?:numFmtId|applyNumberFormat)="[^"]*"/g, "");
+          const rest = attrs.replace(/\s(?:numFmtId|applyNumberFormat|quotePrefix)="[^"]*"/g, "");
           return `<${tag} numFmtId="${id}"${rest} applyNumberFormat="1"${end}>`;
         }),
       );
