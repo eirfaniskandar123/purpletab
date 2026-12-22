@@ -1,6 +1,6 @@
 /** Made-up shop files for the Excel tools, with the kind of mess real ones have. */
 import { type Book, fromTables } from "@/lib/match/table";
-import { typeTable } from "@/lib/office/values";
+import { isoDay, readDay, readNumber, serialOf, typeTable } from "@/lib/office/values";
 
 const money = (n: number) => n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const two = (n: number) => String(n).padStart(2, "0");
@@ -94,27 +94,38 @@ export function compareSample(): [Book, Book] {
   return [book("price-list-january.xlsx", "Prices", old), book("price-list-february.xlsx", "Prices", now)];
 }
 
+/** A # marks a real number or date, the way Excel keeps one. Everything else is text. */
 export function cleanSample(): Book {
-  return book(
+  const b = book(
     "customers.xlsx",
     "Customers",
     [
       ["Code", "Customer", "Branch", "Joined", "Phone", "Orders", "Spent (RM)"],
-      ["00417", "Harbour Books", "North", "05/01/2026", "012-555 0117", "12", "1,668.00"],
-      ["00418", "  Green Leaf  Café", "", "8 Jan 2026", "0125550118", "3", "540.00"],
-      ["00419", "MAPLE STATIONERY", "", "2026-01-12", "+60 12-555 0119", "40", "2,480.00"],
+      ["00417", "Harbour Books", "North", "#05/01/2026", "012-555 0117", "#12", "#1,668.00"],
+      ["00418", "  Green Leaf  Café", "", "8 Jan 2026", "0125550118", "#3", "540.00"],
+      ["00419", "MAPLE STATIONERY", "", "2026-01-12", "+60 12-555 0119", "#40", "2,480.00"],
       ["00420", "Sunrise Bakery ", "", "19.01.2026", "012 555 0120", "6", "RM 690.00"],
       ["", "", "", "", "", "", ""],
-      ["00421", "Blue Door Studio", "South", "27/01/2026", "012-555 0121", "10", "1,390.00"],
-      ["00422", "Corner Print Shop", "", "03/04/2026", "012-555-0122", "1", "1,215.00"],
-      ["00421", "Blue Door  Studio", "South", "27/01/2026", "012-555 0121", "10", "1,390.00"],
-      ["00423", "LANTERN CAFÉ", "", "2 Mar 2026", "60125550123", "5", "575.00"],
-      ["00424", "Riverside Clinic", "City", "14/03/2026", "012-555 0124", "20", "2,780.00"],
-      ["00425", " Old Mill Kitchen", "", "2026-03-21", "012-555 0125", "4", "652.00"],
+      ["00421", "Blue Door Studio", "South", "#27/01/2026", "012-555 0121", "#10", "#1,390.00"],
+      ["00422", "Corner Print Shop", "", "03/04/2026", "012-555-0122", "#1", "#1,215.00"],
+      ["00421", "Blue Door  Studio", "South", "#27/01/2026", "012-555 0121", "#10", "#1,390.00"],
+      ["00423", "LANTERN CAFÉ", "", "2 Mar 2026", "60125550123", "#5", "575.00"],
+      ["00424", "Riverside Clinic", "City", "#14/03/2026", "012-555 0124", "#20", "#2,780.00"],
+      ["00425", " Old Mill Kitchen", "", "2026-03-21", "012-555 0125", "#4", "#652.00"],
       ["", "", "", "", "", "", ""],
-      ["00426", "Paper Boat Toys", "", "30/03/2026", "012-555 0126", "15", "885.00"],
-      ["00424", "Riverside Clinic", "City", "14/03/2026", "012-555 0124", "20", "2,780.00"],
+      ["00426", "Paper Boat Toys", "", "#30/03/2026", "012-555 0126", "15", "#885.00"],
+      ["00424", "Riverside Clinic", "City", "#14/03/2026", "012-555 0124", "#20", "#2,780.00"],
     ],
     false,
   );
+  for (const r of b.sheets[0].rows)
+    r.cells.forEach((c) => {
+      if (!c) return;
+      c.n = null;
+      if (c.t[0] !== "#") return;
+      const v = c.t.slice(1);
+      const day = readDay(v, "dmy");
+      Object.assign(c, day ? { t: isoDay(day), n: serialOf(day), fmt: "dd/mm/yyyy", show: v } : { t: String(readNumber(v)!.n), n: readNumber(v)!.n, ...(v.includes(".") && { fmt: "#,##0.00", show: v }) });
+    });
+  return b;
 }
