@@ -77,17 +77,33 @@ export class RowMap {
     if (!s) return null;
     return q ? `${p[1]}${s[0]}:${q[1]}${s[1]}` : `${p[1]}${s[0]}`;
   }
+  /**
+   * A reference in a colour rule or a drop-down. $B$3 is a place, but B3 is counted from the rule's first cell, so it
+   * moves by as much as that cell does.
+   */
+  rule(ref: string, by: number): string | null {
+    const ends = ref.split(":").map((x) => /^(\$?[A-Za-z]*)(\$?)(\d*)$/.exec(x)!);
+    // In $3:$4 the first $ is the row's.
+    const fixed = ends.map((m) => !!m[2] || m[1] === "$");
+    if (!ends[0][3] || fixed.every(Boolean)) return this.ref(ref);
+    if (fixed.every((x) => !x) && by === 0) return ref;
+    return ends.map((m, i) => `${m[1]}${m[2]}${Math.max(1, fixed[i] ? this.to(Number(m[3])) : Number(m[3]) + by)}`).join(":");
+  }
   /** A list of areas, as colour rules and drop-downs have. */
   list(sqref: string): string {
     return sqref
       .split(/\s+/)
-      .flatMap((x) => this.ref(x) ?? [])
+      .flatMap((x) => this.ref(x)?.replace(/^([A-Z]+\d+):\1$/, "$1") ?? [])
       .join(" ");
   }
 }
 
 /* ---------- the file ---------- */
 
+/** The first row of a list of areas. */
+const topOf = (sqref: string) => Math.min(...sqref.split(/\s+/).map((x) => areaOf(x.replace(/\$/g, ""))?.r1 ?? 1));
+/** How far a rule's first cell moves. */
+const shiftOf = (map: RowMap, sqref: string) => topOf(map.list(sqref)) - topOf(sqref);
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const setAttr = (attrs: string, name: string, v: string) => attrs.replace(new RegExp(`(\\s${name}\\s*=\\s*)(?:"[^"]*"|'[^']*')`), (_, a: string) => `${a}"${v}"`);
 
@@ -107,13 +123,42 @@ const BLOCKS: [RegExp, string][] = [
   [/^(slicer|timeline)$/i, "slicers"],
   [/^(ctrlProp|control|oleObject)$/, "buttons or objects"],
 ];
-/** Why rows can't be taken out of this sheet, in a few words, or null when they can. */
-export async function rowGuard(bytes: Uint8Array | null, sheet: Pick<SheetTable, "path">): Promise<string | null> {
-  if (!bytes) return null;
+/** One of the sheet's tables. A table keeps its heading, its total row and at least one row between them. */
+export interface TableArea {
+  c1: number;
+  c2: number;
+  /** The heading row, or 0. */
+  head: number;
+  first: number;
+  last: number;
+  /** The total row, or 0. */
+  total: number;
+}
+export interface Guard {
+  /** What stops rows from being taken out, in a few words, or null when they can be. */
+  why: string | null;
+  tables: TableArea[];
+}
+/** Looks for things on a sheet that limit what may be changed. */
+export async function rowGuard(bytes: Uint8Array | null, sheet: Pick<SheetTable, "path">): Promise<Guard> {
+  if (!bytes) return { why: null, tables: [] };
   const { default: Zip } = await import("jszip");
   const zip = await Zip.loadAsync(bytes);
-  for (const r of await relsOf(zip, sheet.path!)) for (const [re, what] of BLOCKS) if (re.test(r.type)) return what;
+  const rels = await relsOf(zip, sheet.path!);
   const xml = (await zip.file(sheet.path!)?.async("string")) ?? "";
+  const tables: TableArea[] = [];
+  for (const r of rels) {
+    if (r.type !== "table") continue;
+    const attrs = /<(?:[\w.-]+:)?table\b([^>]*)>/.exec((await zip.file(r.path)?.async("string")) ?? "")?.[1] ?? "";
+    const a = areaOf(attr(attrs, "ref") ?? "");
+    if (!a) continue;
+    const [head, total] = [attr(attrs, "headerRowCount") !== "0", Number(attr(attrs, "totalsRowCount") ?? 0) > 0];
+    tables.push({ c1: a.c1, c2: a.c2, head: head ? a.r1 : 0, first: a.r1 + (head ? 1 : 0), last: a.r2 - (total ? 1 : 0), total: total ? a.r2 : 0 });
+  }
+  return { why: blocked(rels, xml), tables };
+}
+function blocked(rels: Rel[], xml: string): string | null {
+  for (const r of rels) for (const [re, what] of BLOCKS) if (re.test(r.type)) return what;
   if (/\st="dataTable"/.test(xml)) return "a what-if table";
   for (const m of xml.matchAll(/<(?:[\w.-]+:)?f\s([^>]*\bt="array"[^>]*)>/g)) if (/:/.test(attr(m[1], "ref") ?? "")) return "a formula that fills several cells";
   if (/<(?:[\w.-]+:)?(?:scenarios|customSheetViews)\b/.test(xml)) return "saved scenarios or views";
@@ -143,19 +188,22 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
   const mine = sheets.find((s) => s.path === sheet.path)?.name ?? "";
   const out: Removed = { bytes, lost: 0, loose: 0, formulas: 0 };
 
-  /** A formula with its references moved. `here` says it's on the sheet itself, so A1 means this sheet's A1. */
-  const moved = (f: string, here: boolean, count = true): string => {
+  /**
+   * A formula with its references moved. `here` says it's on the sheet itself, so A1 means this sheet's A1. `by` is
+   * for a rule or a name, where A1 without $ is counted from another cell, and says how far that cell moves.
+   */
+  const moved = (f: string, here: boolean, count = true, by?: number): string => {
     let gone = false;
     const next = eachRef(f, (name, ref) => {
       if (name == null ? !here : !same(name, mine)) return ref;
-      const to = map.ref(ref);
+      const to = by == null ? map.ref(ref) : map.rule(ref, by);
       if (to == null) gone = true;
       return to ?? "#REF!";
     });
     if (count && gone) out.lost++;
     return next;
   };
-  const movedXml = (f: string, here: boolean, count = true) => esc(moved(decode(f), here, count));
+  const movedXml = (f: string, here: boolean, by?: number) => esc(moved(decode(f), here, false, by));
 
   for (const s of sheets) {
     const xml = await read(s.path);
@@ -168,6 +216,18 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
     const here = s.path === sheet.path;
     const { p } = at;
     let inner = xml.slice(at.from, at.to);
+    let [top, tail] = [xml.slice(0, at.from), xml.slice(at.to)];
+    // When the first row of a merged cell goes, what it says moves to the first row that's left.
+    const carry = new Map<number, { c: number; to: number; xml?: string }[]>();
+    if (here)
+      for (const m of tail.matchAll(new RegExp(`<${p}mergeCell\\s([^>]*?)/?>`, "g"))) {
+        const a = areaOf(attr(m[1], "ref") ?? "");
+        if (!a || !map.has(a.r1)) continue;
+        let to = a.r1 + 1;
+        while (to <= a.r2 && map.has(to)) to++;
+        if (to <= a.r2) carry.set(a.r1, [...(carry.get(a.r1) ?? []), { c: a.c1, to }]);
+      }
+    const taken = [...carry.values()].flat();
     const fTag = new RegExp(`<${p}f(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</${p}f>)`);
     if (inner.includes(`<${p}f`)) {
       // A formula filled down is written once. The first cell's text is needed for the others.
@@ -177,10 +237,10 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
       const cell = (all: string, attrs: string, body: string | undefined, col: number) => {
         const m = body ? fTag.exec(body) : null;
         if (!m) return all;
-        const gone = here && map.has(r);
+        const { c } = cellOf(attrs, col);
+        const gone = here && map.has(r) && !carry.get(r)?.some((x) => x.c === c);
         const fa = m[1] ?? "";
         let f = decode(m[2] ?? "");
-        const { c } = cellOf(attrs, col);
         let keep = fa;
         if (attr(fa, "t") === "shared") {
           const id = attr(fa, "si") ?? "";
@@ -206,26 +266,44 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
         return all.replace(body, () => next);
       });
     }
-    let [top, tail] = [xml.slice(0, at.from), xml.slice(at.to)];
     if (here) {
       let r = 0;
+      const cells = tagRe(p, "c");
+      const at = (attrs: string, i: number) => cellRef(attr(attrs, "r") ?? "")?.c ?? i;
       inner = inner.replace(tagRe(p, "row"), (all, attrs: string, body: string | undefined) => {
         r = Number(attr(attrs, "r")) || r + 1;
-        if (map.has(r)) return "";
+        if (map.has(r)) {
+          const want = carry.get(r);
+          if (want && body) [...body.matchAll(cells)].forEach((m, i) => { for (const x of want) if (x.c === at(m[1], i)) x.xml = m[0]; });
+          return "";
+        }
+        for (const x of taken) {
+          if (x.to !== r || !x.xml) continue;
+          const cell = x.xml.replace(/(\sr=")[A-Za-z]+\d+"/, `$1${colName(x.c)}${r}"`);
+          let [i, done] = [-1, false];
+          const next = (body ?? "").replace(cells, (old: string, a: string) => {
+            const c = at(a, ++i);
+            if (done || c < x.c) return old;
+            done = true;
+            return c === x.c ? cell : cell + old;
+          });
+          body = done ? next : next + cell;
+        }
         const to = map.to(r);
         const a = attr(attrs, "r") ? setAttr(attrs, "r", String(to)) : ` r="${to}"${attrs}`;
         const next = body?.replace(new RegExp(`(<${p}c\\s[^>]*?\\br=")([A-Za-z]+)\\d+"`, "g"), (_, x: string, c: string) => `${x}${c}${to}"`);
         return next == null ? `<${p}row${a}/>` : `<${p}row${a}>${next}</${p}row>`;
       });
-      top = top.replace(new RegExp(`<${p}dimension\\b[^>]*?(?:/>|></${p}dimension>)`), "").replace(new RegExp(`(<${p}selection\\b[^>]*?)\\s(?:activeCell|sqref|activeCellId)="[^"]*"`, "g"), "$1").replace(new RegExp(`(<${p}selection\\b[^>]*?)\\s(?:activeCell|sqref|activeCellId)="[^"]*"`, "g"), "$1");
-      tail = moveTail(tail, p, map, (f) => movedXml(f, true, false));
+      top = top.replace(new RegExp(`<${p}dimension\\b[^>]*?(?:/>|></${p}dimension>)`), "").replace(new RegExp(`<${p}selection\\b[^>]*>`, "g"), (x) => x.replace(/\s(?:activeCell|sqref|activeCellId)="[^"]*"/g, ""));
+      tail = moveTail(tail, p, map, (f, by) => movedXml(f, true, by));
     } else {
-      tail = tail.replace(new RegExp(`(<${p}(?:formula|formula1|formula2)>)([^<]*)(</)`, "g"), (_, a: string, f: string, b: string) => a + movedXml(f, false, false) + b);
+      tail = tail
+        .replace(new RegExp(`(<${p}(?:formula|formula1|formula2)>)([^<]*)(</)`, "g"), (_, a: string, f: string, b: string) => a + movedXml(f, false, 0) + b)
+        // Only a small chart in a cell names its cells outright. The newer rules count from their first cell.
+        .replace(/<x14:sparkline\b[\s\S]*?<\/x14:sparkline>|<xm:f>[^<]*<\/xm:f>/g, (x) => x.replace(/(<xm:f>)([^<]*)/, (_, a: string, f: string) => a + movedXml(f, false, x.startsWith("<x14") ? undefined : 0)));
     }
-    // Sparklines and newer colour rules keep their formulas in these.
-    tail = tail.replace(/(<xm:f>)([^<]*)(<\/xm:f>)/g, (_, a: string, f: string, b: string) => a + movedXml(f, here, false) + b);
     // Links to a place in this file.
-    tail = tail.replace(/(<(?:[\w.-]+:)?hyperlink\s[^>]*?\slocation=")([^"]*)"/g, (_, a: string, f: string) => `${a}${movedXml(f.replace(/^#/, ""), here, false)}"`);
+    tail = tail.replace(/(<(?:[\w.-]+:)?hyperlink\s[^>]*?\slocation=")([^"]*)"/g, (_, a: string, f: string) => `${a}${movedXml(f.replace(/^#/, ""), here)}"`);
     zip.file(s.path, top + inner + tail);
   }
 
@@ -234,11 +312,11 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
       if (rel.type === "comments") zip.file(rel.path, (await read(rel.path)).replace(/<((?:[\w.-]+:)?)comment\s([^>]*)>[\s\S]*?<\/\1comment>/g, (all, _, attrs: string) => { const to = map.ref(attr(attrs, "ref") ?? "A1"); return to ? all.replace(/\bref="[^"]*"/, `ref="${to}"`) : ""; }));
       if (rel.type === "vmlDrawing") zip.file(rel.path, moveVml(await read(rel.path), map));
       if (rel.type === "drawing") zip.file(rel.path, (await read(rel.path)).replace(/(<(?:[\w.-]+:)?row>)(\d+)(<\/)/g, (_, a: string, r: string, b: string) => a + (map.to(Number(r) + 1) - 1) + b));
-      if (rel.type === "table") zip.file(rel.path, moveTable(await read(rel.path), map, (f) => movedXml(f, true, false)));
+      if (rel.type === "table") zip.file(rel.path, moveTable(await read(rel.path), map, (f) => movedXml(f, true)));
     }
     // Charts anywhere in the file, and pivot tables that read this sheet.
     for (const path of Object.keys(zip.files)) {
-      if (/^xl\/charts\/chart[^/]*\.xml$/i.test(path)) zip.file(path, (await read(path)).replace(/(<(c|c15|cx):f(?:\s[^>]*)?>)([^<]*)(<\/\2:f>)/g, (_, a: string, _p: string, f: string, b: string) => a + movedXml(f, false, false) + b));
+      if (/^xl\/charts\/chart[^/]*\.xml$/i.test(path)) zip.file(path, (await read(path)).replace(/(<(c|c15|cx):f(?:\s[^>]*)?>)([^<]*)(<\/\2:f>)/g, (_, a: string, _p: string, f: string, b: string) => a + movedXml(f, false) + b));
       if (/^xl\/pivotCache\/pivotCacheDefinition\d*\.xml$/i.test(path))
         zip.file(path, (await read(path)).replace(/<((?:[\w.-]+:)?)worksheetSource\s([^>]*?)(\/?)>/g, (all, q: string, attrs: string, end: string) => {
           const ref = attr(attrs, "ref");
@@ -248,7 +326,7 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
     }
   }
 
-  let wb = wbXml.replace(/(<((?:[\w.-]+:)?)definedName\s[^>]*>)([^<]*)(<\/)/g, (_, a: string, _p: string, f: string, b: string) => a + movedXml(f, false) + b);
+  let wb = wbXml.replace(/(<((?:[\w.-]+:)?)definedName\s[^>]*>)([^<]*)(<\/)/g, (_, a: string, _p: string, f: string, b: string) => a + movedXml(f, false, 0) + b);
   if (out.formulas) {
     // Excel works everything out again when the file opens, so no old total is left showing.
     const p = /<((?:[\w.-]+:)?)workbook\b/.exec(wb)?.[1] ?? "";
@@ -271,7 +349,7 @@ export async function removeRows(bytes: Uint8Array, sheet: Pick<SheetTable, "pat
 }
 
 /** What comes after the rows in a sheet: merged cells, colour rules, drop-downs, links, filters and page breaks. */
-function moveTail(tail: string, p: string, map: RowMap, formula: (f: string) => string): string {
+function moveTail(tail: string, p: string, map: RowMap, formula: (f: string, by?: number) => string): string {
   const list = (tag: string, one: string, from: string, fix: (attrs: string) => string | null) =>
     from.replace(new RegExp(`<${p}${tag}\\b([^>]*)>([\\s\\S]*?)</${p}${tag}>`, "g"), (_, attrs: string, body: string) => {
       let n = 0;
@@ -287,7 +365,16 @@ function moveTail(tail: string, p: string, map: RowMap, formula: (f: string) => 
     const to = map.list(attr(attrs, name) ?? "");
     return to ? setAttr(attrs, name, to) : null;
   };
-  let t = tail.replace(new RegExp(`(<${p}(?:formula|formula1|formula2)>)([^<]*)(</)`, "g"), (_, a: string, f: string, b: string) => a + formula(f) + b);
+  // Rules come first, while they still have their old places.
+  const inside = (body: string, sqref: string) => {
+    if (!map.list(sqref)) return body;
+    const by = shiftOf(map, sqref);
+    return body
+      .replace(new RegExp(`(<(?:${p}(?:formula|formula1|formula2)|xm:f)>)([^<]*)(</)`, "g"), (_, a: string, f: string, b: string) => a + formula(f, by) + b)
+      .replace(new RegExp(`(<${p}cfvo\\s[^>]*?\\sval=")([^"]*[A-Za-z][^"]*)"`, "g"), (_, a: string, f: string) => `${a}${formula(f, by)}"`);
+  };
+  let t = tail.replace(new RegExp(`(<${p}(?:conditionalFormatting|dataValidation)\\s((?:"[^"]*"|[^>"])*?)(?<!/)>)([\\s\\S]*?)(?=</${p}(?:conditionalFormatting|dataValidation)>)`, "g"), (_, open: string, attrs: string, body: string) => open + inside(body, attr(` ${attrs}`, "sqref") ?? "A1"));
+  t = moveNew(t, map, inside, formula);
   t = list("mergeCells", "mergeCell", t, (attrs) => {
     const to = map.ref(attr(attrs, "ref") ?? "");
     const area = to && areaOf(to);
@@ -298,7 +385,7 @@ function moveTail(tail: string, p: string, map: RowMap, formula: (f: string) => 
   t = list("hyperlinks", "hyperlink", t, byRef("ref"));
   t = list("protectedRanges", "protectedRange", t, byRef("sqref"));
   t = list("ignoredErrors", "ignoredError", t, byRef("sqref"));
-  t = list("rowBreaks", "brk", t, (attrs) => setAttr(attrs, "id", String(map.to(Number(attr(attrs, "id") ?? 0)))));
+  t = list("rowBreaks", "brk", t, (attrs) => setAttr(attrs, "id", String(map.to(Number(attr(attrs, "id") ?? 0) + 1) - 1)));
   t = t.replace(new RegExp(`<${p}rowBreaks\\b([^>]*)>([\\s\\S]*?)</${p}rowBreaks>`), (_, attrs: string, body: string) => {
     const seen = new Set<string>();
     const kept = [...body.matchAll(new RegExp(`<${p}brk\\b([^>]*?)/?>`, "g"))].filter((m) => {
@@ -312,12 +399,26 @@ function moveTail(tail: string, p: string, map: RowMap, formula: (f: string) => 
     const to = map.list(attr(attrs, "sqref") ?? "");
     return to ? `<${p}conditionalFormatting${setAttr(attrs, "sqref", to)}>${body}</${p}conditionalFormatting>` : "";
   });
-  t = moveFilter(t, p, map);
-  // The newer rules at the very end name their cells in a tag.
-  return t.replace(/(<xm:sqref>)([^<]*)(<\/xm:sqref>)/g, (all, a: string, s: string, b: string) => {
-    const to = map.list(s);
-    return to ? a + to + b : all;
+  return moveFilter(t, p, map);
+}
+/** Small charts in cells, and the newer kinds of rule. They sit at the very end and name their cells in a tag. */
+function moveNew(tail: string, map: RowMap, inside: (body: string, sqref: string) => string, formula: (f: string) => string): string {
+  let some = false;
+  const t = tail.replace(/<x14:(sparkline|conditionalFormatting|dataValidation)(?=[\s>])[^>]*>[\s\S]*?<\/x14:\1>/g, (all, tag: string) => {
+    const sqref = /<xm:sqref>([^<]*)</.exec(all)?.[1] ?? "";
+    const to = map.list(sqref);
+    some = true;
+    if (!to) return "";
+    const next = tag === "sparkline" ? all.replace(/(<xm:f>)([^<]*)/, (_, a: string, f: string) => a + formula(f)) : inside(all, sqref);
+    return next.replace(`<xm:sqref>${sqref}<`, () => `<xm:sqref>${to}<`);
   });
+  if (!some) return tail;
+  return t
+    .replace(/<x14:sparklineGroup\b(?:(?!<\/x14:sparklineGroup>)[\s\S])*?<x14:sparklines>\s*<\/x14:sparklines>\s*<\/x14:sparklineGroup>/g, "")
+    .replace(/(<x14:dataValidations\b[^>]*?\scount=")\d+("[^>]*>)([\s\S]*?)(?=<\/x14:dataValidations>)/g, (_, a: string, b: string, body: string) => a + (body.match(/<x14:dataValidation[\s>]/g)?.length ?? 0) + b + body)
+    .replace(/<x14:(sparklineGroups|conditionalFormattings|dataValidations)\b[^>]*>\s*<\/x14:\1>/g, "")
+    .replace(/<((?:[\w.-]+:)?)ext\b[^>]*>\s*<\/\1ext>/g, "")
+    .replace(/<((?:[\w.-]+:)?)extLst\b[^>]*>\s*<\/\1extLst>/g, "");
 }
 const moveFilter = (t: string, p: string, map: RowMap) =>
   t.replace(new RegExp(`<${p}(autoFilter|sortState|sortCondition)\\b([^>]*?)(/?)>`, "g"), (all, tag: string, attrs: string, end: string) => {

@@ -194,13 +194,15 @@ describe("take rows out", () => {
   it("keeps everything in an Excel file pointing at the right row", async () => {
     const book = await open("orders.xlsx");
     const s = book.sheets[0];
-    expect(await rowGuard(book.bytes, s)).toBeNull();
-    // Row 5 has a note, row 6 is hidden, and row 12 starts a merged cell.
+    expect(await rowGuard(book.bytes, s)).toEqual({ why: null, tables: [] });
+    expect((await rowGuard(book.bytes, book.sheets[2])).tables).toEqual([{ c1: 0, c2: 4, head: 1, first: 2, last: 5, total: 6 }]);
+    // Row 5 has a note, row 6 is hidden, and row 12 starts a merged cell that says East.
     const done = await removeRows(book.bytes!, s, [5, 6, 12]);
     keep("rows removed.xlsx", done.bytes);
     expect([done.lost, done.formulas]).toEqual([0, 9 + 1 + 2 + 5 + 5]);
     const made = await readExcel(done.bytes, "r.xlsx", "en-GB");
     expect(made.sheets[0].rows.map((r) => [r.r, shown(r.cells[0])])).toEqual([[2, "00417"], [3, "00418"], [4, "00419"], [5, "00422"], [6, "00423"], [7, "00424"], [8, "00425"], [9, "00426"], [10, "00428"], [11, "Total"]]);
+    expect(shown(made.sheets[0].rows[8].cells[2])).toBe("East");
     const zip = await JSZip.loadAsync(done.bytes);
     const part = (p: string) => zip.file(p)!.async("string");
     const one = await part("xl/worksheets/sheet1.xml");
@@ -215,6 +217,16 @@ describe("take rows out", () => {
     const vml = await part("xl/drawings/vmlDrawing1.vml");
     expect([...vml.matchAll(/<x:Row>(\d+)/g)].map((m) => m[1])).toEqual(["6"]);
     expect(await part("xl/charts/chart1.xml")).toContain("Orders!$E$2:$E$10");
+  });
+
+  it("moves rules the way Excel does", async () => {
+    const book = await open("rules.xlsx");
+    const done = await removeRows(book.bytes!, book.sheets[0], [7, 9, 12]);
+    keep("rows rules.xlsx", done.bytes);
+    const zip = await JSZip.loadAsync(done.bytes);
+    const one = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
+    for (const has of ['sqref="C7"', "<formula>C7&gt;5</formula>", "<formula>COUNTIF($A$2:$A2,$A2)&gt;1</formula>", "<formula1>D7&lt;=C7</formula1>", "<xm:sqref>F17</xm:sqref>", '<brk id="9"', "<formula>D2=#REF!</formula>", 'mergeCell ref="B8:B9"', 'mergeCell ref="B10:B11"']) expect([has, one.includes(has)]).toEqual([has, true]);
+    expect(one).not.toContain('sqref="E9"');
   });
 
   it("counts the formulas that would break", async () => {
