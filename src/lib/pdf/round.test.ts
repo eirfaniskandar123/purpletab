@@ -154,20 +154,24 @@ describe("Redact PDF", () => {
   it("finds phone numbers the way people write them, and leaves other numbers alone", async () => {
     const doc = await PDFDocument.create();
     const f = await doc.embedFont(StandardFonts.Helvetica);
-    const found = async (lines: string[], beside?: string) => {
+    const found = async (lines: string[], beside?: string, kind: "phones" | "numbers" = "phones", x = 300) => {
       const p = doc.addPage(PageSizes.A4);
       lines.forEach((t, i) => {
         p.drawText(t, { x: 60, y: 760 - i * 20, size: 12, font: f });
-        if (beside) p.drawText(beside, { x: 300, y: 760 - i * 20, size: 12, font: f });
+        if (beside) p.drawText(beside, { x, y: 760 - i * 20, size: 12, font: f });
       });
       const { doc: js } = await openJs(await doc.save());
-      return quickFind(await readRuns(await js.getPage(doc.getPageCount())), "phones").map((x) => x.text);
+      return quickFind(await readRuns(await js.getPage(doc.getPageCount())), kind).map((n) => n.text);
     };
     const numbers = ["(212) 555-0123", "(212)555-0123", "1 (212) 555-0123", "+1 (212) 555-0123", "212-555-0123", "1-212-555-0123", "212 555 0123", "212.555.0123", "555-0115", "020 7946 0123", "(03) 1234 5678", "012-345 6789", "0123456789", "+44 20 7946 0123"];
     expect(await found(numbers.map((n) => `Call ${n} today.`))).toEqual(numbers);
     expect(await found(["Room 12 (212) 555-0123", "Desk 4 555-0115, or 555-0116"])).toEqual(["(212) 555-0123", "555-0115", "555-0116"]);
     // Two columns: a work number next to a home number.
     expect(await found(["0123456789"], "0198765432")).toEqual(["0123456789", "0198765432"]);
+    expect(await found(["(212) 555-0123"], "555-0115")).toEqual(["(212) 555-0123", "555-0115"]);
+    // One number spread out over a form, with wide gaps between its parts.
+    expect(await found(["012"], "345 6789", "phones", 110)).toEqual(["012 345 6789"]);
+    expect(await found(["4111 1111"], "1111 1111", "numbers", 150)).toEqual(["4111 1111 1111 1111"]);
     expect(await found(["4111 1111 1111 1111", "MY12 3456 7890 1234 5678", "16/12/2026", "2026-12-16", "16.12.2026", "Totals 2025 2026", "INV-2026-0115", "1,240,500.00", "1234-5678-9012", "978-3-16-148410-0", "2025-2026"])).toEqual([]);
   });
 

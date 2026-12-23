@@ -90,8 +90,11 @@ export function boxOf(r: Run, from: number, to: number): Box {
   return { x, y, w: Math.max(...xs) - x + pad, h: Math.max(...ys) - y + pad };
 }
 
-/** All the text of a page in reading order, with each letter pointing back to its run. */
-export function pageString(runs: Run[]): { text: string; at: ({ run: number; i: number } | null)[] } {
+/**
+ * All the text of a page in reading order, with each letter pointing back to its run.
+ * With `columns`, a wide gap on a line becomes a tab, so words in two columns stay apart.
+ */
+export function pageString(runs: Run[], columns = false): { text: string; at: ({ run: number; i: number } | null)[] } {
   let text = "";
   const at: ({ run: number; i: number } | null)[] = [];
   runs.forEach((r, k) => {
@@ -102,8 +105,7 @@ export function pageString(runs: Run[]): { text: string; at: ({ run: number; i: 
       const ey = prev.y + prev.uy * prev.w;
       const along = (r.x - ex) * prev.ux + (r.y - ey) * prev.uy;
       const across = Math.abs((r.x - ex) * prev.nx + (r.y - ey) * prev.ny);
-      // A wide gap is the next column, so two numbers side by side stay two numbers.
-      const sep = across > prev.h * 0.5 ? "\n" : along > prev.h * 1.5 ? "\t" : along > prev.h * 0.15 && !/\s$/.test(prev.str) && !/^\s/.test(r.str) ? " " : "";
+      const sep = across > prev.h * 0.5 ? "\n" : columns && along > prev.h * 1.5 ? "\t" : along > prev.h * 0.15 && !/\s$/.test(prev.str) && !/^\s/.test(r.str) ? " " : "";
       for (const ch of sep) {
         text += ch;
         at.push(null);
@@ -111,7 +113,7 @@ export function pageString(runs: Run[]): { text: string; at: ({ run: number; i: 
     }
     for (let i = 0; i < r.str.length; i++) {
       // The gap itself can arrive as one wide space.
-      text += prev && !r.str.trim() && r.w > prev.h * 1.5 ? "\t" : r.str[i];
+      text += columns && prev && !r.str.trim() && r.w > prev.h * 1.5 ? "\t" : r.str[i];
       at.push({ run: k, i });
     }
   });
@@ -124,8 +126,8 @@ export interface Found {
 }
 
 /** Every match of a pattern on a page, with boxes over its letters (one box per run it covers). */
-export function findIn(runs: Run[], re: RegExp): Found[] {
-  const { text, at } = pageString(runs);
+export function findIn(runs: Run[], re: RegExp, columns = false): Found[] {
+  const { text, at } = pageString(runs, columns);
   const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
   const out: Found[] = [];
   for (const m of text.matchAll(g)) {
@@ -173,17 +175,21 @@ const PHONES = new RegExp(
 /** Long numbers, with the two letters an IBAN starts with (MY12 3456 …). */
 const NUMBERS = /(?:\b[A-Z]{2}(?=\d\d))?\d[\d .-]{8,}\d/g;
 
+const digits = (s: string) => s.replace(/\D/g, "").length;
+
 /** Emails, phone numbers, and card or bank numbers. */
 export function quickFind(runs: Run[], kind: Quick): Found[] {
   if (kind === "emails") return findIn(runs, /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu);
-  return findIn(runs, kind === "numbers" ? NUMBERS : PHONES)
-    .map((f) => ({ ...f, text: f.text.trim() }))
-    .filter((f) => {
-      const n = f.text.replace(/\D/g, "").length;
+  const find = (re: RegExp, from: number, to: number, columns = false) =>
+    findIn(runs, re, columns)
+      .map((f) => ({ ...f, text: f.text.trim() }))
       // Dates and times have their own shapes; leave them alone.
-      if (/^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}$/.test(f.text)) return false;
-      return kind === "phones" ? n >= 7 && n <= 15 : n >= 12 && n <= 34;
-    });
+      .filter((f) => digits(f.text) >= from && digits(f.text) <= to && !/^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}$/.test(f.text));
+  if (kind === "numbers") return find(NUMBERS, 12, 34);
+  // One number can be spread out with wide gaps, as on a form. Two numbers side by side only show up column by column.
+  const spread = find(PHONES, 7, 15);
+  const covered = (f: Found) => f.boxes.every((b) => spread.some((g) => g.boxes.some((c) => b.x >= c.x - 0.5 && b.y >= c.y - 0.5 && b.x + b.w <= c.x + c.w + 0.5 && b.y + b.h <= c.y + c.h + 0.5)));
+  return [...spread, ...find(PHONES, 7, 15, true).filter((f) => !covered(f))];
 }
 
 /** A marked page drawn as a picture, with the boxes already painted on it. */
