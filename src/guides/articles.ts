@@ -539,7 +539,7 @@ export const ARTICLES: Record<string, Article> = {
               ],
             },
           },
-          { p: "At 64 MB the whole clip keeps its size, so there you can skip the cutting. The tighter the limit, the more a cut helps." },
+          { p: "At 64 MB the whole clip keeps its picture size, so there you can skip the cutting. The tighter the limit, the more a cut helps." },
         ],
       },
       {
@@ -551,7 +551,7 @@ export const ARTICLES: Record<string, Article> = {
               { h: "Start from the original", p: ["Take the video from the phone or camera, not a copy that came through a chat. Every time a video is saved again, it loses a little."] },
               { h: "Mark the part you want", p: ["Open the video in [Trim video & audio](/trim-video). Drag the two ends of the strip, or type the times, such as 0:31 and 0:51."] },
               { h: "Choose Fast and trim", p: ["Fast copies the video without saving the picture again, so the only loss comes from the next step. If you won’t compress the video afterwards, choose Exact. The part about hidden seconds below says why."] },
-              { h: "Look at the new size", p: ["Twenty seconds of the 185.7 MB test clip came to 43.1 MB. If yours is under the limit now, you may not need to compress it at all."] },
+              { h: "Look at the new size", p: ["Twenty seconds of the 185.7 MB test clip came to 43.1 MB. If yours is under the limit now, don’t send this Fast cut yet. Trim again with Exact, and send that file if it fits too. If it doesn’t, go on with the Fast cut."] },
               { h: "Compress it once", p: ["Open the cut video in [Compress video](/compress-video) and pick where it’s going, or type a size under Custom. Read the line that says how large the picture will be before you start."] },
             ],
           },
@@ -589,7 +589,7 @@ export const ARTICLES: Record<string, Article> = {
               "**Send a link.** Put the original in the cloud storage you already use, and share a link to it. Nothing is lost that way.",
             ],
           },
-          { p: "Remove the sound helps less than you might think. In the test clip, the sound was 1.4 MB of the 185.7." },
+          { p: "Remove the sound helps most with a long video and a tight limit. The test clip has 1.4 MB of sound in 90 seconds, which is a tenth of a 14 MB limit." },
         ],
       },
       {
@@ -680,7 +680,8 @@ export const ARTICLES: Record<string, Article> = {
         id: "scan",
         h: "When the PDF is a scan",
         blocks: [
-          { p: "PDF to Excel says so when the pages are pictures, and reads the words first. The same statement was tested as a scan with some grain and a slight tilt:" },
+          { p: "PDF to Excel says so when the pages are pictures, and reads the words first. Tables appear page by page, so wait for the last page before you download." },
+          { p: "The same statement was tested as a scan with some grain and a slight tilt:" },
           {
             table: {
               label: "What came out of the scan",
@@ -869,8 +870,8 @@ export const ARTICLES: Record<string, Article> = {
           { p: "Don’t draw black boxes in a PDF viewer or in Word. The text often stays underneath, and can be copied out. If the letter is a Word file, save it as a PDF first." },
           {
             steps: [
-              { h: "Let it find the patterns", p: ["Open the file in [Redact PDF](/redact-pdf) and press Emails, Phone numbers, and Card and bank numbers. A short number such as 555-0115 isn’t recognised, so type that one yourself."] },
-              { h: "Search for the surname alone", p: ["The full name found two places in the test letter. The surname also found Ms Yusof and H.\u00a0Yusof. Search for nicknames and street names as well."] },
+              { h: "Let it find the patterns", p: ["Open the file in [Redact PDF](/redact-pdf) and press Emails, Phone numbers, and Card and bank numbers. Short numbers such as 555-0115 are missed, and so are numbers written like (212) 555-0123. Type those yourself."] },
+              { h: "Search for the surname alone", p: ["The full name found two places in the test letter. The surname also found Ms Yusof and H.\u00a0Yusof. Search for the initial with the surname too, or the H stays behind. Do the same for nicknames and addresses."] },
               { h: "Draw boxes on pictures", p: ["Search can’t read a signature, a stamp or a scanned page. Drag a box over each one."] },
               { h: "Leave Remove hidden details too on", p: ["The title inside the test file was Refund for Hana Yusof. You don’t see it on the page, but it often shows in the window or tab."] },
             ],
@@ -920,8 +921,8 @@ export const ARTICLES: Record<string, Article> = {
           {
             list: [
               "Open the new file, not the original, and read it from top to bottom.",
-              "Press Ctrl + F, or Cmd + F on a Mac, and search for each thing on your list.",
-              "In a PDF, try to select and copy the text around a black box.",
+              "In a sheet, press Ctrl + F, or Cmd + F on a Mac, and search for each thing on your list.",
+              "In a PDF, read each page with boxes by eye. It’s a picture now, so a search finds nothing there, even if a name is still showing.",
               "Ask someone who doesn’t know the case whether they can tell who it’s about.",
             ],
           },
