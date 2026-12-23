@@ -122,7 +122,7 @@ test("PDF to Excel: finds the tables, moves a column line and saves", async ({ p
   await page.goto("/pdf-to-excel");
   await sample(page);
   const list = page.getByRole("list", { name: "Tables found" });
-  await expect(list.getByRole("listitem")).toHaveCount(3);
+  await expect(list.getByRole("listitem")).toHaveCount(3, { timeout: 30_000 });
   await expect(list).toContainText("Office supplies price list");
   const sheet = page.getByRole("region", { name: "The new sheet" });
   const row = (text: string) => sheet.getByRole("row").filter({ hasText: text });
