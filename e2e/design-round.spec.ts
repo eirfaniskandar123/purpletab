@@ -254,7 +254,7 @@ test("Markdown editor: opens a file and carries on in the Docs builder", async (
 
 test("AI tools: in the bar from a laptop up, under More below that, and a page with links to each tool", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto("/tools");
   const bar = page.locator("header");
   await bar.getByRole("link", { name: "AI tools" }).hover();
   const card = page.getByRole("region", { name: "Section preview" });
@@ -272,7 +272,7 @@ test("AI tools: in the bar from a laptop up, under More below that, and a page w
   expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/ai-tools</loc>");
 
   await page.setViewportSize({ width: 820, height: 900 });
-  await page.goto("/");
+  await page.goto("/tools");
   await expect(bar.getByRole("link", { name: "AI tools" })).toBeHidden();
   await bar.getByRole("button", { name: "More" }).click();
   await page.getByRole("link", { name: /^AI tools/ }).last().click();

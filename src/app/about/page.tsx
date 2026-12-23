@@ -37,6 +37,14 @@ export default function About() {
       </section>
 
       <section>
+        <h2>On your phone</h2>
+        <p>
+          The tools work in phone browsers too. Pick a file from your photos or files app, and save the result back to your phone. Big
+          videos and long PDFs take longer than on a computer.
+        </p>
+      </section>
+
+      <section>
         <h2>The tools</h2>
         <ul>
           {CATEGORIES.map((c) => (

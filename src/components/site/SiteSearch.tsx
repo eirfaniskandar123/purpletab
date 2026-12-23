@@ -46,8 +46,11 @@ function loadComponents(): Promise<ComponentIndex> {
 const TOOL_ENTRIES: Entry[] = LIVE_TOOLS.map((t) => ({ label: t.name, sub: t.short, href: toolHref(t), kind: "Tools", words: t.slug }));
 const GUIDE_ENTRIES: Entry[] = GUIDE_LIST.map((g) => ({ label: g.title, sub: g.line, href: guideHref(g), kind: "Guides", words: `${g.slug} guide` }));
 
-/** Ctrl+K (or the search button): tools, guides, components and their examples, and a way into the icons. */
-export function SiteSearch() {
+/**
+ * Ctrl+K (or the search button): tools, guides, components and their examples, and a way into the icons.
+ * The homepage has a big search field of its own, so it leaves the button out.
+ */
+export function SiteSearch({ button = true }: { button?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -173,7 +176,7 @@ export function SiteSearch() {
 
   return (
     <>
-      <button
+      {button && <button
         type="button"
         onClick={() => {
           opener.current = document.activeElement;
@@ -185,7 +188,7 @@ export function SiteSearch() {
         <Search className="size-4" aria-hidden="true" />
         <span className="hidden lg:inline">Search…</span>
         <kbd className="ml-auto hidden rounded border border-border bg-muted px-1.5 font-mono text-[11px] lg:inline">Ctrl K</kbd>
-      </button>
+      </button>}
       {/* On body: the header's backdrop blur would otherwise pin "fixed" to the header. */}
       {dialog && createPortal(dialog, document.body)}
     </>

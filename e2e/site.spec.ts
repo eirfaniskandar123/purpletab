@@ -1,21 +1,64 @@
-import { expect, test } from "@playwright/test";
-import { watchErrors } from "./helpers";
+import { expect, type Page, test } from "@playwright/test";
+import { pngWithBox, watchErrors } from "./helpers";
 
-test("home: drop zone first, popular tools, sections and the Bootstrap+ band", async ({ page }) => {
+/** The folder that is open on the homepage. */
+const openFolder = (page: Page) => page.locator(".home-folder.is-open");
+
+test("home: pointing at a folder, or its name in the bar, opens it and its tools lead on", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   const errors = watchErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Free tools that work right here in this tab" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^HEIC to JPG/ }).first()).toHaveAttribute("href", "/heic-to-jpg");
-  await expect(page.getByRole("link", { name: /^All \d+ image tools/ })).toHaveAttribute("href", "/image-tools");
-  await expect(page.getByRole("link", { name: /Open Bootstrap\+/ })).toHaveAttribute("href", "/bootstrap");
+  await expect(page.getByRole("contentinfo")).toHaveCount(1);
+  // One folder opens by itself, to show what they do.
+  await expect(openFolder(page)).toHaveCount(1);
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Image", exact: true }).hover();
+  await expect(openFolder(page).getByRole("link", { name: "HEIC to JPG" })).toHaveAttribute("href", "/heic-to-jpg");
+  await expect(openFolder(page).getByRole("link", { name: /^Image tools, \d+ tools$/ })).toHaveAttribute("href", "/image-tools");
+  await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
+  await expect(openFolder(page).getByRole("link", { name: "Combine Excel files" })).toBeVisible();
+  await openFolder(page).getByRole("link", { name: "Combine Excel files" }).click();
+  await expect(page).toHaveURL(/\/combine-excel$/);
+  await expect(page.getByRole("banner").getByRole("button", { name: "More" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("home: a file opens its folder, even with the mouse resting on another, and goes along to the tool", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  await expect(openFolder(page)).toHaveCount(1);
+  await page.locator(".home-folder").last().hover({ position: { x: 60, y: 150 } });
+  await expect(openFolder(page).getByRole("link", { name: "Citation generator" })).toBeVisible();
+  await page.locator(`main input[type="file"]`).setInputFiles([pngWithBox("photo.png")]);
+  await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
+  await openFolder(page).getByRole("button", { name: /^All \d+ tools for this file$/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("What do you want to do with it?");
+  await page.keyboard.press("Escape");
+  await openFolder(page).getByRole("link", { name: "Compress image" }).click();
+  await expect(page).toHaveURL(/\/compress-image$/);
+  await expect(page.getByRole("main").getByText("photo.png").first()).toBeVisible();
+});
+
+test("home on a phone: a tap opens a folder, and a second tap closes it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  await expect(async () => {
+    await page.getByRole("link", { name: /^PDF tools, / }).click();
+    await expect(openFolder(page).getByRole("link", { name: "Merge PDF" })).toBeVisible({ timeout: 1500 });
+  }).toPass();
+  await expect(openFolder(page).getByRole("link", { name: /^All \d+ PDF tools$/ })).toHaveAttribute("href", "/pdf-tools");
+  await page.getByRole("link", { name: /^PDF tools, / }).click();
+  await expect(openFolder(page)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test("home: recent tools are the ones really opened, newest first, and can be cleared", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
-  await page.getByRole("heading", { name: "Popular tools" }).waitFor();
+  await expect(page.getByRole("link", { name: /^PDF tools, / })).toBeAttached();
   const recent = page.getByRole("region", { name: "Your recent tools" });
   await expect(recent).toHaveCount(0);
   // The note is made once the page is running, so each visit waits for it.
@@ -29,13 +72,13 @@ test("home: recent tools are the ones really opened, newest first, and can be cl
   await recent.getByRole("button", { name: "Clear" }).click();
   await expect(recent).toHaveCount(0);
   await page.reload();
-  await page.getByRole("heading", { name: "Popular tools" }).waitFor();
+  await expect(page.getByRole("link", { name: /^PDF tools, / })).toBeAttached();
   await expect(recent).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
 test("navbar: hovering a section previews it and blurs the page; clicking opens the section", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tools");
   const bar = page.getByRole("banner");
   await bar.getByRole("link", { name: "Image", exact: true }).hover();
   const preview = page.getByRole("region", { name: "Section preview" });
@@ -69,7 +112,7 @@ test("section pages and tool pages share the section's sidebar", async ({ page }
 
 test("phone menu lists the sections", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/tools");
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("dialog").getByRole("link", { name: /^Image/ }).click();
   await expect(page).toHaveURL(/\/image-tools$/);

@@ -33,7 +33,7 @@ const drop = (page: Page, files: Upload[], on = "footer") =>
 const CASES: [string, string, () => Promise<Upload[]> | Upload[]][] = [
   ["a picture", "/image-tools", () => [pngWithBox("photo.png")]],
   ["an SVG", "/design-tools", () => [SVG]],
-  ["two pictures", "/", () => [pngWithBox("a.png"), pngWithBox("b.png", 300, 200)]],
+  ["two pictures", "/creator-tools", () => [pngWithBox("a.png"), pngWithBox("b.png", 300, 200)]],
   ["a PDF", "/pdf-tools", async () => [await pdf("report.pdf")]],
   ["two PDFs", "/pdf-tools", async () => [await pdf("a.pdf"), await pdf("b.pdf")]],
   ["a CSV", "/data-tools", () => [CSV]],
@@ -121,6 +121,9 @@ test("shows where to drop while a file is over the page", async ({ page }) => {
 test("mixed files and files that are too big get a plain answer", async ({ page }) => {
   await page.goto("/");
   await choose(page, [pngWithBox("photo.png"), await pdf("report.pdf")]);
+  // On the homepage the files open a folder first. Its last line leads to every tool that fits.
+  const all = page.getByRole("button", { name: /^All \d+ tools for (this file|these files)$/ });
+  await all.click();
   await expect(panel(page)).toContainText("Different kinds of files");
   // Text from a picture and Journal figure take pictures and PDFs together. The others take any kind of file, several at once.
   await expect(panel(page).getByRole("listitem").locator("b")).toHaveText(["Text from a picture", "Journal figure", "ZIP maker & opener", "Batch rename", "Duplicate finder"]);
@@ -133,6 +136,8 @@ test("mixed files and files that are too big get a plain answer", async ({ page 
     Object.defineProperty(e, "clipboardData", { value: { files: [f], types: ["Files"] } });
     window.dispatchEvent(e);
   });
+  await expect(page.getByText("For disk.iso", { exact: true })).toBeVisible();
+  await all.click();
   // Only the tools that read a few bytes, or stream the file, can take one this big.
   await expect(panel(page).getByRole("listitem").locator("b")).toHaveText(["What is this file?", "Batch rename", "Duplicate finder"]);
   await expect(panel(page)).toContainText("Some tools aren't listed because this file is too big for them.");

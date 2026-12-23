@@ -253,6 +253,7 @@ test("a spreadsheet dropped on the home page opens in Match data", async ({ page
   }, [buffer.toString("base64"), name] as const);
   await page.dispatchEvent("body", "dragover", { dataTransfer: data });
   await page.dispatchEvent("body", "drop", { dataTransfer: data });
+  await page.getByRole("button", { name: /^All \d+ tools for this file$/ }).click();
   await page.getByRole("dialog").getByRole("link", { name: /Match data/ }).or(page.getByRole("dialog").getByRole("button", { name: /Match data/ })).first().click();
   await expect(page).toHaveURL(/match-data/);
   await expect(page.getByText("staff.xlsx")).toBeVisible();

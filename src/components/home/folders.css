@@ -1,0 +1,648 @@
+/* The homepage: one full screen with a drawer of folders, and a footer that is the front of the drawer. */
+.home-top,
+.home-foot {
+  --front: #f25a18;
+  --lit: #ff6b2c;
+  --back: #e0510f;
+  --on: #0f1115;
+  --drawer: #0f1115;
+  --groove: #2e333c;
+  --shade: rgb(60 18 0 / 0.5);
+  --pad: clamp(16px, 3.2vw, 56px);
+}
+.dark .home-top,
+.dark .home-foot {
+  --back: #d94e10;
+  --drawer: #1a1d23;
+  --groove: #343a44;
+}
+.home-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: max(100svh, 660px);
+  overflow: clip;
+}
+.home-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
+}
+
+/* The bar */
+.home-bar {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 68px;
+  padding-inline: var(--pad);
+}
+.home-bar nav {
+  display: flex;
+  gap: 2px;
+}
+.home-bar nav a {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.16s, color 0.16s;
+}
+.home-bar nav a[data-open] {
+  background: var(--front);
+  color: var(--on);
+}
+
+/* What the site is, and where to start */
+.home-say {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 88px);
+  padding: clamp(14px, 3.4svh, 44px) var(--pad) 0;
+}
+.home-say h1 {
+  font-size: clamp(38px, min(5.1vw, 8.6svh), 96px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.home-say h1 + p {
+  max-width: 46ch;
+  margin-top: 16px;
+  color: var(--muted-foreground);
+  font-size: clamp(16px, 1.25vw, 19px);
+}
+.home-start {
+  display: grid;
+  justify-self: end;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+}
+.home-find {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.home-find svg {
+  width: 20px;
+  color: var(--foreground);
+}
+.home-find span {
+  flex: 1;
+}
+.home-find kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.home-pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.home-pick p {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-pick b {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.home-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  font-size: 14.5px;
+}
+.home-recent span,
+.home-recent button {
+  color: var(--muted-foreground);
+}
+.home-recent a,
+.home-recent button {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.home-recent a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-recent button:hover {
+  color: var(--foreground);
+}
+
+/* The folders, side by side. Each keeps a strip of its own to point at; the ones after the open folder move right. */
+.home-folders {
+  --h: clamp(176px, 30svh, 400px);
+  --icon: clamp(34px, 6svh, 76px);
+  --w: clamp(238px, 19vw, 310px);
+  --strip: calc((100% - var(--w)) / 10);
+  position: relative;
+  z-index: 5;
+  height: calc(var(--h) + 30px);
+  margin: 0 var(--pad);
+}
+.home-folder {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--i) * var(--strip) + var(--push) * (var(--w) - var(--strip) + 6px));
+  z-index: calc(var(--i) + 1);
+  width: var(--w);
+  height: calc(var(--h) + 30px);
+  perspective: 900px;
+  transition: left 0.42s var(--motion-ease-out);
+}
+.home-rise {
+  position: absolute;
+  inset: 0;
+  animation: home-rise 0.7s var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--i) * 38ms);
+  transition: transform 0.42s var(--motion-ease-out);
+}
+@keyframes home-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+.is-open .home-rise {
+  transform: translateY(-10px);
+}
+.home-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 64px;
+  max-width: calc(100% - 20px);
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px 10px 0 0;
+  background: var(--back);
+  color: var(--on);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.home-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(100% - 9px);
+  width: 22px;
+  height: 34px;
+  border-radius: 0 9px 0 0;
+  background: inherit;
+  transform: skewX(24deg);
+}
+.home-tab span {
+  position: relative;
+  z-index: 1;
+}
+.home-back {
+  position: absolute;
+  inset: 32px 0 -24px;
+  border-radius: 0 12px 0 0;
+  background: var(--back);
+  box-shadow: -10px 0 18px -10px var(--shade);
+}
+.home-paper {
+  position: absolute;
+  top: 44px;
+  right: 10px;
+  left: 10px;
+  height: 60px;
+  border-radius: 5px 5px 0 0;
+  background: #f1f3f6;
+}
+.home-paper + .home-paper {
+  top: 50px;
+  right: 6px;
+  left: 14px;
+  background: #fff;
+  transform: rotate(-0.9deg);
+}
+.home-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 10px;
+}
+.is-open .home-hit {
+  top: 62px;
+}
+/* Hides the sheet below the folder's front until it comes up. */
+.home-clip {
+  position: absolute;
+  inset: -600px -30px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-sheet {
+  position: absolute;
+  right: 38px;
+  bottom: calc(var(--h) - 60px);
+  left: 38px;
+  padding: 12px 8px 22px;
+  border-radius: 9px 9px 0 0;
+  background: #fff;
+  box-shadow: 0 -2px 22px rgb(60 18 0 / 0.2);
+  color: var(--on);
+  pointer-events: auto;
+  visibility: hidden;
+  transform: translateY(105%);
+  transition: transform 0.32s var(--motion-ease-in), visibility 0s 0.32s;
+}
+.is-open .home-sheet {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.5s var(--motion-ease-out);
+}
+.home-sheet p {
+  overflow: hidden;
+  padding: 0 9px 6px;
+  color: #555c67;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-sheet a,
+.home-sheet button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  width: 100%;
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.home-sheet button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-sheet svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #555c67;
+  stroke-width: 1.75;
+}
+.home-sheet a:is(:hover, :focus-visible),
+.home-sheet button:is(:hover, :focus-visible) {
+  background: var(--on);
+  color: #fff;
+}
+.home-sheet a:is(:hover, :focus-visible) svg {
+  color: #fff;
+}
+.home-front {
+  position: absolute;
+  inset: 62px 0 -24px;
+  padding: 14px;
+  border-radius: 4px 12px 0 0;
+  background: var(--front);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), -10px 0 18px -10px var(--shade);
+  color: var(--on);
+  transform-origin: bottom;
+  transition: transform 0.42s var(--motion-ease-out), background-color 0.2s;
+}
+.is-open .home-front {
+  background: var(--lit);
+  transform: rotateX(-14deg);
+}
+.home-front svg {
+  width: var(--icon);
+  height: var(--icon);
+  stroke-width: 1.5;
+}
+.home-front div {
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 1.38;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.is-open .home-front div {
+  opacity: 1;
+  transition-delay: 0.12s;
+}
+.home-front b {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+.home-front i {
+  position: absolute;
+  bottom: 44px;
+  left: 14px;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+}
+.is-open .home-front i {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-lip {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 46px;
+  padding-inline: var(--pad);
+  background: var(--drawer);
+  box-shadow: 0 -8px 18px rgb(15 17 21 / 0.22);
+  color: #f4f5f7;
+  font-size: 14.5px;
+}
+.home-lip b {
+  font-weight: 600;
+}
+.home-lip a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The front of the drawer */
+.home-foot {
+  padding: 0 var(--pad) 26px;
+  background: var(--drawer);
+  color: #f4f5f7;
+}
+.home-pull {
+  width: 132px;
+  height: 12px;
+  margin: 0 auto;
+  border-radius: 99px;
+  background: var(--groove);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.5);
+}
+.home-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 1.6fr) minmax(0, 0.7fr);
+  gap: 36px clamp(24px, 4vw, 64px);
+  padding: 52px 0 44px;
+}
+.home-cols > div {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.home-cols p {
+  max-width: 17ch;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.home-cols h2 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.home-cols li {
+  break-inside: avoid;
+}
+.home-cols li a {
+  display: block;
+  padding: 5px 0;
+  color: #a3a9b3;
+  font-size: 15px;
+}
+.home-cols li a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-two {
+  columns: 2;
+  column-gap: 24px;
+}
+.home-fine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--groove);
+  color: #a3a9b3;
+  font-size: 13.5px;
+}
+
+.home-top :is(a, button):focus-visible,
+.home-foot :is(a, button):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.home-lip a:focus-visible,
+.home-foot :is(a, button):focus-visible {
+  outline-color: #fff;
+}
+.home-sheet :is(a, button):focus-visible {
+  outline: none;
+}
+
+@media (min-width: 1180px) {
+  .home-sheet .home-all {
+    display: none;
+  }
+}
+/* Phones and low screens show five tools. */
+@media (max-width: 1179.98px), (max-height: 849px) {
+  .home-sheet a:nth-of-type(n + 6):not(.home-all),
+  .home-sheet:has(p) a:nth-of-type(n + 5) {
+    display: none;
+  }
+}
+@media (max-width: 1330px) {
+  .home-bar {
+    gap: 8px;
+  }
+  .home-bar nav a {
+    padding-inline: 9px;
+    font-size: 14.5px;
+  }
+  .home-tab {
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+}
+
+/* Phones and tablets: the folders are stacked one behind another, with their tabs side by side by side. */
+@media (max-width: 1179.98px) {
+  .home-top {
+    min-height: 0;
+  }
+  .home-bar nav,
+  .home-back,
+  .home-paper,
+  .home-front,
+  .home-find kbd {
+    display: none;
+  }
+  .home-say {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 14px;
+  }
+  .home-say h1 {
+    font-size: clamp(36px, 9.6vw, 64px);
+  }
+  .home-start {
+    justify-self: stretch;
+    max-width: none;
+  }
+  .home-recent :is(a, button) {
+    min-height: 44px;
+  }
+  .home-lip {
+    padding-block: 10px;
+    text-wrap: balance;
+  }
+  .home-folders {
+    height: auto;
+    margin: 34px 0 0;
+    padding: 0 10px;
+  }
+  .home-folder {
+    position: relative;
+    left: auto;
+    width: auto;
+    height: auto;
+    margin-top: -34px;
+    perspective: none;
+    transition: none;
+  }
+  .home-folder:first-child {
+    margin-top: 0;
+  }
+  .home-rise,
+  .is-open .home-rise {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 34px auto;
+    animation: none;
+    transform: none;
+  }
+  .home-tab {
+    position: relative;
+    justify-self: start;
+    max-width: none;
+    margin-left: calc(var(--c) * 33.3%);
+    padding: 0 14px;
+    box-shadow: 0 -5px 12px -6px rgb(60 18 0 / 0.45);
+    font-size: 14px;
+  }
+  .home-tab::after {
+    box-shadow: 5px -4px 10px -6px rgb(60 18 0 / 0.4);
+  }
+  .home-hit,
+  .is-open .home-hit {
+    inset: 0 0 auto;
+    height: 50px;
+  }
+  .home-clip {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    grid-row: 2;
+    overflow: visible;
+    padding-bottom: 50px;
+    border-radius: 12px 12px 0 0;
+    background: var(--front);
+    box-shadow: 0 -6px 14px -8px var(--shade);
+    transition: grid-template-rows 0.4s var(--motion-ease-out);
+  }
+  .home-folder:nth-child(3n + 1) .home-clip {
+    border-top-left-radius: 0;
+  }
+  .home-folder:last-child .home-clip {
+    padding-bottom: 26px;
+  }
+  .is-open .home-clip {
+    grid-template-rows: 1fr;
+  }
+  .home-sheet {
+    position: static;
+    overflow: hidden;
+    min-height: 0;
+    margin: 0 10px;
+    padding: 0 8px;
+    border-radius: 9px;
+    box-shadow: none;
+    transform: none;
+    transition: visibility 0s 0.4s;
+  }
+  .is-open .home-sheet {
+    margin-top: 12px;
+    padding-block: 8px;
+    transition: none;
+  }
+  .home-sheet :is(a, button) {
+    height: 46px;
+    font-size: 16px;
+  }
+  .home-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-cols > div {
+    grid-column: 1 / -1;
+  }
+  .home-cols p {
+    max-width: 24ch;
+  }
+  .home-cols li a {
+    padding-block: 9px;
+  }
+}
+@media (max-width: 560px) {
+  .home-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-top * {
+    animation: none;
+    transition: none;
+  }
+}

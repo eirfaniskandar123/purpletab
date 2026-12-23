@@ -5,7 +5,7 @@ import { watchErrors } from "./helpers";
 test("Creator: its own navbar item and page, and tools listed there keep their own section", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto("/tools");
   const bar = page.getByRole("navigation", { name: "Sections" });
   await bar.getByRole("link", { name: "Creator", exact: true }).hover();
   const preview = page.getByRole("region", { name: "Section preview" });

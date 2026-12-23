@@ -17,20 +17,20 @@ const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
 const isFolder = (i: DataTransferItem) => !!i.webkitGetAsEntry?.()?.isDirectory;
 
 /**
- * Drop files anywhere on the page, choose them or paste them, then pick what to do with them.
- * The tool opens with the files already in it. On a section's page, that section's tools come first.
+ * Files dropped anywhere on the page, or pasted into it. `onFiles` gets the files, and an empty list with a reason when
+ * they can't be used. Returns true while files are held over the page.
  */
-export function FileStart({ section, title, note, className }: { section?: SectionId; title: string; note: string; className?: string }) {
-  const input = useRef<HTMLInputElement>(null);
+export function useFileDrop(onFiles: (files: File[], error: string) => void): boolean {
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [files, setFiles] = useState<File[]>([]);
+  const latest = useRef(onFiles);
   const [over, setOver] = useState(false);
-  const [error, setError] = useState("");
+  useEffect(() => {
+    latest.current = onFiles;
+  });
 
   useEffect(() => {
     const take = (list: File[]) => {
-      setError("");
-      if (list.length) setFiles(list);
+      if (list.length) latest.current(list, "");
     };
     const onOver = (e: DragEvent) => {
       if (!hasFiles(e)) return;
@@ -46,8 +46,7 @@ export function FileStart({ section, title, note, className }: { section?: Secti
       clearTimeout(idle.current);
       setOver(false);
       if (Array.from(e.dataTransfer!.items).some(isFolder)) {
-        setFiles([]);
-        return setError("Folders can't be opened here. Open the folder and drop the files inside it.");
+        return latest.current([], "Folders can't be opened here. Open the folder and drop the files inside it.");
       }
       take(Array.from(e.dataTransfer!.files));
     };
@@ -67,6 +66,50 @@ export function FileStart({ section, title, note, className }: { section?: Secti
       window.removeEventListener("paste", onPaste);
     };
   }, []);
+  return over;
+}
+
+/** The sign over the whole page while files are held over it. */
+export function DropVeil({ over }: { over: boolean }) {
+  // On body: the page's entrance animation would otherwise pin "fixed" to the page.
+  return (
+    over &&
+    createPortal(
+      <div aria-hidden="true" data-drop-here className="pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-background/80 p-4">
+        <div className="absolute inset-3 rounded-2xl border-2 border-dashed border-foreground" />
+        <p className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 text-lg font-semibold shadow-xl">
+          <Upload className="size-5" /> Drop to see what you can do with it
+        </p>
+      </div>,
+      document.body,
+    )
+  );
+}
+
+/** Asks what to do with the files, and lists every tool that takes them. Open while there are files. */
+export function FileDialog({ files, section, onClose, onReturn }: { files: File[]; section?: SectionId; onClose: () => void; onReturn: () => void }) {
+  return (
+    <Dialog.Root open={files.length > 0} onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sheet-overlay fixed inset-0 z-[70] bg-black/60" />
+        {files.length > 0 && <Panel files={files} section={section} onReturn={onReturn} />}
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+/**
+ * Drop files anywhere on the page, choose them or paste them, then pick what to do with them.
+ * The tool opens with the files already in it. On a section's page, that section's tools come first.
+ */
+export function FileStart({ section, title, note, className }: { section?: SectionId; title: string; note: string; className?: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [error, setError] = useState("");
+  const over = useFileDrop((list, why) => {
+    setError(why);
+    setFiles(list);
+  });
 
   return (
     <div className={cn("rounded-2xl border bg-card px-5 py-8 text-center transition-colors", over ? "border-foreground" : "border-border", className)}>
@@ -96,23 +139,8 @@ export function FileStart({ section, title, note, className }: { section?: Secti
           {error}
         </p>
       )}
-      {/* On body: the page's entrance animation would otherwise pin "fixed" to the page. */}
-      {over &&
-        createPortal(
-          <div aria-hidden="true" data-drop-here className="pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-background/80 p-4">
-            <div className="absolute inset-3 rounded-2xl border-2 border-dashed border-foreground" />
-            <p className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 text-lg font-semibold shadow-xl">
-              <Upload className="size-5" /> Drop to see what you can do with it
-            </p>
-          </div>,
-          document.body,
-        )}
-      <Dialog.Root open={files.length > 0} onOpenChange={(open) => !open && setFiles([])}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="sheet-overlay fixed inset-0 z-[70] bg-black/60" />
-          {files.length > 0 && <Panel files={files} section={section} onReturn={() => input.current?.parentElement?.querySelector("button")?.focus()} />}
-        </Dialog.Portal>
-      </Dialog.Root>
+      <DropVeil over={over} />
+      <FileDialog files={files} section={section} onClose={() => setFiles([])} onReturn={() => input.current?.parentElement?.querySelector("button")?.focus()} />
     </div>
   );
 }
