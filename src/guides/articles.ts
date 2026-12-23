@@ -494,6 +494,443 @@ export const ARTICLES: Record<string, Article> = {
     ],
     tested:
       "The twelve sales files were made up for this guide and saved with Microsoft Excel. They hold 616 real sales and two rows typed twice, so the right answer was known before the tools ran. On 23 December 2026 they went through LocalTab’s tools, and the finished files were opened in Excel to count the rows and add up the amounts.",
-    next: ["pdf-upload-limit", "photos-for-online-forms"],
+    next: ["pdf-table-to-excel", "print-a-wide-sheet"],
+  },
+
+  "send-a-video": {
+    short: [
+      "Cut the video down to the part people need, then compress that part once. The size limit is shared out over every second, so a shorter video keeps a better picture.",
+      "A 90-second clip had to shrink to 1280 × 720 to fit under 20 MB. Twenty seconds of the same clip fitted at its full 1920 × 1080.",
+    ],
+    button: { tool: "trim-video", text: "Open Trim video & audio" },
+    parts: [
+      {
+        id: "limits",
+        h: "How big may it be?",
+        blocks: [
+          {
+            table: {
+              label: "Limits for sending a video",
+              head: ["Where", "Limit", "Good to know"],
+              rows: [
+                ["[WhatsApp](https://faq.whatsapp.com/453914586839706/)", "64 MB", "Up to 100 MB on a fast connection. As a document, up to 2 GB"],
+                ["[Discord](https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ)", "20 MB", "Without a paid plan"],
+                ["[Gmail](https://support.google.com/mail/answer/6584?hl=en)", "25 MB", "A bigger file is sent as a Google Drive link instead"],
+              ],
+            },
+          },
+          { p: "These numbers are from December 2026. For email, aim for 14 MB. Sending adds about a third to a file, and the other person’s inbox has a limit too." },
+          { p: "WhatsApp’s help page says that shared media is often compressed, so the picture may lose a little more on the way. If quality matters more than size, attach the video there as a document." },
+        ],
+      },
+      {
+        id: "cut",
+        h: "Why cutting comes first",
+        blocks: [
+          { p: "This is the picture size that Compress video chose for the same clip, before and after cutting:" },
+          {
+            table: {
+              label: "Picture size at three limits",
+              head: ["Limit", "All 90 seconds", "20 seconds"],
+              rows: [
+                ["14 MB, for email", "960 × 540", "1920 × 1080"],
+                ["20 MB, for Discord", "1280 × 720", "1920 × 1080"],
+                ["64 MB, for WhatsApp", "1920 × 1080", "1920 × 1080"],
+              ],
+            },
+          },
+          { p: "At 64 MB the whole clip keeps its size, so there you can skip the cutting. The tighter the limit, the more a cut helps." },
+        ],
+      },
+      {
+        id: "steps",
+        h: "Cut it, then compress it",
+        blocks: [
+          {
+            steps: [
+              { h: "Start from the original", p: ["Take the video from the phone or camera, not a copy that came through a chat. Every time a video is saved again, it loses a little."] },
+              { h: "Mark the part you want", p: ["Open the video in [Trim video & audio](/trim-video). Drag the two ends of the strip, or type the times, such as 0:31 and 0:51."] },
+              { h: "Choose Fast and trim", p: ["Fast copies the video without saving the picture again, so the only loss comes from the next step. If you won’t compress the video afterwards, choose Exact. The part about hidden seconds below says why."] },
+              { h: "Look at the new size", p: ["Twenty seconds of the 185.7 MB test clip came to 43.1 MB. If yours is under the limit now, you may not need to compress it at all."] },
+              { h: "Compress it once", p: ["Open the cut video in [Compress video](/compress-video) and pick where it’s going, or type a size under Custom. Read the line that says how large the picture will be before you start."] },
+            ],
+          },
+        ],
+      },
+      {
+        id: "hidden",
+        h: "Seconds that Fast leaves inside",
+        blocks: [
+          { p: "A Fast cut can only begin at certain frames. The test video was cut at 0:31, but the file still held one more second from before that mark. Most players skip it, and some don’t." },
+          {
+            table: {
+              label: "What was left from before the cut",
+              head: ["File", "Size", "Hidden frames"],
+              rows: [
+                ["Cut with Fast", "43.1 MB", "30, which is one second"],
+                ["Cut with Exact", "61.9 MB", "None"],
+                ["Cut with Fast, then compressed", "Under 20 MB", "None"],
+              ],
+            },
+          },
+          { note: "If something private happens right before your mark, don’t send a Fast cut as it is. Use Exact, or compress the file first." },
+          { p: "Exact saves the picture again at high quality. That’s why its file can come out larger than the same part of the original." },
+        ],
+      },
+      {
+        id: "still",
+        h: "If the picture is still too small or blurry",
+        blocks: [
+          {
+            list: [
+              "**Cut more.** Half the length leaves twice as much room for each second.",
+              "**Send two parts.** Trim the video twice, and send the parts one after the other.",
+              "**Choose a smaller picture yourself.** On a phone screen, a clean 720p often looks better than a blocky 1080p.",
+              "**Send a link.** Put the original in the cloud storage you already use, and share a link to it. Nothing is lost that way.",
+            ],
+          },
+          { p: "Remove the sound helps less than you might think. In the test clip, the sound was 1.4 MB of the 185.7." },
+        ],
+      },
+      {
+        id: "before",
+        h: "Before you send it",
+        blocks: [{ list: ["Play the first and last seconds, with the sound on.", "Look at the parts with the most movement. That’s where blocks show first.", "Keep the original. A compressed video can’t be turned back."] }],
+      },
+    ],
+    tested:
+      "The test clip was made by computer to act like a phone video. It has constant movement and grain, and is 90 seconds long at 1920 × 1080 and 30 frames a second. It went through both tools in Chrome on 23 December 2026. A coloured bar showed only before the cut, which made the hidden second easy to find. A calm scene needs less space than this one.",
+    next: ["remove-private-details", "photos-for-online-forms"],
+  },
+
+  "pdf-table-to-excel": {
+    short: [
+      "Open the PDF in PDF to Excel, look at the lines between the columns, and download the sheet. Then add up the amounts and compare them with the total printed in the PDF.",
+      "Leave the subtotal rows out of that sum. In the test file, adding up the whole column gave three times the right answer.",
+    ],
+    button: { tool: "pdf-to-excel", text: "Open PDF to Excel" },
+    parts: [
+      {
+        id: "copy",
+        h: "Why copy and paste goes wrong",
+        blocks: [
+          { p: "A PDF stores where each word sits on the page. Most don’t store that there is a table. When you copy one, a program has to guess where a cell ends, and long names or empty cells push the rest out of line." },
+          {
+            list: [
+              "**Codes lose their zeros.** Excel reads 00417 as the number 417.",
+              "**Amounts arrive as text.** They look right, but SUM leaves them out without a warning.",
+              "**Each page starts again.** Headings and page numbers end up between the rows.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "steps",
+        h: "Move the table",
+        blocks: [
+          {
+            steps: [
+              { h: "Drop in the PDF", p: ["Open [PDF to Excel](/pdf-to-excel) and add the file. Every table it finds gets a card with its page and number of rows. Untick the ones you don’t need."] },
+              {
+                h: "Look at the lines",
+                p: ["Each blue line is where one column ends and the next begins. If words landed in the wrong column, drag the line and watch the sheet below change. A long word may cross a line and still be in the right place, so trust the sheet."],
+                picture: { src: "/guides/pdf-table-light.webp", dark: "/guides/pdf-table-dark.webp", w: 1200, h: 793, alt: "A page of the order statement in PDF to Excel, with a blue line between each pair of columns" },
+              },
+              { h: "Keep both switches on", p: ["Join a table that runs over pages turned four pages into one table of 108 rows, without the repeated headings. Turn numbers into numbers made every amount a real number. Codes such as 00320 kept their zeros."] },
+              { h: "Download it and check the total", p: ["The next part shows how. Do this before you change anything else."] },
+              {
+                h: "Fix the dates",
+                p: [
+                  "Dates arrive as text, because 08/04/2026 can mean April or August. Open the new file in [Clean up a sheet](/clean-up-sheet) and choose whether the day or the month comes first. All 103 test dates became real ones.",
+                  "**Switch Repeated rows off there.** The test file has the same order twice on purpose, and both were real. Left on, the switch took one out, and 556.20 with it.",
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "total",
+        h: "Check the total",
+        blocks: [
+          { p: "Most statements print a total at the end. It’s the best check you have, as long as you add up the right rows." },
+          {
+            table: {
+              label: "The same column, added up in different ways",
+              head: ["What was added up", "Sum of Amount"],
+              rows: [
+                ["The total printed in the PDF", "56,690.91"],
+                ["The whole column", "170,072.73"],
+                ["Only the rows with a code", "56,690.91"],
+                ["Rows with a code, after Repeated rows removed one", "56,134.71"],
+              ],
+            },
+          },
+          { p: "The whole column counts each order three times. Once as itself, once in its subtotal, and once in the total for the year." },
+          {
+            list: [
+              "Turn on Filter in Excel. In the list for Code, untick Blanks, so only real orders are left.",
+              "Select the amounts and read Sum at the bottom of the window.",
+              "If Excel shows Count but no Sum, the amounts are still text.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "scan",
+        h: "When the PDF is a scan",
+        blocks: [
+          { p: "PDF to Excel says so when the pages are pictures, and reads the words first. The same statement was tested as a scan with some grain and a slight tilt:" },
+          {
+            table: {
+              label: "What came out of the scan",
+              head: ["Part of the table", "Result"],
+              rows: [
+                ["108 amounts", "All right, and the total matched"],
+                ["103 codes", "All right"],
+                ["Item names", "Seven got an extra comma, and one slipped to a row of its own"],
+                ["Four pages", "Page 4 became a second table, because its headings were split over two rows"],
+              ],
+            },
+          },
+          { p: "Rows with an unsure word are marked. Only three of the seven names with an extra comma had a mark, so treat the marks as a hint, not as a full list." },
+          { p: "A blurrier copy of the same scan came out 935.90 short. Two codes had slipped to rows of their own, and the total showed it at once." },
+        ],
+      },
+      {
+        id: "problems",
+        h: "When it doesn’t work",
+        blocks: [
+          {
+            list: [
+              "**No table is found.** It needs at least three rows. A table that is a picture between ordinary text isn’t found either.",
+              "**Two columns came out as one.** Press Add a line and drag it into the gap.",
+              "**The PDF asks for a password.** Make an open copy with [Protect & unlock PDF](/protect-pdf) first, if you know the password.",
+              "**It’s handwritten.** Type it over. Reading only works on printed letters.",
+            ],
+          },
+          { p: "If you can, ask the sender for the Excel file. A bank or shop often has a CSV download next to the PDF, and that needs no repair at all." },
+        ],
+      },
+      {
+        id: "before",
+        h: "Before you use the numbers",
+        blocks: [{ list: ["Compare the first and last row of each page with the PDF.", "Look for minus signs. Returns and refunds should still be below zero.", "Delete the subtotal rows, or keep them out of every sum."] }],
+      },
+    ],
+    tested:
+      "The order statement was made up for this guide, so every number was known before the test. It has 103 orders on four pages, three returns, four subtotals and a total. On 23 December 2026 it went through LocalTab’s tools as an ordinary PDF and as two scans. The new sheets were opened in Microsoft Excel or compared with the original cell by cell.",
+    next: ["combine-monthly-excel-files", "print-a-wide-sheet"],
+  },
+
+  "print-a-wide-sheet": {
+    short: [
+      "Set the heading row to repeat in Excel, then open the file in Excel to PDF. Choose Fit all columns on one page and Landscape.",
+      "A sheet of 21 columns went from nine loose pages to four that each hold every column, with letters of 8 points.",
+    ],
+    button: { tool: "excel-to-pdf", text: "Open Excel to PDF" },
+    parts: [
+      {
+        id: "wrong",
+        h: "What goes wrong",
+        blocks: [
+          { p: "Excel prints at full size unless you tell it something else. Columns that don’t fit move to other pages, away from the names they belong to." },
+          {
+            pictures: [
+              { src: "/guides/print-nine.webp", w: 900, h: 1200, alt: "Nine upright pages. The columns are split over three pages side by side, and the last three are nearly empty", cap: "As the file is: nine pages" },
+              { src: "/guides/print-four.webp", w: 900, h: 1200, alt: "Four sideways pages, each with every column", cap: "Fitted and turned: four pages" },
+            ],
+            cap: "Three of the nine pages hold nothing but the Notes column.",
+          },
+        ],
+      },
+      {
+        id: "steps",
+        h: "Make a PDF that prints well",
+        blocks: [
+          {
+            steps: [
+              { h: "Set the headings to repeat", p: ["In Excel, open Page Layout and choose [Print Titles](https://support.microsoft.com/en-us/office/repeat-specific-rows-or-columns-on-every-printed-page-0d6dac43-7ee7-4f34-8b08-ffcc8b022409). In the box Rows to repeat at top, type $1:$1 if your headings are in row 1. Save the file.", "Skip this, and only the first page has headings. The PDF tool follows the file, and can’t guess which row it is."] },
+              { h: "Fit the columns", p: ["Drop the file into [Excel to PDF](/excel-to-pdf). Under Scaling it starts at As set in the file. Choose Fit all columns on one page instead."] },
+              { h: "Turn the page", p: ["Set Orientation to Landscape. For a wide sheet, this makes the letters about one and a half times as tall."] },
+              { h: "Read the percentage", p: ["Above the preview you see the number of pages and a percentage. Below about 70%, ordinary 11-point letters get hard to read on paper. The table below shows what you can change."] },
+              { h: "Look through the preview, then download", p: ["Check that the last column is there on every page. Charts are left out, so print those from Excel."] },
+              { h: "Take out what nobody needs", p: ["Delete pages in [Organise pages](/organize-pdf) if someone needs only part of the list. With headings on every page, the pages that are left still make sense."] },
+            ],
+          },
+        ],
+      },
+      {
+        id: "size",
+        h: "How small the letters get",
+        blocks: [
+          { p: "The test sheet has 21 columns and 140 rows, in letters of 11 points." },
+          {
+            table: {
+              label: "One sheet with different settings",
+              head: ["Setting", "Pages", "Scale", "Letters"],
+              rows: [
+                ["As the file is, A4 portrait", "9", "100%", "11 pt"],
+                ["Fit all columns, portrait", "2", "49%", "5.4 pt"],
+                ["Fit all columns, landscape", "4", "74%", "8.1 pt"],
+                ["The same, with Narrow margins", "4", "80%", "8.8 pt"],
+                ["Fit all columns, A3 landscape", "3", "100%", "11 pt"],
+                ["Fit sheet on one page, landscape", "1", "23%", "2.5 pt"],
+              ],
+            },
+          },
+          { p: "Fit sheet on one page sounds like the right choice, but it squeezes the rows as well. Use it for short tables only." },
+        ],
+      },
+      {
+        id: "small",
+        h: "If it’s still too small",
+        blocks: [
+          {
+            list: [
+              "**Hide columns the reader doesn’t need.** Hidden columns are left out, and everything else gets larger.",
+              "**Shorten one wide column.** A column of long notes takes the room of several short ones. Make the column narrower and turn on Wrap Text in Excel.",
+              "**Print it on A3.** Many offices and copy shops can. The test sheet fitted at full size.",
+              "**Send it, don’t print it.** On a screen people can zoom in, so 50% is less of a problem there.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "missing",
+        h: "A column is missing",
+        blocks: [
+          { p: "Someone may have set a print area in the file long ago. Only the cells inside it are printed, and new columns fall outside. In a test copy with an old print area, the last five columns were gone." },
+          { p: "In Excel to PDF, turn off Use each sheet’s print area to get them back. To fix the file itself, choose Page Layout, Print Area, Clear Print Area in Excel." },
+        ],
+      },
+      {
+        id: "excel",
+        h: "Doing it all in Excel",
+        blocks: [
+          { p: "Excel has the same setting. On the Page Layout tab, under Scale to Fit, set [Width to 1 page and Height to Automatic](https://support.microsoft.com/en-us/excel/scale-a-worksheet). It’s saved in the file, so the next print comes out right too." },
+          { p: "The PDF tool helps when you don’t have Excel, or when a sheet came from someone else. You can compare settings there without changing the file." },
+        ],
+      },
+      {
+        id: "before",
+        h: "Before you print the whole stack",
+        blocks: [{ list: ["Print one page first, and hold it at reading distance.", "In the print window, choose Actual size. Fit can shrink the page a second time.", "Turn on page numbers, so a dropped stack can be put back in order."] }],
+      },
+    ],
+    tested:
+      "The stock list was made up for this guide and saved with Microsoft Excel. The heading row, paper and print area were then set in copies of the file. Each setting ran in LocalTab’s Excel to PDF on 23 December 2026. Page counts, letter sizes, rows and headings were read from the finished PDFs. Another font or wider columns give other numbers.",
+    next: ["pdf-table-to-excel", "combine-monthly-excel-files"],
+  },
+
+  "remove-private-details": {
+    short: [
+      "Use the tool that fits the file: Remove personal details for a sheet, Redact PDF for a document, Blur & pixelate for a photo.",
+      "Then read the result yourself. The tools find what follows a pattern. In the test sheet and the test letter, a nickname was left for a person to spot.",
+    ],
+    button: { tool: "remove-personal-details", text: "Open Remove personal details" },
+    parts: [
+      {
+        id: "list",
+        h: "Make a list first",
+        blocks: [
+          { p: "Write down who and what must not be in the file. You’ll use the list to search now, and to check at the end." },
+          {
+            list: [
+              "Full names, surnames alone, initials and nicknames",
+              "Email addresses, phone numbers and home addresses",
+              "Bank, card, customer and ID numbers",
+              "Faces, signatures, door numbers and number plates",
+              "The name of the file itself",
+            ],
+          },
+        ],
+      },
+      {
+        id: "sheet",
+        h: "A spreadsheet",
+        blocks: [
+          { p: "Hiding a column doesn’t protect it. Anyone can show it again, and a sheet can also hold notes, other tabs and the author’s name." },
+          {
+            steps: [
+              { h: "Open it and read every column", p: ["[Remove personal details](/remove-personal-details) suggests what to do with each one. Hidden columns are listed too. In the test file, a hidden column with bank numbers showed up this way."] },
+              { h: "Cover names in the remarks", p: ["Names from the name column are covered in the remarks for you. Kak Na, a nickname, wasn’t. Open the Comments view, read the rows and press each word that has to go."] },
+              { h: "See who still stands out", p: ["Even without a name, an age and a town can point to one person. Three of the 20 people in the test could be found that way, and removing the date of birth solved it."] },
+              { h: "Send one file, keep the other", p: ["If you swap names for codes, the key file says who is who. Never send the two together."] },
+            ],
+          },
+          { p: "The new test file was then searched for 105 names, addresses and numbers. None was left. The second tab, the cell notes and the author’s name were gone too, because only the sheet you pick goes in." },
+        ],
+      },
+      {
+        id: "pdf",
+        h: "A PDF or a letter",
+        blocks: [
+          { p: "Don’t draw black boxes in a PDF viewer or in Word. The text often stays underneath, and can be copied out. If the letter is a Word file, save it as a PDF first." },
+          {
+            steps: [
+              { h: "Let it find the patterns", p: ["Open the file in [Redact PDF](/redact-pdf) and press Emails, Phone numbers, and Card and bank numbers. A short number such as 555-0115 isn’t recognised, so type that one yourself."] },
+              { h: "Search for the surname alone", p: ["The full name found two places in the test letter. The surname also found Ms Yusof and H.\u00a0Yusof. Search for nicknames and street names as well."] },
+              { h: "Draw boxes on pictures", p: ["Search can’t read a signature, a stamp or a scanned page. Drag a box over each one."] },
+              { h: "Leave Remove hidden details too on", p: ["The title inside the test file was Refund for Hana Yusof. You don’t see it on the page, but it often shows in the window or tab."] },
+            ],
+          },
+          {
+            pictures: [
+              { src: "/guides/redact-first.webp", w: 730, h: 595, alt: "A letter with the full name, card number and email covered. A surname, a phone number, a nickname and a signature are still readable", cap: "Full name and the three buttons only" },
+              { src: "/guides/redact-second.webp", w: 730, h: 595, alt: "The same letter with those parts covered as well", cap: "After the other searches and one drawn box" },
+            ],
+            cap: "The letter and the people in it are made up.",
+          },
+          { p: "A page with boxes becomes a picture, so its words can’t be selected or searched any more. That’s what makes it safe." },
+        ],
+      },
+      {
+        id: "photo",
+        h: "A photo",
+        blocks: [
+          { p: "A photo can give away two things: what it shows, and what’s stored inside it. Phones can save the place, the time and the phone model with each picture." },
+          {
+            pictures: [
+              { src: "/guides/party-before.webp", w: 900, h: 600, alt: "A drawing of two people at a street party, with a door number and a number plate", cap: "Before. The file also held a location" },
+              { src: "/guides/party-after.webp", w: 900, h: 600, alt: "The same drawing with both faces, the door number and the number plate pixelated", cap: "After. The location is gone too" },
+            ],
+          },
+          {
+            list: [
+              "**Something in the picture has to go.** Drag boxes in [Blur & pixelate](/blur-image) over faces, plates and door numbers. The saved copy has no location either, so you’re done.",
+              "**Only the hidden part has to go.** Use [Remove metadata](/remove-metadata). It lists what each photo holds before you remove it.",
+            ],
+          },
+          { p: "Look at the background twice. A street sign, a school badge or a reflection in a window can say as much as a face." },
+        ],
+      },
+      {
+        id: "name",
+        h: "The file name counts too",
+        blocks: [
+          { p: "The tools keep your file name and add a word to it. A file called refund-hana-yusof.pdf comes out as refund-hana-yusof-redacted.pdf. Rename it before you send it." },
+          { p: "Look at the message around it as well. A name in the subject line undoes the work." },
+        ],
+      },
+      {
+        id: "check",
+        h: "Check the finished file",
+        blocks: [
+          {
+            list: [
+              "Open the new file, not the original, and read it from top to bottom.",
+              "Press Ctrl + F, or Cmd + F on a Mac, and search for each thing on your list.",
+              "In a PDF, try to select and copy the text around a black box.",
+              "Ask someone who doesn’t know the case whether they can tell who it’s about.",
+            ],
+          },
+          { note: "No tool can promise that nobody will be recognised. If a law or a contract covers the data, ask the person responsible for it before you share anything." },
+        ],
+      },
+    ],
+    tested:
+      "Three files were made up for this guide on 23 December 2026, and no real person is in them. They are a sheet with 20 bookings, a two-page letter and a drawn street scene with a location inside. Each one went through the tools. The finished sheet and letter were then opened from the inside to look for the names and numbers, and the photo to look for its location.",
+    next: ["send-a-video", "photos-for-online-forms"],
   },
 };

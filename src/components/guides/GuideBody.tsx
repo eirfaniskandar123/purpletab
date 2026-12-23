@@ -2,8 +2,8 @@ import { rich as marks } from "@/components/rich-text";
 import type { Block, Part, Picture } from "@/guides/articles";
 import { PrintLevels, SizePlanner } from "./SizePlanner";
 
-/** Guide text, with a number and its unit kept on one line. */
-export const rich = (t: string) => marks(t.replace(/(\d) (MB|KB|mm)\b/g, "$1\u00a0$2"));
+/** Guide text, with a number and its unit, or a width and height, kept on one line. */
+export const rich = (t: string) => marks(t.replace(/(\d) (MB|KB|mm)\b/g, "$1\u00a0$2").replace(/(\d) × (?=\d)/g, "$1\u00a0×\u00a0"));
 const text = "max-w-prose leading-relaxed";
 
 function Shot({ picture: p }: { picture: Picture }) {
@@ -90,7 +90,7 @@ function Piece({ block: b }: { block: Block }) {
   if ("pictures" in b)
     return (
       <div className="flex flex-col gap-3 pt-3">
-        <div className="grid grid-cols-3 items-start gap-3 sm:gap-4">
+        <div className={`grid items-start gap-3 sm:gap-4 ${b.pictures.length === 2 ? "sm:grid-cols-2" : "grid-cols-3"}`}>
           {b.pictures.map((p) => (
             <Shot key={p.src} picture={p} />
           ))}

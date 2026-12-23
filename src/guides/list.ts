@@ -51,6 +51,47 @@ export const GUIDE_LIST: Guide[] = [
     updated: "2026-12-23",
     tested: "Tested on twelve files",
   },
+  {
+    slug: "send-a-video",
+    title: "Make a video small enough to send",
+    line: "Cut it first, then compress it once.",
+    tools: ["trim-video", "compress-video"],
+    updated: "2026-12-23",
+    tested: "Tested on a 186 MB clip",
+  },
+  {
+    slug: "pdf-table-to-excel",
+    title: "Move a table from a PDF to Excel",
+    line: "Get numbers you can add up, then check that none went missing.",
+    tools: ["pdf-to-excel", "clean-up-sheet"],
+    also: ["protect-pdf"],
+    updated: "2026-12-23",
+    tested: "Tested on 103 orders",
+  },
+  {
+    slug: "print-a-wide-sheet",
+    title: "Print a wide Excel sheet without losing columns",
+    line: "Fit the width to the page and keep the headings on every one.",
+    tools: ["excel-to-pdf", "organize-pdf"],
+    updated: "2026-12-23",
+    tested: "Tested on 21 columns",
+  },
+  {
+    slug: "remove-private-details",
+    title: "Remove private details before you share a file",
+    line: "Names in a sheet, words in a PDF, faces in a photo and where it was taken.",
+    tools: ["remove-personal-details", "redact-pdf", "blur-image", "remove-metadata"],
+    updated: "2026-12-23",
+    tested: "Tested on three made-up files",
+  },
+];
+
+/** The guides page, in groups. */
+export const GUIDE_GROUPS: { title: string; line: string; slugs: string[] }[] = [
+  { title: "Send and upload", line: "When a form or an inbox says no.", slugs: ["pdf-upload-limit", "photos-for-online-forms", "send-a-video"] },
+  { title: "Paper and PDFs", line: "From a stack of paper to a tidy file, and back to numbers.", slugs: ["phone-photos-to-pdf", "pdf-table-to-excel"] },
+  { title: "Spreadsheets", line: "For monthly files and wide sheets.", slugs: ["combine-monthly-excel-files", "print-a-wide-sheet"] },
+  { title: "Privacy", line: "Before a file leaves your hands.", slugs: ["remove-private-details"] },
 ];
 
 export const guideHref = (g: Guide) => `${GUIDES_HREF}/${g.slug}`;

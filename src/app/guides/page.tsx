@@ -2,13 +2,13 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolTile } from "@/components/site/ToolTile";
-import { GUIDE_LIST, GUIDES_HREF, GUIDES_LINE, guideHref } from "@/guides/list";
+import { getGuide, GUIDE_GROUPS, GUIDE_LIST, GUIDES_HREF, GUIDES_LINE, guideHref } from "@/guides/list";
 import { ogImage } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 import { getTool } from "@/tools/registry";
 
-const title = "Guides for PDFs, photos and Excel files";
-const description = "Step-by-step guides with measured results: get a PDF under an upload limit, prepare photos for a form, turn phone photos into a PDF and join monthly Excel files.";
+const title = "Guides for PDFs, photos, videos and Excel files";
+const description = "Step-by-step guides with measured results: get a file under an upload limit, move a PDF table to Excel, print a wide sheet and remove private details.";
 const image = ogImage("guides", `Guides · ${SITE_NAME}`);
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ function Tools({ slugs }: { slugs: string[] }) {
 }
 
 export default function Page() {
-  const [first, ...rest] = GUIDE_LIST;
+  const first = GUIDE_LIST[0];
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 pb-16 pt-8 sm:px-6">
       <div className="flex flex-col gap-8">
@@ -80,28 +80,33 @@ export default function Page() {
           </span>
         </Link>
       </div>
-      <section aria-labelledby="more-guides" className="grid items-start gap-x-8 gap-y-3 md:grid-cols-[220px_minmax(0,1fr)]">
-        <div>
-          <h2 id="more-guides" className="text-xl font-semibold tracking-tight">
-            Photos, papers and sheets
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">Jobs that need two or three tools in the right order.</p>
-        </div>
-        <ul className="overflow-hidden rounded-2xl border border-border bg-card">
-          {rest.map((g) => (
-            <li key={g.slug} className="border-t border-border first:border-t-0">
-              <Link href={guideHref(g)} className="flex items-center gap-5 px-5 py-4.5 hover:bg-muted">
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <h3 className="text-[17px] font-semibold tracking-tight">{g.title}</h3>
-                  <span className="text-sm text-muted-foreground">{g.line}</span>
-                  <Tools slugs={g.tools} />
-                </span>
-                <ArrowRight className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {GUIDE_GROUPS.map((group, i) => (
+        <section key={group.title} aria-labelledby={`guides-${i}`} className="grid items-start gap-x-8 gap-y-3 md:grid-cols-[220px_minmax(0,1fr)]">
+          <div>
+            <h2 id={`guides-${i}`} className="text-xl font-semibold tracking-tight">
+              {group.title}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{group.line}</p>
+          </div>
+          <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+            {group.slugs
+              .filter((s) => s !== first.slug)
+              .map((s) => getGuide(s)!)
+              .map((g) => (
+                <li key={g.slug} className="border-t border-border first:border-t-0">
+                  <Link href={guideHref(g)} className="flex items-center gap-5 px-5 py-4.5 hover:bg-muted">
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <h3 className="text-[17px] font-semibold tracking-tight">{g.title}</h3>
+                      <span className="text-sm text-muted-foreground">{g.line}</span>
+                      <Tools slugs={g.tools} />
+                    </span>
+                    <ArrowRight className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
       <section aria-labelledby="numbers" className="grid items-start gap-x-8 gap-y-3 border-t border-border pt-8 md:grid-cols-[220px_minmax(0,1fr)]">
         <h2 id="numbers" className="text-xl font-semibold tracking-tight">
           Where the numbers come from

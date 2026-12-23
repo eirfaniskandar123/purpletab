@@ -6,7 +6,7 @@ import sitemap from "@/app/sitemap";
 import { AI_GUIDE, GUIDES } from "@/tools/guides";
 import { getTool } from "@/tools/registry";
 import { ARTICLES, type Block, type Picture } from "./articles";
-import { getGuide, GUIDE_LIST, guideHref, guidesFor, longDate } from "./list";
+import { getGuide, GUIDE_GROUPS, GUIDE_LIST, guideHref, guidesFor, longDate } from "./list";
 import { plan } from "./scan";
 
 const words = (b: Block): string[] =>
@@ -23,6 +23,7 @@ describe("guides", () => {
       for (const n of ARTICLES[g.slug].next) expect(n !== g.slug && !!getGuide(n), `${g.slug} next ${n}`).toBe(true);
       expect(getTool(g.slug)).toBeUndefined();
     }
+    expect(GUIDE_GROUPS.flatMap((g) => g.slugs).sort()).toEqual(GUIDE_LIST.map((g) => g.slug).sort());
     expect(guidesFor("compress-pdf").length).toBeGreaterThan(1);
     expect(longDate("2026-12-23")).toBe("23 December 2026");
   });

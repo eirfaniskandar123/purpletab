@@ -17,12 +17,12 @@ test("a tool page shows its guide, with tables that fit a phone", async ({ page 
   expect(errors).toEqual([]);
 });
 
-test("the four guides fit a phone, with working pictures and one orange button", async ({ page }) => {
+test("the guides fit a phone, with working pictures and one orange button", async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/guides");
   const hrefs = await page.locator('main a[href^="/guides/"]').evaluateAll((l) => l.map((a) => a.getAttribute("href")!));
-  expect(new Set(hrefs).size).toBe(4);
+  expect(new Set(hrefs).size).toBe(8);
   for (const href of hrefs) {
     await page.goto(href);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
