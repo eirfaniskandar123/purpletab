@@ -1,4 +1,4 @@
-/* The homepage: one full screen with a drawer of folders, and a footer that is the front of the drawer. */
+/* The homepage: one full screen with a drawer of folders, and a footer with the guides filed in outlined folders. */
 .home-top,
 .home-foot {
   --front: #f25a18;
@@ -6,7 +6,7 @@
   --back: #e0510f;
   --on: #0f1115;
   --drawer: #0f1115;
-  --groove: #2e333c;
+  --groove: #3a414d;
   --shade: rgb(60 18 0 / 0.5);
   --pad: clamp(16px, 3.2vw, 56px);
 }
@@ -14,15 +14,20 @@
 .dark .home-foot {
   --back: #d94e10;
   --drawer: #1a1d23;
-  --groove: #343a44;
+  --groove: #454c59;
 }
 .home-top {
+  --kind: var(--front);
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: max(100svh, 660px);
   overflow: clip;
+  /* The page takes on the colour of the open folder. */
+  background: color-mix(in oklab, var(--kind) 13%, var(--background));
+  transition: background-color 0.6s var(--motion-ease-out);
 }
 .home-main {
   display: grid;
@@ -155,6 +160,122 @@
   color: var(--foreground);
 }
 
+/* The loose papers around the drawer. They stand behind the folders, and hide there when their folder is closed. */
+.home-drawer {
+  position: relative;
+  z-index: 5;
+  margin: 0 var(--pad);
+}
+.home-papers {
+  --p: clamp(84px, 15svh, 178px);
+  --lift: clamp(20px, 5svh, 60px);
+  --mx: 0;
+  --my: 0;
+  position: absolute;
+  inset: 0;
+}
+.home-loose {
+  position: absolute;
+  bottom: calc(100% - 26px);
+  left: calc(var(--x) * 100%);
+  z-index: calc(4 - var(--n));
+  width: calc(var(--p) * var(--wide));
+  margin-left: calc(var(--p) * var(--wide) / -2);
+  overflow: hidden;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 1px 2px rgb(15 17 21 / 0.12), 0 10px 24px -8px rgb(15 17 21 / 0.28);
+  visibility: hidden;
+  translate: var(--dx, 0) var(--dy, 0);
+  rotate: 0deg;
+  transform: translateY(150%);
+  transition: left 0.55s var(--motion-ease-out), transform 0.45s var(--motion-ease-in-out), rotate 0.55s var(--motion-ease-out), translate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), visibility 0s 0.45s;
+  cursor: grab;
+}
+.home-loose[data-out] {
+  visibility: visible;
+  rotate: var(--lean);
+  transform: translate(calc(var(--mx) * var(--near) * -46px), calc(var(--up) * var(--lift) * -1 + var(--my) * var(--near) * -26px));
+  transition: left 0.55s var(--motion-ease-out), transform 0.7s var(--motion-ease-out), rotate 0.7s var(--motion-ease-out), translate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), visibility 0s;
+}
+.home-loose[data-out]:hover {
+  rotate: calc(var(--lean) * -0.4);
+}
+.home-loose[data-held] {
+  z-index: 40;
+  rotate: 2deg;
+  transition: rotate 0.2s;
+  cursor: grabbing;
+}
+.home-top :is(.home-loose, .home-peek) svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p-kind {
+  fill: var(--kind);
+}
+.p-half {
+  opacity: 0.55;
+}
+.p-soft {
+  fill: color-mix(in oklab, var(--kind) 22%, #fff);
+}
+.p-ink {
+  fill: #0f1115;
+}
+.p-white {
+  fill: #fff;
+}
+.p-grey {
+  fill: #e3e6eb;
+}
+.p-line,
+.p-line-w,
+.p-kind-line,
+.p-stroke,
+.p-rule,
+.p-holes,
+.p-zip {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p-line {
+  stroke: #c3c9d2;
+  stroke-width: 3;
+}
+.p-line-w {
+  stroke: #fff;
+  stroke-width: 3.5;
+}
+.p-kind-line {
+  stroke: var(--kind);
+  stroke-width: 3.5;
+}
+.p-stroke {
+  stroke: #0f1115;
+  stroke-width: 2.5;
+}
+.p-rule {
+  stroke: #d5dae1;
+}
+.p-holes {
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-dasharray: 5 6;
+  stroke-linecap: butt;
+}
+.p-zip {
+  stroke: #0f1115;
+  stroke-width: 9;
+  stroke-dasharray: 4 4;
+  stroke-linecap: butt;
+}
+.home-peek {
+  display: none;
+}
+
 /* The folders, side by side. Each keeps a strip of its own to point at; the ones after the open folder move right. */
 .home-folders {
   --h: clamp(176px, 30svh, 400px);
@@ -164,7 +285,6 @@
   position: relative;
   z-index: 5;
   height: calc(var(--h) + 30px);
-  margin: 0 var(--pad);
 }
 .home-folder {
   position: absolute;
@@ -263,6 +383,9 @@
   inset: -600px -30px 0;
   overflow: hidden;
   pointer-events: none;
+}
+.home-fold {
+  display: contents;
 }
 .home-sheet {
   position: absolute;
@@ -402,68 +525,186 @@
   text-underline-offset: 4px;
 }
 
-/* The front of the drawer */
+/* The footer: the links, then the guides standing in a drawer of outlined folders. */
 .home-foot {
-  padding: 0 var(--pad) 26px;
+  position: relative;
+  overflow: clip;
+  padding: 0 var(--pad);
   background: var(--drawer);
   color: #f4f5f7;
 }
-.home-pull {
-  width: 132px;
-  height: 12px;
-  margin: 0 auto;
-  border-radius: 99px;
-  background: var(--groove);
-  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.5);
-}
-.home-cols {
+.foot-links {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 1.6fr) minmax(0, 0.7fr);
-  gap: 36px clamp(24px, 4vw, 64px);
-  padding: 52px 0 44px;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.5fr) minmax(0, 0.6fr);
+  gap: 36px clamp(24px, 5vw, 88px);
+  padding: 64px 0 76px;
 }
-.home-cols > div {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.foot-links > div {
+  display: grid;
+  align-content: start;
+  gap: 22px;
 }
-.home-cols p {
+.foot-links p {
   max-width: 17ch;
-  font-size: clamp(22px, 2vw, 30px);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  font-size: clamp(28px, 3.3vw, 52px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
 }
-.home-cols h2 {
+.foot-links h2 {
   margin-bottom: 8px;
   font-weight: 600;
 }
-.home-cols li {
+.foot-links li {
   break-inside: avoid;
 }
-.home-cols li a {
+.foot-links li a {
   display: block;
   padding: 5px 0;
-  color: #a3a9b3;
+  color: #a9afb9;
   font-size: 15px;
 }
-.home-cols li a:hover {
+.foot-links li a:hover {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.home-two {
+.foot-columns {
   columns: 2;
   column-gap: 24px;
 }
-.home-fine {
+.foot-drawer {
+  position: relative;
+}
+.foot-line {
+  position: relative;
+  height: 27px;
+  margin-inline: calc(var(--pad) * -1);
+  border-top: 1px solid var(--groove);
+  background: var(--drawer);
+}
+.foot-tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(var(--pad) + var(--x) * (100% - 2 * var(--pad) - 172px));
+  display: grid;
+  align-items: center;
+  width: 172px;
+  height: 36px;
+  padding: 4px 34px 0 18px;
+}
+.foot-tab svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: var(--drawer);
+  stroke: var(--groove);
+}
+.foot-tab :is(h2, a) {
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.foot-tab a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.foot-tab a::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+.foot-behind .foot-line {
+  transition: transform 0.5s var(--motion-ease-out);
+}
+.foot-behind .foot-line:last-child {
+  height: 150px;
+}
+/* The stack opens up a little while the mouse is over it. */
+@media (hover: hover) {
+  .foot-drawer:hover .foot-behind .foot-line:nth-child(1) {
+    transform: translateY(-24px);
+  }
+  .foot-drawer:hover .foot-behind .foot-line:nth-child(2) {
+    transform: translateY(-18px);
+  }
+  .foot-drawer:hover .foot-behind .foot-line:nth-child(3) {
+    transform: translateY(-12px);
+  }
+  .foot-drawer:hover .foot-behind .foot-line:nth-child(4) {
+    transform: translateY(-6px);
+  }
+}
+.foot-papers {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 18px);
+  height: calc(304px - 6vw);
+  margin-top: -156px;
+}
+.foot-papers a {
+  display: block;
+  height: calc(360px - 6vw);
+  padding: 16px 14px;
+  border-radius: 5px;
+  background: #f4f5f7;
+  box-shadow: 0 0 0 1px rgb(15 17 21 / 0.5), 0 -8px 20px -8px rgb(0 0 0 / 0.6);
+  color: #0f1115;
+  font-size: 15px;
+  line-height: 1.28;
+  transform: translateY(var(--stand)) rotate(var(--lean));
+  transition: transform 0.45s var(--motion-ease-out), background-color 0.2s;
+}
+.foot-papers a:is(:hover, :focus-visible) {
+  background: #fff;
+  transform: translateY(-24px);
+}
+.foot-papers b {
+  display: block;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.foot-papers span {
+  display: block;
+  margin-top: 10px;
+  color: #555c67;
+  font-size: 13.5px;
+}
+.foot-front {
+  position: relative;
+  z-index: 1;
+}
+.foot-front .foot-line {
+  height: 46px;
+}
+.foot-fine {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 6px 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--groove);
-  color: #a3a9b3;
+  padding-bottom: 24px;
+  background: var(--drawer);
+  color: #a9afb9;
   font-size: 13.5px;
+}
+/* The papers come up out of the drawer as it scrolls into view. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1180px) {
+  @supports (animation-timeline: view()) {
+    .foot-papers li {
+      animation: foot-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry calc(70% + var(--i) * 4%);
+    }
+  }
+}
+@keyframes foot-rise {
+  from {
+    transform: translateY(150px);
+  }
 }
 
 .home-top :is(a, button):focus-visible,
@@ -536,10 +777,62 @@
     padding-block: 10px;
     text-wrap: balance;
   }
+  .home-drawer {
+    margin: 0;
+    padding-top: 118px;
+  }
+  .home-papers {
+    --p: 92px;
+    --lift: 12px;
+    inset: 118px 10px 0;
+  }
+  .home-loose {
+    left: calc(13% + var(--n) * 25%);
+    cursor: auto;
+  }
   .home-folders {
     height: auto;
-    margin: 34px 0 0;
     padding: 0 10px;
+  }
+  .home-fold {
+    display: block;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .home-peek {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-evenly;
+    height: 78px;
+    margin: 14px 18px -24px;
+  }
+  .home-peek div {
+    flex: none;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(60 18 0 / 0.35);
+    animation: home-peek 0.5s var(--motion-ease-out) backwards;
+  }
+  .home-peek div:nth-child(1) {
+    rotate: -6deg;
+  }
+  .home-peek div:nth-child(2) {
+    rotate: 4deg;
+    animation-delay: 50ms;
+  }
+  .home-peek div:nth-child(3) {
+    rotate: -3deg;
+    animation-delay: 100ms;
+  }
+  .home-peek div:nth-child(4) {
+    rotate: 7deg;
+    animation-delay: 150ms;
+  }
+  @keyframes home-peek {
+    from {
+      transform: translateY(90%);
+    }
   }
   .home-folder {
     position: relative;
@@ -603,18 +896,18 @@
     grid-template-rows: 1fr;
   }
   .home-sheet {
-    position: static;
     overflow: hidden;
-    min-height: 0;
+    position: relative;
+    inset: auto;
+    z-index: 1;
     margin: 0 10px;
     padding: 0 8px;
     border-radius: 9px;
-    box-shadow: none;
+    box-shadow: 0 -3px 10px rgb(60 18 0 / 0.22);
     transform: none;
     transition: visibility 0s 0.4s;
   }
   .is-open .home-sheet {
-    margin-top: 12px;
     padding-block: 8px;
     transition: none;
   }
@@ -622,26 +915,61 @@
     height: 46px;
     font-size: 16px;
   }
-  .home-cols {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .foot-links {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    padding: 44px 0 60px;
   }
-  .home-cols > div {
+  .foot-links > div {
     grid-column: 1 / -1;
   }
-  .home-cols p {
-    max-width: 24ch;
-  }
-  .home-cols li a {
+  .foot-links li a {
     padding-block: 9px;
   }
+  /* The guides lie on top of each other, each showing its title. */
+  .foot-papers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+    height: auto;
+    margin-top: -130px;
+    margin-bottom: -22px;
+  }
+  .foot-papers li + li {
+    margin-top: 0;
+  }
+  .foot-papers li:nth-child(n + 3) {
+    margin-top: -20px;
+  }
+  .foot-papers a {
+    height: auto;
+    padding: 15px 14px 36px;
+    font-size: 16px;
+    transform: rotate(calc(var(--lean) * 0.35));
+  }
+  .foot-papers li:nth-last-child(-n + 2) a {
+    padding-bottom: 74px;
+  }
+  .foot-papers a:is(:hover, :focus-visible) {
+    transform: none;
+  }
+  .foot-papers span {
+    display: none;
+  }
 }
-@media (max-width: 560px) {
-  .home-cols {
+@media (max-width: 640px) {
+  .foot-papers {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .foot-papers li + li {
+    margin-top: -20px;
+  }
+  .foot-papers li:nth-last-child(2) a {
+    padding-bottom: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-top * {
+  .home-top,
+  .home-top *,
+  .home-foot * {
     animation: none;
     transition: none;
   }

@@ -42,6 +42,33 @@ test("home: a file opens its folder, even with the mouse resting on another, and
   await expect(page.getByRole("main").getByText("photo.png").first()).toBeVisible();
 });
 
+test("home: files held over the page open their folder before they are dropped, and arrow keys move along the folders", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  await expect(openFolder(page)).toHaveCount(1);
+  const hold = (name: string, type: string) =>
+    page.locator("main").evaluate(
+      (el, [n, t]) => {
+        const data = new DataTransfer();
+        data.items.add(new File(["x"], n, { type: t }));
+        el.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }));
+      },
+      [name, type],
+    );
+  await hold("clip.mp4", "video/mp4");
+  await expect(page.getByText("Let go to open Media tools")).toBeVisible();
+  await expect(openFolder(page).getByRole("link", { name: /^Media tools, / })).toBeAttached();
+  await expect(page.locator("[data-drop-here]")).toHaveCount(0);
+  // A type the browser doesn't tell gets the plain sign.
+  await hold("a.xyz", "");
+  await expect(page.getByText("Drop to see what you can do with it")).toBeVisible();
+
+  await page.getByRole("link", { name: /^PDF tools, / }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("link", { name: /^Bootstrap\+/ }).and(page.locator(".home-hit"))).toBeFocused();
+  await expect(openFolder(page).getByRole("link", { name: "Theme Builder" })).toBeVisible();
+});
+
 test("home on a phone: a tap opens a folder, and a second tap closes it", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");

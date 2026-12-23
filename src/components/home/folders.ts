@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { AI_HREF, AI_ICON, AI_TOOLS } from "@/tools/ai-tools";
+import { openWith } from "@/tools/open-with";
 import type { ToolDef } from "@/tools/registry";
 import { barSections, hasPage, inSentence, liveItemsOf, moreSections, popularOf, type Section } from "@/tools/sections";
 
@@ -19,8 +20,44 @@ export interface Folder {
   top: { name: string; href: string; icon: LucideIcon }[];
 }
 
+/** From here up the folders stand side by side in the drawer. Below it they're stacked, and a tap opens one. */
+export const WIDE = "(min-width: 1180px)";
+
 /** Tools on a sheet. Low screens show the first five. */
 export const ON_SHEET = 7;
+
+/** The colour the page takes on while a folder is open: the one people know from that kind of file, where there is one. */
+export const KIND: Record<string, string> = {
+  image: "#2f7ed8",
+  pdf: "#dc3a40",
+  bootstrap: "#7a4be0",
+  design: "#d6419a",
+  creator: "#e39a12",
+  ai: "#0f9d94",
+  data: "#1f9d55",
+  text: "#4a63c9",
+  file: "#a8842c",
+  media: "#a944c6",
+  research: "#3a86a8",
+};
+
+/** The folder for files that are still held over the page. Browsers only tell their type, so some have none. */
+export function folderForTypes(types: string[]): number {
+  const names: [RegExp, string][] = [
+    [/spreadsheet|ms-excel(?!.*csv)/, "a.xlsx"],
+    [/csv/, "a.csv"],
+    [/json/, "a.json"],
+    [/zip/, "a.zip"],
+    [/^text\/html/, "a.html"],
+    [/^text\//, "a.txt"],
+    [/^(image|audio|video)\/|pdf/, "a"],
+  ];
+  const files = types.map((type) => {
+    const name = names.find(([t]) => t.test(type))?.[1];
+    return name && new File([], name, { type });
+  });
+  return files.length && files.every((f) => !!f) ? folderFor(openWith(files as File[]).tools) : -1;
+}
 
 /** Shorter lines for the sections whose own line is too long for a folder. */
 const LINES: Record<string, string> = {

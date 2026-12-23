@@ -14,11 +14,12 @@ import { setHandoff } from "@/lib/store/handoff";
 import { cn } from "@/lib/utils";
 import { openWith } from "@/tools/open-with";
 import { LIVE_TOOLS, type ToolDef } from "@/tools/registry";
-import { FOLDERS, folderFor, ON_SHEET, toolsInFolder } from "./folders";
+import { FOLDERS, folderFor, folderForTypes, KIND, ON_SHEET, toolsInFolder, WIDE } from "./folders";
+import { LoosePapers } from "./LoosePapers";
+import { papersOf } from "./loose";
+import { PaperArt, PAPERS } from "./papers";
 import "./folders.css";
 
-/** From here up the folders stand side by side in the drawer. Below it they're stacked, and a tap opens one. */
-const WIDE = "(min-width: 1180px)";
 const wide = () => matchMedia(WIDE).matches;
 
 /** Files that were chosen or dropped, and the folder that opened for them. */
@@ -83,11 +84,30 @@ export function HomeHeader() {
     show(at);
     if (!wide()) requestAnimationFrame(() => list.current?.children[at]?.scrollIntoView({ block: "center", behavior: "instant" }));
   };
-  const over = useFileDrop(take);
+  // The right folder opens while the files are still in the air.
+  const [aim, setAim] = useState(-1);
+  const over = useFileDrop(take, (types) => {
+    const at = folderForTypes(types);
+    setAim(at);
+    if (at >= 0) {
+      setPicked(null);
+      mouse.current.quiet = performance.now() + 1200;
+      show(at);
+    }
+  });
+  const onArrows = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || !wide() || e.ctrlKey || e.altKey || e.metaKey) return;
+    e.preventDefault();
+    const hits = e.currentTarget.querySelectorAll<HTMLElement>(".home-hit");
+    const i = (open + step + hits.length) % hits.length;
+    hits[i].focus();
+    show(i);
+  };
   const what = picked && (picked.files.length === 1 ? picked.files[0].name : `${picked.files.length} files`);
 
   return (
-    <div className="home-top">
+    <div className="home-top" style={open >= 0 ? ({ "--kind": KIND[FOLDERS[open].id] } as CSSProperties) : undefined}>
       <header className="home-bar">
         <Link href="/" aria-label="LocalTab, home" className="rounded-lg">
           <Logo />
@@ -152,64 +172,78 @@ export function HomeHeader() {
           </div>
         </div>
 
-        <ul ref={list} className="home-folders" aria-label="Tools by section">
-          {FOLDERS.map((f, i) => {
-            const mine = picked?.at === i ? picked : null;
-            return (
-              <li key={f.id} className={cn("home-folder", open === i && "is-open")} style={{ "--i": i, "--c": i % 3, "--push": open >= 0 && i > open ? 1 : 0 } as CSSProperties} onPointerEnter={onMouse(i)} onFocus={onKeys(i)}>
-                <div className="home-rise">
-                  <div className="home-tab" aria-hidden="true">
-                    <span>{f.name}</span>
-                  </div>
-                  <div className="home-back" aria-hidden="true" />
-                  <div className="home-paper" aria-hidden="true" />
-                  <div className="home-paper" aria-hidden="true" />
-                  <Link
-                    className="home-hit"
-                    href={f.href}
-                    prefetch={false}
-                    aria-label={`${f.title}, ${f.count} tools`}
-                    aria-expanded={open === i}
-                    onClick={(e) => {
-                      // On a phone a tap opens and closes the folder. "All 16 PDF tools" on its sheet goes to the section.
-                      if (wide() ? open === i : e.ctrlKey || e.metaKey) return;
-                      e.preventDefault();
-                      show(open === i ? -1 : i);
-                    }}
-                  />
-                  <div className="home-clip">
-                    <div className="home-sheet">
-                      {mine && <p>For {what}</p>}
-                      {(mine ? mine.here.map((t) => ({ name: t.name, href: `/${t.slug}`, icon: t.icon })) : f.top).map((t) => (
-                        <Link key={t.href} href={t.href} prefetch={false} onClick={() => mine && setHandoff(mine.files)}>
-                          <t.icon aria-hidden="true" />
-                          {t.name}
-                        </Link>
-                      ))}
-                      {mine ? (
-                        <button type="button" onClick={() => setAsking(mine.files)}>
-                          All {mine.all} tools for {mine.files.length === 1 ? "this file" : "these files"}
-                        </button>
-                      ) : (
-                        <Link href={f.href} prefetch={false} className="home-all">
-                          {f.all}
-                        </Link>
-                      )}
+        <div className="home-drawer">
+          <LoosePapers open={open} />
+          <ul ref={list} className="home-folders" aria-label="Tools by section" onKeyDown={onArrows}>
+            {FOLDERS.map((f, i) => {
+              const mine = picked?.at === i ? picked : null;
+              return (
+                <li key={f.id} className={cn("home-folder", open === i && "is-open")} style={{ "--i": i, "--c": i % 3, "--push": open >= 0 && i > open ? 1 : 0 } as CSSProperties} onPointerEnter={onMouse(i)} onFocus={onKeys(i)}>
+                  <div className="home-rise">
+                    <div className="home-tab" aria-hidden="true">
+                      <span>{f.name}</span>
+                    </div>
+                    <div className="home-back" aria-hidden="true" />
+                    <div className="home-paper" aria-hidden="true" />
+                    <div className="home-paper" aria-hidden="true" />
+                    <Link
+                      className="home-hit"
+                      href={f.href}
+                      prefetch={false}
+                      aria-label={`${f.title}, ${f.count} tools`}
+                      aria-expanded={open === i}
+                      onClick={(e) => {
+                        // On a phone a tap opens and closes the folder. "All 16 PDF tools" on its sheet goes to the section.
+                        if (wide() ? open === i : e.ctrlKey || e.metaKey) return;
+                        e.preventDefault();
+                        show(open === i ? -1 : i);
+                      }}
+                    />
+                    <div className="home-clip">
+                      <div className="home-fold">
+                        {open === i && (
+                          <div className="home-peek" aria-hidden="true">
+                            {papersOf(f.id).map((id) => PAPERS.find((p) => p.id === id)!).map((p) => (
+                              <div key={p.id} style={{ width: Math.sqrt(p.size[0] / p.size[1]) * 72 }}>
+                                <PaperArt paper={p} />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div className="home-sheet">
+                          {mine && <p>For {what}</p>}
+                          {(mine ? mine.here.map((t) => ({ name: t.name, href: `/${t.slug}`, icon: t.icon })) : f.top).map((t) => (
+                            <Link key={t.href} href={t.href} prefetch={false} onClick={() => mine && setHandoff(mine.files)}>
+                              <t.icon aria-hidden="true" />
+                              {t.name}
+                            </Link>
+                          ))}
+                          {mine ? (
+                            <button type="button" onClick={() => setAsking(mine.files)}>
+                              All {mine.all} tools for {mine.files.length === 1 ? "this file" : "these files"}
+                            </button>
+                          ) : (
+                            <Link href={f.href} prefetch={false} className="home-all">
+                              {f.all}
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="home-front" aria-hidden="true">
+                      <f.icon />
+                      <div>
+                        <b>{f.title}</b>
+                        <span>{f.line}</span>
+                      </div>
+                      <i>{f.count} tools</i>
                     </div>
                   </div>
-                  <div className="home-front" aria-hidden="true">
-                    <f.icon />
-                    <div>
-                      <b>{f.title}</b>
-                      <span>{f.line}</span>
-                    </div>
-                    <i>{f.count} tools</i>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         <div className="home-lip">
           <p>
@@ -217,7 +251,7 @@ export function HomeHeader() {
           </p>
           <Link href="/tools">See all tools</Link>
         </div>
-        <DropVeil over={over} />
+        <DropVeil over={over} text={aim >= 0 ? `Let go to open ${FOLDERS[aim].title}` : undefined} />
         <FileDialog files={asking} onClose={() => setAsking([])} onReturn={() => choose.current?.focus()} />
       </main>
     </div>

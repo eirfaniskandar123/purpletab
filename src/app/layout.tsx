@@ -3,6 +3,7 @@ import { JetBrains_Mono, Onest } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
 import { Navbar } from "@/components/site/Navbar";
 import { NotHome, PageMain } from "@/components/site/NotHome";
+import { OfflineSupport } from "@/components/site/OfflineSupport";
 import { ADSENSE_CLIENT, ADSENSE_SCRIPT } from "@/lib/ads";
 import { MODE_SCRIPT } from "@/lib/mode";
 import { CF_BEACON_TOKEN, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -18,7 +19,6 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION, images: [{ url: "/og/home.png", width: 1200, height: 630, alt: SITE_NAME }] },
   twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/og/home.png"] },
-  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   other: {
     "google-adsense-account": ADSENSE_CLIENT,
   },
@@ -55,6 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <NotHome>
           <Footer />
         </NotHome>
+        <OfflineSupport />
         {/* Cloudflare Web Analytics, only when a site token is set (see CF_BEACON_TOKEN). No cookies or storage. */}
         {CF_BEACON_TOKEN && (
           <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })} />

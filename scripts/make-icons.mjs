@@ -1,8 +1,8 @@
-// Regenerate src/app/favicon.ico (16/32/48), src/app/apple-icon.png and the app icons in public/icons.
+// Regenerate src/app/favicon.ico (16/32/48) and src/app/apple-icon.png.
 // The mark is the one in src/lib/logo.ts and src/app/icon.svg, light on a carbon tile so it shows on any background.
-// Usage: node scripts/make-icons.mjs. Bump VERSION in public/sw.js after, so people who installed the app get the new icons.
+// Usage: node scripts/make-icons.mjs.
 import { chromium } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 
 const outDir = "src/app";
 const CARBON = "#0f1115";
@@ -38,10 +38,6 @@ const pngs = await page.evaluate(
       48: tile(48, 0.2, 0.7),
       // iOS rounds the corners itself.
       180: tile(180, 0, 0.56),
-      icon192: tile(192, 0.22, 0.58),
-      icon512: tile(512, 0.22, 0.58),
-      // Android may crop this one to a circle: the mark stays inside the 80% safe zone.
-      mask512: tile(512, 0, 0.48),
     };
   },
   { svg, CARBON },
@@ -50,10 +46,6 @@ await browser.close();
 
 const buf = (k) => Buffer.from(pngs[k], "base64");
 writeFileSync(`${outDir}/apple-icon.png`, buf(180));
-mkdirSync("public/icons", { recursive: true });
-writeFileSync("public/icons/icon-192.png", buf("icon192"));
-writeFileSync("public/icons/icon-512.png", buf("icon512"));
-writeFileSync("public/icons/maskable-512.png", buf("mask512"));
 const sizes = [16, 32, 48];
 const datas = sizes.map((s) => buf(s));
 const head = Buffer.alloc(6 + 16 * sizes.length);

@@ -32,7 +32,7 @@ export default function About() {
         </p>
         <p>
           It also makes LocalTab fast. There is no upload or download wait, and once a tool has loaded it keeps working even if your
-          connection drops. You can install LocalTab as an app from your browser&apos;s menu.
+          connection drops.
         </p>
       </section>
 

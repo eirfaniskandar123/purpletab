@@ -95,7 +95,7 @@ export default function Privacy() {
             uploaded. <strong>Delete this plan</strong> on its page takes all of it out.
           </li>
           <li>
-            For <strong>offline use</strong> and the installable app, your browser keeps a copy of LocalTab&apos;s own pages, code and
+            For <strong>offline use</strong>, your browser keeps a copy of LocalTab&apos;s own pages, code and
             icons. Your images are never part of this copy.
           </li>
         </ul>

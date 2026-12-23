@@ -2,7 +2,6 @@ import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { GUIDES_HREF } from "@/guides/list";
 import { barSections, hasPage, liveItemsOf, moreSections } from "@/tools/sections";
-import { InstallApp } from "./InstallApp";
 import { Logo } from "./Logo";
 
 const linkCls = "text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground";
@@ -18,7 +17,6 @@ export function Footer() {
         <div className="col-span-2 flex max-w-xs flex-col gap-3 sm:col-span-3 lg:col-span-1">
           <Logo />
           <p className="text-sm leading-relaxed text-muted-foreground">Free tools that run in your browser, so your files never leave your device.</p>
-          <InstallApp />
         </div>
         {sections.map((s) => (
           <nav key={s.id} aria-label={s.title} className="flex flex-col gap-2.5">

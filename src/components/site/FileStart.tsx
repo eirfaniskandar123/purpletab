@@ -18,14 +18,17 @@ const isFolder = (i: DataTransferItem) => !!i.webkitGetAsEntry?.()?.isDirectory;
 
 /**
  * Files dropped anywhere on the page, or pasted into it. `onFiles` gets the files, and an empty list with a reason when
- * they can't be used. Returns true while files are held over the page.
+ * they can't be used. `onHold` gets their types once, when they come over the page. Returns true while files are held there.
  */
-export function useFileDrop(onFiles: (files: File[], error: string) => void): boolean {
+export function useFileDrop(onFiles: (files: File[], error: string) => void, onHold?: (types: string[]) => void): boolean {
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef(onFiles);
+  const hold = useRef(onHold);
+  const held = useRef(false);
   const [over, setOver] = useState(false);
   useEffect(() => {
     latest.current = onFiles;
+    hold.current = onHold;
   });
 
   useEffect(() => {
@@ -36,14 +39,20 @@ export function useFileDrop(onFiles: (files: File[], error: string) => void): bo
       if (!hasFiles(e)) return;
       e.preventDefault(); // without this, the browser would open the file and leave the page
       setOver(true);
+      if (!held.current) hold.current?.(Array.from(e.dataTransfer!.items).filter((i) => i.kind === "file").map((i) => i.type));
+      held.current = true;
       // Browsers disagree about when a drag has left the page, but they all stop sending this event.
       clearTimeout(idle.current);
-      idle.current = setTimeout(() => setOver(false), 500);
+      idle.current = setTimeout(() => {
+        held.current = false;
+        setOver(false);
+      }, 500);
     };
     const onDrop = (e: DragEvent) => {
       if (!hasFiles(e)) return;
       e.preventDefault();
       clearTimeout(idle.current);
+      held.current = false;
       setOver(false);
       if (Array.from(e.dataTransfer!.items).some(isFolder)) {
         return latest.current([], "Folders can't be opened here. Open the folder and drop the files inside it.");
@@ -69,16 +78,16 @@ export function useFileDrop(onFiles: (files: File[], error: string) => void): bo
   return over;
 }
 
-/** The sign over the whole page while files are held over it. */
-export function DropVeil({ over }: { over: boolean }) {
+/** The sign over the whole page while files are held over it. With a text of its own, the page behind stays clear. */
+export function DropVeil({ over, text }: { over: boolean; text?: string }) {
   // On body: the page's entrance animation would otherwise pin "fixed" to the page.
   return (
     over &&
     createPortal(
-      <div aria-hidden="true" data-drop-here className="pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-background/80 p-4">
+      <div aria-hidden="true" data-drop-here className={cn("pointer-events-none fixed inset-0 z-[80] grid p-4", text ? "place-items-start justify-center pt-[34svh]" : "place-items-center bg-background/80")}>
         <div className="absolute inset-3 rounded-2xl border-2 border-dashed border-foreground" />
         <p className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 text-lg font-semibold shadow-xl">
-          <Upload className="size-5" /> Drop to see what you can do with it
+          <Upload className="size-5" /> {text ?? "Drop to see what you can do with it"}
         </p>
       </div>,
       document.body,
