@@ -241,7 +241,7 @@ export function IconLibrary({
         <div className="grid grid-cols-2 gap-2">
           <div className="relative grid aspect-4/3 place-items-center rounded-xl bg-white text-zinc-900">
             <IconSvg icon={selected} size={56} />
-            <small className="absolute bottom-1.5 left-2 font-mono text-[10.5px] text-zinc-400">light</small>
+            <small className="absolute bottom-1.5 left-2 font-mono text-[10.5px] text-zinc-500">light</small>
           </div>
           <div className="relative grid aspect-4/3 place-items-center rounded-xl bg-[#0f0e14] text-zinc-100 ring-1 ring-border ring-inset">
             <IconSvg icon={selected} size={56} />

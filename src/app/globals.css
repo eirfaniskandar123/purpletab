@@ -470,3 +470,18 @@ math-field { display: block; width: 100%; min-height: 96px; padding: 18px 16px; 
 math-field:focus-within { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 18%, transparent); }
 math-field::part(virtual-keyboard-toggle),
 math-field::part(menu-toggle) { display: none; }
+
+/*
+ * Light mode: the component and icon pages colour their code and small notes for a dark background.
+ * The same names get darker shades here, at 4.5:1 or more on the pale code box.
+ */
+html:not(.dark) :is(pre, code) {
+  --color-zinc-300: #3f3f46;
+  --color-violet-300: #6d28d9;
+  --color-sky-300: #0369a1;
+  --color-emerald-300: #047857;
+  --color-pink-300: #be185d;
+}
+html:not(.dark) .text-emerald-400 { color: #047857; }
+html:not(.dark) .text-amber-300 { color: #92400e; }
+html:not(.dark) :is(.text-amber-100\/90, .text-amber-100\/85) { color: #78350f; }
