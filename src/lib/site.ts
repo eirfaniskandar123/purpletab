@@ -1,8 +1,8 @@
 /** Public site address. NEXT_PUBLIC_SITE_URL can change it for a test copy. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://localtab.cc").replace(/\/$/, "");
 export const SITE_NAME = "LocalTab";
-/** Shown on the Contact page when set (for example after a domain with email is connected). */
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/** Shown on the Contact page. Mail to it is forwarded by Cloudflare Email Routing. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@localtab.cc";
 
 /**
  * Cloudflare Web Analytics site token, for the manual snippet. Leave it empty when Cloudflare adds the script by itself

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { GUIDE_LIST, GUIDES_LINE, getGuide } from "@/guides/list";
 import { LOGO_L, LOGO_TAB } from "@/lib/logo";
 import { SITE_NAME } from "@/lib/site";
 import { TOOLS, getTool } from "@/tools/registry";
@@ -11,7 +12,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   // Each image is saved as a .png file, so the host sends it as an image.
-  return [{ slug: "home.png" }, ...TOOLS.map((t) => ({ slug: `${t.slug}.png` }))];
+  return [{ slug: "home.png" }, { slug: "guides.png" }, ...GUIDE_LIST.map((g) => ({ slug: `guide-${g.slug}.png` })), ...TOOLS.map((t) => ({ slug: `${t.slug}.png` }))];
 }
 
 /** The dark carbon look from globals.css, written out: share images can't read CSS variables. */
@@ -28,9 +29,11 @@ const chip = { display: "flex", padding: "8px 18px", borderRadius: 999, backgrou
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const tool = getTool(slug.replace(/\.png$/, ""));
-  const title = tool ? tool.name : "Free tools that work right here in this tab";
-  const text = tool ? tool.short : "Compress, convert and edit images, PDFs and more. Your files never leave your device.";
+  const name = slug.replace(/\.png$/, "");
+  const tool = getTool(name);
+  const guide = name === "guides" ? { title: "Guides", line: GUIDES_LINE } : getGuide(name.replace(/^guide-/, ""));
+  const title = tool ? tool.name : guide ? guide.title : "Free tools that work right here in this tab";
+  const text = tool ? tool.short : guide ? guide.line : "Compress, convert and edit images, PDFs and more. Your files never leave your device.";
 
   return new ImageResponse(
     (

@@ -17,6 +17,68 @@ test("a tool page shows its guide, with tables that fit a phone", async ({ page 
   expect(errors).toEqual([]);
 });
 
+test("the four guides fit a phone, with working pictures and one orange button", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/guides");
+  const hrefs = await page.locator('main a[href^="/guides/"]').evaluateAll((l) => l.map((a) => a.getAttribute("href")!));
+  expect(new Set(hrefs).size).toBe(4);
+  for (const href of hrefs) {
+    await page.goto(href);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: "How this was tested" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), href).toBeLessThanOrEqual(360);
+    expect(await page.locator("main a.bg-cta:visible, main button.bg-cta:visible").count(), href).toBe(1);
+    for (const img of await page.locator("article img:visible").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { message: href }).toBeGreaterThan(0);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test("the PDF guide's planner and level pictures answer to the controls", async ({ page }) => {
+  await page.goto("/guides/pdf-upload-limit");
+  await expect(page.getByText("Use Balanced.", { exact: true })).toBeVisible();
+  const limit = page.getByRole("group", { name: "Limit" });
+  await limit.getByRole("button", { name: "25 MB" }).click();
+  await expect(page.getByText("It should fit as it is.")).toBeVisible();
+  await limit.getByRole("button", { name: "1 MB", exact: true }).click();
+  await page.locator("#guide-pages").fill("40");
+  await expect(page.getByText("Split it, or take pages out.")).toBeVisible();
+  await page.getByRole("group", { name: "Level to compare" }).getByRole("button", { name: "Balanced" }).click();
+  await expect(page.getByAltText("The same place after Balanced")).toBeVisible();
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Still too big" }).click();
+  await expect(page.getByRole("heading", { name: "Still too big" })).toBeInViewport();
+});
+
+test("guides open from the menu, the footer, a tool page and search", async ({ page }) => {
+  await page.goto("/compress-pdf");
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("region", { name: "Section preview" }).getByRole("link", { name: /^Guides/ }).click();
+  await expect(page).toHaveURL(/\/guides$/);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
+  await page.goto("/clean-up-sheet");
+  await page.getByRole("navigation", { name: "Guides with this tool" }).getByRole("link", { name: /Join monthly Excel files/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Join monthly Excel files into one sheet" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: /Search tools/ }).fill("upload limit");
+  await page.getByRole("option", { name: /Get a PDF under an upload limit/ }).click();
+  await expect(page).toHaveURL(/\/guides\/pdf-upload-limit$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("navigation", { name: "All sections" }).getByRole("link", { name: /^Guides/ }).click();
+  await expect(page).toHaveURL(/\/guides$/);
+});
+
+test("the Contact page has an address to write to", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/contact");
+  await expect(page.getByRole("link", { name: "hello@localtab.cc" })).toHaveAttribute("href", "mailto:hello@localtab.cc");
+  await expect(page.getByRole("heading", { name: "Reporting a problem" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("no page promises something unfinished", async ({ page }) => {
   for (const path of ["/ai-tools", "/bootstrap", "/subtitles", "/gif-maker"]) {
     const html = await (await page.request.get(path)).text();

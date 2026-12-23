@@ -5,6 +5,7 @@ import { ToolTile } from "@/components/site/ToolTile";
 import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/lib/site";
 import { CATEGORIES, getTool, toolsIn, type ToolDef } from "@/tools/registry";
+import { GuideLinks } from "@/components/guides/GuideLinks";
 import { SectionLayout } from "@/components/site/SectionLayout";
 import { hasPage, sectionOfHref } from "@/tools/sections";
 import { RecentTracker } from "./RecentTracker";
@@ -215,6 +216,7 @@ export function ToolPage({
 
         {children}
 
+        <GuideLinks slug={slug} />
         <ToolInfo slug={slug} />
 
         {more.length > 0 && (

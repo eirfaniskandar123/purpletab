@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, ChevronDown, type LucideIcon, Menu } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, type LucideIcon, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { GUIDE_LIST, GUIDES_HREF, GUIDES_LINE } from "@/guides/list";
 import { cn } from "@/lib/utils";
 import { AI_HREF, AI_ICON, AI_LINE, AI_SHORT, AI_TOOLS } from "@/tools/ai-tools";
 import { barSections, hasPage, liveItemsOf, moreSections, popularOf, type Section, sectionOfHref } from "@/tools/sections";
@@ -15,10 +16,10 @@ import { SiteSearch } from "./SiteSearch";
 /** Where a section's link goes: its page, or its first tool until it has a page. */
 const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.href ?? s.href));
 
-/** The phone menu, in the same order as the bar: the main sections, AI tools, then the rest. */
+/** The phone menu, in the same order as the bar: the main sections, AI tools, the rest, then the guides. */
 function phoneRows() {
   const row = (s: Section) => ({ name: s.name, href: sectionLink(s), icon: s.icon, line: `${s.line} ${liveItemsOf(s).length} tools.` });
-  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_SHORT} ${AI_TOOLS.length} tools.` }, ...moreSections().map(row)];
+  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_SHORT} ${AI_TOOLS.length} tools.` }, ...moreSections().map(row), { name: "Guides", href: GUIDES_HREF, icon: BookOpen, line: GUIDES_LINE }];
 }
 
 /** The small drawing at the top of a preview: the section's sign with three of its tools around it. */
@@ -67,6 +68,14 @@ function Preview({ id, onPick }: { id: string; onPick: () => void }) {
               <span className="ml-auto font-mono text-xs text-muted-foreground">{liveItemsOf(s).length}</span>
             </Link>
           ))}
+          <Link href={GUIDES_HREF} onClick={onPick} className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted">
+            <BookOpen className="mt-0.5 size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="min-w-0">
+              <b className="block font-semibold">Guides</b>
+              <span className="text-[13px] text-muted-foreground">{GUIDES_LINE}</span>
+            </span>
+            <span className="ml-auto font-mono text-xs text-muted-foreground">{GUIDE_LIST.length}</span>
+          </Link>
         </div>
       </div>
     );
@@ -145,7 +154,7 @@ export function Navbar() {
           <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">
             {items.map((it) => {
               const isMore = it.id === "more";
-              const current = isMore ? !!here && !barSections().some((b) => b.id === here) : it.id === "ai" ? path === AI_HREF : here === it.id;
+              const current = isMore ? path.startsWith(GUIDES_HREF) || (!!here && !barSections().some((b) => b.id === here)) : it.id === "ai" ? path === AI_HREF : here === it.id;
               const cls = cn(
                 "relative inline-flex h-10 items-center gap-1 rounded-lg px-3 text-[14.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                 open === it.id && "bg-muted text-foreground",

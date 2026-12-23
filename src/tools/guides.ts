@@ -197,7 +197,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
       h: "Turning a batch",
       p: [
         "Every photo you add gets the same turn. Sort them first, and do the photos that lean left and the ones that lean right as two batches.",
-        "For a scanned document, stay with the PDF. [Organise PDF pages](/organize-pdf) turns single pages without saving the pictures again, so nothing is lost.",
+        "For a scanned document, stay with the PDF. [Organise pages](/organize-pdf) turns single pages without saving the pictures again, so nothing is lost.",
       ],
     },
   ],
@@ -665,7 +665,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
     {
       h: "The best order for the job",
       list: [
-        "Turn or remove pages first, in [Organise PDF pages](/organize-pdf).",
+        "Turn or remove pages first, in [Organise pages](/organize-pdf).",
         "Unlock any file that has a password.",
         "Merge the files.",
         "Add [page numbers](/add-page-numbers), so they run through the whole document.",
@@ -697,7 +697,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
           ["2-6, 4-9", "Two files that both hold pages 4 to 6"],
         ],
       },
-      after: "To take pages 1, 2 and 9 into one file, delete the rest in [Organise PDF pages](/organize-pdf).",
+      after: "To take pages 1, 2 and 9 into one file, delete the rest in [Organise pages](/organize-pdf).",
     },
     {
       h: "Why the parts add up to more",
@@ -892,7 +892,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
     {
       h: "Still too big?",
       list: [
-        "Remove pages the reader doesn't need, with [Organise PDF pages](/organize-pdf).",
+        "Remove pages the reader doesn't need, with [Organise pages](/organize-pdf).",
         "Send it in parts with [Split PDF](/split-pdf).",
         "Scan again at 150 or 200 dots per inch, in grey instead of colour.",
       ],
@@ -925,7 +925,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
       list: [
         "Lay the page on a dark, flat surface near a window, and turn off the flash.",
         "Hold the phone level above the middle of the page, so the sides stay straight.",
-        "Crop away the table before you add the photo. [Crop image](/crop-image) does several at once.",
+        "If the table still shows, cut it away afterwards. [Crop & resize PDF pages](/crop-pdf) can crop each page on its own.",
         "Take one photo per page. Small print is hard to read when two pages share a picture.",
       ],
     },

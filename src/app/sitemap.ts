@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIDE_LIST, guideHref, GUIDES_HREF } from "@/guides/list";
 import { SITE_URL } from "@/lib/site";
 import { UI_COMPONENTS as COMPONENTS } from "@/lib/ui-theme/components";
 import { UTILITY_PAGES, utilityHref } from "@/lib/ui-theme/utility-pages";
@@ -14,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Section pages (only sections with enough tools have one), then every tool and design kit page.
     ...SECTIONS.filter(hasPage).map((s) => ({ url: `${SITE_URL}${s.href}`, changeFrequency: "weekly" as const, priority: 0.9 })),
     { url: `${SITE_URL}${AI_HREF}`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}${GUIDES_HREF}`, changeFrequency: "monthly", priority: 0.8 },
+    ...GUIDE_LIST.map((g) => ({ url: `${SITE_URL}${guideHref(g)}`, lastModified: g.updated, changeFrequency: "monthly" as const, priority: 0.8 })),
     // Every tool and design kit page, /components included.
     ...LIVE_TOOLS.map((t) => ({ url: `${SITE_URL}/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...COMPONENTS.map((c) => ({ url: `${SITE_URL}/components/${c.id}`, changeFrequency: "monthly" as const, priority: 0.5 })),

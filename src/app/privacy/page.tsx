@@ -12,7 +12,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="22 December 2026">
+    <LegalPage title="Privacy Policy" updated="23 December 2026">
       <p>
         LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small
         amount of data involved in hosting the website, measuring visits and showing the advertising that keeps LocalTab free.
@@ -181,7 +181,7 @@ export default function Privacy() {
         <h2>6. What we do not do</h2>
         <ul>
           <li>We do not upload, store or look at your files.</li>
-          <li>We do not ask for accounts, names or email addresses.</li>
+          <li>We do not ask for accounts, names or email addresses to use the tools.</li>
           <li>We do not sell personal information.</li>
         </ul>
       </section>
@@ -196,6 +196,10 @@ export default function Privacy() {
         <p>
           If this policy changes, the &quot;Last updated&quot; date above will change. Questions are welcome through the{" "}
           <Link href="/contact">Contact</Link> page.
+        </p>
+        <p>
+          If you write to the address there, your message and email address are used only to answer you and to fix what you reported. The mail is
+          forwarded by Cloudflare and kept in a normal inbox. Ask for it to be deleted at any time.
         </p>
       </section>
     </LegalPage>

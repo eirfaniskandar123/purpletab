@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
+import { GUIDES_HREF } from "@/guides/list";
 import { barSections, hasPage, liveItemsOf, moreSections } from "@/tools/sections";
 import { InstallApp } from "./InstallApp";
 import { Logo } from "./Logo";
@@ -38,6 +39,9 @@ export function Footer() {
         ))}
         <nav aria-label="LocalTab" className="flex flex-col gap-2.5">
           <p className="text-sm font-semibold">LocalTab</p>
+          <Link href={GUIDES_HREF} className={linkCls}>
+            Guides
+          </Link>
           <Link href="/about" className={linkCls}>
             About
           </Link>

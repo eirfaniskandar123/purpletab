@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, Blocks, Search, Smile } from "lucide-react";
+import { ArrowRight, Blocks, BookOpen, Search, Smile } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { GUIDE_LIST, guideHref } from "@/guides/list";
 import { cn } from "@/lib/utils";
 import { LIVE_TOOLS, toolHref } from "@/tools/registry";
 
@@ -18,7 +19,7 @@ interface Entry {
   label: string;
   sub: string;
   href: string;
-  kind: "Tools" | "Components" | "Icons";
+  kind: "Tools" | "Guides" | "Components" | "Icons";
   /** Extra words to match. */
   words?: string;
 }
@@ -43,8 +44,9 @@ function loadComponents(): Promise<ComponentIndex> {
 }
 
 const TOOL_ENTRIES: Entry[] = LIVE_TOOLS.map((t) => ({ label: t.name, sub: t.short, href: toolHref(t), kind: "Tools", words: t.slug }));
+const GUIDE_ENTRIES: Entry[] = GUIDE_LIST.map((g) => ({ label: g.title, sub: g.line, href: guideHref(g), kind: "Guides", words: `${g.slug} guide` }));
 
-/** Ctrl+K (or the search button): tools, components and their examples, and a way into the icons. */
+/** Ctrl+K (or the search button): tools, guides, components and their examples, and a way into the icons. */
 export function SiteSearch() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -91,8 +93,9 @@ export function SiteSearch() {
     const ranked = f ? found.map((c, i) => [rank(c), i, c] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , c]) => c) : found;
     const comps: Entry[] = ranked.map((c) => ({ label: c.label, sub: c.sub, href: c.href, kind: "Components" }));
     const tools = TOOL_ENTRIES.filter((t) => !f || match(t));
+    const guides = GUIDE_ENTRIES.filter((g) => f && match(g));
     const icons: Entry[] = f ? [{ label: `Search icons for “${q.trim()}”`, sub: "1,500+ icons", href: `/icons#search=${encodeURIComponent(q.trim())}`, kind: "Icons" }] : [];
-    return [...tools.slice(0, f ? 8 : 6), ...comps.slice(0, f ? 8 : 6), ...icons];
+    return [...tools.slice(0, f ? 8 : 6), ...guides, ...comps.slice(0, f ? 8 : 6), ...icons];
   }, [q, components]);
 
   const close = () => {
@@ -156,7 +159,7 @@ export function SiteSearch() {
                 onMouseEnter={() => setHl(i)}
                 className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm", i === hl && "bg-muted")}
               >
-                {r.kind === "Components" ? <Blocks className="size-4 shrink-0 text-primary" aria-hidden="true" /> : r.kind === "Icons" ? <Smile className="size-4 shrink-0 text-primary" aria-hidden="true" /> : <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+                {r.kind === "Components" ? <Blocks className="size-4 shrink-0 text-primary" aria-hidden="true" /> : r.kind === "Guides" ? <BookOpen className="size-4 shrink-0 text-primary" aria-hidden="true" /> : r.kind === "Icons" ? <Smile className="size-4 shrink-0 text-primary" aria-hidden="true" /> : <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />}
                 <span className="min-w-0 truncate">{r.label}</span>
                 <span className="ml-auto max-w-[45%] shrink-0 truncate text-xs text-muted-foreground">{r.sub}</span>
               </button>
