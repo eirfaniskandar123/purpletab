@@ -687,7 +687,7 @@ export const ROW_CHECK: UiComponent = {
   a11y: ["<b>Label.</b> It's hidden visually, but read out."],
   source: `{{-- A row's tick box for bulk actions. Inside x-pt.data-table it uses the table's id. Docs: /components/row-check --}}
 @aware(['id' => 'table'])
-@props(['value', 'label' => 'Select'])
+@props(['value', 'label' => 'Select', 'id' => 'table'])
 
 <td class="ui-cell-check"><label class="ui-check"><input type="checkbox" name="ids[]" value="{{ $value }}" form="{{ $id }}-bulk" data-ui-select><span class="ui-sr-only">{{ $label }}</span></label></td>
 `,

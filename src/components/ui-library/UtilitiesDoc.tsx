@@ -394,14 +394,14 @@ function PageLinks({ slug }: { slug: string }) {
   );
 }
 
-/** The Utilities docs: the overview (no slug) or one utility page. */
-export function UtilitiesDoc({ slug }: { slug?: string }) {
+/** The Utilities docs: the overview (no slug) or one utility page. `guide` is made on the server so its text stays out of this script. */
+export function UtilitiesDoc({ slug, guide, guideToc = [] }: { slug?: string; guide?: React.ReactNode; guideToc?: [string, string][] }) {
   const lib = useLibrary();
   const page = UTILITY_PAGES.find((p) => p.slug === slug);
   const content = page ? topic(page, lib) : null;
   const off = page?.group && !lib.theme.settings.utilities[page.group];
   const toc: [string, string][] = content
-    ? content.parts.map((p): [string, string] => [p.id, p.title])
+    ? [...content.parts.map((p): [string, string] => [p.id, p.title]), ...guideToc]
     : [
         ["pages", "The utilities"],
         ["builder", "Choose what's in your file"],
@@ -445,6 +445,7 @@ export function UtilitiesDoc({ slug }: { slug?: string }) {
                 {p.body}
               </section>
             ))}
+            {guide}
             <PageLinks slug={page!.slug} />
           </>
         ) : (

@@ -38,3 +38,22 @@ test("the Bootstrap+ page copies the two setup lines", async ({ page, context })
   await page.getByRole("button", { name: "Copy the two lines" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('<script src="js/ui.js" defer></script>');
 });
+
+test("component pages say when to use them, on a phone too", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const [path, heading, text] of [
+    ["/components/switch", "Saving straight away", "boolean() matters here"],
+    ["/components/pie-chart", "Grouping small parts", "keeps Other at the end"],
+    ["/components/utilities/hover-and-focus", "What there isn't", "No screen sizes in front."],
+  ]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.getByText(text).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: heading, exact: true }).click();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeInViewport();
+  }
+  expect(errors).toEqual([]);
+});

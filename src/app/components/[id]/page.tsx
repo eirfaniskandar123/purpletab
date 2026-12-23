@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ComponentGuide, guideToc } from "@/components/site/ComponentGuide";
 import { ComponentDoc } from "@/components/ui-library/ComponentDoc";
+import { COMPONENT_GUIDES } from "@/lib/component-guides";
 import { ogImage } from "@/lib/seo";
 import { UI_COMPONENTS, componentById } from "@/lib/ui-theme/components";
 
@@ -27,5 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!componentById(id)) notFound();
-  return <ComponentDoc id={id} />;
+  const parts = COMPONENT_GUIDES[id] ?? [];
+  return <ComponentDoc id={id} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
 }

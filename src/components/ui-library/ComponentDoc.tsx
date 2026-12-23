@@ -155,7 +155,8 @@ function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
   );
 }
 
-export function ComponentDoc({ id }: { id: string }) {
+/** `guide` is the "When to use" part, made on the server so its text stays out of this script. */
+export function ComponentDoc({ id, guide, guideToc = [] }: { id: string; guide?: React.ReactNode; guideToc?: [string, string][] }) {
   const lib = useLibrary();
   const i = UI_COMPONENTS.findIndex((x) => x.id === id);
   const c = UI_COMPONENTS[i];
@@ -169,6 +170,7 @@ export function ComponentDoc({ id }: { id: string }) {
     ...(c.basic ? ([["usage", "Usage"]] as [string, string][]) : []),
     ...(c.id === "button" ? ([["playground", "Playground"]] as [string, string][]) : []),
     ...(rest.length ? ([["examples", "Examples"], ...rest.map((e) => [e.id, e.title, "sub"] as [string, string, "sub"])] as ([string, string] | [string, string, "sub"])[]) : []),
+    ...guideToc,
     ["options", "Options"],
     ["accessibility", "Accessibility"],
     ["files", "Component files"],
@@ -226,6 +228,8 @@ export function ComponentDoc({ id }: { id: string }) {
             ))}
           </section>
         )}
+
+        {guide}
 
         <Section id="options" title="Options">
           <div className="overflow-x-auto">

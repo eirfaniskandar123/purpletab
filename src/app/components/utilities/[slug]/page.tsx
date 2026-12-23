@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ComponentGuide, guideToc } from "@/components/site/ComponentGuide";
 import { UtilitiesDoc } from "@/components/ui-library/UtilitiesDoc";
+import { UTILITY_GUIDES } from "@/lib/component-guides";
 import { ogImage } from "@/lib/seo";
 import { UTILITY_PAGES } from "@/lib/ui-theme/utility-pages";
 
@@ -27,5 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!UTILITY_PAGES.some((p) => p.slug === slug)) notFound();
-  return <UtilitiesDoc slug={slug} />;
+  const parts = UTILITY_GUIDES[slug] ?? [];
+  return <UtilitiesDoc slug={slug} guide={<ComponentGuide parts={parts} small />} guideToc={guideToc(parts)} />;
 }

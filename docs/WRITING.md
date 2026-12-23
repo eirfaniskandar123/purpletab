@@ -92,9 +92,10 @@ Every component page reads top to bottom like this. It follows shadcn/ui's docs.
 2. **Description**: one sentence, at most 15 words, saying what it's for. No list after a colon.
 3. **Before you start**: ui.css (and ui.js if it's needed), one line each.
 4. **Examples**: each with a short heading and **one sentence** about what this example shows. Then the preview and its code.
-5. **Options**: a table of attributes, each described by its effect (rule 4).
-6. **Accessibility**: a short list. Each item starts with a bold phrase, followed by one sentence.
-7. **Component files**: what to save, and where.
+5. **When to use**: when it's the right choice, and which component to use when it isn't. A worked example and "Common mistakes" follow only when there's something real to say. The text is in `src/lib/component-guides`, and every claim comes from the component's own code.
+6. **Options**: a table of attributes, each described by its effect (rule 4).
+7. **Accessibility**: a short list. Each item starts with a bold phrase, followed by one sentence.
+8. **Component files**: what to save, and where.
 
 ### Headings
 
