@@ -163,7 +163,7 @@ export const ARTICLES: Record<string, Article> = {
         h: "Passport and visa photos are different",
         blocks: [
           { note: "Read the rules before you edit an official photo. The UK, for example, says a digital passport photo must be [unaltered by computer software](https://www.gov.uk/photos-for-passports)." },
-          { p: "The UK also wants at least 600 × 750 pixels, and a file between 50 KB and 10 MB. Most phone photos already fit that as they are. For a photo like this, take a new one instead of repairing an old one." },
+          { p: "Most phone photos are already large enough for an official form as they are. If yours is refused, take a new one instead of repairing the old one." },
         ],
       },
       {
@@ -426,7 +426,7 @@ export const ARTICLES: Record<string, Article> = {
                 picture: { src: "/guides/excel-columns-light.webp", dark: "/guides/excel-columns-dark.webp", w: 1200, h: 751, alt: "Headings from January, May and September side by side. Total from September is in a row of its own", cap: "January, May and September, before Total is moved to Amount." },
               },
               { h: "Download one long sheet", p: ["Keep Add a file name column on, so you can see where each row came from. Keep Leave out total rows on too. It found all eight."] },
-              { h: "Fix the dates", p: ["Open the new file in [Clean up a sheet](/clean-up-sheet). It found the 58 text dates from October and turned them into real ones. Dates like 03/10/2026 can be read two ways, so look at the order it chose."] },
+              { h: "Fix the dates", p: ["Open the new file in [Clean up a sheet](/clean-up-sheet). It found the 58 text dates from October and turned them into real ones. Dates like 03/10/2026 can be read two ways, so look at the order it chose.", "**Turn off Repeated rows before you download.** It starts switched on, and it can remove a sale that really happened. The next part shows how to find the real repeats."] },
             ],
           },
         ],
@@ -450,7 +450,7 @@ export const ARTICLES: Record<string, Article> = {
           {
             list: [
               "**Leave out repeated rows** compares rows inside one file. It would have removed the second cash sale, which was real. That’s why it starts switched off.",
-              "**Clean up a sheet** has Repeated rows switched on. Open See all to read the row numbers. If any of them is real, turn it off and delete the others in Excel.",
+              "**Clean up a sheet** lists them under Repeated rows. Open See all and note the row numbers, then turn the switch off. Delete the real mistakes yourself in Excel.",
               "**To find a row that’s in two files,** make one more copy with Add a file name column off. The file name makes two equal rows look different.",
             ],
           },
@@ -470,11 +470,12 @@ export const ARTICLES: Record<string, Article> = {
                 ["The twelve files, added up", "618", "106,009.90"],
                 ["Joined, but Total not moved to Amount", "618", "68,664.40"],
                 ["Joined, with Total in the right place", "618", "106,009.90"],
+                ["Cleaned with Repeated rows left on", "616", "105,967.50"],
                 ["After deleting the two real mistakes", "616", "105,902.10"],
               ],
             },
           },
-          { p: "The row count was right in the second line, and the sum wasn’t. Counting rows alone isn’t enough." },
+          { p: "The last two lines have the same number of rows, but only the last one is right. The other lost a real sale and kept an invoice that was in two files. Counting rows alone isn’t enough." },
         ],
       },
       {
