@@ -102,14 +102,16 @@ export function pageString(runs: Run[]): { text: string; at: ({ run: number; i: 
       const ey = prev.y + prev.uy * prev.w;
       const along = (r.x - ex) * prev.ux + (r.y - ey) * prev.uy;
       const across = Math.abs((r.x - ex) * prev.nx + (r.y - ey) * prev.ny);
-      const sep = across > prev.h * 0.5 ? "\n" : along > prev.h * 0.15 && !/\s$/.test(prev.str) && !/^\s/.test(r.str) ? " " : "";
+      // A wide gap is the next column, so two numbers side by side stay two numbers.
+      const sep = across > prev.h * 0.5 ? "\n" : along > prev.h * 1.5 ? "\t" : along > prev.h * 0.15 && !/\s$/.test(prev.str) && !/^\s/.test(r.str) ? " " : "";
       for (const ch of sep) {
         text += ch;
         at.push(null);
       }
     }
     for (let i = 0; i < r.str.length; i++) {
-      text += r.str[i];
+      // The gap itself can arrive as one wide space.
+      text += prev && !r.str.trim() && r.w > prev.h * 1.5 ? "\t" : r.str[i];
       at.push({ run: k, i });
     }
   });
@@ -152,8 +154,21 @@ export function wordsPattern(q: string): RegExp | null {
 
 export type Quick = "emails" | "phones" | "numbers";
 
-/** Digits with spaces, dots, dashes or brackets between them. */
-const DIGITS = /(?:\+ ?)?\(?\d[\d ().-]{5,}\d/g;
+/**
+ * Phone numbers, as they're written in most places: with a + or a 0 first, or as (212) 555-0123, 212-555-0123 and 555-0123.
+ * A piece in the middle of a longer number, such as a card number, isn't one.
+ */
+const PHONES = new RegExp(
+  [
+    String.raw`\+ ?\(?\d[\d ().-]{5,}\d`,
+    String.raw`(?<!\d)\(0[\d ().-]{5,}\d`,
+    String.raw`(?<!\d[ ().-]{0,2})0[\d ().-]{5,}\d`,
+    String.raw`(?<![\d./-])(?:1[-. ]?)?\(\d{3}\) ?\d{3}[-. ]?\d{4}(?![-./]?\d)`,
+    String.raw`(?<![\d./-])(?:1-)?(?:\d{3}-)?\d{3}-\d{4}(?![-./]?\d)`,
+    String.raw`(?<!\d[ ./-]?)(?:1[. ])?\d{3}([-. ])\d{3}[-. ]\d{4}(?![-. /]?\d)`,
+  ].join("|"),
+  "g",
+);
 
 /** Long numbers, with the two letters an IBAN starts with (MY12 3456 …). */
 const NUMBERS = /(?:\b[A-Z]{2}(?=\d\d))?\d[\d .-]{8,}\d/g;
@@ -161,16 +176,13 @@ const NUMBERS = /(?:\b[A-Z]{2}(?=\d\d))?\d[\d .-]{8,}\d/g;
 /** Emails, phone numbers, and card or bank numbers. */
 export function quickFind(runs: Run[], kind: Quick): Found[] {
   if (kind === "emails") return findIn(runs, /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu);
-  return findIn(runs, kind === "numbers" ? NUMBERS : DIGITS)
+  return findIn(runs, kind === "numbers" ? NUMBERS : PHONES)
     .map((f) => ({ ...f, text: f.text.trim() }))
     .filter((f) => {
       const n = f.text.replace(/\D/g, "").length;
-      const phoneLike = /^\+/.test(f.text) || /^\(?0/.test(f.text);
       // Dates and times have their own shapes; leave them alone.
       if (/^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}$/.test(f.text)) return false;
-      const isPhone = (phoneLike && n >= 7 && n <= 15) || /^\d{3}[-. ]\d{3}[-. ]\d{4}$/.test(f.text);
-      const isNumber = !/^\+/.test(f.text) && n >= 12 && n <= 34;
-      return kind === "phones" ? isPhone && !(isNumber && !phoneLike) : isNumber;
+      return kind === "phones" ? n >= 7 && n <= 15 : n >= 12 && n <= 34;
     });
 }
 

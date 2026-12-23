@@ -193,6 +193,40 @@ export function wordsOf(b: Box, letters: Letter[]): Word[] {
   });
 }
 
+export interface Read {
+  box: Box;
+  letters: Letter[];
+}
+/** Marks that are easily taken for each other when they're cut in half. */
+const DOTS = /[,;.]/;
+
+/**
+ * The finder sometimes cuts one line into two boxes that overlap at a comma, and both boxes read it: "Paper," and ", A4".
+ * Where two boxes read a mark at the same spot, the surer one stays. Letters and digits are never dropped.
+ */
+export function dropRepeats(list: Read[]): Read[] {
+  const out = list.map((r) => ({ ...r, letters: [...r.letters] }));
+  const mark = (r: Read, last: boolean) => {
+    const i = last ? r.letters.findLastIndex((l) => l[0].trim()) : r.letters.findIndex((l) => l[0].trim());
+    if (i < 0 || /[\p{L}\p{N}]/u.test(r.letters[i][0])) return null;
+    const [ch, sure, at] = r.letters[i];
+    const m = (at - 0.5) * r.box.w;
+    return { i, ch, sure, x: r.box.x + m * Math.cos(r.box.t), y: r.box.y + m * Math.sin(r.box.t) };
+  };
+  for (const a of out)
+    for (const b of out) {
+      if (a === b || a.box.x >= b.box.x) continue;
+      const h = Math.min(a.box.h, b.box.h);
+      if (Math.abs(a.box.x - b.box.x) > (a.box.w + b.box.w) / 2 + h) continue;
+      const [p, q] = [mark(a, true), mark(b, false)];
+      if (!p || !q || (p.ch !== q.ch && !(DOTS.test(p.ch) && DOTS.test(q.ch)))) continue;
+      if (Math.hypot(p.x - q.x, p.y - q.y) > h * 0.3) continue;
+      if (q.sure > p.sure) a.letters.splice(p.i, 1);
+      else b.letters.splice(q.i, 1);
+    }
+  return out;
+}
+
 export interface Line {
   /** Starts a new paragraph. */
   para: boolean;

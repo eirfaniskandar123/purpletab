@@ -375,10 +375,10 @@ function Editor({ doc, onDoc, onFiles, onClose }: { doc: Doc; onDoc: React.Dispa
                   </Working>
                   {making ? "Making it…" : "Download Excel file"}
                 </Button>
-                <Button variant="outline" disabled={!sheets.length} onClick={() => void copy()}>
+                <Button variant="outline" disabled={!sheets.length || !!wait} onClick={() => void copy()}>
                   <Copy aria-hidden="true" /> {one && sheets.length > 1 ? "Copy these tables" : "Copy this table"}
                 </Button>
-                {read && <Hint>Reading a scan can go wrong. Check prices and codes before you use them.</Hint>}
+                {wait ? <Hint>You can download or copy when every page has been read.</Hint> : read && <Hint>Reading a scan can go wrong. Check prices and codes before you use them.</Hint>}
               </section>
             </Settings>
           </div>

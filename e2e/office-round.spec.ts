@@ -198,6 +198,22 @@ test("PDF to Excel: reads a scan, and marks what to check", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test("PDF to Excel: nothing leaves the page until every scanned page has been read", async ({ page }) => {
+  test.setTimeout(300_000);
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.load(await readFile(path.join(SAMPLES, "price-list-scan.pdf")));
+  for (let i = 0; i < 2; i++) doc.addPage((await doc.copyPages(doc, [0]))[0]);
+  await page.goto("/pdf-to-excel");
+  await page.locator("input[type=file]").first().setInputFiles({ name: "three.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) });
+  await page.getByRole("button", { name: "Read 3 pages" }).click();
+  const wait = page.getByText("You can download or copy when every page has been read.");
+  await expect(wait).toBeVisible({ timeout: 240_000 });
+  const buttons = [page.getByRole("button", { name: "Download Excel file" }), page.getByRole("button", { name: "Copy this table" })];
+  for (const b of buttons) await expect(b).toBeDisabled();
+  await expect(wait).toBeHidden({ timeout: 240_000 });
+  for (const b of buttons) await expect(b).toBeEnabled();
+});
+
 test("PDF to Excel: says so when a file can't be used or has no tables", async ({ page }) => {
   await page.goto("/pdf-to-excel");
   await page.locator("input[type=file]").first().setInputFiles({ name: "broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });

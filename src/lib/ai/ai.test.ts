@@ -2,7 +2,7 @@ import { statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import LETTERS from "./letters.json";
 import { firstLoad, MODELS } from "./models";
-import { boxesFrom, type Box, countWords, findSize, layOut, looksRead, onItsSide, readLetters, smallestBox, standUp, type Strip, swapWord, textOf, wordsOf } from "./ocr";
+import { boxesFrom, type Box, countWords, dropRepeats, findSize, layOut, looksRead, onItsSide, readLetters, smallestBox, standUp, type Strip, swapWord, textOf, wordsOf } from "./ocr";
 import { Clock, timeLeft } from "./pool";
 import { EDGE, firstFrame, framePixels, moveFrame, paperFor, SCALE, sizeFrame, spreadColour, TILE, tiles, upscaleTile } from "./upscale";
 import { addPart, cleanSound, fft, LATE, levels, partSound, peaks, placer, quieter, quietText, voiceParts } from "./voice";
@@ -146,6 +146,27 @@ describe("text from a picture", () => {
     expect(strip("anda.Notis kedua", 0, 0).words.map((w) => w.text)).toEqual(["anda.", "Notis", "kedua"]);
     expect(strip("www.Site.com A.Bakar", 0, 0).words).toHaveLength(3);
     expect(strip("RM 5oo 500", 0, 0).words.map((w) => w.sure < 0.8)).toEqual([false, true, false]);
+  });
+  it("keeps a comma once when two boxes both read it", () => {
+    // Places and sureness as they came from a real scan: the boxes overlap by about one letter.
+    const read = (text: string, left: number, w: number, sure: Record<number, number> = {}, y = 50) => ({
+      box: { x: left + w / 2, y, w, h: 30, t: 0 },
+      letters: [...text].map((c, i): [string, number, number] => [c, sure[i] ?? 0.99, (i + 0.5) / text.length]),
+    });
+    const both = (a: ReturnType<typeof read>, b: ReturnType<typeof read>) => {
+      const lines = layOut(dropRepeats([b, a]).map((r) => ({ box: r.box, words: wordsOf(r.box, r.letters) })));
+      return textOf(lines, "lines").text.replace(/\s+/g, " ");
+    };
+    expect(both(read("Sticky notes,", 0, 130), read(", 12 pads", 119, 90))).toBe("Sticky notes, 12 pads");
+    expect(both(read("Sticky notes, ", 0, 140), read(",12 pads", 119, 80))).toBe("Sticky notes, 12 pads");
+    // A half-seen comma read as something else gives way to the surer one, on either side.
+    expect(both(read("Divider,", 0, 80), read("; 10 parts", 69, 100, { 0: 0.55 }))).toBe("Divider, 10 parts");
+    expect(both(read("Divider.", 0, 80, { 7: 0.5 }), read(", 10 parts", 69, 100))).toBe("Divider , 10 parts");
+    // Different places, different marks, digits and other lines are left alone.
+    expect(both(read("Yes,", 0, 40), read(", no", 52, 40))).toBe("Yes, , no");
+    expect(both(read("(5)", 0, 30), read("- 2", 19, 30))).toBe("(5) - 2");
+    expect(both(read("Room 1", 0, 60), read("1 bed", 49, 50))).toBe("Room 1 1 bed");
+    expect(both(read("Paper,", 0, 60), read(", ink", 49, 50, {}, 90))).toBe("Paper, , ink");
   });
   it("stands a lone digit up again", () => {
     const line: Box = { x: 100, y: 50, w: 200, h: 20, t: 0.02 };

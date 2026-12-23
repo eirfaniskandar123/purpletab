@@ -680,7 +680,7 @@ export const ARTICLES: Record<string, Article> = {
         id: "scan",
         h: "When the PDF is a scan",
         blocks: [
-          { p: "PDF to Excel says so when the pages are pictures, and reads the words first. Tables appear page by page, so wait for the last page before you download." },
+          { p: "PDF to Excel says so when the pages are pictures, and reads the words first. Tables appear page by page. You can download or copy once every page has been read." },
           { p: "The same statement was tested as a scan with some grain and a slight tilt:" },
           {
             table: {
@@ -689,12 +689,12 @@ export const ARTICLES: Record<string, Article> = {
               rows: [
                 ["108 amounts", "All right, and the total matched"],
                 ["103 codes", "All right"],
-                ["Item names", "Seven got an extra comma, and one slipped to a row of its own"],
+                ["Item names", "All right, but one slipped to a row of its own"],
                 ["Four pages", "Page 4 became a second table, because its headings were split over two rows"],
               ],
             },
           },
-          { p: "Rows with an unsure word are marked. Only three of the seven names with an extra comma had a mark, so treat the marks as a hint, not as a full list." },
+          { p: "Rows that need a look are marked. In this test that was 50 of 110 rows, and the slipped name was among them. Nearly all the others were right, so a mark only means compare it with the PDF." },
           { p: "A blurrier copy of the same scan came out 935.90 short. Two codes had slipped to rows of their own, and the total showed it at once." },
         ],
       },
@@ -870,7 +870,7 @@ export const ARTICLES: Record<string, Article> = {
           { p: "Don’t draw black boxes in a PDF viewer or in Word. The text often stays underneath, and can be copied out. If the letter is a Word file, save it as a PDF first." },
           {
             steps: [
-              { h: "Let it find the patterns", p: ["Open the file in [Redact PDF](/redact-pdf) and press Emails, Phone numbers, and Card and bank numbers. Short numbers such as 555-0115 are missed, and so are numbers written like (212) 555-0123. Type those yourself."] },
+              { h: "Let it find the patterns", p: ["Open the file in [Redact PDF](/redact-pdf) and press Emails, Phone numbers, and Card and bank numbers. Phone numbers with only spaces, such as 9123 4567, or with no gaps at all can be missed. Type those yourself."] },
               { h: "Search for the surname alone", p: ["The full name found two places in the test letter. The surname also found Ms Yusof and H.\u00a0Yusof. Search for the initial with the surname too, or the H stays behind. Do the same for nicknames and addresses."] },
               { h: "Draw boxes on pictures", p: ["Search can’t read a signature, a stamp or a scanned page. Drag a box over each one."] },
               { h: "Leave Remove hidden details too on", p: ["The title inside the test file was Refund for Hana Yusof. You don’t see it on the page, but it often shows in the window or tab."] },
@@ -878,7 +878,7 @@ export const ARTICLES: Record<string, Article> = {
           },
           {
             pictures: [
-              { src: "/guides/redact-first.webp", w: 730, h: 595, alt: "A letter with the full name, card number and email covered. A surname, a phone number, a nickname and a signature are still readable", cap: "Full name and the three buttons only" },
+              { src: "/guides/redact-first.webp", w: 730, h: 595, alt: "A letter with the full name, card number and email covered. A surname, a nickname, an address and a signature are still readable", cap: "Full name and the three buttons only" },
               { src: "/guides/redact-second.webp", w: 730, h: 595, alt: "The same letter with those parts covered as well", cap: "After the other searches and one drawn box" },
             ],
             cap: "The letter and the people in it are made up.",

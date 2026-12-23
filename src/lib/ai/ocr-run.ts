@@ -1,7 +1,7 @@
 /** Text from a picture on the browser's side: opening pictures and pages, and running the two models over them. */
 import { canvasToBlob, fileToCanvas } from "@/lib/image/decode";
 import { openForRender, renderPage } from "@/lib/pdf/render";
-import { type Box, boxesFrom, findSize, type Letter, layOut, type Line, looksRead, onItsSide, standUp, STRIP, wordsOf } from "./ocr";
+import { type Box, boxesFrom, dropRepeats, findSize, type Letter, layOut, type Line, looksRead, onItsSide, standUp, STRIP, wordsOf } from "./ocr";
 import type { Pool } from "./pool";
 import { canvasOf, drop } from "./upscale-draw";
 
@@ -86,7 +86,7 @@ export async function readPage(c: HTMLCanvasElement, pool: Pool, onLine: (done: 
       }
     }),
   );
-  return { lines: layOut(strips.map((s) => ({ box: s.box, words: wordsOf(s.box, s.letters) }))), sideways: false };
+  return { lines: layOut(dropRepeats(strips).map((s) => ({ box: s.box, words: wordsOf(s.box, s.letters) }))), sideways: false };
 }
 
 export interface ReadResult {
