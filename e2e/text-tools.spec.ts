@@ -30,7 +30,7 @@ test("Password generator: length, kinds and a new password", async ({ page }) =>
   await page.goto("/password-generator");
   const out = page.getByLabel("Your password");
   await expect(out).toHaveText(/^.{20}$/);
-  await page.getByLabel("Symbols").click();
+  await page.getByRole("switch", { name: /^Symbols/ }).click();
   await page.getByLabel("Upper case").click();
   const slider = page.getByRole("slider", { name: "Length" });
   await slider.focus();

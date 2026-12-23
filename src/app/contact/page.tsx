@@ -5,14 +5,14 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to get in touch about LocalTab, what to put in a report, and quick answers to common problems.",
+  description: "Quick answers to common problems with LocalTab, and what to know about your files and privacy.",
   alternates: { canonical: "/contact" },
 };
 
 export default function Contact() {
   return (
     <LegalPage title="Contact" updated={false}>
-      <p>Found a problem, have an idea for a new tool, or a question about privacy? Start here. The answer may already be on this page.</p>
+      <p>Something not working, or a question about privacy? Start here. The answer may already be on this page.</p>
 
       {CONTACT_EMAIL && (
         <section>
@@ -44,25 +44,29 @@ export default function Contact() {
         </ul>
       </section>
 
-      <section>
-        <h2>Reporting a problem</h2>
-        <p>These details make a problem much quicker to find:</p>
-        <ul>
-          <li>The name of the tool, or the address of the page.</li>
-          <li>Your browser and device, such as Chrome on Windows or Safari on an iPhone.</li>
-          <li>The kind and size of the file, for example a 12 MB PDF with 40 pages.</li>
-          <li>What you did, what you expected, and the exact words of any message.</li>
-        </ul>
-        <p>Please don&apos;t send private files. A screenshot with the personal parts covered is enough.</p>
-      </section>
+      {CONTACT_EMAIL && (
+        <>
+          <section>
+            <h2>Reporting a problem</h2>
+            <p>These details make a problem much quicker to find:</p>
+            <ul>
+              <li>The name of the tool, or the address of the page.</li>
+              <li>Your browser and device, such as Chrome on Windows or Safari on an iPhone.</li>
+              <li>The kind and size of the file, for example a 12 MB PDF with 40 pages.</li>
+              <li>What you did, what you expected, and the exact words of any message.</li>
+            </ul>
+            <p>Please don&apos;t send private files. A screenshot with the personal parts covered is enough.</p>
+          </section>
 
-      <section>
-        <h2>Suggesting a tool</h2>
-        <p>
-          Describe the job rather than the tool: what you start with, what you need at the end, and what you use today. Tools here have to work inside a browser, without a server.
-          That rules out a few ideas, such as downloading videos from other sites.
-        </p>
-      </section>
+          <section>
+            <h2>Suggesting a tool</h2>
+            <p>
+              Describe the job rather than the tool: what you start with, what you need at the end, and what you use today. Tools here have to work inside a browser, without a
+              server. That rules out a few ideas, such as downloading videos from other sites.
+            </p>
+          </section>
+        </>
+      )}
 
       <section>
         <h2>What nobody here can do</h2>

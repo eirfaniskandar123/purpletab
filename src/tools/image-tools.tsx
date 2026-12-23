@@ -249,7 +249,7 @@ const compress: ImageToolConfig<CompressOpts> = {
           value={o.level}
           onChange={(level) => onChange({ ...o, level, quality: level === "custom" ? o.quality : LEVELS[level].quality })}
           options={[
-            { value: "recommended", label: "Recommended", hint: "Good balance. Usually 50–70% smaller." },
+            { value: "recommended", label: "Recommended", hint: "Good balance. Large photos shrink the most." },
             { value: "strong", label: "Strong", hint: "Smallest files, with slight quality loss." },
             { value: "light", label: "Light", hint: "Best quality. PNGs stay lossless." },
           ]}

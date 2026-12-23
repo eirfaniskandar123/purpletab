@@ -32,7 +32,7 @@ export const AI_GUIDE: GuidePart[] = [
   },
   {
     h: "What the tests showed",
-    p: ["Each AI was tested on a four-core laptop before it was added here. These are the results that decide how far you can trust it."],
+    p: ["Three of the four were measured on a four-core laptop before they were added here. The results show how far you can trust them."],
     list: [
       "**Reading text:** on clean printed pages, it got at most 1 letter in 1,000 wrong. On eight real receipt scans, 91% of the pieces of text were exactly right. A page took 3 to 9 seconds.",
       "**Enlarging:** a picture of half a megapixel took 31 to 45 seconds. Faces that were small in the picture came out with odd, dark eyes at full strength, so half of the plain enlargement is mixed in by default.",
@@ -247,6 +247,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
           ["Cool", "Shifts the photo towards blue"],
           ["Black & white", "Takes out the colour and changes nothing else"],
           ["Noir", "Black and white with 40 more contrast, a little darker"],
+          ["Sepia", "Brown tones and nothing else, like an old print"],
           ["Faded", "Softer contrast and colours, with greyer shadows"],
           ["Vintage", "Brown tones, softer contrast and lifted shadows"],
         ],
@@ -471,7 +472,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
     },
     {
       h: "Making a picture bigger",
-      p: ["Enlarging is off until you turn on Allow enlarging, because spreading out the same pixels looks soft. For a small photo that has to be larger, try [Upscale image](/upscale-image), which redraws the edges."],
+      p: ["With a size in pixels, enlarging is off until you turn on Allow enlarging, because spreading out the same pixels looks soft. A percentage over 100 always enlarges. For a small photo that has to be larger, try [Upscale image](/upscale-image), which redraws the edges."],
     },
   ],
 
@@ -733,7 +734,7 @@ export const GUIDES: Record<string, GuidePart[]> = {
     {
       h: "What the new file leaves out",
       p: [
-        "The pages are copied into a new PDF. In a test with a form, the words, links and typed answers were all still there, but the bookmark was gone and the answers could no longer be edited.",
+        "The pages are copied into a new PDF. In a test with a form, the words and the typed answer were still there, but the bookmark was gone and the answer could no longer be edited.",
         "If the file is a form, organise it after everyone has filled it in.",
       ],
     },
