@@ -556,7 +556,7 @@ const heicToJpg: ImageToolConfig<{ quality: number }> = {
   job: (o) => ({ format: "image/jpeg", quality: o.quality }),
   Options: ({ value: o, onChange }) => (
     <>
-      <Section title="JPG quality" hint="90% looks the same as the original photo and is about half the size of the HEIC file.">
+      <Section title="JPG quality" hint="90% looks the same as the original photo.">
         <QualitySlider value={o.quality} onChange={(quality) => onChange({ quality })} />
       </Section>
       <Section

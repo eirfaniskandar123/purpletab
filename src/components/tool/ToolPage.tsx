@@ -8,6 +8,7 @@ import { CATEGORIES, getTool, toolsIn, type ToolDef } from "@/tools/registry";
 import { SectionLayout } from "@/components/site/SectionLayout";
 import { hasPage, sectionOfHref } from "@/tools/sections";
 import { RecentTracker } from "./RecentTracker";
+import { ToolGuide } from "./ToolGuide";
 
 function jsonLd(tool: ToolDef) {
   const graph: object[] = [
@@ -51,7 +52,7 @@ function jsonLd(tool: ToolDef) {
   }).replace(/</g, "\\u003c");
 }
 
-/** How-to steps, the About text and the FAQ for a tool. Also used under Icon Refactor, which has its own layout. */
+/** How-to steps, the About text, the longer guide (when there is one) and the FAQ for a tool. Also used under Icon Refactor, which has its own layout. */
 export function ToolInfo({ slug }: { slug: string }) {
   const tool = getTool(slug)!;
   return (
@@ -100,6 +101,7 @@ export function ToolInfo({ slug }: { slug: string }) {
           )}
         </div>
       )}
+      <ToolGuide slug={slug} />
       {tool.faq && (
         <section
           aria-labelledby="faq-heading"

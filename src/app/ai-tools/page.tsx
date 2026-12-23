@@ -2,8 +2,10 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolTile } from "@/components/site/ToolTile";
+import { GuideParts } from "@/components/tool/ToolGuide";
 import { Badge } from "@/components/ui/badge";
-import { AI_HREF, AI_ICON, AI_PLANNED, AI_TOOLS } from "@/tools/ai-tools";
+import { AI_GUIDE } from "@/tools/guides";
+import { AI_HREF, AI_ICON, AI_TOOLS } from "@/tools/ai-tools";
 
 export const metadata: Metadata = {
   title: "AI tools: free, in your browser, no upload",
@@ -52,18 +54,6 @@ export default function Page() {
             </Link>
           </li>
         ))}
-        {AI_PLANNED.map((t) => (
-          <li key={t.name} className="flex items-start gap-4 rounded-2xl border border-dashed border-border p-5">
-            <ToolTile icon={t.icon} />
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="flex items-baseline justify-between gap-3">
-                <h2 className="font-semibold">{t.name}</h2>
-                <span className="text-[13px] text-muted-foreground">Soon</span>
-              </span>
-              <span className="text-sm leading-relaxed text-muted-foreground">{t.line}</span>
-            </span>
-          </li>
-        ))}
       </ul>
       <section aria-labelledby="expect" className="flex flex-col gap-4">
         <h2 id="expect" className="text-xl font-semibold">
@@ -78,6 +68,7 @@ export default function Page() {
           ))}
         </dl>
       </section>
+      <GuideParts parts={AI_GUIDE} />
     </div>
   );
 }

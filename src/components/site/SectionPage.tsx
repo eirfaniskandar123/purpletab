@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AdSlot } from "@/components/AdSlot";
+import { AD_SLOTS } from "@/lib/ads";
 import { hasPage, inSentence, liveItemsOf, popularOf, type Section, SECTIONS, type SectionId, sectionById } from "@/tools/sections";
 import { FileStart } from "./FileStart";
 import { SectionLayout } from "./SectionLayout";
@@ -139,11 +141,13 @@ const FAQS: Partial<Record<SectionId, [string, string][]>> = {
   ],
 };
 
-export const Ad = () => (
-  <div aria-label="Advertisement" className="grid min-h-20 place-items-center rounded-xl border border-border bg-muted text-xs text-muted-foreground">
-    Advertisement
-  </div>
-);
+/** An ad with the space above it. Nothing at all until the ad unit's ID is set, so there is never an empty box. */
+export const Ad = () =>
+  AD_SLOTS.export ? (
+    <div className="mt-10">
+      <AdSlot id="export" />
+    </div>
+  ) : null;
 
 export const H2 = ({ children }: { children: ReactNode }) => <h2 className="mb-3 mt-10 text-xl font-semibold tracking-tight">{children}</h2>;
 
@@ -229,9 +233,7 @@ export function SectionPage({ id }: { id: SectionId }) {
           </section>
         ))}
 
-        <div className="mt-10">
-          <Ad />
-        </div>
+        <Ad />
 
         {guide && (
           <section>

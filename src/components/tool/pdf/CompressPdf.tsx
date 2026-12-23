@@ -142,7 +142,7 @@ export function CompressPdf() {
     <div className="flex flex-col gap-4">
       <Notes skipped={skipped} error={error} />
       {items.length === 0 ? (
-        <Dropzone accept={accept} onFiles={addFiles} title="Drop PDFs to make them smaller" noun={["a PDF", "PDFs"]} />
+        <Dropzone accept={accept} onFiles={addFiles} title="Drop PDFs to make them smaller" noun={["a PDF", "PDFs"]} hint={`PDF · up to ${MAX_FILES} files, 50 MB each · or paste with Ctrl + V`} />
       ) : (
         <div className="flex flex-wrap items-start gap-6">
           <section aria-label="Files" className="motion-enter flex min-w-0 flex-[999_1_560px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">

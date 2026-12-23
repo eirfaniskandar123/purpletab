@@ -198,7 +198,7 @@ export function ImageToPdf() {
         </p>
       )}
       {items.length === 0 ? (
-        <Dropzone accept={accept} onFiles={addFiles} title="Drop images to turn into a PDF" />
+        <Dropzone accept={accept} onFiles={addFiles} title="Drop images to turn into a PDF" hint={`JPG, PNG, WebP, HEIC and more · up to ${MAX_FILES} pictures, 50 MB each · or paste with Ctrl + V`} />
       ) : (
         <div className="flex flex-wrap items-start gap-6">
           <section aria-label="Pages" className="motion-enter flex min-w-0 flex-[999_1_560px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">

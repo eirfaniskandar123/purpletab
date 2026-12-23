@@ -235,13 +235,13 @@ const ALL_TOOLS: ToolDef[] = [
       "Download the smaller files one by one or as a ZIP.",
     ],
     details: [
-      "Big images slow down websites, fill up phone storage and bounce off email size limits. Compressing re-saves each image with settings that remove detail your eyes can't see, so a 4 MB photo often becomes 600 KB and still looks the same.",
+      "Big images slow down websites, fill up phone storage and bounce off email size limits. Compressing re-saves each image with settings that remove detail your eyes can't see, so a photo straight from a camera can lose more than half its size and still look the same.",
       "JPG and WebP are re-encoded at the quality you choose. PNG keeps its transparency and is reduced to a smaller colour palette, which suits logos, screenshots and illustrations. If a file is already well optimized, LocalTab keeps the original so nothing ever gets bigger.",
     ],
     faq: [
       {
         q: "How much smaller will my images get?",
-        a: "Photos usually shrink by 50–80% at the Recommended level. Images that are already well optimized may not shrink; LocalTab then keeps the original so a file never gets bigger.",
+        a: "It depends on how the file was saved. In tests at the Recommended level, a high-quality photo shrank by 74%, while photos already made for the web shrank by 10 to 18%. If a file can't get smaller, you keep the original.",
       },
       {
         q: "How is PNG compressed?",
@@ -1721,7 +1721,7 @@ const ALL_TOOLS: ToolDef[] = [
     faq: [
       {
         q: "What is removed?",
-        a: "All EXIF, XMP and IPTC data: GPS location, camera and lens, date and time, software and comments. The image pixels are kept.",
+        a: "All EXIF, XMP and IPTC data: GPS location, camera and lens, date and time, software and comments. The picture is saved again at 95% quality, so it looks the same but the file size changes.",
       },
       {
         q: "Will my photo turn sideways?",
@@ -1988,7 +1988,7 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     faq: [
       { q: "Why is my GIF file so big?", a: "GIF is an old format that doesn't compress photos well. Pick a smaller size, use fewer pictures, or show each picture for longer." },
-      { q: "Can I make a GIF from a video?", a: "Not yet. This tool uses pictures. Video tools are coming later." },
+      { q: "Can I make a GIF from a video?", a: "Yes, with Video to GIF. This tool makes GIFs from pictures." },
       PRIVACY_FAQ,
     ],
     next: ["compress-image", "collage"],
@@ -2336,7 +2336,7 @@ const ALL_TOOLS: ToolDef[] = [
     description: "Convert an image to a Base64 data URI and copy it as CSS, HTML or JSON. Free and in your browser.",
     howTo: ["Drop an image, ideally a small icon or logo.", "Pick the snippet you need: data URI, CSS, HTML, JSON or Markdown.", "Copy it into your code."],
     details: [
-      "Base64 turns an image into plain text, so it can live inside HTML, CSS, JSON or an email template instead of a separate file. That saves a network request for tiny images such as icons.",
+      "Base64 turns an image into plain text, so it can live inside HTML, CSS or JSON instead of a separate file. That saves a network request for tiny images such as icons.",
       "The text is about a third bigger than the original file, so Base64 is best for images under about 20 KB. For larger images a normal file loads faster.",
     ],
     faq: [
@@ -3307,7 +3307,7 @@ const ALL_TOOLS: ToolDef[] = [
       "The tool points out lines that go by too fast to read, run into each other or show for less than a second.",
     ],
     faq: [
-      { q: "Can it write the subtitles for me?", a: "Not yet. You write them or paste them. Subtitles written from the sound by AI are planned." },
+      { q: "Can it write the subtitles for me?", a: "No. You write them or paste them, then set the times while the video plays." },
       { q: "Should I save a video or an SRT file?", a: "Save a video for apps that don't take subtitle files, or when you want the look you picked. Save SRT for YouTube, Facebook and video editors, so viewers can turn the words on and off." },
       { q: "Can I stop and carry on later?", a: "Yes. Save an SRT file, and open it here with the same video next time. The page itself doesn't keep your lines after you close it." },
       { q: "Which languages work?", a: "Any language your device can show, also ones written from right to left. For the video, letters come from your device when the site's own font doesn't have them." },

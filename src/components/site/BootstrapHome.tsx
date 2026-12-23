@@ -1,13 +1,21 @@
-import { Blocks, Copy, Smile, SwatchBook } from "lucide-react";
+import { Blocks, Smile, SwatchBook } from "lucide-react";
 import Link from "next/link";
+import { CopyButton } from "@/components/ui-library/Code";
 import { UI_COMPONENTS } from "@/lib/ui-theme/components";
 import { RELEASES, UI_RELEASE } from "@/lib/ui-theme/versions";
 import { SectionLayout } from "./SectionLayout";
 import { Ad, H2 } from "./SectionPage";
 
-const THEMES = ["Default", "Carbon and orange", "Oxblood and celadon", "Forest and clay"];
+const SETUP = `<link rel="stylesheet" href="css/ui.css">\n<script src="js/ui.js" defer></script>`;
 
-/** The Bootstrap+ home: a themed preview, three ways in, what the files add, setup and what's new. Draft. */
+const QUESTIONS = [
+  ["Do I need ui.js?", "Only for parts that move or react, such as the Select menu, the Data table and charts. Each component page says if it needs ui.js."],
+  ["Can I change the theme later?", "Yes. Make a new ui.css in Theme Builder and replace the old file. The components read their colours and corners from it, so their code stays the same."],
+  ["Does it work without Laravel?", "Yes. Every component has an HTML version next to the Blade one. Pick HTML and paste it into any page that loads Bootstrap 5."],
+  ["Is it made by the Bootstrap team?", "No. It's a separate project that builds on Bootstrap."],
+] as const;
+
+/** The Bootstrap+ home: a themed preview, three ways in, what the files add, setup and what's new. */
 export function BootstrapHome() {
   const recent = RELEASES.slice(0, 3);
   return (
@@ -30,19 +38,15 @@ export function BootstrapHome() {
 
         <section className="mt-6 rounded-2xl border border-border bg-card p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <b className="font-semibold">See it in a theme</b>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Preview theme">
-              {THEMES.map((t, i) => (
-                <span key={t} aria-pressed={i === 0} className="rounded-full border border-border px-3 py-1 text-[13px] aria-pressed:border-foreground aria-pressed:bg-accent">
-                  {t}
-                </span>
-              ))}
-            </div>
+            <b className="font-semibold">The default look</b>
+            <Link href="/theme-builder" className="text-sm underline underline-offset-4">
+              Make your own in Theme Builder
+            </Link>
           </div>
           <div className="rounded-xl border border-[#dee2e6] bg-white p-4 text-[#1f2328]">
             <div className="mb-3 flex items-center justify-between">
               <b className="text-lg">Orders</b>
-              <span className="rounded-lg bg-[#0d6efd] px-3 py-1.5 text-[13px] font-semibold text-white">New order</span>
+              <span className="rounded-lg bg-[#4f46e5] px-3 py-1.5 text-[13px] font-semibold text-white">New order</span>
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
               {[
@@ -57,7 +61,7 @@ export function BootstrapHome() {
               ))}
             </div>
           </div>
-          <p className="mt-2 text-[13px] text-muted-foreground">A placeholder preview. Switching themes, and a Change theme button, come later.</p>
+          <p className="mt-2 text-[13px] text-muted-foreground">A page header, a button and three stat cards. Your theme changes the colours, type and corners of all of them at once.</p>
         </section>
 
         <H2>Three ways in</H2>
@@ -97,9 +101,7 @@ export function BootstrapHome() {
           ))}
         </div>
 
-        <div className="mt-10">
-          <Ad />
-        </div>
+        <Ad />
 
         <H2>Get started in three steps</H2>
         <ol className="flex flex-col gap-2">
@@ -112,9 +114,7 @@ export function BootstrapHome() {
             <div className="relative mt-2 rounded-lg border border-border bg-muted p-3 pr-24 font-mono text-[13px]">
               <code className="block">&lt;link rel=&quot;stylesheet&quot; href=&quot;css/ui.css&quot;&gt;</code>
               <code className="block">&lt;script src=&quot;js/ui.js&quot; defer&gt;&lt;/script&gt;</code>
-              <span className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 font-sans text-xs">
-                <Copy className="size-3.5" aria-hidden="true" /> Copy
-              </span>
+              <CopyButton text={SETUP} label="Copy the two lines" className="absolute right-2 top-2 font-sans" />
             </div>
           </li>
           <li className="rounded-xl border border-border bg-card p-4">
@@ -122,6 +122,31 @@ export function BootstrapHome() {
             <p className="text-[14.5px] text-muted-foreground">Open any component and copy its Blade or HTML. It already matches your theme.</p>
           </li>
         </ol>
+
+        <H2>Is it for you?</H2>
+        <div className="flex max-w-prose flex-col gap-3 text-[14.5px] leading-relaxed text-muted-foreground">
+          <p>
+            Bootstrap+ is for people who already use Bootstrap 5, above all in Laravel, and are tired of every admin page looking the same. Your markup stays plain
+            Bootstrap. The two files add a layer on top, with class names that start with <code className="font-mono text-foreground">ui-</code>, so nothing of yours is overwritten.
+          </p>
+          <p>
+            It isn&apos;t a new framework. There is nothing to install from npm and no build step. If you stop using it, take the two lines out and your pages are Bootstrap
+            again.
+          </p>
+          <p>
+            It&apos;s a poor fit if your project uses Tailwind, or an older Bootstrap. The components count on Bootstrap 5&apos;s grid, spacing and variables.
+          </p>
+        </div>
+
+        <H2>Common questions</H2>
+        <dl className="flex max-w-prose flex-col gap-4 text-[14.5px] leading-relaxed">
+          {QUESTIONS.map(([q, a]) => (
+            <div key={q}>
+              <dt className="font-semibold">{q}</dt>
+              <dd className="text-muted-foreground">{a}</dd>
+            </div>
+          ))}
+        </dl>
 
         <H2>What&apos;s new</H2>
         <div className="flex flex-col gap-2">

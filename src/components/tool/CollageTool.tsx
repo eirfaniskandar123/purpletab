@@ -123,7 +123,7 @@ export function CollageTool() {
     return (
       <div className="flex flex-col gap-3">
         <Rejected items={list.rejected} />
-        <Dropzone accept={accept} onFiles={list.add} title="Drop 2 to 9 photos" />
+        <Dropzone accept={accept} onFiles={list.add} title="Drop 2 to 9 photos" hint="JPG, PNG, WebP, HEIC and more · 50 MB each · or paste with Ctrl + V" />
       </div>
     );
 

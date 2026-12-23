@@ -264,10 +264,10 @@ test("AI tools: in the bar from a laptop up, under More below that, and a page w
   await expect(page).toHaveURL(/\/ai-tools/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("AI tools");
   const main = page.getByRole("main");
-  for (const slug of ["text-from-picture", "upscale-image", "voice-cleanup", "remove-background"]) await expect(main.locator(`a[href="/${slug}"]`)).toBeVisible();
-  // Captions aren't built yet, so they're named without a link.
-  await expect(main.getByRole("heading", { name: "Automatic captions" })).toBeVisible();
-  await expect(main.getByRole("link", { name: /Automatic captions/ })).toHaveCount(0);
+  for (const slug of ["text-from-picture", "upscale-image", "voice-cleanup", "remove-background"]) await expect(main.locator(`a[href="/${slug}"]`).first()).toBeVisible();
+  // Only finished tools are named, and the page explains how to choose one.
+  await expect(main.getByText(/\bsoon\b/i)).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Which one do you need?" })).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/ai-tools</loc>");
 

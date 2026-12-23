@@ -112,9 +112,7 @@ export default function Home() {
         </p>
       )}
 
-      <div className="mt-10">
-        <Ad />
-      </div>
+      <Ad />
 
       <section className="-mx-4 mt-10 bg-[#0f1115] px-4 py-10 text-[#f4f5f7] sm:-mx-6 sm:rounded-2xl sm:px-8 dark:bg-card">
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_2fr]">

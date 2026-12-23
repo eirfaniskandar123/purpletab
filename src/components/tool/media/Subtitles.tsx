@@ -1,7 +1,6 @@
 "use client";
 
 import { Captions, ClipboardPaste, Download, FolderOpen, Play, Plus, SplitSquareHorizontal, Timer, Trash2, TriangleAlert, Undo2 } from "lucide-react";
-import Link from "next/link";
 import { type KeyboardEvent, memo, type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CodeOut, ColourRow, Range, tileButton } from "@/components/tool/design/parts";
 import { Button } from "@/components/ui/button";
@@ -449,12 +448,6 @@ function Editor({ media, onClose, before, onLeave }: { media: OpenVideo; onClose
               </Section>
             )
           )}
-          <div className="border-t border-border px-5 py-4 text-xs leading-relaxed text-muted-foreground">
-            Subtitles written from the sound by AI are coming later.{" "}
-            <Link href="/ai-tools" target="_blank" className="text-foreground underline underline-offset-4">
-              See AI tools
-            </Link>
-          </div>
         </>
       }
       action={
