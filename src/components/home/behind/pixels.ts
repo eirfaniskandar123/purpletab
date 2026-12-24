@@ -21,7 +21,7 @@ export function pixels(s: Scene): Painter {
   const shades = new Map<number, RGB[]>();
   const shade = (folder: number, i: number) => {
     let list = shades.get(folder);
-    if (!list) shades.set(folder, (list = [0.12, 0.15, 0.18, 0.25].map((t) => mix(ground, s.colour(folder), t))));
+    if (!list) shades.set(folder, (list = [0.12, 0.15, 0.18, 0.22].map((t) => mix(ground, s.colour(folder), t))));
     return list[tone[i]];
   };
   let image: ImageData | undefined;

@@ -22,6 +22,8 @@ export function Compare() {
       <HomeBar />
       <HomeHeader behind={kind === "plain" ? undefined : (open) => <Behind kind={kind} open={open} />} />
       <HomeFooter />
+      {/* Room for the switch, so it doesn't cover the last line. */}
+      <div className="h-16 min-[1180px]:hidden" />
       <div className="fixed inset-x-2 bottom-3 z-[60] mx-auto max-w-[420px] rounded-xl border border-border bg-card p-1 shadow-2xl min-[1180px]:bottom-auto min-[1180px]:left-[19%] min-[1180px]:right-auto min-[1180px]:top-[10px] min-[1180px]:w-[400px]">
         <Segmented label="Background" value={kind} options={OPTIONS} onChange={setKind} />
       </div>

@@ -4,12 +4,16 @@ export interface Scene {
   h: number;
   /** Where the folders start. */
   top: number;
+  /** Where the text above the folders ends. */
+  text: number;
   dark: boolean;
   /** The middle of a folder, side by side or stacked. */
   at: (folder: number) => { x: number; y: number };
   colour: (folder: number) => RGB;
   /** The signs on the folders, for pictures made of them. */
   sign: (folder: number) => SVGElement | null;
+  /** Asks for a new frame, for something that comes later. */
+  wake: () => void;
 }
 export type RGB = [number, number, number];
 

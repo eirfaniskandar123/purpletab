@@ -1,6 +1,6 @@
 import { css, INK, mix, type Painter, type Scene } from "./scene";
 
-const ROWS = 9;
+const MOST = 9;
 
 /** The outlines of more folders, one behind another. Their tabs drift, and line up behind the folder that opens. */
 export function lines(s: Scene): Painter {
@@ -8,12 +8,17 @@ export function lines(s: Scene): Painter {
   const tab = small ? 84 : 128;
   const high = small ? 20 : 27;
   const step = small ? 27 : 38;
+  // How far up it goes. On phones the text is as wide as the screen, so the lines stop below it.
+  const heights = Array.from({ length: MOST }, (_, k) => step * 0.955 ** k);
+  const limit = s.w < 1180 ? s.top - s.text - 4 : 1e9;
+  let reach = high;
+  let many = 0;
+  while (many < MOST && reach + heights[many] <= limit) reach += heights[many++];
   let now = -1;
   let last = -1;
   let from = 0;
   let was = 0;
-  const rows = Array.from({ length: ROWS }, (_, k) => ({ x: -1, heat: 0, home: ((k * 0.382 + 0.12) % 0.84) * s.w }));
-  const reach = Array.from({ length: ROWS }, (_, k) => step * 0.955 ** k).reduce((a, b) => a + b, 0) + high;
+  const rows = Array.from({ length: many }, (_, k) => ({ x: -1, heat: 0, home: ((k * 0.382 + 0.12) % 0.84) * s.w }));
   const start = Math.max(0, Math.floor(s.top - reach));
   return {
     box: { x: 0, y: start, w: s.w, h: s.top - start },
@@ -32,7 +37,7 @@ export function lines(s: Scene): Painter {
       ctx.lineJoin = "round";
       let y = s.top + 6;
       rows.forEach((r, k) => {
-        y -= step * 0.955 ** k;
+        y -= heights[k];
         const goal = now < 0 ? r.home + Math.sin(t * 0.00022 + k * 1.7) * s.w * 0.03 : s.at(now).x - tab / 2 + (k + 1) * (now > 5 ? -9 : 9);
         const wait = calm || t - from > k * 26;
         if (r.x < 0 || calm) r.x = goal;
@@ -40,7 +45,7 @@ export function lines(s: Scene): Painter {
         const warm = now < 0 ? 0 : 1;
         r.heat = calm ? warm : wait ? r.heat + (warm - r.heat) * (1 - 0.88 ** dt) : r.heat;
         const x = Math.min(Math.max(r.x, 14), s.w - tab - 24);
-        const fade = 1 - k / (ROWS + 1);
+        const fade = 1 - k / (many + 1);
         const base = s.dark ? 0.26 : 0.24;
         ctx.strokeStyle = css(last < 0 ? ink : mix(ink, s.colour(last), r.heat), fade * (base + r.heat * 0.42));
         const inset = (k + 1) * (small ? 3 : 7);

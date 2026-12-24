@@ -73,7 +73,11 @@ export function picture(s: Scene): Painter {
     open(f, t) {
       folder = f;
       if (pictures.has(f)) go(t);
-      else read(f).then(() => folder === f && go(performance.now()), () => {});
+      else read(f).then(() => {
+          if (folder !== f) return;
+          go(performance.now());
+          s.wake();
+        }, () => {});
     },
     draw(ctx, t, calm) {
       if (calm) began = -1e9;

@@ -51,6 +51,8 @@ export function Behind({ kind, open }: { kind: BehindKind; open: number }) {
         w,
         h,
         top,
+        text: Math.round(page.querySelector(".home-say")!.getBoundingClientRect().bottom - box.top),
+        wake,
         dark: document.documentElement.classList.contains("dark"),
         at: (i) => (wide ? { x: list.left - box.left + list.width * (0.095 + i * 0.081), y: top + 40 } : { x: list.left - box.left + list.width * (((i % 3) + 0.5) / 3), y: top }),
         colour: (i) => hex(KIND[FOLDERS[i].id]),
