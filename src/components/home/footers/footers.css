@@ -1,0 +1,776 @@
+/* Three ideas for the homepage's footer. */
+.ft {
+  --pad: clamp(16px, 3.2vw, 56px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-inline: var(--pad);
+}
+.ft h2 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.ft-list li a {
+  display: block;
+  padding: 5px 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.ft-list li a:hover {
+  color: var(--strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ft-fine {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin-inline: calc(var(--pad) * -1);
+  padding: 8px var(--pad);
+  color: var(--soft);
+  font-size: 13.5px;
+}
+.ft-fine button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin-left: auto;
+  cursor: pointer;
+}
+.ft-fine button:hover {
+  color: var(--strong);
+}
+.ft-fine button svg {
+  width: 16px;
+}
+.ft :is(a, button):focus-visible {
+  outline: 2px solid var(--strong);
+  outline-offset: 2px;
+}
+
+/* The name in folders */
+.nf {
+  --soft: var(--muted-foreground);
+  --strong: var(--foreground);
+  --slot: 1.05s;
+}
+.nf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklab, var(--kind, transparent) 15%, var(--background));
+  opacity: 0;
+  transition: opacity 0.3s, background-color 0.3s;
+}
+.nf[data-on]::before {
+  opacity: 1;
+}
+.nf-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.1fr) auto;
+  gap: 36px clamp(28px, 6vw, 110px);
+  padding-top: 72px;
+}
+.nf-tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px clamp(14px, 1.7vw, 28px);
+}
+.nf-tools a {
+  display: block;
+  font-size: clamp(27px, 3.7vw, 68px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.04em;
+}
+.nf-tools a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--back);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.14em;
+}
+.nf-name {
+  --g: clamp(5px, 0.6vw, 10px);
+  --u: calc((100vw - 2 * var(--pad) - 7 * var(--g)) / 8);
+  --jump: clamp(70px, 9vw, 150px);
+  display: flex;
+  gap: var(--g);
+  margin-top: 28px;
+  padding-top: calc(var(--jump) + var(--u) * 0.36);
+  /* Folders reach below the edge, and papers above it and past both sides. */
+  clip-path: inset(-400px -100vw 0);
+  user-select: none;
+}
+.nf-row {
+  --h: calc(var(--u) * 1.16);
+  position: relative;
+  display: flex;
+  gap: var(--g);
+}
+.nf-folder {
+  position: relative;
+  width: var(--u);
+  height: var(--h);
+}
+.nf-back,
+.nf-front {
+  position: absolute;
+  inset: 0;
+  transition: translate 0.28s var(--motion-ease-out);
+}
+/* Reaches below the edge, so a raised folder has no gap under it. */
+.nf-back {
+  z-index: 1;
+  bottom: -30px;
+  border-radius: 0 calc(var(--u) * 0.07) 0 0;
+  background: var(--back);
+}
+.nf-back::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 46%;
+  height: calc(var(--u) * 0.15);
+  background: inherit;
+  clip-path: polygon(0 100%, 0 26%, 3% 8%, 8% 0, 74% 0, 82% 8%, 100% 100%);
+}
+.nf-front {
+  z-index: 3;
+  top: calc(var(--u) * 0.13);
+  bottom: -30px;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding-bottom: calc(30px + var(--u) * 0.1);
+  border-radius: calc(var(--u) * 0.04) calc(var(--u) * 0.07) 0 0;
+  background: var(--front);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.3);
+  color: #0f1115;
+  font-size: calc(var(--u) * 1.02);
+  font-weight: 700;
+  line-height: 0.82;
+  transform-origin: bottom;
+  animation: nf-nod calc(var(--slot) * 10) linear infinite paused;
+  animation-delay: calc(var(--slot) * (var(--n) + 0.86));
+}
+.nf-folder[data-up] :is(.nf-back, .nf-front) {
+  translate: 0 -22px;
+}
+.nf-hop {
+  position: absolute;
+  bottom: calc(var(--h) * 0.4);
+  left: calc(var(--from) * (var(--u) + var(--g)) + var(--u) / 2);
+  z-index: 2;
+  width: calc(var(--u) * 0.62 * var(--wide));
+  margin-left: calc(var(--u) * -0.31 * var(--wide));
+  visibility: hidden;
+  animation: nf-across calc(var(--slot) * 10) linear infinite paused;
+  animation-delay: calc(var(--slot) * var(--n));
+  pointer-events: none;
+}
+.nf-twin {
+  display: none;
+}
+.nf-hop > div {
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 17 21 / 0.12);
+  animation: nf-jump calc(var(--slot) * 10) linear infinite paused;
+  animation-delay: inherit;
+}
+.nf-hop svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.nf-name[data-run] :is(.nf-front, .nf-hop, .nf-hop > div) {
+  animation-play-state: running;
+}
+@keyframes nf-across {
+  0% {
+    visibility: visible;
+    transform: none;
+  }
+  10% {
+    visibility: visible;
+    transform: translateX(calc(var(--u) + var(--g)));
+  }
+  10.01%,
+  100% {
+    visibility: hidden;
+    transform: none;
+  }
+}
+@keyframes nf-jump {
+  0% {
+    transform: translateY(30%);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  5% {
+    transform: translateY(calc((var(--jump) + var(--h) * 0.3) * -1)) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  10%,
+  100% {
+    transform: translateY(30%);
+  }
+}
+/* Takes the paper in, and lets the next one out. */
+@keyframes nf-nod {
+  0%,
+  8%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: scaleY(0.93);
+  }
+  5% {
+    transform: scaleY(1.03);
+  }
+}
+
+/* The receipts */
+.rc {
+  --soft: #555c67;
+  --strong: #0f1115;
+  background: #dde1e7;
+  color: #0f1115;
+}
+.dark .rc {
+  --soft: #a9afb9;
+  --strong: #f4f5f7;
+  background: #23272f;
+}
+.rc-slot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 0.95fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: 0 clamp(16px, 2.6vw, 48px);
+  min-height: 560px;
+  padding-bottom: 28px;
+}
+/* The edge of the slot, over the paper that comes out of it. */
+.rc-slot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: calc(var(--pad) * -1);
+  left: calc(var(--pad) * -1);
+  z-index: 3;
+  height: 12px;
+  background: #0f1115;
+  box-shadow: 0 8px 14px -2px rgb(15 17 21 / 0.4);
+}
+.dark .rc-slot::before {
+  background: #1a1d23;
+}
+.rc-paper {
+  --strong: #0f1115;
+  position: relative;
+  padding: 58px 22px 40px;
+  background: #fff;
+  color: #0f1115;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.rc-slot > .rc-paper {
+  animation: rc-print 1.5s backwards paused;
+  animation-timing-function: var(--feed);
+  transition: translate 0.3s var(--motion-ease-out);
+}
+.rc-slot > .rc-guides {
+  animation-delay: 0.25s;
+  animation-duration: 1.9s;
+}
+.rc-slot > .rc-pages {
+  animation-delay: 0.5s;
+}
+.rc-slot {
+  /* Paper moves on line by line. */
+  --feed: linear(0, 0.1 5%, 0.1 10%, 0.2 15%, 0.2 20%, 0.3 25%, 0.3 30%, 0.4 35%, 0.4 40%, 0.5 45%, 0.5 50%, 0.6 55%, 0.6 60%, 0.7 65%, 0.7 70%, 0.8 75%, 0.8 80%, 0.9 85%, 0.9 90%, 1);
+}
+.rc-slot[data-run] .rc-paper {
+  animation-play-state: running;
+}
+@keyframes rc-print {
+  from {
+    transform: translateY(-101%);
+  }
+}
+.rc-paper h2 {
+  margin-bottom: 10px;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.rc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.rc-row i {
+  flex: 1;
+  border-bottom: 2px dotted #a9afb9;
+}
+.rc-row svg {
+  flex: none;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 5px;
+  background: var(--front);
+  stroke-width: 2;
+}
+.rc-tools li a {
+  margin-inline: -10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.rc-tools li a:hover {
+  background: var(--front);
+}
+.rc-tools li a:hover i {
+  border-color: #0f1115;
+}
+.rc-guides li + li {
+  border-top: 1px dashed #c3c9d2;
+}
+.rc-guides li a {
+  display: block;
+  padding: 9px 0;
+  line-height: 1.35;
+}
+:is(.rc-guides, .rc-pages, .rc-sum) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rc-sum {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #0f1115;
+  font-weight: 600;
+}
+.rc-sum > * {
+  display: flex;
+  padding: 3px 0;
+}
+.rc-pages > p {
+  margin: 14px 0 12px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+.rc-pages li a {
+  display: block;
+  padding: 6px 0;
+}
+.rc-bars {
+  width: 100%;
+  height: 46px;
+  margin-top: 20px;
+}
+.rc-live {
+  height: 100%;
+  min-height: 560px;
+  margin-bottom: -60px;
+}
+.rc-live .rc-paper {
+  padding-inline: 18px;
+  font-size: 14px;
+  transform-origin: 0 0;
+  animation: rc-live 15s linear infinite paused;
+}
+@keyframes rc-live {
+  0% {
+    transform: translateY(-101%);
+    animation-timing-function: var(--feed);
+  }
+  60%,
+  76% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  84%,
+  100% {
+    transform: translateY(max(170%, 1700px)) rotate(14deg);
+  }
+}
+.rc-live b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.rc-live p {
+  padding: 5px 0;
+}
+.rc-live s {
+  display: block;
+  color: #555c67;
+}
+
+/* The deep drawer */
+.ix {
+  --soft: #a9afb9;
+  --strong: #fff;
+  background: #0f1115;
+  color: #f4f5f7;
+}
+.dark .ix {
+  background: #1a1d23;
+}
+.ix-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(32px, 6vw, 110px);
+}
+.ix-say {
+  padding: 64px 0 48px;
+}
+.ix-say > p {
+  max-width: 15ch;
+  margin: 22px 0 44px;
+  font-size: clamp(32px, 3.7vw, 62px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.ix-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 32px;
+}
+.ix-drawer {
+  --step: 36px;
+  --body: 236px;
+  position: relative;
+  align-self: end;
+  height: calc(var(--step) * 11 + var(--body) + 96px);
+  margin-right: calc(var(--pad) * -0.4);
+  overflow: clip;
+}
+.ix-folder {
+  position: absolute;
+  right: 0;
+  bottom: 60px;
+  left: 0;
+  z-index: calc(20 - var(--d));
+  height: calc(var(--body) + var(--step));
+  transform: translateY(calc(var(--d) * var(--step) * -1)) scale(calc(1 - var(--d) * 0.016));
+  transform-origin: 50% 0;
+  transition: transform 0.7s var(--motion-ease-in-out);
+  pointer-events: none;
+}
+.ix-folder.is-away {
+  animation: ix-away 0.9s;
+}
+@keyframes ix-away {
+  0% {
+    z-index: 30;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  50% {
+    z-index: 30;
+    transform: translateY(116%);
+  }
+  50.1% {
+    z-index: 1;
+    transform: translateY(calc(var(--step) * -8.6)) scale(0.84);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+.ix-in {
+  position: relative;
+  height: 100%;
+  transition: transform 0.25s var(--motion-ease-out);
+}
+.ix-in:has(.ix-hit:is(:hover, :focus-visible)) {
+  transform: translateY(-9px);
+}
+.ix-tab {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: var(--step);
+  margin-left: calc(var(--c) * 21.5%);
+  padding: 0 16px;
+  border-radius: 11px 11px 0 0;
+  background: var(--back);
+  color: #0f1115;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.ix-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(100% - 10px);
+  z-index: -1;
+  width: 24px;
+  height: 100%;
+  border-radius: 0 9px 0 0;
+  background: inherit;
+  transform: skewX(24deg);
+}
+.ix-body {
+  position: absolute;
+  inset: var(--step) 0 -40px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0 18px;
+  padding: 24px 26px;
+  border-radius: 14px 14px 0 0;
+  background: var(--front);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.3), 0 -10px 22px -10px rgb(15 17 21 / 0.45);
+  color: #0f1115;
+}
+.ix-hit {
+  position: absolute;
+  inset: calc(var(--step) * -1) 0 0;
+  z-index: 1;
+  border-radius: 12px;
+  pointer-events: auto;
+}
+/* Only the folder in front shows what is written on it. */
+.ix-folder:not(.is-front) .ix-body > :not(.ix-hit) {
+  opacity: 0;
+}
+.ix-body > :not(.ix-hit) {
+  transition: opacity 0.3s 0.15s;
+}
+.ix-body > svg {
+  width: 52px;
+  height: 52px;
+  stroke-width: 1.5;
+}
+.ix-body b {
+  display: block;
+  font-size: clamp(28px, 3.4vw, 50px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+.ix-body span {
+  display: block;
+  margin-top: 10px;
+  font-size: 17px;
+}
+.ix-body i {
+  font-size: clamp(28px, 3.4vw, 50px);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+.ix-top {
+  position: relative;
+  z-index: 2;
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 12px;
+}
+.ix-top a {
+  display: grid;
+  align-items: center;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  pointer-events: auto;
+}
+.ix-top a:hover {
+  text-decoration-thickness: 3px;
+}
+/* The front of the drawer */
+.ix-face {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  height: 96px;
+  border-radius: 12px 12px 0 0;
+  background: #2a2f38;
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.12), 0 -12px 22px rgb(15 17 21 / 0.4);
+}
+.ix-face a {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0 24px;
+  border: 5px solid #59616e;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f1115;
+  font-weight: 600;
+}
+.ix-face a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ix .ft-fine {
+  z-index: 41;
+  border-top: 1px solid #3a414d;
+}
+
+@media (max-width: 1179.98px) {
+  .ft-list li a {
+    padding-block: 9px;
+  }
+  .nf-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-top: 48px;
+  }
+  .nf-tools {
+    grid-column: 1 / -1;
+  }
+  .nf-tools a {
+    font-size: clamp(30px, 5.4vw, 48px);
+    line-height: 1.5;
+  }
+  /* One long receipt, dashed where it can be torn, and the one that prints beside it. */
+  .rc-slot {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 0 32px;
+  }
+  .rc-slot > .rc-paper {
+    grid-column: 1;
+    animation: none;
+    mask: none;
+  }
+  .rc-slot > .rc-paper + .rc-paper {
+    padding-top: 28px;
+    border-top: 2px dashed #a9afb9;
+  }
+  .rc-slot > .rc-pages {
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  }
+  .rc-live {
+    grid-area: 1 / 2 / 4 / 3;
+  }
+  .rc-tools li a,
+  .rc-pages li a {
+    padding-block: 10px;
+  }
+  .ix-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .ix-drawer {
+    margin-inline: calc(var(--pad) * -0.4);
+  }
+}
+@media (max-width: 640px) {
+  .ft-fine {
+    padding-block: 14px;
+  }
+  .ft-fine button {
+    margin-left: 0;
+  }
+  .nf-name {
+    --g: 5px;
+    --jump: 58px;
+    display: block;
+    padding-top: 96px;
+  }
+  .nf-row {
+    --u: calc((100vw - 2 * var(--pad) - (var(--of) - 1) * var(--g)) / var(--of));
+    --h: calc(var(--u) * 1.24);
+  }
+  .nf-row:nth-child(2) {
+    --h: calc(var(--u) * 1.1);
+    margin-top: 118px;
+  }
+  .nf-row:first-child :is(.nf-back, .nf-front) {
+    bottom: 0;
+    padding-bottom: calc(var(--u) * 0.1);
+    border-radius: 6px;
+  }
+  .nf-twin {
+    display: block;
+  }
+  .rc-slot {
+    display: block;
+  }
+  /* A slot of its own, under the long receipt. */
+  .rc-live {
+    position: relative;
+    height: 520px;
+    min-height: 0;
+    margin: 56px calc(var(--pad) * -1) 0;
+    overflow: hidden;
+    padding-inline: 56px;
+  }
+  .rc-live::before {
+    content: "";
+    position: absolute;
+    inset: 0 24px auto;
+    z-index: 3;
+    height: 16px;
+    border-radius: 8px;
+    background: #0f1115;
+  }
+  .ix-drawer {
+    --step: 40px;
+    --body: 232px;
+  }
+  .ix-body {
+    gap: 0 12px;
+    padding: 18px;
+  }
+  .ix-body > svg {
+    width: 36px;
+    height: 36px;
+  }
+  .ix-body span {
+    font-size: 15px;
+  }
+  .ix-top {
+    grid-column: 1 / -1;
+    gap: 0 16px;
+    margin-top: 6px;
+  }
+  .ix-top a {
+    font-size: 15px;
+  }
+  .ix-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .nf-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft *,
+  .ft::before {
+    animation: none;
+    transition: none;
+  }
+  .ft-fine button {
+    display: none;
+  }
+}
