@@ -1,25 +1,20 @@
 "use client";
 
-import { Search } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FolderCard, type Picked } from "@/components/home/FolderCard";
 import { RecentTools } from "@/components/home/RecentTools";
 import { DropVeil, FileDialog, useFileDrop } from "@/components/site/FileStart";
-import { Logo } from "@/components/site/Logo";
-import { ModeSwitch } from "@/components/site/ModeSwitch";
-import { openSiteSearch, SiteSearch } from "@/components/site/SiteSearch";
-import { Button } from "@/components/ui/button";
 import { openWith } from "@/tools/open-with";
 import { LIVE_TOOLS } from "@/tools/registry";
 import { FOLDERS, folderFor, folderForTypes, KIND, ON_SHEET, toolsInFolder, WIDE } from "./folders";
 import { LoosePapers } from "./LoosePapers";
+import { ToolsButton } from "./ToolsButton";
 import "./folders.css";
 
 const wide = () => matchMedia(WIDE).matches;
 
-/** The homepage's first screen: a small bar, the search, and a drawer of folders, one for each section. */
+/** The homepage's first screen: what the site is, and a drawer of folders, one for each section. */
 export function HomeHeader() {
   const router = useRouter();
   const [open, setOpen] = useState(-1);
@@ -29,8 +24,6 @@ export function HomeHeader() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Where the mouse was last, and until when it can rest on a folder without opening it. */
   const mouse = useRef({ x: -1, y: -1, quiet: 0 });
-  const input = useRef<HTMLInputElement>(null);
-  const choose = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -121,61 +114,19 @@ export function HomeHeader() {
     <div className="home-top">
       {/* The page takes on the colour of the open folder. */}
       <div className={open >= 0 ? "home-tint is-on" : "home-tint"} style={open >= 0 ? ({ "--kind": KIND[FOLDERS[open].id] } as CSSProperties) : undefined} aria-hidden="true" />
-      <header className="home-bar">
-        <Link href="/" aria-label="LocalTab, home" className="rounded-lg">
-          <Logo />
-        </Link>
-        <SiteSearch button={false} />
-        <ModeSwitch className="ml-auto size-11" />
-      </header>
-
       <main id="main" className="home-main">
         <div className="home-say">
-          <div>
-            <h1>Free tools that work right here in this tab</h1>
-            <p>Compress, convert and edit images, PDFs, spreadsheets and video. Your files never leave your device.</p>
-          </div>
-          <div className="home-start">
-            <button type="button" className="home-find" onClick={openSiteSearch}>
-              <Search aria-hidden="true" />
-              <span>What do you want to do?</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            <div className="home-pick">
-              <input
-                ref={input}
-                type="file"
-                multiple
-                className="sr-only"
-                tabIndex={-1}
-                aria-hidden="true"
-                onChange={(e) => {
-                  take(Array.from(e.target.files ?? []), "");
-                  e.target.value = "";
-                }}
-              />
-              <Button ref={choose} className="h-12 rounded-xl bg-foreground px-5 text-base text-background hover:bg-foreground/85" onClick={() => input.current?.click()}>
-                Choose files
-              </Button>
-              <p role="status">
-                {picked ? (
-                  <>
-                    Opened {FOLDERS[picked.at].title} for <b>{picked.what}</b>.
-                  </>
-                ) : (
-                  <>
-                    <span className="pointer-coarse:hidden">Or drop them anywhere.</span> The right folder opens.
-                  </>
-                )}
-              </p>
-            </div>
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <RecentTools />
-          </div>
+          <h1>Free tools that work right here in this tab</h1>
+          <p>Compress, convert and edit images, PDFs, spreadsheets and video. Your files never leave your device.</p>
+          <RecentTools />
+          <p role="status" className="sr-only">
+            {picked && `Opened ${FOLDERS[picked.at].title} for ${picked.what}.`}
+          </p>
+          {error && (
+            <p role="alert" className="home-error">
+              {error}
+            </p>
+          )}
         </div>
 
         <div className="home-drawer" onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={onLeave} onBlur={onBlur}>
@@ -189,12 +140,12 @@ export function HomeHeader() {
 
         <div className="home-lip">
           <p>
-            <b>{LIVE_TOOLS.length} tools</b>, <span className="whitespace-nowrap">no sign-up</span> and <span className="whitespace-nowrap">no watermark</span>
+            <b>{LIVE_TOOLS.length} free tools.</b> <span className="whitespace-nowrap">No sign-up, no watermark.</span>
           </p>
-          <Link href="/tools">See all tools</Link>
+          <ToolsButton />
         </div>
         <DropVeil over={over} text={aim >= 0 ? `Let go to open ${FOLDERS[aim].title}` : undefined} />
-        <FileDialog files={asking} onClose={() => setAsking([])} onReturn={() => choose.current?.focus()} />
+        <FileDialog files={asking} onClose={() => setAsking([])} onReturn={() => list.current?.querySelector<HTMLElement>(".is-open .home-hit, .home-hit")?.focus({ preventScroll: true })} />
       </main>
     </div>
   );

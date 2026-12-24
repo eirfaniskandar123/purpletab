@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { pngWithBox, watchErrors } from "./helpers";
+import { drop, pngWithBox, watchErrors } from "./helpers";
 
 /** The folder that is open on the homepage. */
 const openFolder = (page: Page) => page.locator(".home-folder.is-open");
@@ -17,7 +17,7 @@ test("home: pointing at a folder opens it, and its tools lead on", async ({ page
   const errors = watchErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Free tools that work right here in this tab" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose files" })).toHaveCount(0);
   await expect(page.getByRole("contentinfo")).toHaveCount(1);
   // The folders are the menu here, so the bar has no section names.
   await expect(page.getByRole("banner").getByRole("link")).toHaveCount(1);
@@ -49,7 +49,7 @@ test("home: a file opens its folder, even with the mouse resting on another, and
   await pointAt(page, "PDF tools");
   await page.locator(".home-folder").last().hover({ position: { x: 60, y: 150 } });
   await expect(openFolder(page).getByRole("link", { name: "Citation generator" })).toBeVisible();
-  await page.locator(`main input[type="file"]`).setInputFiles([pngWithBox("photo.png")]);
+  await drop(page, [pngWithBox("photo.png")]);
   await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
   await page.waitForTimeout(700);
   await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
@@ -94,28 +94,62 @@ test("home: files held over the page open their folder before they are dropped, 
   await expect(openFolder(page).getByRole("link", { name: "Theme Builder" })).toBeVisible();
 });
 
-test("home: the folder in the footer moves while it is on the screen, and can be paused", async ({ page }) => {
+test("home: the folder in the footer moves while it is on the screen, and waits while someone writes", async ({ page }) => {
   await page.goto("/");
   const foot = page.getByRole("contentinfo");
   const tab = foot.locator(".hop-tab");
   const at = () => tab.evaluate((el) => Math.round(el.getBoundingClientRect().x));
   const home = await at();
   await expect(foot.locator(".foot-paper[data-out]")).toHaveCount(1);
-  await foot.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(at).not.toBe(home);
-  await page.getByRole("button", { name: "Pause animation" }).click();
+  await foot.getByLabel("What should it do?").fill("Read a gas meter from a photo");
+  await expect(foot.locator(".foot-paper[data-out]")).toHaveText("Read a gas meter from a photo");
   // The hop that was on its way still lands.
   await page.waitForTimeout(900);
   const rest = await at();
   await page.waitForTimeout(1500);
   expect(await at()).toBe(rest);
-  await page.getByRole("button", { name: "Play animation" }).click();
-  await expect.poll(at).not.toBe(rest);
 
-  await expect(foot.getByRole("link")).toHaveText(["Guides", "About", "Contact", "Privacy Policy", "Terms of Use"]);
+  await expect(foot.getByRole("link")).toHaveText(["Guides", "About", "Contact", "Privacy", "Terms"]);
   await expect(foot).toContainText(`© ${new Date().getFullYear()} LocalTab`);
   await expect(foot).not.toContainText("Bootstrap");
+});
+
+test("home: asking for a tool opens an email with the words in it", async ({ page }) => {
+  await page.goto("/");
+  const foot = page.getByRole("contentinfo");
+  const mails: string[] = [];
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.enable");
+  cdp.on("Page.frameRequestedNavigation", (e) => mails.push(e.url));
+  await expect(async () => {
+    await foot.getByRole("button", { name: "Request tool" }).click();
+    await expect(foot.getByText("Write what the tool should do first.")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(foot.getByLabel("What should it do?")).toBeFocused();
+  await foot.getByLabel("What should it do?").fill("Read a gas meter & save 50%");
+  await foot.getByRole("button", { name: "Request tool" }).click();
+  await expect(foot.getByText("Press Send there.")).toBeVisible();
+  await expect.poll(() => mails).toEqual(["mailto:hello@localtab.cc?subject=Tool%20request&body=Read%20a%20gas%20meter%20%26%20save%2050%25"]);
+});
+
+test("home: the bar comes back at the footer, and its menu lists the sections", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const bar = page.getByRole("banner");
+  await expect(bar).toHaveCSS("position", "absolute");
+  await expect(async () => {
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(bar).toHaveCSS("position", "fixed", { timeout: 1000 });
+  }).toPass();
+  await expect(bar.getByRole("button", { name: "What do you want to do?" })).toBeInViewport();
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(bar).toHaveCSS("position", "absolute");
+  await bar.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /^PDF/ }).click();
+  await expect(page).toHaveURL(/\/pdf-tools$/);
 });
 
 test("home on a phone: a tap opens a folder, and a second tap closes it", async ({ page }) => {

@@ -1,9 +1,12 @@
 /* The homepage: one full screen with a drawer of folders. */
+.home-top,
+.home-bar {
+  --pad: clamp(16px, 3.2vw, 56px);
+}
 .home-top {
   --on: #0f1115;
   --drawer: #0f1115;
   --shade: rgb(15 17 21 / 0.45);
-  --pad: clamp(16px, 3.2vw, 56px);
   /* How wide the drawer is, for things that move by a part of it. */
   --across: calc(100vw - 2 * var(--pad));
 }
@@ -15,8 +18,9 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
   min-height: max(100svh, 660px);
+  /* The bar lies over this. */
+  padding-top: 68px;
   overflow: clip;
 }
 /* The colour of the open folder, on a layer with nothing in it: fading it doesn't touch the rest of the page. */
@@ -37,93 +41,118 @@
   grid-template-rows: 1fr auto auto;
 }
 
-/* The bar */
+/* The bar: on the page at first, and over it at the footer. */
 .home-bar {
-  position: relative;
-  z-index: 60;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 45;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
   height: 68px;
   padding-inline: var(--pad);
 }
-/* What the site is, and where to start */
+.home-bar:not([data-at="page"]) {
+  position: fixed;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  animation: bar-in 0.32s var(--motion-ease-out);
+}
+.home-bar[data-at="out"] {
+  animation: bar-out 0.2s var(--motion-ease-in) forwards;
+}
+@keyframes bar-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes bar-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.home-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: clamp(250px, 24vw, 360px);
+  height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 45%, transparent);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.home-find:hover {
+  border-color: var(--foreground);
+}
+.home-find svg {
+  flex: none;
+  width: 18px;
+  color: var(--foreground);
+}
+.home-find span {
+  flex: 1;
+  white-space: nowrap;
+}
+.home-find kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.home-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 11px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.home-menu:hover {
+  background: color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+
+/* What the site is */
 .home-say {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(24px, 5vw, 88px);
-  padding: clamp(14px, 3.4svh, 44px) var(--pad) 0;
+  padding: clamp(10px, 3svh, 40px) var(--pad) 0;
 }
 .home-say h1 {
-  font-size: clamp(38px, min(5.1vw, 8.6svh), 96px);
+  max-width: 15em;
+  font-size: clamp(38px, min(5.4vw, 8.6svh), 104px);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .home-say h1 + p {
-  max-width: 46ch;
+  max-width: 48ch;
   margin-top: 16px;
   color: var(--muted-foreground);
   font-size: clamp(16px, 1.25vw, 19px);
+  text-wrap: pretty;
 }
-.home-start {
-  display: grid;
-  justify-self: end;
-  gap: 10px;
-  width: 100%;
-  max-width: 520px;
-}
-.home-find {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  height: 56px;
-  padding: 0 16px;
-  border: 1.5px solid var(--foreground);
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--muted-foreground);
-  font-size: 17px;
-  text-align: left;
-  cursor: pointer;
-}
-.home-find svg {
-  width: 20px;
-  color: var(--foreground);
-}
-.home-find span {
-  flex: 1;
-}
-.home-find kbd {
-  padding: 1px 6px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  font-size: 12px;
-}
-.home-pick {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--muted-foreground);
+.home-error {
+  margin-top: 8px;
+  color: var(--destructive);
   font-size: 15px;
-}
-.home-pick p {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.home-pick b {
-  color: var(--foreground);
-  font-weight: 500;
 }
 .home-recent {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
+  margin-top: 8px;
   font-size: 14.5px;
 }
 .home-recent span,
@@ -154,7 +183,7 @@
 }
 .home-papers {
   --p: clamp(84px, 15svh, 178px);
-  --lift: clamp(20px, 5svh, 60px);
+  --lift: clamp(14px, 4svh, 60px);
   position: absolute;
   inset: 0;
 }
@@ -505,29 +534,101 @@
   position: relative;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 46px;
-  padding-inline: var(--pad);
+  justify-content: center;
+  gap: 12px 26px;
+  min-height: 84px;
+  padding: 14px var(--pad);
   background: var(--drawer);
   box-shadow: 0 -8px 18px rgb(15 17 21 / 0.22);
   color: #f4f5f7;
-  font-size: 14.5px;
+  font-size: 18px;
+  text-align: center;
 }
 .home-lip b {
   font-weight: 600;
 }
-.home-lip a {
+
+/* "See all tools": the orange square fills the button, and the folder in it opens. */
+.tools-button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  height: 44px;
+  gap: 14px;
+  overflow: hidden;
+  height: 52px;
+  padding: 0 22px 0 9px;
+  border-radius: 13px;
+  background: #fff;
+  color: #0f1115;
+  font-size: 17px;
+  font-weight: 600;
   white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+}
+.tools-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ff6b2c;
+  clip-path: inset(7px calc(100% - 45px) 7px 7px round 8px);
+  transition: clip-path 0.36s var(--motion-ease-out);
+}
+.tools-button svg {
+  overflow: visible;
+  width: 34px;
+  height: 34px;
+}
+.tools-button span {
+  transition: transform 0.36s var(--motion-ease-out);
+}
+.tb-back,
+.tb-front {
+  fill: #0f1115;
+}
+.tb-front {
+  stroke: #ff6b2c;
+  stroke-width: 1.2;
+  transform-origin: 16px 26px;
+  transition: transform 0.3s var(--motion-ease-out);
+}
+.tb-paper {
+  fill: #fff;
+  stroke: #ff6b2c;
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 0.36s var(--motion-ease-out);
+}
+/* Once it is full, the edge is orange too. */
+.tools-button:is(:hover, :focus-visible) {
+  background: #ff6b2c;
+  transition: background-color 0.1s 0.26s;
+}
+.tools-button:is(:hover, :focus-visible)::before {
+  clip-path: inset(0 round 13px);
+}
+.tools-button:is(:hover, :focus-visible) span {
+  transform: translateX(3px);
+}
+.tools-button:is(:hover, :focus-visible) .tb-front {
+  transform: translateY(1.5px) scaleY(0.72) skewX(-9deg);
+}
+.tools-button:is(:hover, :focus-visible) .tb-paper {
+  transform: translate(-2px, -6px) rotate(-13deg);
+}
+.tools-button:is(:hover, :focus-visible) .tb-paper:nth-of-type(2) {
+  transform: translateY(-8px);
+  transition-delay: 0.05s;
+}
+.tools-button:is(:hover, :focus-visible) .tb-paper:nth-of-type(3) {
+  transform: translate(2px, -6px) rotate(13deg);
+  transition-delay: 0.1s;
 }
 
-.home-top :is(a, button):focus-visible {
+:is(.home-top, .home-bar) :is(a, button):focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
@@ -564,28 +665,14 @@
   }
   .home-back,
   .home-paper,
-  .home-front,
-  .home-find kbd {
+  .home-front {
     display: none;
-  }
-  .home-say {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    padding-top: 14px;
   }
   .home-say h1 {
     font-size: clamp(36px, 9.6vw, 64px);
   }
-  .home-start {
-    justify-self: stretch;
-    max-width: none;
-  }
   .home-recent :is(a, button) {
     min-height: 44px;
-  }
-  .home-lip {
-    padding-block: 10px;
-    text-wrap: balance;
   }
   .home-drawer {
     margin: 0;
@@ -700,7 +787,41 @@
     font-size: 16px;
   }
 }
+@media (max-width: 1099.98px) {
+  .home-find kbd {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .home-bar {
+    gap: 4px;
+  }
+  .home-find {
+    justify-content: center;
+    width: 44px;
+    border-color: transparent;
+    background: none;
+  }
+  .home-find span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .home-find svg {
+    width: 21px;
+  }
+  .home-menu {
+    padding: 0 13px;
+  }
+  .home-lip {
+    flex-direction: column;
+    padding-block: 22px 24px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .home-bar,
   .home-top,
   .home-top * {
     animation: none;

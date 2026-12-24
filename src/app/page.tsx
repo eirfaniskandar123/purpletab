@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HomeHeader } from "@/components/home/HomeHeader";
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
+      <HomeBar />
       <HomeHeader />
       <HomeFooter />
     </>

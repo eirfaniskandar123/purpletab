@@ -1,26 +1,17 @@
 "use client";
 
-import { ArrowRight, BookOpen, ChevronDown, type LucideIcon, Menu } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { GUIDE_LIST, GUIDES_HREF, GUIDES_LINE } from "@/guides/list";
 import { cn } from "@/lib/utils";
 import { AI_HREF, AI_ICON, AI_LINE, AI_SHORT, AI_TOOLS } from "@/tools/ai-tools";
-import { barSections, hasPage, liveItemsOf, moreSections, popularOf, type Section, sectionOfHref } from "@/tools/sections";
+import { barSections, liveItemsOf, moreSections, popularOf, sectionOfHref } from "@/tools/sections";
 import { Logo } from "./Logo";
 import { ModeSwitch } from "./ModeSwitch";
+import { sectionLink, SiteMenu } from "./SiteMenu";
 import { SiteSearch } from "./SiteSearch";
-
-/** Where a section's link goes: its page, or its first tool until it has a page. */
-const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.href ?? s.href));
-
-/** The phone menu, in the same order as the bar: the main sections, AI tools, the rest, then the guides. */
-function phoneRows() {
-  const row = (s: Section) => ({ name: s.name, href: sectionLink(s), icon: s.icon, line: `${s.line} ${liveItemsOf(s).length} tools.` });
-  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_SHORT} ${AI_TOOLS.length} tools.` }, ...moreSections().map(row), { name: "Guides", href: GUIDES_HREF, icon: BookOpen, line: GUIDES_LINE }];
-}
 
 /** The small drawing at the top of a preview: the section's sign with three of its tools around it. */
 function Picture({ icon: Big, around: pop }: { icon: LucideIcon; around: { name: string; icon: LucideIcon }[] }) {
@@ -191,29 +182,7 @@ export function Navbar() {
           <div className="ml-auto flex items-center gap-1.5">
             <SiteSearch />
             <ModeSwitch />
-            <Sheet>
-              <SheetTrigger className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-[15px] font-medium md:hidden" aria-label="Open menu">
-                <Menu className="size-4" aria-hidden="true" /> Menu
-              </SheetTrigger>
-              <SheetContent>
-                <SheetTitle>Sections</SheetTitle>
-                <nav aria-label="All sections" className="flex flex-col gap-2 pt-2">
-                  {phoneRows().map((r) => (
-                    <SheetClose asChild key={r.name}>
-                      <Link href={r.href} className="flex items-start gap-3 rounded-xl bg-muted p-3">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-card">
-                          <r.icon className="size-5" aria-hidden="true" />
-                        </span>
-                        <span className="min-w-0">
-                          <b className="block font-semibold">{r.name}</b>
-                          <span className="text-[13px] text-muted-foreground">{r.line}</span>
-                        </span>
-                      </Link>
-                    </SheetClose>
-                  ))}
-                </nav>
-              </SheetContent>
-            </Sheet>
+            <SiteMenu className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-[15px] font-medium md:hidden" />
           </div>
         </div>
       </header>

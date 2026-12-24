@@ -87,3 +87,14 @@ export function readPng(buf: Buffer) {
   const img = UPNG.decode(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
   return { width: img.width, height: img.height, rgba: new Uint8Array(UPNG.toRGBA8(img)[0]) };
 }
+
+/** Drops files the way a desktop does, anywhere on the page. */
+export const drop = (page: Page, files: { name: string; mimeType: string; buffer: Buffer }[], on = "footer") =>
+  page.locator(on).first().evaluate(
+    (el, list) => {
+      const data = new DataTransfer();
+      for (const f of list) data.items.add(new File([Uint8Array.from(atob(f.body), (c) => c.charCodeAt(0))], f.name, { type: f.type }));
+      for (const type of ["dragover", "drop"]) el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    },
+    files.map((f) => ({ name: f.name, type: f.mimeType, body: f.buffer.toString("base64") })),
+  );

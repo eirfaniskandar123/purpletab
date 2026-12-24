@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
-import { pngWithBox, SVG, watchErrors } from "./helpers";
+import { drop, pngWithBox, SVG, watchErrors } from "./helpers";
 
 type Upload = { name: string; mimeType: string; buffer: Buffer };
 const text = (name: string, mimeType: string, body: string): Upload => ({ name, mimeType, buffer: Buffer.from(body) });
@@ -18,17 +18,6 @@ async function pdf(name: string): Promise<Upload> {
 
 const choose = (page: Page, files: Upload[]) => page.locator('main input[type="file"], input[type="file"]').first().setInputFiles(files);
 const panel = (page: Page) => page.getByRole("dialog");
-
-/** Drops files the way a desktop does, anywhere on the page. */
-const drop = (page: Page, files: Upload[], on = "footer") =>
-  page.locator(on).first().evaluate(
-    (el, list) => {
-      const data = new DataTransfer();
-      for (const f of list) data.items.add(new File([Uint8Array.from(atob(f.body), (c) => c.charCodeAt(0))], f.name, { type: f.type }));
-      for (const type of ["dragover", "drop"]) el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
-    },
-    files.map((f) => ({ name: f.name, type: f.mimeType, body: f.buffer.toString("base64") })),
-  );
 
 const CASES: [string, string, () => Promise<Upload[]> | Upload[]][] = [
   ["a picture", "/image-tools", () => [pngWithBox("photo.png")]],
@@ -120,9 +109,13 @@ test("shows where to drop while a file is over the page", async ({ page }) => {
 
 test("mixed files and files that are too big get a plain answer", async ({ page }) => {
   await page.goto("/");
-  await choose(page, [pngWithBox("photo.png"), await pdf("report.pdf")]);
   // On the homepage the files open a folder first. Its last line leads to every tool that fits.
   const all = page.getByRole("button", { name: /^All \d+ tools for (this file|these files)$/ });
+  const files = [pngWithBox("photo.png"), await pdf("report.pdf")];
+  await expect(async () => {
+    await drop(page, files);
+    await expect(all).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await all.click();
   await expect(panel(page)).toContainText("Different kinds of files");
   // Text from a picture and Journal figure take pictures and PDFs together. The others take any kind of file, several at once.
