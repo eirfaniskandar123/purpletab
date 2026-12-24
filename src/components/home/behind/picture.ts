@@ -1,6 +1,5 @@
-import { css, INK, mix, noise, out, type Painter, type RGB, type Scene } from "./scene";
+import { ACROSS as N, AFTER, css, INK, mix, noise, out, type Painter, type RGB, type Scene } from "./scene";
 
-const N = 26;
 /** The logo, for when no folder is open: the L and the square in its corner. */
 const LOGO = (() => {
   const cells: number[] = [];
@@ -16,9 +15,11 @@ const LOGO = (() => {
 /** A big picture in squares: the sign of the open folder, or the logo. The squares fly from one picture into the next. */
 export function picture(s: Scene): Painter {
   const small = s.w < 760;
-  const unit = Math.max(6, Math.floor(small ? (s.w * 0.62) / N : Math.min((s.top - 92) / N, (s.w * 0.36) / N)));
-  const left = Math.round(small ? s.w - unit * N - 8 : s.w * 0.955 - unit * N);
-  const topAt = Math.round(small ? s.top - unit * N - 30 : 84);
+  const { unit, size } = s;
+  // On the same grid as the squares behind it.
+  const snap = (v: number) => Math.round(v / size) * size;
+  const left = snap(small ? s.w - unit * N - 8 : s.w * 0.955 - unit * N);
+  const topAt = snap(small ? s.top - unit * N - 30 : 84);
   const ink = s.dark ? INK.dark : INK.light;
   const pictures = new Map<number, number[]>([[-1, LOGO]]);
   let folder = -1;
@@ -65,27 +66,29 @@ export function picture(s: Scene): Painter {
     });
     from = colour;
     colour = folder < 0 ? ink : s.colour(folder);
-    began = t;
+    began = t + AFTER;
   };
   return {
     box: { x: left, y: topAt, w: unit * N, h: unit * N },
-    nap: 110,
     open(f, t) {
       folder = f;
       if (pictures.has(f)) go(t);
-      else read(f).then(() => {
+      else {
+        const show = () => {
           if (folder !== f) return;
           go(performance.now());
           s.wake();
-        }, () => {});
+        };
+        read(f).then(show, () => {});
+      }
     },
     draw(ctx, t, calm) {
       if (calm) began = -1e9;
       ctx.clearRect(left, topAt, unit * N, unit * N);
-      const p = Math.min(1, (t - began) / 420);
+      const p = Math.min(1, Math.max(0, (t - began) / 420));
       const c = mix(from, colour, p);
       const rest = small ? 0.05 : 0.075;
-      const strong = small ? 0.15 : 0.4;
+      const strong = small ? 0.09 : 0.4;
       const a = folder < 0 ? strong + (rest - strong) * (from === ink ? 1 : p) : from === ink ? rest + (strong - rest) * p : strong;
       const flying = t - began < 620;
       const seen = new Set<number>();

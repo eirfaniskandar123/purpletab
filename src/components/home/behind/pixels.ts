@@ -1,14 +1,12 @@
-import { GROUND, INK, mix, noise, type Painter, type RGB, type Scene } from "./scene";
+import { AFTER, GROUND, INK, mix, noise, type Painter, type RGB, type Scene } from "./scene";
 
 const FADE = 150;
 const SPREAD = 360;
 const SCATTER = 140;
-/** The folder opens first, and the squares follow. */
-const AFTER = 70;
 
 /** The page changes colour in squares, spreading from the folder that opens. At rest a few faint ones blink. */
 export function pixels(s: Scene): Painter {
-  const size = s.w < 760 ? 20 : 30;
+  const { size } = s;
   const cols = Math.ceil(s.w / size);
   const rows = Math.ceil(s.h / size);
   const n = cols * rows;
@@ -20,10 +18,12 @@ export function pixels(s: Scene): Painter {
   const blinks = Float32Array.from({ length: n }, (_, i) => (noise(i + 3) < 0.09 ? noise(i + 5) * 6.28 : -1));
   const ground = s.dark ? GROUND.dark : GROUND.light;
   const ink = s.dark ? INK.dark : INK.light;
+  // Phones have text all over it, so it stays lighter there.
+  const depth = s.w < 760 ? [0.1, 0.12, 0.14, 0.155] : [0.12, 0.15, 0.18, 0.22];
   const shades = new Map<number, RGB[]>();
   const shade = (folder: number, i: number) => {
     let list = shades.get(folder);
-    if (!list) shades.set(folder, (list = [0.12, 0.15, 0.18, 0.22].map((t) => mix(ground, s.colour(folder), t))));
+    if (!list) shades.set(folder, (list = depth.map((t) => mix(ground, s.colour(folder), t))));
     return list[tone[i]];
   };
   let image: ImageData | undefined;
@@ -33,7 +33,6 @@ export function pixels(s: Scene): Painter {
   return {
     // One dot of the canvas for each square: the browser makes them big.
     box: { x: 0, y: 0, w: cols * size, h: rows * size, dot: size },
-    nap: 110,
     open(folder, t) {
       const o = s.at(folder < 0 ? Math.max(gets[0], 0) : folder);
       const far = Math.hypot(Math.max(o.x, s.w - o.x), o.y);

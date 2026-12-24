@@ -23,28 +23,12 @@
   padding-top: 68px;
   overflow: clip;
 }
-/* The colour of the open folder, on a layer with nothing in it: fading it doesn't touch the rest of the page. */
-.home-tint {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in oklab, var(--kind) 15%, var(--background));
-  opacity: 0;
-  transition: opacity 0.3s, background-color 0.3s;
-}
-.home-tint.is-on {
-  opacity: 1;
-}
-/* A moving background, over the colour and behind everything else. */
+/* The moving background, behind everything else. */
 .home-behind {
   position: absolute;
   z-index: -1;
   max-width: none;
   pointer-events: none;
-}
-/* The squares bring the colour themselves. */
-.home-tint:has(+ [data-kind="pixels"]) {
-  display: none;
 }
 .home-main {
   display: grid;

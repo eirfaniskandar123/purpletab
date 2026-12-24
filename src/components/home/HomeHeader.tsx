@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FolderCard, type Picked } from "@/components/home/FolderCard";
 import { RecentTools } from "@/components/home/RecentTools";
 import { DropVeil, FileDialog, useFileDrop } from "@/components/site/FileStart";
 import { openWith } from "@/tools/open-with";
 import { LIVE_TOOLS } from "@/tools/registry";
-import { FOLDERS, folderFor, folderForTypes, KIND, ON_SHEET, toolsInFolder, WIDE } from "./folders";
+import { Behind } from "./behind/Behind";
+import { FOLDERS, folderFor, folderForTypes, ON_SHEET, toolsInFolder, WIDE } from "./folders";
 import { LoosePapers } from "./LoosePapers";
 import { ToolsButton } from "./ToolsButton";
 import "./folders.css";
@@ -15,7 +16,7 @@ import "./folders.css";
 const wide = () => matchMedia(WIDE).matches;
 
 /** The homepage's first screen: what the site is, and a drawer of folders, one for each section. */
-export function HomeHeader({ behind }: { behind?: (open: number) => ReactNode }) {
+export function HomeHeader() {
   const router = useRouter();
   const [open, setOpen] = useState(-1);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -112,9 +113,8 @@ export function HomeHeader({ behind }: { behind?: (open: number) => ReactNode })
 
   return (
     <div className="home-top">
-      {/* The page takes on the colour of the open folder. */}
-      <div className={open >= 0 ? "home-tint is-on" : "home-tint"} style={open >= 0 ? ({ "--kind": KIND[FOLDERS[open].id] } as CSSProperties) : undefined} aria-hidden="true" />
-      {behind?.(open)}
+      {/* The page takes on the colour of the open folder, in squares that spread from it, and shows its sign. */}
+      <Behind open={open} />
       <main id="main" className="home-main">
         <div className="home-say">
           <h1>Free tools that work right here in this tab</h1>

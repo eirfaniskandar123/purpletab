@@ -21,9 +21,11 @@ test("home: pointing at a folder opens it, and its tools lead on", async ({ page
   await expect(page.getByRole("contentinfo")).toHaveCount(1);
   // The folders are the menu here, so the bar has no section names.
   await expect(page.getByRole("banner").getByRole("link")).toHaveCount(1);
-  await expect(page.locator(".home-tint")).toHaveCSS("opacity", "0");
+  // The page has no colour of its own until a folder opens.
+  const colour = () => page.locator(".home-behind").first().evaluate((c) => [...(c as HTMLCanvasElement).getContext("2d")!.getImageData(3, 3, 1, 1).data]);
+  await expect.poll(async () => (await colour())[3]).toBeLessThan(40);
   await pointAt(page, "Image tools");
-  await expect(page.locator(".home-tint")).toHaveCSS("opacity", "1");
+  await expect.poll(async () => (await colour())[3]).toBe(255);
   await expect(openFolder(page).getByRole("link", { name: "HEIC to JPG" })).toHaveAttribute("href", "/heic-to-jpg");
   await expect(openFolder(page).getByRole("link", { name: /^Image tools, \d+ tools$/ })).toHaveAttribute("href", "/image-tools");
   await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
@@ -103,6 +105,9 @@ test("home: the folder in the footer moves while it is on the screen, and waits 
   await expect(foot.locator(".foot-paper[data-out]")).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(at).not.toBe(home);
+  // The page ends with it.
+  expect(await foot.evaluate((f) => Math.round(document.documentElement.scrollHeight - scrollY - f.getBoundingClientRect().bottom))).toBeLessThanOrEqual(1);
+  await foot.getByRole("button", { name: "Request a tool" }).click();
   await foot.getByLabel("What should it do?").fill("Read a gas meter from a photo");
   await expect(foot.locator(".foot-paper[data-out]")).toHaveText("Read a gas meter from a photo");
   // The hop that was on its way still lands.
@@ -112,6 +117,12 @@ test("home: the folder in the footer moves while it is on the screen, and waits 
   expect(await at()).toBe(rest);
 
   await expect(foot.getByRole("link")).toHaveText(["Guides", "About", "Contact", "Privacy", "Terms"]);
+  // Closed again, the papers go on. What was written is kept.
+  await page.keyboard.press("Escape");
+  await expect(foot.getByLabel("What should it do?")).toHaveCount(0);
+  await expect.poll(at).not.toBe(rest);
+  await foot.getByRole("button", { name: "Request a tool" }).click();
+  await expect(foot.getByLabel("What should it do?")).toHaveValue("Read a gas meter from a photo");
   await expect(foot).toContainText(`© ${new Date().getFullYear()} LocalTab`);
   await expect(foot).not.toContainText("Bootstrap");
 });
@@ -124,12 +135,15 @@ test("home: asking for a tool opens an email with the words in it", async ({ pag
   await cdp.send("Page.enable");
   cdp.on("Page.frameRequestedNavigation", (e) => e.url.startsWith("mailto:") && mails.push(e.url));
   await expect(async () => {
-    await foot.getByRole("button", { name: "Request tool" }).click();
-    await expect(foot.getByText("Write what the tool should do first.")).toBeVisible({ timeout: 1000 });
+    if (!(await foot.getByRole("dialog").count())) await foot.getByRole("button", { name: "Request a tool" }).click();
+    await expect(foot.getByRole("dialog", { name: "Tool request" })).toBeVisible({ timeout: 1000 });
   }).toPass();
   await expect(foot.getByLabel("What should it do?")).toBeFocused();
+  await foot.getByRole("button", { name: "Write the email" }).click();
+  await expect(foot.getByText("Write what the tool should do first.")).toBeVisible();
+  await expect(foot.getByLabel("What should it do?")).toBeFocused();
   await foot.getByLabel("What should it do?").fill("Read a gas meter & save 50%");
-  await foot.getByRole("button", { name: "Request tool" }).click();
+  await foot.getByRole("button", { name: "Write the email" }).click();
   await expect(foot.getByText("Press Send there.")).toBeVisible();
   await expect.poll(() => mails).toEqual(["mailto:hello@localtab.cc?subject=Tool%20request&body=Read%20a%20gas%20meter%20%26%20save%2050%25"]);
 });
@@ -166,6 +180,22 @@ test("home on a phone: a tap opens a folder, and a second tap closes it", async 
   await page.getByRole("link", { name: /^PDF tools, / }).click();
   await expect(openFolder(page)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 780 }, hasTouch: true });
+  test("home: the footer's icons show their name first, then open their page", async ({ page }) => {
+    await page.goto("/");
+    const link = page.getByRole("contentinfo").getByRole("link", { name: "Privacy" });
+    const name = link.getByText("Privacy").last();
+    await expect(name).toHaveCSS("width", "0px");
+    await expect(page.locator(".home-behind").first()).toHaveAttribute("style", /width/);
+    await link.tap();
+    await expect(name).not.toHaveCSS("width", "0px");
+    await expect(page).toHaveURL(/\/$/);
+    await link.tap();
+    await expect(page).toHaveURL(/\/privacy$/);
+  });
 });
 
 test("home: recent tools are the ones really opened, newest first, and can be cleared", async ({ page }) => {

@@ -3,7 +3,8 @@
   --pad: clamp(16px, 3.2vw, 56px);
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  /* Only sideways: the request form may stand out above. */
+  overflow-x: clip;
   padding-inline: var(--pad);
 }
 /* The line under it is the ground the folder stands on. */
@@ -17,81 +18,165 @@
 }
 .foot-ask {
   align-self: center;
-  max-width: 640px;
-  padding-block: 40px;
+  max-width: 760px;
+  padding-block: clamp(72px, 13svh, 150px);
 }
-.foot-ask h2 {
-  font-size: clamp(38px, 5vw, 88px);
+.foot-ask > h2 {
+  font-size: clamp(38px, 5.4vw, 104px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.foot-ask label {
-  display: block;
-  margin-top: 24px;
-  font-size: 16px;
-  font-weight: 500;
-}
-.foot-field {
-  display: flex;
-  align-items: end;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 8px;
-  border: 1.5px solid var(--foreground);
-  border-radius: 14px;
-  background: var(--card);
-}
-.foot-field:focus-within {
-  outline: 2px solid var(--foreground);
-  outline-offset: 2px;
-}
-.foot-field:has([aria-invalid]) {
-  border-color: var(--destructive);
-}
-.foot-field textarea {
-  flex: 1;
-  min-width: 0;
-  max-height: 168px;
-  padding: 10px 8px;
-  outline: none;
-  background: none;
-  font-size: 17px;
-  line-height: 1.45;
-  resize: none;
-  field-sizing: content;
-}
-.foot-field textarea::placeholder {
+.foot-ask > h2 + p {
+  margin-top: 18px;
   color: var(--muted-foreground);
+  font-size: clamp(16px, 1.3vw, 20px);
 }
-.foot-field button {
-  height: 46px;
-  padding: 0 18px;
-  border-radius: 9px;
+
+/* "Request a tool", and the form that opens above it: a sheet with a folder's tab */
+.ask {
+  position: relative;
+  margin-top: 28px;
+}
+.ask-button,
+.ask-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: 13px;
   background: var(--foreground);
   color: var(--background);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
-.foot-field button:hover {
+.ask-button:hover,
+.ask-send:hover {
   background: color-mix(in oklab, var(--foreground) 85%, var(--background));
 }
-.foot-note {
-  min-height: 44px;
-  margin-top: 8px;
+.ask-button svg {
+  width: 20px;
+  height: 20px;
+}
+.ask-button:is(:hover, :focus-visible) svg {
+  animation: ask-write 0.7s ease-in-out;
+}
+@keyframes ask-write {
+  20% {
+    transform: translate(-3px, 1px) rotate(-10deg);
+  }
+  45% {
+    transform: translate(1px, -1px) rotate(6deg);
+  }
+  70% {
+    transform: translate(3px, 1px) rotate(-6deg);
+  }
+}
+.ask-pop {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  z-index: 10;
+  width: min(430px, 100%);
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 0 16px 16px 16px;
+  outline: none;
+  background: var(--card);
+  box-shadow: 0 24px 60px -18px rgb(15 17 21 / 0.55);
+  transform-origin: 60px 100%;
+  animation: ask-in 0.26s var(--motion-ease-out);
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+.ask-tab {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px 10px 0 0;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ask-pop label {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+.ask-pop textarea {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 45%, transparent);
+  border-radius: 10px;
+  outline: none;
+  background: var(--background);
+  font-size: 16px;
+  line-height: 1.45;
+  resize: none;
+}
+.ask-pop textarea:focus {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+.ask-pop textarea[aria-invalid] {
+  border-color: var(--destructive);
+}
+.ask-pop textarea::placeholder {
+  color: var(--muted-foreground);
+}
+.ask-note {
+  margin: 10px 0 14px;
   color: var(--muted-foreground);
   font-size: 14.5px;
   text-wrap: pretty;
 }
-.foot-note button {
+.ask-note button {
   color: var(--foreground);
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+.ask-send {
+  width: 100%;
+  height: 46px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.ask-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.ask-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.ask-close svg {
+  width: 18px;
 }
 
 /* The folder. Its size follows from its width, so the name always fills the front. */
@@ -100,10 +185,10 @@
   --in: calc(var(--w) * 0.05);
   --size: calc((var(--w) - 2 * var(--in)) * 0.2255);
   --front-h: calc(var(--size) * 0.86 + 2 * var(--in) + 8px);
-  --room: 196px;
-  --back-h: 28px;
-  --deep: 52px;
-  --p: 168px;
+  --room: clamp(210px, 30svh, 300px);
+  --back-h: 34px;
+  --deep: 58px;
+  --p: 200px;
   position: relative;
   width: var(--w);
   height: calc(var(--front-h) + var(--room));
@@ -111,6 +196,9 @@
   margin-bottom: -1px;
   /* Papers go in below the edge, and a tall one may stand out above. */
   clip-path: inset(-60px 0 1px);
+  /* The papers waiting below don't make the page longer. */
+  overflow: clip;
+  overflow-clip-margin: 50px;
 }
 .foot-back,
 .foot-front {
@@ -215,32 +303,102 @@
 
 .foot-fine {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 0 24px;
-  min-height: 64px;
+  height: 72px;
   color: var(--muted-foreground);
-  font-size: 15px;
+  font-size: 15.5px;
+}
+.foot-fine > p {
+  align-self: center;
+  /* In line with the links, which sit in the middle of their tabs. */
+  padding-top: 10px;
+  white-space: nowrap;
 }
 .foot-fine nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(16px, 2vw, 30px);
+  gap: 2px;
+  margin-left: -14px;
 }
-.foot-fine a {
-  display: grid;
+/* A folder tab comes up from the edge of the page behind the link, and its icon hops. */
+.foot-link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  min-height: 44px;
+  overflow: hidden;
+  padding: 0 28px 0 14px;
+  transition: color 0.15s;
 }
-.foot-fine a:hover {
-  color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.foot-link::before,
+.foot-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  height: 54px;
+  background: var(--front);
+  transform: translateY(101%);
+  transition: transform 0.28s var(--motion-ease-out);
+}
+.foot-link::before {
+  right: 24px;
+  left: 0;
+  border-radius: 11px 0 0;
+}
+.foot-link::after {
+  right: 11px;
+  width: 26px;
+  border-radius: 0 10px 0 0;
+  transform: translateY(101%) skewX(20deg);
+}
+.foot-link svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.foot-link svg,
+.foot-link > span {
+  position: relative;
+  top: 5px;
+}
+.foot-link > span {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: grid-template-columns 0.28s var(--motion-ease-out);
+}
+.foot-link > span > span {
+  overflow: hidden;
+  padding-left: 9px;
+  white-space: nowrap;
+}
+.foot-link:is(:hover, :focus-visible, [data-named]) {
+  color: #0f1115;
+}
+.foot-link:is(:hover, :focus-visible, [data-named])::before {
+  transform: none;
+}
+.foot-link:is(:hover, :focus-visible, [data-named])::after {
+  transform: skewX(20deg);
+}
+.foot-link:is(:hover, :focus-visible, [data-named]) svg {
+  animation: foot-hop 0.46s var(--motion-ease-out);
+}
+@keyframes foot-hop {
+  35% {
+    transform: translateY(-9px) rotate(-14deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(5deg) scaleY(0.92);
+  }
 }
 .home-foot :is(a, button):focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
+}
+.home-foot .foot-link:focus-visible {
+  outline-offset: -3px;
 }
 
 @media (max-width: 760px) {
@@ -249,16 +407,43 @@
     gap: 0;
   }
   .foot-ask {
-    padding-block: 44px 8px;
+    padding-block: 52px 24px;
   }
-  .foot-ask label {
-    margin-top: 18px;
+  /* Near the top, so the keyboard doesn't cover it. */
+  .ask-pop {
+    position: fixed;
+    inset: 116px 16px auto;
+    width: auto;
+    transform-origin: 60px 0;
   }
-  .foot-field {
-    display: grid;
-  }
+  /* Icons alone, and the name of the one that is tapped. */
   .foot-fine {
-    padding-block: 8px 14px;
+    height: auto;
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+  .foot-fine nav {
+    height: 64px;
+    margin-inline: -4px;
+  }
+  .foot-fine > p {
+    font-size: 14px;
+    padding-top: 0;
+  }
+  .foot-link {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 20px 0 14px;
+  }
+  .foot-link svg {
+    width: 23px;
+    height: 23px;
+  }
+  .foot-link:not(:hover, :focus-visible, [data-named]) > span {
+    grid-template-columns: 0fr;
+  }
+  .foot-link:not(:hover, :focus-visible, [data-named]) > span > span {
+    padding-left: 0;
   }
   .foot-folder {
     --w: calc(100vw - 2 * var(--pad));
@@ -269,7 +454,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-foot * {
+  .home-foot *,
+  .home-foot *::before,
+  .home-foot *::after {
+    animation: none;
     transition: none;
   }
 }

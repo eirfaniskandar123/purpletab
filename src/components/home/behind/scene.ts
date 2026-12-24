@@ -4,8 +4,9 @@ export interface Scene {
   h: number;
   /** Where the folders start. */
   top: number;
-  /** Where the text above the folders ends. */
-  text: number;
+  /** A square of the picture, and a square of the page. The big one is always a few small ones wide, so they fit. */
+  unit: number;
+  size: number;
   dark: boolean;
   /** The middle of a folder, side by side or stacked. */
   at: (folder: number) => { x: number; y: number };
@@ -17,15 +18,18 @@ export interface Scene {
 }
 export type RGB = [number, number, number];
 
-/** One background. `draw` returns true while something still moves, so that nothing runs when all is still. */
+/** One layer of the background. `draw` returns true while something still moves, so that nothing runs when all is still. */
 export interface Painter {
   /** The part of the screen it draws on, as small as it can be. With `dot`, each dot of the canvas is that big on the page. */
   box: { x: number; y: number; w: number; h: number; dot?: number };
-  /** Time between two frames while nothing new happens. */
-  nap: number;
   open: (folder: number, now: number) => void;
   draw: (ctx: CanvasRenderingContext2D, now: number, calm: boolean) => boolean;
 }
+
+/** Squares in a picture, each way. */
+export const ACROSS = 26;
+/** The folder opens first, and the squares follow. */
+export const AFTER = 70;
 
 export const INK = { light: [15, 17, 21] as RGB, dark: [244, 245, 247] as RGB };
 export const GROUND = { light: [244, 245, 247] as RGB, dark: [15, 17, 21] as RGB };
