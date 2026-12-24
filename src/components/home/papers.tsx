@@ -6,7 +6,6 @@ import type { PaperId } from "./loose";
  * the colour of the open folder (--kind).
  */
 export interface Paper {
-  id: PaperId;
   /** Width by height of the drawing. */
   size: [number, number];
   art: ReactNode;
@@ -22,9 +21,8 @@ const checks = (n: number, s: number) => Array.from({ length: n * n }, (_, i) =>
 const WAVE = [10, 22, 34, 18, 46, 60, 38, 52, 26, 44, 58, 30, 16, 36, 24, 12];
 const QR = ["1110111", "1010101", "1110011", "0101100", "1110101", "1011010", "1110111"];
 
-export const PAPERS: Paper[] = [
-  {
-    id: "photo",
+export const PAPERS: Record<PaperId, Paper> = {
+  photo: {
     size: [120, 96],
     art: (
       <>
@@ -34,8 +32,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "cutout",
+  cutout: {
     size: [96, 104],
     art: (
       <>
@@ -45,8 +42,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "post",
+  post: {
     size: [74, 124],
     art: (
       <>
@@ -57,8 +53,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "sign",
+  sign: {
     size: [92, 118],
     art: (
       <>
@@ -69,8 +64,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "page",
+  page: {
     size: [92, 118],
     art: (
       <>
@@ -81,8 +75,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "scan",
+  scan: {
     size: [92, 112],
     art: (
       <>
@@ -92,8 +85,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "grid",
+  grid: {
     size: [124, 92],
     art: (
       <>
@@ -104,8 +96,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "chart",
+  chart: {
     size: [116, 92],
     art: (
       <>
@@ -116,8 +107,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "ui",
+  ui: {
     size: [120, 92],
     art: (
       <>
@@ -131,8 +121,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "swatches",
+  swatches: {
     size: [74, 122],
     art: (
       <>
@@ -144,8 +133,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "code",
+  code: {
     size: [114, 96],
     art: (
       <>
@@ -155,8 +143,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "vector",
+  vector: {
     size: [104, 96],
     art: (
       <>
@@ -168,13 +155,11 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "qr",
+  qr: {
     size: [94, 94],
     art: <path className="p-ink" d={QR.flatMap((r, y) => [...r].map((c, x) => (c === "1" ? `M${12 + x * 10} ${12 + y * 10}h10v10h-10z` : ""))).join("")} />,
   },
-  {
-    id: "type",
+  type: {
     size: [98, 104],
     art: (
       <>
@@ -186,8 +171,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "film",
+  film: {
     size: [68, 128],
     art: (
       <>
@@ -199,8 +183,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "wave",
+  wave: {
     size: [128, 82],
     art: (
       <>
@@ -209,8 +192,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "zip",
+  zip: {
     size: [88, 112],
     art: (
       <>
@@ -221,8 +203,7 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-  {
-    id: "cite",
+  cite: {
     size: [96, 112],
     art: (
       <>
@@ -233,10 +214,35 @@ export const PAPERS: Paper[] = [
       </>
     ),
   },
-];
+  mug: {
+    size: [96, 104],
+    art: (
+      <>
+        <path className="p-soft" d="M0 0h96v104H0z" />
+        <path className="p-kind p-half" d="M0 76h96v28H0z" />
+        <path className="p-ink" d="M28 38h32v36a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z" />
+        <path className="p-stroke" d="M61 46h5a8 8 0 0 1 0 18h-5M36 30c0-6 5-5 5-11M48 30c0-6 5-5 5-11" />
+      </>
+    ),
+  },
+  link: {
+    size: [128, 74],
+    art: (
+      <>
+        <rect className="p-soft" x="9" y="24" width="110" height="26" rx="13" />
+        <circle className="p-kind" cx="23" cy="37" r="5" />
+        <path className="p-kind-line" d="M37 37h58" />
+        <path className="p-line" d="M12 12h34M12 62h52" />
+      </>
+    ),
+  },
+};
 
-export const PaperArt = ({ paper: { size, art } }: { paper: Paper }) => (
-  <svg viewBox={`0 0 ${size[0]} ${size[1]}`} aria-hidden="true">
-    {art}
-  </svg>
-);
+export function PaperArt({ id }: { id: PaperId }) {
+  const { size, art } = PAPERS[id];
+  return (
+    <svg viewBox={`0 0 ${size[0]} ${size[1]}`} aria-hidden="true">
+      {art}
+    </svg>
+  );
+}

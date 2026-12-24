@@ -1,4 +1,4 @@
-export type PaperId = "photo" | "cutout" | "post" | "sign" | "page" | "scan" | "grid" | "chart" | "ui" | "swatches" | "code" | "vector" | "qr" | "type" | "film" | "wave" | "zip" | "cite";
+export type PaperId = "photo" | "cutout" | "post" | "sign" | "page" | "scan" | "grid" | "chart" | "ui" | "swatches" | "code" | "vector" | "qr" | "type" | "film" | "wave" | "zip" | "cite" | "mug" | "link";
 
 /** The papers that come out of each folder, and those that lie around when none is open. */
 const OUT: Record<string, PaperId[]> = {
@@ -15,6 +15,8 @@ const OUT: Record<string, PaperId[]> = {
   media: ["film", "wave", "post", "photo"],
   research: ["cite", "chart", "page", "grid"],
 };
+/** Every paper that can lie around the drawer. */
+export const LOOSE = [...new Set(Object.values(OUT).flat())];
 export const papersOf = (folder?: string) => OUT[folder ?? "none"];
 
 /** Where four papers go around an open folder: beside its sheet first, then further out. In parts of the drawer's width. */

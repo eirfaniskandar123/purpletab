@@ -1,9 +1,10 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from "react";
-import { FOLDERS, WIDE } from "./folders";
-import { papersOf, spots } from "./loose";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { FOLDERS, KIND } from "./folders";
+import { LOOSE, papersOf, spots } from "./loose";
 import { PaperArt, PAPERS } from "./papers";
+import { useWide } from "./useWide";
 
 /** Each paper's own lean, height and distance, so four of them never line up. */
 const WAY = [
@@ -13,73 +14,114 @@ const WAY = [
   [8, 0.1, 0.35],
 ];
 
-const onWide = (changed: () => void) => {
-  const m = matchMedia(WIDE);
-  m.addEventListener("change", changed);
-  return () => m.removeEventListener("change", changed);
-};
-
 /**
  * The papers around the drawer. Those that belong to the open folder come out of it, and the rest go back in. They move a
  * little with the mouse, and a mouse can pick one up. They are for show, so screen readers and the keyboard skip them.
  */
 export function LoosePapers({ open: opened }: { open: number }) {
-  // In the stack on phones an open folder shows its own papers, so the ones on top stay as they are.
-  const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => false);
-  const open = wide ? opened : -1;
   const box = useRef<HTMLDivElement>(null);
-  const out = papersOf(FOLDERS[open]?.id);
+  // In the stack on phones an open folder shows its own papers, so the ones on top stay as they are.
+  const open = useWide() ? opened : -1;
+  const folder = FOLDERS[open]?.id;
+  const out = papersOf(folder);
+  // Papers on their way back in keep their colour. Setting it on the few that show, not on the box, keeps this quick.
+  const [last, setLast] = useState<{ now?: string; was?: string }>({});
+  if (last.now !== folder) setLast({ now: folder, was: last.now });
+  const back = papersOf(last.was);
+  const colour = (of?: string) => (of ? KIND[of] : undefined);
   // An open folder is a little under a fifth of the drawer wide, and the ten strips share the rest.
   const center = open < 0 ? -1 : 0.095 + open * 0.081;
   const at = spots(center);
 
+  // Each paper is moved by itself, and only while something moves: a change on the box would restyle every drawing in it.
   useEffect(() => {
-    if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const el = box.current;
+    if (!el || !matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const papers = Array.from(el.children as HTMLCollectionOf<HTMLElement>);
+    const mouse = { x: 0, y: 0 };
+    const lag = { x: 0, y: 0 };
+    let held: { el: HTMLElement; x: number; y: number; vx: number; vy: number; free: boolean } | null = null;
     let frame = 0;
+
+    const step = () => {
+      lag.x += (mouse.x - lag.x) * 0.14;
+      lag.y += (mouse.y - lag.y) * 0.14;
+      let still = Math.abs(mouse.x - lag.x) + Math.abs(mouse.y - lag.y) < 0.002;
+      if (held?.free) {
+        // Let go: it swings back to its place.
+        held.vx = (held.vx - held.x * 0.09) * 0.8;
+        held.vy = (held.vy - held.y * 0.09) * 0.8;
+        held.x += held.vx;
+        held.y += held.vy;
+        if (Math.abs(held.x) + Math.abs(held.y) + Math.abs(held.vx) + Math.abs(held.vy) < 0.5) {
+          held.x = held.y = 0;
+        } else still = false;
+      }
+      for (const p of papers) {
+        if (!p.dataset.out) continue;
+        const near = Number(p.dataset.near);
+        const mine = held?.el === p ? held : null;
+        p.style.translate = `${(lag.x * near * -46 + (mine?.x ?? 0)).toFixed(1)}px ${(lag.y * near * -26 + (mine?.y ?? 0)).toFixed(1)}px`;
+      }
+      if (held?.free && !held.x && !held.y) held = null;
+      frame = still ? 0 : requestAnimationFrame(step);
+    };
+    const wake = () => {
+      frame ||= requestAnimationFrame(step);
+    };
     const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        box.current?.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
-        box.current?.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3));
-      });
+      mouse.x = e.clientX / innerWidth - 0.5;
+      mouse.y = e.clientY / innerHeight - 0.5;
+      wake();
+    };
+    const pickUp = (e: PointerEvent) => {
+      const p = (e.target as Element).closest<HTMLElement>(".home-loose");
+      if (!p || e.pointerType !== "mouse" || e.button) return;
+      e.preventDefault();
+      p.setPointerCapture(e.pointerId);
+      p.dataset.held = "";
+      const now = { el: p, x: 0, y: 0, vx: 0, vy: 0, free: false };
+      held = now;
+      const drag = (m: PointerEvent) => {
+        now.x = m.clientX - e.clientX;
+        now.y = m.clientY - e.clientY;
+        wake();
+      };
+      const letGo = () => {
+        p.removeEventListener("pointermove", drag);
+        delete p.dataset.held;
+        now.free = true;
+        wake();
+      };
+      p.addEventListener("pointermove", drag);
+      p.addEventListener("lostpointercapture", letGo, { once: true });
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerdown", pickUp);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerdown", pickUp);
     };
   }, []);
 
-  const pickUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.button) return;
-    e.preventDefault();
-    const el = e.currentTarget;
-    const { clientX, clientY, pointerId } = e;
-    el.setPointerCapture(pointerId);
-    el.dataset.held = "";
-    const move = (m: PointerEvent) => {
-      el.style.setProperty("--dx", `${m.clientX - clientX}px`);
-      el.style.setProperty("--dy", `${m.clientY - clientY}px`);
-    };
-    const drop = () => {
-      el.removeEventListener("pointermove", move);
-      delete el.dataset.held;
-      el.style.removeProperty("--dx");
-      el.style.removeProperty("--dy");
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("lostpointercapture", drop, { once: true });
-  };
-
   return (
     <div ref={box} className="home-papers" aria-hidden="true">
-      {PAPERS.map((p) => {
-        const n = out.indexOf(p.id);
+      {LOOSE.map((id) => {
+        const n = out.indexOf(id);
         const [lean, up, near] = WAY[Math.max(n, 0)];
-        const style = { "--x": n < 0 ? Math.max(center, 0.1) : at[n], "--lean": `${lean}deg`, "--up": up, "--near": near, "--n": Math.max(n, 0), "--wide": Math.sqrt(p.size[0] / p.size[1]).toFixed(3) } as CSSProperties;
+        const [w, h] = PAPERS[id].size;
+        const style = {
+          "--x": n < 0 ? Math.max(center, 0.1) : at[n],
+          "--lean": `${lean}deg`,
+          "--up": up,
+          "--n": Math.max(n, 0),
+          "--wide": Math.sqrt(w / h).toFixed(3),
+          "--kind": n >= 0 ? colour(folder) : back.includes(id) ? colour(last.was) : undefined,
+        } as CSSProperties;
         return (
-          <div key={p.id} className="home-loose" data-out={n >= 0 || undefined} style={style} onPointerDown={pickUp}>
-            <PaperArt paper={p} />
+          <div key={id} className="home-loose" data-out={n >= 0 || undefined} data-near={near} style={style}>
+            <PaperArt id={id} />
           </div>
         );
       })}

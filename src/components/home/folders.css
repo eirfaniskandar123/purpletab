@@ -1,4 +1,4 @@
-/* The homepage: one full screen with a drawer of folders, and a footer with the guides filed in outlined folders. */
+/* The homepage: one full screen with a drawer of folders, and a footer where files ride through a tab. */
 .home-top,
 .home-foot {
   --front: #f25a18;
@@ -9,6 +9,8 @@
   --groove: #3a414d;
   --shade: rgb(60 18 0 / 0.5);
   --pad: clamp(16px, 3.2vw, 56px);
+  /* How wide the drawer is, for things that move by a part of it. */
+  --across: calc(100vw - 2 * var(--pad));
 }
 .dark .home-top,
 .dark .home-foot {
@@ -25,9 +27,18 @@
   grid-template-rows: auto 1fr;
   min-height: max(100svh, 660px);
   overflow: clip;
-  /* The page takes on the colour of the open folder. */
-  background: color-mix(in oklab, var(--kind) 13%, var(--background));
-  transition: background-color 0.6s var(--motion-ease-out);
+}
+/* The colour of the open folder, on a layer with nothing in it: fading it doesn't touch the rest of the page. */
+.home-tint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklab, var(--kind) 15%, var(--background));
+  opacity: 0;
+  transition: opacity 0.3s, background-color 0.3s;
+}
+.home-tint.is-on {
+  opacity: 1;
 }
 .home-main {
   display: grid;
@@ -45,22 +56,6 @@
   height: 68px;
   padding-inline: var(--pad);
 }
-.home-bar nav {
-  display: flex;
-  gap: 2px;
-}
-.home-bar nav a {
-  padding: 9px 12px;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: 500;
-  transition: background-color 0.16s, color 0.16s;
-}
-.home-bar nav a[data-open] {
-  background: var(--front);
-  color: var(--on);
-}
-
 /* What the site is, and where to start */
 .home-say {
   display: grid;
@@ -169,42 +164,57 @@
 .home-papers {
   --p: clamp(84px, 15svh, 178px);
   --lift: clamp(20px, 5svh, 60px);
-  --mx: 0;
-  --my: 0;
   position: absolute;
   inset: 0;
 }
+/* A paper's own numbers stop at the paper, so moving it leaves the drawing in it alone. */
+@property --x {
+  syntax: "*";
+  inherits: false;
+}
+@property --n {
+  syntax: "*";
+  inherits: false;
+}
+@property --up {
+  syntax: "*";
+  inherits: false;
+}
+@property --lean {
+  syntax: "*";
+  inherits: false;
+}
+@property --wide {
+  syntax: "*";
+  inherits: false;
+}
+@property --at {
+  syntax: "*";
+  inherits: false;
+}
 .home-loose {
+  --at: calc(var(--x) * var(--across));
   position: absolute;
   bottom: calc(100% - 26px);
-  left: calc(var(--x) * 100%);
+  left: 0;
   z-index: calc(4 - var(--n));
   width: calc(var(--p) * var(--wide));
-  margin-left: calc(var(--p) * var(--wide) / -2);
   overflow: hidden;
   border-radius: 5px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 1px 2px rgb(15 17 21 / 0.12), 0 10px 24px -8px rgb(15 17 21 / 0.28);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 1px 2px rgb(15 17 21 / 0.12), 0 8px 18px -8px rgb(15 17 21 / 0.3);
   visibility: hidden;
-  translate: var(--dx, 0) var(--dy, 0);
-  rotate: 0deg;
-  transform: translateY(150%);
-  transition: left 0.55s var(--motion-ease-out), transform 0.45s var(--motion-ease-in-out), rotate 0.55s var(--motion-ease-out), translate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), visibility 0s 0.45s;
+  transform: translate(calc(var(--at) - 50%), 150%);
+  transition: transform 0.24s var(--motion-ease-in-out), visibility 0s 0.24s;
   cursor: grab;
 }
 .home-loose[data-out] {
   visibility: visible;
-  rotate: var(--lean);
-  transform: translate(calc(var(--mx) * var(--near) * -46px), calc(var(--up) * var(--lift) * -1 + var(--my) * var(--near) * -26px));
-  transition: left 0.55s var(--motion-ease-out), transform 0.7s var(--motion-ease-out), rotate 0.7s var(--motion-ease-out), translate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), visibility 0s;
-}
-.home-loose[data-out]:hover {
-  rotate: calc(var(--lean) * -0.4);
+  transform: translate(calc(var(--at) - 50%), calc(var(--up) * var(--lift) * -1)) rotate(var(--lean));
+  transition: transform 0.38s var(--motion-ease-out), visibility 0s;
 }
 .home-loose[data-held] {
   z-index: 40;
-  rotate: 2deg;
-  transition: rotate 0.2s;
   cursor: grabbing;
 }
 .home-top :is(.home-loose, .home-peek) svg {
@@ -289,19 +299,23 @@
 .home-folder {
   position: absolute;
   bottom: 0;
-  left: calc(var(--i) * var(--strip) + var(--push) * (var(--w) - var(--strip) + 6px));
+  left: calc(var(--i) * var(--strip));
   z-index: calc(var(--i) + 1);
   width: var(--w);
   height: calc(var(--h) + 30px);
   perspective: 900px;
-  transition: left 0.42s var(--motion-ease-out);
+  will-change: transform;
+  transition: transform 0.28s var(--motion-ease-out);
+}
+.home-folder.is-after {
+  transform: translateX(calc(var(--w) - (var(--across) - var(--w)) / 10 + 6px));
 }
 .home-rise {
   position: absolute;
   inset: 0;
   animation: home-rise 0.7s var(--motion-ease-out) backwards;
   animation-delay: calc(var(--i) * 38ms);
-  transition: transform 0.42s var(--motion-ease-out);
+  transition: transform 0.28s var(--motion-ease-out);
 }
 @keyframes home-rise {
   from {
@@ -400,12 +414,12 @@
   pointer-events: auto;
   visibility: hidden;
   transform: translateY(105%);
-  transition: transform 0.32s var(--motion-ease-in), visibility 0s 0.32s;
+  transition: transform 0.2s var(--motion-ease-in), visibility 0s 0.2s;
 }
 .is-open .home-sheet {
   visibility: visible;
   transform: none;
-  transition: transform 0.5s var(--motion-ease-out);
+  transition: transform 0.3s var(--motion-ease-out);
 }
 .home-sheet p {
   overflow: hidden;
@@ -458,7 +472,7 @@
   box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), -10px 0 18px -10px var(--shade);
   color: var(--on);
   transform-origin: bottom;
-  transition: transform 0.42s var(--motion-ease-out), background-color 0.2s;
+  transition: transform 0.28s var(--motion-ease-out);
 }
 .is-open .home-front {
   background: var(--lit);
@@ -474,11 +488,11 @@
   font-size: 14.5px;
   line-height: 1.38;
   opacity: 0;
-  transition: opacity 0.16s;
+  transition: opacity 0.12s;
 }
 .is-open .home-front div {
   opacity: 1;
-  transition-delay: 0.12s;
+  transition-delay: 0.06s;
 }
 .home-front b {
   display: block;
@@ -525,7 +539,7 @@
   text-underline-offset: 4px;
 }
 
-/* The footer: the links, then the guides standing in a drawer of outlined folders. */
+/* The footer: the links, then files on a belt in front of a stack of outlined folders. */
 .home-foot {
   position: relative;
   overflow: clip;
@@ -535,7 +549,7 @@
 }
 .foot-links {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.5fr) minmax(0, 0.6fr);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.6fr);
   gap: 36px clamp(24px, 5vw, 88px);
   padding: 64px 0 76px;
 }
@@ -546,7 +560,7 @@
 }
 .foot-links p {
   max-width: 17ch;
-  font-size: clamp(28px, 3.3vw, 52px);
+  font-size: clamp(28px, 2.9vw, 48px);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.04em;
@@ -573,9 +587,6 @@
   columns: 2;
   column-gap: 24px;
 }
-.foot-drawer {
-  position: relative;
-}
 .foot-line {
   position: relative;
   height: 27px;
@@ -586,99 +597,162 @@
 .foot-tab {
   position: absolute;
   bottom: calc(100% - 1px);
-  left: calc(var(--pad) + var(--x) * (100% - 2 * var(--pad) - 172px));
-  display: grid;
-  align-items: center;
+  left: calc(var(--pad) + var(--tab) * (100% - 2 * var(--pad) - 172px));
   width: 172px;
   height: 36px;
-  padding: 4px 34px 0 18px;
-}
-.foot-tab svg {
-  position: absolute;
-  inset: 0;
   overflow: visible;
   fill: var(--drawer);
   stroke: var(--groove);
 }
-.foot-tab :is(h2, a) {
-  position: relative;
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.foot-tab a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.foot-tab a::after {
-  content: "";
-  position: absolute;
-  inset: -12px;
-}
-.foot-behind .foot-line {
-  transition: transform 0.5s var(--motion-ease-out);
-}
 .foot-behind .foot-line:last-child {
-  height: 150px;
+  height: 60px;
 }
-/* The stack opens up a little while the mouse is over it. */
-@media (hover: hover) {
-  .foot-drawer:hover .foot-behind .foot-line:nth-child(1) {
-    transform: translateY(-24px);
-  }
-  .foot-drawer:hover .foot-behind .foot-line:nth-child(2) {
-    transform: translateY(-18px);
-  }
-  .foot-drawer:hover .foot-behind .foot-line:nth-child(3) {
-    transform: translateY(-12px);
-  }
-  .foot-drawer:hover .foot-behind .foot-line:nth-child(4) {
-    transform: translateY(-6px);
-  }
-}
-.foot-papers {
+
+/* The belt. Both halves are placed from the middle, so a file is behind the tab when it changes. */
+.belt {
+  --gap: 268px;
+  --lap: calc(var(--gap) * 7);
+  --p: 118px;
+  --time: 49s;
   position: relative;
+  height: 300px;
+  margin: -96px calc(var(--pad) * -1) 0;
+  overflow: clip;
+}
+.belt-half {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.belt-out {
+  left: 50%;
+}
+.belt-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: calc(var(--lap) * 2);
+  animation: belt var(--time) linear infinite paused;
+}
+.belt-in .belt-track {
+  right: 0;
+  left: auto;
+}
+.belt-out .belt-track {
+  left: calc(var(--lap) * -1);
+}
+.belt[data-run] :is(.belt-track, .belt-tab > svg:last-child) {
+  animation-play-state: running;
+}
+@keyframes belt {
+  to {
+    transform: translateX(var(--lap));
+  }
+}
+.belt-file {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 18px);
-  height: calc(304px - 6vw);
-  margin-top: -156px;
+  flex: none;
+  justify-items: center;
+  align-content: end;
+  width: var(--gap);
+  height: 240px;
 }
-.foot-papers a {
-  display: block;
-  height: calc(360px - 6vw);
-  padding: 16px 14px;
+.belt-file > div {
+  width: calc(var(--p) * var(--size));
+  overflow: hidden;
   border-radius: 5px;
-  background: #f4f5f7;
-  box-shadow: 0 0 0 1px rgb(15 17 21 / 0.5), 0 -8px 20px -8px rgb(0 0 0 / 0.6);
-  color: #0f1115;
-  font-size: 15px;
-  line-height: 1.28;
-  transform: translateY(var(--stand)) rotate(var(--lean));
-  transition: transform 0.45s var(--motion-ease-out), background-color 0.2s;
-}
-.foot-papers a:is(:hover, :focus-visible) {
   background: #fff;
-  transform: translateY(-24px);
+  rotate: var(--tilt);
+  transition: translate 0.25s var(--motion-ease-out);
 }
-.foot-papers b {
+.belt-file:hover > div {
+  translate: 0 -14px;
+}
+.belt-file svg {
   display: block;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  width: 100%;
+  height: auto;
 }
-.foot-papers span {
-  display: block;
-  margin-top: 10px;
-  color: #555c67;
-  font-size: 13.5px;
-}
-.foot-front {
-  position: relative;
-  z-index: 1;
-}
-.foot-front .foot-line {
+.belt-file span {
+  display: grid;
+  place-items: center;
+  width: 100%;
   height: 46px;
+  margin-top: 14px;
+  border-top: 1px solid var(--groove);
+  color: #a9afb9;
+  font-size: 14px;
+}
+.belt-tab {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 236px;
+  height: 252px;
+  margin-left: -118px;
+  padding-top: 30px;
+}
+.belt-tab > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--drawer);
+  stroke: #7b8494;
+  stroke-width: 1.5;
+}
+.belt-tab > svg:first-child path {
+  vector-effect: non-scaling-stroke;
+}
+.belt-tab span {
+  position: absolute;
+  top: 11px;
+  left: 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* The mark takes a bite each time a file is behind it. */
+.belt-tab > svg:last-child {
+  position: relative;
+  transform-origin: 50% 90%;
+  animation: belt-bite calc(var(--time) / 7) linear infinite paused;
+}
+@keyframes belt-bite {
+  0%,
+  38%,
+  62%,
+  100% {
+    transform: none;
+  }
+  46% {
+    transform: scale(1.1, 0.84);
+  }
+  54% {
+    transform: scale(0.95, 1.1);
+  }
+}
+.belt-pause {
+  position: absolute;
+  top: 0;
+  right: var(--pad);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  color: #a9afb9;
+  font-size: 14px;
+  cursor: pointer;
+}
+.belt-pause:hover {
+  color: #fff;
+}
+.belt-pause svg {
+  width: 16px;
 }
 .foot-fine {
   position: relative;
@@ -686,25 +760,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 24px;
-  padding-bottom: 24px;
+  margin-inline: calc(var(--pad) * -1);
+  padding: 20px var(--pad) 24px;
+  border-top: 1px solid var(--groove);
   background: var(--drawer);
   color: #a9afb9;
   font-size: 13.5px;
-}
-/* The papers come up out of the drawer as it scrolls into view. */
-@media (prefers-reduced-motion: no-preference) and (min-width: 1180px) {
-  @supports (animation-timeline: view()) {
-    .foot-papers li {
-      animation: foot-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry calc(70% + var(--i) * 4%);
-    }
-  }
-}
-@keyframes foot-rise {
-  from {
-    transform: translateY(150px);
-  }
 }
 
 .home-top :is(a, button):focus-visible,
@@ -733,13 +794,6 @@
   }
 }
 @media (max-width: 1330px) {
-  .home-bar {
-    gap: 8px;
-  }
-  .home-bar nav a {
-    padding-inline: 9px;
-    font-size: 14.5px;
-  }
   .home-tab {
     padding: 0 8px;
     font-size: 12.5px;
@@ -751,7 +805,6 @@
   .home-top {
     min-height: 0;
   }
-  .home-bar nav,
   .home-back,
   .home-paper,
   .home-front,
@@ -787,7 +840,7 @@
     inset: 118px 10px 0;
   }
   .home-loose {
-    left: calc(13% + var(--n) * 25%);
+    --at: calc(13vw + var(--n) * 25vw - 10px);
     cursor: auto;
   }
   .home-folders {
@@ -812,7 +865,7 @@
     border-radius: 4px;
     background: #fff;
     box-shadow: 0 4px 12px rgb(60 18 0 / 0.35);
-    animation: home-peek 0.5s var(--motion-ease-out) backwards;
+    animation: home-peek 0.36s var(--motion-ease-out) backwards;
   }
   .home-peek div:nth-child(1) {
     rotate: -6deg;
@@ -842,6 +895,10 @@
     margin-top: -34px;
     perspective: none;
     transition: none;
+    will-change: auto;
+  }
+  .home-folder.is-after {
+    transform: none;
   }
   .home-folder:first-child {
     margin-top: 0;
@@ -884,7 +941,7 @@
     border-radius: 12px 12px 0 0;
     background: var(--front);
     box-shadow: 0 -6px 14px -8px var(--shade);
-    transition: grid-template-rows 0.4s var(--motion-ease-out);
+    transition: grid-template-rows 0.3s var(--motion-ease-out);
   }
   .home-folder:nth-child(3n + 1) .home-clip {
     border-top-left-radius: 0;
@@ -905,7 +962,7 @@
     border-radius: 9px;
     box-shadow: 0 -3px 10px rgb(60 18 0 / 0.22);
     transform: none;
-    transition: visibility 0s 0.4s;
+    transition: visibility 0s 0.3s;
   }
   .is-open .home-sheet {
     padding-block: 8px;
@@ -916,7 +973,7 @@
     font-size: 16px;
   }
   .foot-links {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 44px 0 60px;
   }
   .foot-links > div {
@@ -925,45 +982,38 @@
   .foot-links li a {
     padding-block: 9px;
   }
-  /* The guides lie on top of each other, each showing its title. */
-  .foot-papers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 14px;
-    height: auto;
-    margin-top: -130px;
-    margin-bottom: -22px;
+  .belt {
+    --gap: 190px;
+    --p: 84px;
+    height: 236px;
   }
-  .foot-papers li + li {
-    margin-top: 0;
+  .belt-file {
+    height: 190px;
   }
-  .foot-papers li:nth-child(n + 3) {
-    margin-top: -20px;
+  .belt-tab {
+    width: 164px;
+    height: 196px;
+    margin-left: -82px;
   }
-  .foot-papers a {
-    height: auto;
-    padding: 15px 14px 36px;
-    font-size: 16px;
-    transform: rotate(calc(var(--lean) * 0.35));
-  }
-  .foot-papers li:nth-last-child(-n + 2) a {
-    padding-bottom: 74px;
-  }
-  .foot-papers a:is(:hover, :focus-visible) {
-    transform: none;
-  }
-  .foot-papers span {
-    display: none;
+  .belt-tab > svg:last-child {
+    width: 60px;
   }
 }
 @media (max-width: 640px) {
-  .foot-papers {
+  .foot-links {
     grid-template-columns: minmax(0, 1fr);
   }
-  .foot-papers li + li {
-    margin-top: -20px;
+  .belt {
+    --gap: 164px;
+    --p: 72px;
   }
-  .foot-papers li:nth-last-child(2) a {
-    padding-bottom: 36px;
+  .belt-tab {
+    width: 148px;
+    margin-left: -74px;
+  }
+  .belt-tab span {
+    left: 14px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -972,5 +1022,8 @@
   .home-foot * {
     animation: none;
     transition: none;
+  }
+  .belt-pause {
+    display: none;
   }
 }

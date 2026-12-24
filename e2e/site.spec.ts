@@ -4,22 +4,26 @@ import { pngWithBox, watchErrors } from "./helpers";
 /** The folder that is open on the homepage. */
 const openFolder = (page: Page) => page.locator(".home-folder.is-open");
 
-/** Opens a folder by its name in the bar. Only a mouse that moves opens one, so each try starts from somewhere else. */
+/** Points at a folder until the page is running and opens it. Only a mouse that moves opens one, so each try starts elsewhere. */
 const pointAt = (page: Page, name: string) =>
   expect(async () => {
-    await page.mouse.move(700, 320);
-    await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).hover();
-    await expect(openFolder(page)).toHaveCount(1, { timeout: 1000 });
+    await page.getByRole("heading", { level: 1 }).hover();
+    await page.locator(".home-folder").filter({ has: page.getByRole("link", { name: new RegExp(`^${name}, \\d+ tools$`) }) }).hover({ position: { x: 30, y: 150 } });
+    await expect(openFolder(page).getByRole("link", { name: new RegExp(`^${name}, `) })).toBeAttached({ timeout: 1000 });
   }).toPass();
 
-test("home: pointing at a folder, or its name in the bar, opens it and its tools lead on", async ({ page }) => {
+test("home: pointing at a folder opens it, and its tools lead on", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   const errors = watchErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Free tools that work right here in this tab" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(1);
-  await pointAt(page, "Image");
+  // The folders are the menu here, so the bar has no section names.
+  await expect(page.getByRole("banner").getByRole("link")).toHaveCount(1);
+  await expect(page.locator(".home-tint")).toHaveCSS("opacity", "0");
+  await pointAt(page, "Image tools");
+  await expect(page.locator(".home-tint")).toHaveCSS("opacity", "1");
   await expect(openFolder(page).getByRole("link", { name: "HEIC to JPG" })).toHaveAttribute("href", "/heic-to-jpg");
   await expect(openFolder(page).getByRole("link", { name: /^Image tools, \d+ tools$/ })).toHaveAttribute("href", "/image-tools");
   await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
@@ -42,7 +46,7 @@ test("home: pointing at a folder, or its name in the bar, opens it and its tools
 test("home: a file opens its folder, even with the mouse resting on another, and goes along to the tool", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
-  await pointAt(page, "PDF");
+  await pointAt(page, "PDF tools");
   await page.locator(".home-folder").last().hover({ position: { x: 60, y: 150 } });
   await expect(openFolder(page).getByRole("link", { name: "Citation generator" })).toBeVisible();
   await page.locator(`main input[type="file"]`).setInputFiles([pngWithBox("photo.png")]);
@@ -64,7 +68,7 @@ test("home: a file opens its folder, even with the mouse resting on another, and
 test("home: files held over the page open their folder before they are dropped, and arrow keys move along the folders", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
-  await pointAt(page, "PDF");
+  await pointAt(page, "PDF tools");
   const hold = (name: string, type: string) =>
     page.locator("main").evaluate(
       (el, [n, t]) => {
@@ -88,6 +92,20 @@ test("home: files held over the page open their folder before they are dropped, 
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("link", { name: /^Bootstrap\+/ }).and(page.locator(".home-hit"))).toBeFocused();
   await expect(openFolder(page).getByRole("link", { name: "Theme Builder" })).toBeVisible();
+});
+
+test("home: the files in the footer ride while they are on the screen, and can be paused", async ({ page }) => {
+  await page.goto("/");
+  const track = page.locator(".belt-track").first();
+  const pause = page.getByRole("button", { name: "Pause animation" });
+  await expect(track).toHaveCSS("animation-play-state", "paused");
+  await pause.scrollIntoViewIfNeeded();
+  await expect(track).toHaveCSS("animation-play-state", "running");
+  await pause.click();
+  await expect(track).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("button", { name: "Play animation" }).click();
+  await expect(track).toHaveCSS("animation-play-state", "running");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Get a PDF under an upload limit" })).toHaveAttribute("href", "/guides/pdf-upload-limit");
 });
 
 test("home on a phone: a tap opens a folder, and a second tap closes it", async ({ page }) => {
