@@ -4,6 +4,14 @@ import { pngWithBox, watchErrors } from "./helpers";
 /** The folder that is open on the homepage. */
 const openFolder = (page: Page) => page.locator(".home-folder.is-open");
 
+/** Opens a folder by its name in the bar. Only a mouse that moves opens one, so each try starts from somewhere else. */
+const pointAt = (page: Page, name: string) =>
+  expect(async () => {
+    await page.mouse.move(700, 320);
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name, exact: true }).hover();
+    await expect(openFolder(page)).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
+
 test("home: pointing at a folder, or its name in the bar, opens it and its tools lead on", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   const errors = watchErrors(page);
@@ -11,13 +19,20 @@ test("home: pointing at a folder, or its name in the bar, opens it and its tools
   await expect(page.getByRole("heading", { level: 1, name: "Free tools that work right here in this tab" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(1);
-  // One folder opens by itself, to show what they do.
-  await expect(openFolder(page)).toHaveCount(1);
-  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Image", exact: true }).hover();
+  await pointAt(page, "Image");
   await expect(openFolder(page).getByRole("link", { name: "HEIC to JPG" })).toHaveAttribute("href", "/heic-to-jpg");
   await expect(openFolder(page).getByRole("link", { name: /^Image tools, \d+ tools$/ })).toHaveAttribute("href", "/image-tools");
   await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
   await expect(openFolder(page).getByRole("link", { name: "Combine Excel files" })).toBeVisible();
+  // It closes when the mouse leaves, and none opens by itself.
+  await openFolder(page).getByRole("link", { name: "Combine Excel files" }).hover();
+  await page.waitForTimeout(600);
+  await expect(openFolder(page)).toHaveCount(1);
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect(openFolder(page)).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(openFolder(page)).toHaveCount(0);
+  await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
   await openFolder(page).getByRole("link", { name: "Combine Excel files" }).click();
   await expect(page).toHaveURL(/\/combine-excel$/);
   await expect(page.getByRole("banner").getByRole("button", { name: "More" })).toBeVisible();
@@ -27,12 +42,16 @@ test("home: pointing at a folder, or its name in the bar, opens it and its tools
 test("home: a file opens its folder, even with the mouse resting on another, and goes along to the tool", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
-  await expect(openFolder(page)).toHaveCount(1);
+  await pointAt(page, "PDF");
   await page.locator(".home-folder").last().hover({ position: { x: 60, y: 150 } });
   await expect(openFolder(page).getByRole("link", { name: "Citation generator" })).toBeVisible();
   await page.locator(`main input[type="file"]`).setInputFiles([pngWithBox("photo.png")]);
   await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
   await page.waitForTimeout(700);
+  await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
+  // It stays open for the file when the mouse goes elsewhere.
+  await page.getByRole("heading", { level: 1 }).hover();
+  await page.waitForTimeout(600);
   await expect(openFolder(page).getByText("For photo.png")).toBeVisible();
   await openFolder(page).getByRole("button", { name: /^All \d+ tools for this file$/ }).click();
   await expect(page.getByRole("dialog")).toContainText("What do you want to do with it?");
@@ -45,7 +64,7 @@ test("home: a file opens its folder, even with the mouse resting on another, and
 test("home: files held over the page open their folder before they are dropped, and arrow keys move along the folders", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
-  await expect(openFolder(page)).toHaveCount(1);
+  await pointAt(page, "PDF");
   const hold = (name: string, type: string) =>
     page.locator("main").evaluate(
       (el, [n, t]) => {
@@ -58,7 +77,9 @@ test("home: files held over the page open their folder before they are dropped, 
   await hold("clip.mp4", "video/mp4");
   await expect(page.getByText("Let go to open Media tools")).toBeVisible();
   await expect(openFolder(page).getByRole("link", { name: /^Media tools, / })).toBeAttached();
+  // Carried off the page again, the folder closes.
   await expect(page.locator("[data-drop-here]")).toHaveCount(0);
+  await expect(openFolder(page)).toHaveCount(0);
   // A type the browser doesn't tell gets the plain sign.
   await hold("a.xyz", "");
   await expect(page.getByText("Drop to see what you can do with it")).toBeVisible();

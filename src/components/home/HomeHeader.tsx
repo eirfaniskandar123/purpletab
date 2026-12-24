@@ -44,16 +44,13 @@ export function HomeHeader() {
   const choose = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  // One folder opens by itself on a big screen, to show what they do. Anything the person does first wins.
-  useEffect(() => {
-    timer.current = setTimeout(() => wide() && setOpen((o) => (o < 0 ? 1 : o)), 950);
-    return () => clearTimeout(timer.current);
-  }, []);
-
   useEffect(() => {
     const onMove = (e: PointerEvent) => Object.assign(mouse.current, { x: e.clientX, y: e.clientY });
     window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
+    return () => {
+      clearTimeout(timer.current);
+      window.removeEventListener("pointermove", onMove);
+    };
   }, []);
 
   const show = (i: number, wait = 0) => {
@@ -66,6 +63,14 @@ export function HomeHeader() {
     const { x, y, quiet } = mouse.current;
     if (e.pointerType !== "mouse" || !wide() || (e.clientX === x && e.clientY === y) || e.timeStamp < quiet) return;
     show(i, 70);
+  };
+  /** Side by side, a folder is only open while it is pointed at. A folder with someone's file in it stays open. */
+  const rest = (wait = 0) => wide() && show(picked?.at ?? -1, wait);
+  const onLeave = (wait: number) => (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse" && !e.currentTarget.querySelector(":focus-visible")) rest(wait);
+  };
+  const onBlur = (e: React.FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(":hover")) rest();
   };
   const onKeys = (i: number) => (e: React.FocusEvent<HTMLElement>) => wide() && (e.target as HTMLElement).matches(":focus-visible") && show(i);
 
@@ -95,6 +100,10 @@ export function HomeHeader() {
       show(at);
     }
   });
+  // Carried off the page again: the folder closes.
+  useEffect(() => {
+    if (!over && aim >= 0 && !picked && wide()) setOpen(-1);
+  }, [over, aim, picked]);
   const onArrows = (e: React.KeyboardEvent<HTMLUListElement>) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step || !wide() || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -112,7 +121,7 @@ export function HomeHeader() {
         <Link href="/" aria-label="LocalTab, home" className="rounded-lg">
           <Logo />
         </Link>
-        <nav aria-label="Sections" onPointerLeave={() => clearTimeout(timer.current)}>
+        <nav aria-label="Sections" onPointerLeave={onLeave(900)} onBlur={onBlur}>
           {FOLDERS.map((f, i) => (
             <Link key={f.id} href={f.href} prefetch={false} data-open={open === i || undefined} onPointerEnter={onMouse(i)} onFocus={onKeys(i)}>
               {f.name}
@@ -172,7 +181,7 @@ export function HomeHeader() {
           </div>
         </div>
 
-        <div className="home-drawer">
+        <div className="home-drawer" onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={onLeave(280)} onBlur={onBlur}>
           <LoosePapers open={open} />
           <ul ref={list} className="home-folders" aria-label="Tools by section" onKeyDown={onArrows}>
             {FOLDERS.map((f, i) => {
