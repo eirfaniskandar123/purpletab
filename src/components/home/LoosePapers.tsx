@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FOLDERS, KIND } from "./folders";
-import { LOOSE, papersOf, spots } from "./loose";
+import { LOOSE, type PaperId, papersOf, REST, spots } from "./loose";
 import { PaperArt, PAPERS } from "./papers";
 import { useWide } from "./useWide";
 
@@ -28,7 +28,7 @@ export function LoosePapers({ open: opened }: { open: number }) {
   const [last, setLast] = useState<{ now?: string; was?: string }>({});
   if (last.now !== folder) setLast({ now: folder, was: last.now });
   const back = papersOf(last.was);
-  const colour = (of?: string) => (of ? KIND[of] : undefined);
+  const colour = (id: PaperId, of = REST[id]) => (of ? KIND[of] : undefined);
   // An open folder is a little under a fifth of the drawer wide, and the ten strips share the rest.
   const center = open < 0 ? -1 : 0.095 + open * 0.081;
   const at = spots(center);
@@ -117,7 +117,7 @@ export function LoosePapers({ open: opened }: { open: number }) {
           "--up": up,
           "--n": Math.max(n, 0),
           "--wide": Math.sqrt(w / h).toFixed(3),
-          "--kind": n >= 0 ? colour(folder) : back.includes(id) ? colour(last.was) : undefined,
+          "--kind": n >= 0 ? colour(id, folder) : back.includes(id) ? colour(id, last.was) : undefined,
         } as CSSProperties;
         return (
           <div key={id} className="home-loose" data-out={n >= 0 || undefined} data-near={near} style={style}>

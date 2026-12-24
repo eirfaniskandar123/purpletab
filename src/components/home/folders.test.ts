@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openWith } from "@/tools/open-with";
 import { LIVE_TOOLS } from "@/tools/registry";
-import { FOLDERS, folderFor, folderForTypes, KIND, toolsInFolder } from "./folders";
+import { FOLDERS, folderFor, folderForTypes, KIND, SHADES, toolsInFolder } from "./folders";
 import { papersOf, spots } from "./loose";
 
 const forFile = (name: string, type = "") => {
@@ -28,6 +28,17 @@ describe("the homepage's folders", () => {
     expect(forFile("clip.mp4", "video/mp4")).toEqual(["media", "Compress video"]);
     expect(forFile("note.txt", "text/plain")[0]).toBe("text");
     expect(forFile("disk.bin")[0]).toBe("file");
+  });
+});
+
+describe("the folders' colours", () => {
+  const light = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  it("are different, and dark text is easy to read on all of them", () => {
+    expect(new Set(FOLDERS.map((f) => SHADES[f.id][0])).size).toBe(FOLDERS.length);
+    for (const f of FOLDERS) for (const c of SHADES[f.id]) expect((light(c) + 0.05) / (light("#0f1115") + 0.05), `${f.name} ${c}`).toBeGreaterThan(4.5);
   });
 });
 

@@ -1,25 +1,20 @@
 /* The homepage: one full screen with a drawer of folders, and a footer where files ride through a tab. */
 .home-top,
 .home-foot {
-  --front: #f25a18;
-  --lit: #ff6b2c;
-  --back: #e0510f;
   --on: #0f1115;
   --drawer: #0f1115;
   --groove: #3a414d;
-  --shade: rgb(60 18 0 / 0.5);
+  --shade: rgb(15 17 21 / 0.45);
   --pad: clamp(16px, 3.2vw, 56px);
   /* How wide the drawer is, for things that move by a part of it. */
   --across: calc(100vw - 2 * var(--pad));
 }
 .dark .home-top,
 .dark .home-foot {
-  --back: #d94e10;
   --drawer: #1a1d23;
   --groove: #454c59;
 }
 .home-top {
-  --kind: var(--front);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -409,7 +404,7 @@
   padding: 12px 8px 22px;
   border-radius: 9px 9px 0 0;
   background: #fff;
-  box-shadow: 0 -2px 22px rgb(60 18 0 / 0.2);
+  box-shadow: 0 -2px 22px rgb(15 17 21 / 0.2);
   color: var(--on);
   pointer-events: auto;
   visibility: hidden;
@@ -864,7 +859,8 @@
     overflow: hidden;
     border-radius: 4px;
     background: #fff;
-    box-shadow: 0 4px 12px rgb(60 18 0 / 0.35);
+    /* The edge keeps a paper apart from a folder of the same colour. */
+    box-shadow: 0 0 0 2px #fff, 0 4px 12px rgb(15 17 21 / 0.35);
     animation: home-peek 0.36s var(--motion-ease-out) backwards;
   }
   .home-peek div:nth-child(1) {
@@ -892,7 +888,8 @@
     left: auto;
     width: auto;
     height: auto;
-    margin-top: -34px;
+    /* Its own tab, and what the folder before it reaches down behind these round corners. */
+    margin-top: -46px;
     perspective: none;
     transition: none;
     will-change: auto;
@@ -919,11 +916,11 @@
     max-width: none;
     margin-left: calc(var(--c) * 33.3%);
     padding: 0 14px;
-    box-shadow: 0 -5px 12px -6px rgb(60 18 0 / 0.45);
+    box-shadow: 0 -5px 12px -6px rgb(15 17 21 / 0.45);
     font-size: 14px;
   }
   .home-tab::after {
-    box-shadow: 5px -4px 10px -6px rgb(60 18 0 / 0.4);
+    box-shadow: 5px -4px 10px -6px rgb(15 17 21 / 0.4);
   }
   .home-hit,
   .is-open .home-hit {
@@ -937,7 +934,7 @@
     grid-template-rows: 0fr;
     grid-row: 2;
     overflow: visible;
-    padding-bottom: 50px;
+    padding-bottom: 62px;
     border-radius: 12px 12px 0 0;
     background: var(--front);
     box-shadow: 0 -6px 14px -8px var(--shade);
@@ -960,7 +957,7 @@
     margin: 0 10px;
     padding: 0 8px;
     border-radius: 9px;
-    box-shadow: 0 -3px 10px rgb(60 18 0 / 0.22);
+    box-shadow: 0 -3px 10px rgb(15 17 21 / 0.22);
     transform: none;
     transition: visibility 0s 0.3s;
   }

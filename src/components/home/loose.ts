@@ -15,6 +15,8 @@ const OUT: Record<string, PaperId[]> = {
   media: ["film", "wave", "post", "photo"],
   research: ["cite", "chart", "page", "grid"],
 };
+/** Whose colour a paper has while no folder is open. */
+export const REST: Partial<Record<PaperId, string>> = { photo: "image", sign: "pdf", grid: "data", post: "media" };
 /** Every paper that can lie around the drawer. */
 export const LOOSE = [...new Set(Object.values(OUT).flat())];
 export const papersOf = (folder?: string) => OUT[folder ?? "none"];

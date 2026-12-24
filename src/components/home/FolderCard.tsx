@@ -5,7 +5,7 @@ import { type CSSProperties, memo } from "react";
 import { setHandoff } from "@/lib/store/handoff";
 import { cn } from "@/lib/utils";
 import type { ToolDef } from "@/tools/registry";
-import { type Folder, KIND } from "./folders";
+import { type Folder, KIND, shadesOf } from "./folders";
 import { papersOf } from "./loose";
 import { PaperArt, PAPERS } from "./papers";
 
@@ -34,7 +34,7 @@ interface Props {
 /** One folder. Only the folders that change are drawn again, so opening one stays quick. HomeHeader handles the pointer. */
 export const FolderCard = memo(function FolderCard({ folder: f, i, open, after, peek, mine, onAll }: Props) {
   return (
-    <li className={cn("home-folder", open && "is-open", after && "is-after")} data-i={i} style={{ "--i": i, "--c": i % 3 } as CSSProperties}>
+    <li className={cn("home-folder", open && "is-open", after && "is-after")} data-i={i} style={{ "--i": i, "--c": i % 3, ...shadesOf(f.id) } as CSSProperties}>
       <div className="home-rise">
         <div className="home-tab" aria-hidden="true">
           <span>{f.name}</span>
