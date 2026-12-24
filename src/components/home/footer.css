@@ -44,14 +44,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 22px;
-  border-radius: 13px;
+  gap: 9px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 11px;
   background: var(--foreground);
   color: var(--background);
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -60,8 +60,8 @@
   background: color-mix(in oklab, var(--foreground) 85%, var(--background));
 }
 .ask-button svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 .ask-button:is(:hover, :focus-visible) svg {
   animation: ask-write 0.7s ease-in-out;
@@ -303,102 +303,41 @@
 
 .foot-fine {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: space-between;
   gap: 0 24px;
-  height: 72px;
+  min-height: 68px;
   color: var(--muted-foreground);
-  font-size: 15.5px;
+  font-size: 15px;
 }
 .foot-fine > p {
-  align-self: center;
-  /* In line with the links, which sit in the middle of their tabs. */
-  padding-top: 10px;
   white-space: nowrap;
 }
 .foot-fine nav {
   display: flex;
-  gap: 2px;
-  margin-left: -14px;
+  gap: 30px;
 }
-/* A folder tab comes up from the edge of the page behind the link, and its icon hops. */
-.foot-link {
-  position: relative;
-  isolation: isolate;
+.foot-fine a {
   display: flex;
   align-items: center;
-  overflow: hidden;
-  padding: 0 28px 0 14px;
+  height: 44px;
   transition: color 0.15s;
 }
-.foot-link::before,
-.foot-link::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  z-index: -1;
-  height: 54px;
-  background: var(--front);
-  transform: translateY(101%);
-  transition: transform 0.28s var(--motion-ease-out);
+/* A thin line draws itself under the name. */
+.foot-fine a span {
+  padding-block: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.22s var(--motion-ease-out);
 }
-.foot-link::before {
-  right: 24px;
-  left: 0;
-  border-radius: 11px 0 0;
+.foot-fine a:is(:hover, :focus-visible) {
+  color: var(--foreground);
 }
-.foot-link::after {
-  right: 11px;
-  width: 26px;
-  border-radius: 0 10px 0 0;
-  transform: translateY(101%) skewX(20deg);
-}
-.foot-link svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-.foot-link svg,
-.foot-link > span {
-  position: relative;
-  top: 5px;
-}
-.foot-link > span {
-  display: grid;
-  grid-template-columns: 1fr;
-  transition: grid-template-columns 0.28s var(--motion-ease-out);
-}
-.foot-link > span > span {
-  overflow: hidden;
-  padding-left: 9px;
-  white-space: nowrap;
-}
-.foot-link:is(:hover, :focus-visible, [data-named]) {
-  color: #0f1115;
-}
-.foot-link:is(:hover, :focus-visible, [data-named])::before {
-  transform: none;
-}
-.foot-link:is(:hover, :focus-visible, [data-named])::after {
-  transform: skewX(20deg);
-}
-.foot-link:is(:hover, :focus-visible, [data-named]) svg {
-  animation: foot-hop 0.46s var(--motion-ease-out);
-}
-@keyframes foot-hop {
-  35% {
-    transform: translateY(-9px) rotate(-14deg);
-  }
-  70% {
-    transform: translateY(1px) rotate(5deg) scaleY(0.92);
-  }
+.foot-fine a:is(:hover, :focus-visible) span {
+  background-size: 100% 1px;
 }
 .home-foot :is(a, button):focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
-}
-.home-foot .foot-link:focus-visible {
-  outline-offset: -3px;
 }
 
 @media (max-width: 760px) {
@@ -416,34 +355,31 @@
     width: auto;
     transform-origin: 60px 0;
   }
-  /* Icons alone, and the name of the one that is tapped. */
+  .foot-ask > h2 + p {
+    margin-top: 12px;
+  }
+  .ask {
+    margin-top: 20px;
+  }
+  .ask-button {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+  /* The links reach from one side of the folder to the other. */
   .foot-fine {
-    height: auto;
     flex-direction: column;
-    padding-bottom: 16px;
+    align-items: stretch;
+    padding-block: 10px 18px;
   }
   .foot-fine nav {
-    height: 64px;
-    margin-inline: -4px;
+    justify-content: space-between;
+    gap: 0;
   }
   .foot-fine > p {
-    font-size: 14px;
-    padding-top: 0;
-  }
-  .foot-link {
-    flex: 1 0 auto;
-    justify-content: center;
-    padding: 0 20px 0 14px;
-  }
-  .foot-link svg {
-    width: 23px;
-    height: 23px;
-  }
-  .foot-link:not(:hover, :focus-visible, [data-named]) > span {
-    grid-template-columns: 0fr;
-  }
-  .foot-link:not(:hover, :focus-visible, [data-named]) > span > span {
-    padding-left: 0;
+    padding-top: 4px;
+    font-size: 13.5px;
+    text-align: center;
   }
   .foot-folder {
     --w: calc(100vw - 2 * var(--pad));

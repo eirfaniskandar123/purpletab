@@ -1,15 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { GUIDES_HREF } from "@/guides/list";
 import { AskTool } from "./AskTool";
-import { FootLinks } from "./FootLinks";
 import { KIND, shadesOf } from "./folders";
 import { HopName, ROUND } from "./HopName";
 import type { PaperId } from "./loose";
 import { PaperArt, PAPERS } from "./papers";
 import "./footer.css";
 
+const LINKS = [
+  ["Guides", GUIDES_HREF],
+  ["About", "/about"],
+  ["Contact", "/contact"],
+  ["Privacy", "/privacy"],
+  ["Terms", "/terms"],
+];
 /** The papers that take turns, and the section whose colour the folder has meanwhile. */
 const TURNS: [PaperId, string][] = [
   ["photo", "image"],
@@ -50,7 +58,7 @@ export function HomeFooter() {
       <div className="foot-row">
         <div className="foot-ask">
           <h2>Missing a tool? Ask for it.</h2>
-          <p>Say what it should do, in a sentence or two.</p>
+          <p>Describe the tool you need.</p>
           <AskTool onWords={setWords} onOpen={setWriting} />
         </div>
         <div ref={box} className="foot-folder" style={shadesOf(TURNS[now][1]) as CSSProperties} aria-hidden="true">
@@ -72,7 +80,13 @@ export function HomeFooter() {
         </div>
       </div>
       <div className="foot-fine">
-        <FootLinks />
+        <nav aria-label="LocalTab">
+          {LINKS.map(([name, href]) => (
+            <Link key={href} href={href}>
+              <span>{name}</span>
+            </Link>
+          ))}
+        </nav>
         <p>© {new Date().getFullYear()} LocalTab</p>
       </div>
     </footer>

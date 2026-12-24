@@ -183,17 +183,14 @@ test("home on a phone: a tap opens a folder, and a second tap closes it", async 
 });
 
 test.describe("on a touch screen", () => {
-  test.use({ viewport: { width: 390, height: 780 }, hasTouch: true });
-  test("home: the footer's icons show their name first, then open their page", async ({ page }) => {
+  test.use({ viewport: { width: 360, height: 780 }, hasTouch: true });
+  test("home: the footer's links fit on one line and open at the first tap", async ({ page }) => {
     await page.goto("/");
-    const link = page.getByRole("contentinfo").getByRole("link", { name: "Privacy" });
-    const name = link.getByText("Privacy").last();
-    await expect(name).toHaveCSS("width", "0px");
-    await expect(page.locator(".home-behind").first()).toHaveAttribute("style", /width/);
-    await link.tap();
-    await expect(name).not.toHaveCSS("width", "0px");
-    await expect(page).toHaveURL(/\/$/);
-    await link.tap();
+    const links = page.getByRole("contentinfo").getByRole("link");
+    const boxes = await links.evaluateAll((all) => all.map((a) => a.getBoundingClientRect()).map((r) => [Math.round(r.top), r.height]));
+    expect(new Set(boxes.map(([top]) => top)).size).toBe(1);
+    expect(boxes.every(([, high]) => high >= 44)).toBe(true);
+    await links.filter({ hasText: "Privacy" }).tap();
     await expect(page).toHaveURL(/\/privacy$/);
   });
 });
