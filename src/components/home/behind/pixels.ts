@@ -3,6 +3,8 @@ import { GROUND, INK, mix, noise, type Painter, type RGB, type Scene } from "./s
 const FADE = 150;
 const SPREAD = 360;
 const SCATTER = 140;
+/** The folder opens first, and the squares follow. */
+const AFTER = 70;
 
 /** The page changes colour in squares, spreading from the folder that opens. At rest a few faint ones blink. */
 export function pixels(s: Scene): Painter {
@@ -26,6 +28,8 @@ export function pixels(s: Scene): Painter {
   };
   let image: ImageData | undefined;
   let end = 0;
+  let drawn = 0;
+  let begin = 0;
   return {
     // One dot of the canvas for each square: the browser makes them big.
     box: { x: 0, y: 0, w: cols * size, h: rows * size, dot: size },
@@ -37,11 +41,16 @@ export function pixels(s: Scene): Painter {
         if (t > start[i] + FADE / 2) had[i] = gets[i];
         gets[i] = folder;
         const d = Math.hypot(((i % cols) + 0.5) * size - o.x, (((i / cols) | 0) + 0.5) * size - o.y) / far;
-        start[i] = t + d * SPREAD + noise(i + 7) * SCATTER;
+        start[i] = t + AFTER + d * SPREAD + noise(i + 7) * SCATTER;
       }
-      end = t + SPREAD * 1.5 + SCATTER + FADE;
+      begin = t + AFTER;
+      end = t + AFTER + SPREAD * 1.5 + SCATTER + FADE;
     },
     draw(ctx, t, calm) {
+      // Every other frame is enough for squares, and leaves room for the folders to move evenly.
+      const moving = !calm && t < end;
+      if (moving && (t - drawn < 30 || t < begin)) return true;
+      drawn = t;
       image ??= ctx.createImageData(cols, rows);
       const px = image.data;
       for (let i = 0; i < n; i++) {
@@ -61,7 +70,7 @@ export function pixels(s: Scene): Painter {
         px[k + 3] = fromA + ((to ? 255 : rest) - fromA) * p;
       }
       ctx.putImageData(image, 0, 0);
-      return !calm && t < end;
+      return moving;
     },
   };
 }
