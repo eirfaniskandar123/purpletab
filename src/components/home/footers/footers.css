@@ -234,11 +234,11 @@
 }
 .bn-tab {
   position: absolute;
-  bottom: 0.235em;
-  left: 0.27em;
-  width: 0.24em;
+  bottom: 0.27em;
+  left: 0.305em;
+  width: 0.22em;
   z-index: -1;
-  height: 0.24em;
+  height: 0.22em;
   border-radius: 0.07em;
   background: var(--cta);
 }

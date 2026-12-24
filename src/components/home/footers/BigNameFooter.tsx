@@ -27,7 +27,7 @@ export function BigNameFooter() {
     let to = { x: 0, y: 0 };
     if (at > 0 && at < 8) {
       const l = letters[at];
-      to = { x: l.offsetLeft + l.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2), y: ((HIGH[NAME[at]] ?? SMALL) - 0.155) * -size };
+      to = { x: l.offsetLeft + l.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2), y: ((HIGH[NAME[at]] ?? SMALL) - 0.19) * -size };
     }
     const from = last.current;
     if (from.x === to.x && from.y === to.y) return;
