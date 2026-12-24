@@ -250,6 +250,28 @@ test("section pages and tool pages share the section's sidebar", async ({ page }
   await expect(page.getByRole("link", { name: /^Components/ }).first()).toBeVisible();
 });
 
+test("the menu covers the screen, lights the name that is pointed at, and gives the focus back", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Open menu" });
+  const place = await button.boundingBox();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(async () => {
+    await button.click({ timeout: 1000 });
+    await expect(menu).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const close = menu.getByRole("button", { name: "Close" });
+  await expect(close).toBeFocused();
+  expect(await close.boundingBox()).toEqual(place);
+  await expect(menu.locator("[data-lit]")).toHaveCount(0);
+  await menu.getByRole("link", { name: /^PDF/ }).hover();
+  await expect(menu.locator("[data-lit]")).toHaveText(/^PDF/);
+  await expect(menu.locator(".menu-side")).toContainText("PDF tools");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 test("phone menu lists the sections", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tools");

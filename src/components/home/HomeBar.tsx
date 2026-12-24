@@ -7,6 +7,7 @@ import { Logo } from "@/components/site/Logo";
 import { ModeSwitch } from "@/components/site/ModeSwitch";
 import { SiteMenu } from "@/components/site/SiteMenu";
 import { openSiteSearch, SiteSearch } from "@/components/site/SiteSearch";
+import { MenuFolder } from "./MenuFolder";
 
 /**
  * The homepage's bar. It lies on the first screen and scrolls away with it, so the folders keep the room. At the footer it
@@ -35,7 +36,7 @@ export function HomeBar() {
         <kbd aria-hidden="true">Ctrl K</kbd>
       </button>
       <ModeSwitch className="size-11" />
-      <SiteMenu className="home-menu" />
+      <SiteMenu className="home-menu" Side={MenuFolder} />
     </header>
   );
 }

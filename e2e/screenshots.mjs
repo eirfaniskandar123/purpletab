@@ -96,7 +96,7 @@ await shot("theme-builder-check");
 await size(390, 844);
 await page.goto(base + "/");
 await page.getByRole("button", { name: "Open menu" }).click();
-await page.waitForTimeout(300);
+await page.waitForTimeout(900);
 await shot("phone-menu");
 
 // Icon Refactor, one shot for each step.

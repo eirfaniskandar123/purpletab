@@ -1,0 +1,342 @@
+/* The menu that covers the screen. Folders rise from below one after the other, and the last one is the menu. */
+.menu {
+  --pad: clamp(16px, 3.2vw, 56px);
+  --bar: 68px;
+  --links: 44px;
+  --row: clamp(44px, calc((100svh - var(--bar) - var(--links) - env(safe-area-inset-bottom)) / 12), 66px);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  outline: none;
+}
+.menu-rising,
+.menu-page {
+  position: absolute;
+  inset: 0;
+  animation: menu-rise 0.42s var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--i, 3) * 50ms);
+}
+.menu-rising {
+  background: var(--front);
+}
+.menu-page {
+  background: var(--background);
+}
+/* The tabs. They lie above the screen once the folders are up. */
+.menu-rising::before,
+.menu-page::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(6% + var(--i, 2.6) * 21%);
+  width: clamp(84px, 16vw, 220px);
+  height: 34px;
+  border-radius: 12px 12px 0 0;
+  background: inherit;
+}
+@keyframes menu-rise {
+  from {
+    transform: translateY(calc(100% + 36px));
+  }
+}
+.menu-scroll {
+  display: grid;
+  grid-template-rows: var(--bar) 1fr;
+  height: 100%;
+  padding-inline: var(--pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu-top {
+  display: flex;
+  align-items: center;
+}
+
+/* The names */
+.menu-list {
+  align-self: center;
+  max-width: 520px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.menu-list li {
+  animation: menu-name 0.32s var(--motion-ease-out) backwards;
+  animation-delay: calc(230ms + var(--i) * 16ms);
+}
+@keyframes menu-name {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.menu-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  font-size: calc(var(--row) * 0.62);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-row::before {
+  content: "";
+  position: absolute;
+  inset: 1px -14px;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--front);
+  opacity: 0;
+  transform: scaleX(0.72);
+  transform-origin: left;
+  transition: transform 0.26s var(--motion-ease-out), opacity 0.1s;
+}
+.menu-row > span {
+  transition: transform 0.26s var(--motion-ease-out);
+}
+.menu-row > i {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* The section you are in keeps a small mark in its colour. */
+.menu-row[data-here] > span::after {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 12px;
+  border-radius: 3px;
+  background: var(--back);
+  vertical-align: middle;
+}
+.menu-row:is([data-lit], :active) {
+  color: #0f1115;
+}
+.menu-row:is([data-lit], :active)::before {
+  opacity: 1;
+  transform: none;
+}
+.menu-row:is([data-lit], :active) > i {
+  color: #0f1115;
+}
+.menu-row[data-lit] > span {
+  transform: translateX(8px);
+}
+.menu-row:is([data-lit], :active)[data-here] > span::after {
+  background: #0f1115;
+}
+.menu-row:focus-visible::before {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.menu-list p {
+  display: flex;
+  gap: 26px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  animation: menu-name 0.32s var(--motion-ease-out) 0.42s backwards;
+}
+.menu-list p a {
+  display: flex;
+  align-items: center;
+  height: var(--links);
+}
+.menu-list p a:focus-visible,
+.menu-top a:focus-visible,
+.menu-close:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .menu-list p a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Close: the Menu button's place and size, there from the first moment. */
+.menu-close {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.menu-x {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+.menu-x::before,
+.menu-x::after {
+  content: "";
+  position: absolute;
+  top: 7.25px;
+  left: 0.5px;
+  width: 15px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+  animation: menu-x 0.36s var(--motion-ease-out) backwards;
+}
+.menu-x::after {
+  --from: 4px;
+  transform: rotate(-45deg);
+}
+@keyframes menu-x {
+  from {
+    transform: translateY(var(--from, -4px));
+  }
+}
+
+/* Leaving: the menu falls first, and the folders after it. .menu itself lasts as long as the last of them. */
+.menu[data-state="closed"] {
+  pointer-events: none;
+  animation: menu-stay 0.4s;
+}
+.menu[data-state="closed"] :is(.menu-page, .menu-rising) {
+  animation: menu-fall 0.28s var(--motion-ease-in-out) forwards;
+  animation-delay: calc((3 - var(--i, 3)) * 36ms);
+}
+.menu[data-state="closed"] .menu-close {
+  visibility: hidden;
+}
+@keyframes menu-stay {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes menu-fall {
+  to {
+    transform: translateY(calc(100% + 36px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu *,
+  .menu *::before,
+  .menu *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .menu-rising {
+    display: none;
+  }
+}
+
+/* The folder beside the names, on wide screens */
+.menu-side {
+  display: none;
+}
+@media (min-width: 960px) {
+  .menu-scroll:has(.menu-side) {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    column-gap: 6vw;
+  }
+  .menu-top {
+    grid-column: 1 / -1;
+  }
+  .menu-list {
+    max-width: 440px;
+  }
+  .menu-side {
+    position: relative;
+    display: block;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 540px, 66svh);
+    aspect-ratio: 1.22;
+    margin-top: 40px;
+    color: #0f1115;
+    perspective: 1200px;
+    animation: menu-name 0.42s var(--motion-ease-out) 0.3s backwards;
+  }
+}
+.ms-back,
+.ms-front {
+  position: absolute;
+  background: var(--back);
+  transition: background-color 0.18s, transform 0.3s var(--motion-ease-out);
+}
+.ms-back {
+  inset: 0;
+  border-radius: 0 18px 18px 18px;
+}
+.ms-back::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 38%;
+  height: 38px;
+  border-radius: 14px 14px 0 0;
+  background: inherit;
+}
+.ms-front {
+  inset: 24% 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: 8px 18px 18px;
+  background: var(--front);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), 0 -6px 18px -8px rgb(15 17 21 / 0.4);
+  transform-origin: bottom;
+}
+.menu-side[data-open] .ms-front {
+  transform: rotateX(-12deg);
+}
+.ms-front svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.4;
+}
+.ms-front b {
+  margin-top: auto;
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.ms-front span {
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.ms-paper {
+  position: absolute;
+  bottom: 62%;
+  left: calc(5% + var(--n) * 31%);
+  width: calc(25% * var(--wide));
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 14px -4px rgb(15 17 21 / 0.4);
+  transform: rotate(var(--lean));
+  animation: ms-out 0.36s var(--motion-ease-out) calc(var(--n) * 35ms) backwards;
+}
+.ms-paper svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@keyframes ms-out {
+  from {
+    transform: translateY(75%);
+  }
+}

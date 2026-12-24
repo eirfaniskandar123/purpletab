@@ -1,46 +1,137 @@
 "use client";
 
-import { BookOpen, Menu } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Menu } from "lucide-react";
 import Link from "next/link";
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { GUIDES_HREF, GUIDES_LINE } from "@/guides/list";
-import { AI_HREF, AI_ICON, AI_SHORT, AI_TOOLS } from "@/tools/ai-tools";
-import { barSections, hasPage, liveItemsOf, moreSections, type Section } from "@/tools/sections";
+import { usePathname } from "next/navigation";
+import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from "react";
+import { shadesOf } from "@/components/home/shades";
+import { GUIDE_LIST, GUIDES_HREF } from "@/guides/list";
+import { AI_HREF, AI_TOOLS } from "@/tools/ai-tools";
+import { barSections, hasPage, liveItemsOf, moreSections, type Section, sectionOfHref } from "@/tools/sections";
+import { Logo } from "./Logo";
+import "./menu.css";
 
 /** Where a section's link goes: its page, or its first tool until it has a page. */
 export const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.href ?? s.href));
 
 /** The menu, in the same order as the bar: the main sections, AI tools, the rest, then the guides. */
 function menuRows() {
-  const row = (s: Section) => ({ name: s.name, href: sectionLink(s), icon: s.icon, line: `${s.line} ${liveItemsOf(s).length} tools.` });
-  return [...barSections().map(row), { name: "AI tools", href: AI_HREF, icon: AI_ICON, line: `${AI_SHORT} ${AI_TOOLS.length} tools.` }, ...moreSections().map(row), { name: "Guides", href: GUIDES_HREF, icon: BookOpen, line: GUIDES_LINE }];
+  const row = (s: Section) => ({ id: s.id as string, name: s.name, href: sectionLink(s), count: liveItemsOf(s).length, of: "tools" });
+  return [
+    ...barSections().map(row),
+    { id: "ai", name: "AI tools", href: AI_HREF, count: AI_TOOLS.length, of: "tools" },
+    ...moreSections().map(row),
+    { id: "guides", name: "Guides", href: GUIDES_HREF, count: GUIDE_LIST.length, of: "guides" },
+  ];
 }
 
-/** The Menu button, and the panel with every section that it opens. */
-export function SiteMenu({ className }: { className?: string }) {
+const MORE = [
+  ["All tools", "/tools"],
+  ["About", "/about"],
+  ["Contact", "/contact"],
+];
+
+const ROWS = menuRows();
+
+/** The folders that rise before the menu does. */
+const RISING = ["creator", "pdf", "image"];
+
+/** The row a page belongs to. */
+const rowOf = (path: string) => (path === AI_HREF ? "ai" : path.startsWith(GUIDES_HREF) ? "guides" : sectionOfHref(path)?.id);
+
+/**
+ * The Menu button, and the menu that covers the screen: folders rise from below, and the last one holds every section.
+ * `Side` is a picture of the section that is pointed at. It stands beside the names where there is room.
+ */
+export function SiteMenu({ className, Side }: { className?: string; Side?: ComponentType<{ id: string | null }> }) {
+  const path = usePathname();
+  const here = rowOf(path);
+  const [open, setOpen] = useState(false);
+  const [lit, setLit] = useState<string | null>(null);
+  // Close stands exactly where Menu was: the bars it opens from differ in height and padding.
+  const [place, setPlace] = useState<CSSProperties>({});
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+
+  // The menu stays until the next page is there, so the old one doesn't show again in between.
+  useEffect(() => setOpen(false), [path]);
+
+  const turn = (to: boolean) => {
+    if (to && button.current) {
+      const r = button.current.getBoundingClientRect();
+      setPlace({ top: Math.max(r.top, 8), right: innerWidth - r.right, height: r.height, minWidth: r.width });
+      setLit(null);
+    }
+    setOpen(to);
+  };
+
   return (
-    <Sheet>
-      <SheetTrigger className={className} aria-label="Open menu">
+    <Dialog.Root open={open} onOpenChange={turn}>
+      <Dialog.Trigger ref={button} className={className} aria-label="Open menu">
         <Menu className="size-4" aria-hidden="true" /> <span>Menu</span>
-      </SheetTrigger>
-      <SheetContent>
-        <SheetTitle>Sections</SheetTitle>
-        <nav aria-label="All sections" className="flex flex-col gap-2 pt-2">
-          {menuRows().map((r) => (
-            <SheetClose asChild key={r.name}>
-              <Link href={r.href} className="flex items-start gap-3 rounded-xl bg-muted p-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-card">
-                  <r.icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <b className="block font-semibold">{r.name}</b>
-                  <span className="text-[13px] text-muted-foreground">{r.line}</span>
-                </span>
-              </Link>
-            </SheetClose>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Content
+          className="menu"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            close.current?.focus();
+          }}
+        >
+          <Dialog.Title className="sr-only">Menu</Dialog.Title>
+          {RISING.map((id, i) => (
+            <div key={id} className="menu-rising" style={{ "--i": i, ...shadesOf(id) } as CSSProperties} aria-hidden="true" />
           ))}
-        </nav>
-      </SheetContent>
-    </Sheet>
+          <div className="menu-page">
+            <div className="menu-scroll">
+              <div className="menu-top">
+                <Link href="/" aria-label="LocalTab, home" className="rounded-lg" onClick={() => path === "/" && setOpen(false)}>
+                  <Logo />
+                </Link>
+              </div>
+              <nav aria-label="All sections" className="menu-list">
+                <ul onPointerLeave={() => setLit(null)}>
+                  {ROWS.map((r, i) => (
+                    <li key={r.id} style={{ "--i": i, ...shadesOf(r.id) } as CSSProperties}>
+                      <Link
+                        href={r.href}
+                        className="menu-row"
+                        data-lit={lit === r.id || undefined}
+                        data-here={here === r.id || undefined}
+                        aria-current={path === r.href ? "page" : undefined}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && setLit(r.id)}
+                        onFocus={(e) => e.currentTarget.matches(":focus-visible") && setLit(r.id)}
+                        onBlur={() => setLit(null)}
+                        onClick={() => (path === r.href ? setOpen(false) : setLit(r.id))}
+                      >
+                        <span>{r.name}</span>
+                        <i>
+                          {r.count}
+                          <span className="sr-only"> {r.of}</span>
+                        </i>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  {MORE.map(([name, href]) => (
+                    <Link key={href} href={href} onClick={() => path === href && setOpen(false)}>
+                      {name}
+                    </Link>
+                  ))}
+                </p>
+              </nav>
+              {Side && <Side id={lit} />}
+            </div>
+          </div>
+          <Dialog.Close ref={close} className="menu-close" style={place}>
+            <span aria-hidden="true" className="menu-x" />
+            Close
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
