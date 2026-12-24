@@ -4,7 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { BookOpen, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { shadesOf } from "@/components/home/shades";
 import { GUIDE_LIST, GUIDES_HREF } from "@/guides/list";
 import { AI_HREF, AI_ICON, AI_TOOLS } from "@/tools/ai-tools";
@@ -43,11 +43,11 @@ const RISING = ["creator", "pdf", "image"];
 const rowOf = (path: string) => (path === AI_HREF ? "ai" : path.startsWith(GUIDES_HREF) ? "guides" : sectionOfHref(path)?.id);
 
 /**
- * The Menu button, and the menu that covers the screen: folders rise from below, and the last one holds every section.
- * Wide screens list the names, with `Side` next to them: a picture of the section that is pointed at. Smaller screens show each
- * section as a small folder, which opens by itself because a finger can't point.
+ * The Menu button, and the menu that covers the screen: big folders rise from below, and the last one is the menu. In it, each
+ * section is a small folder. They open by themselves one after the other, because a finger can't point, and the one that is
+ * pointed at or tapped opens wide.
  */
-export function SiteMenu({ className, Side }: { className?: string; Side?: ComponentType<{ id: string | null }> }) {
+export function SiteMenu({ className }: { className?: string }) {
   const path = usePathname();
   const here = rowOf(path);
   const [open, setOpen] = useState(false);
@@ -135,7 +135,6 @@ export function SiteMenu({ className, Side }: { className?: string; Side?: Compo
                   ))}
                 </p>
               </nav>
-              {Side && <Side id={lit} />}
             </div>
           </div>
           <Dialog.Close ref={close} className="menu-close" style={place}>

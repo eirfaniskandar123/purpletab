@@ -2,8 +2,15 @@
 .menu {
   --pad: clamp(16px, 3.2vw, 56px);
   --bar: 68px;
-  --links: 44px;
-  --row: clamp(44px, calc((100svh - var(--bar) - var(--links) - env(safe-area-inset-bottom)) / 12), 66px);
+  --links: 52px;
+  --cols: 3;
+  --rows: 4;
+  --gap: 10px;
+  --most: 152px;
+  /* How far away a leaning folder is seen from. Wide folders need more, or they spread over their neighbours. */
+  --far: calc(var(--card) * 2.5);
+  /* A folder's height: as much as fits on one screen. Everything on a folder is sized by it. */
+  --card: clamp(104px, calc((100svh - var(--bar) - var(--links) - env(safe-area-inset-bottom) - (var(--rows) - 1) * var(--gap) - 6px) / var(--rows)), var(--most));
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -50,7 +57,7 @@
   grid-template-rows: var(--bar) 1fr;
   height: 100%;
   padding-inline: var(--pad);
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
 }
 .menu-top {
@@ -58,95 +65,169 @@
   align-items: center;
 }
 
-/* The names */
+/* The sections */
 .menu-list {
-  align-self: center;
-  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: calc(var(--cols) * (var(--card) * 1.34 + var(--gap)));
+  margin-inline: auto;
   padding-bottom: env(safe-area-inset-bottom);
 }
-.menu-list li {
-  animation: menu-name 0.32s var(--motion-ease-out) backwards;
-  animation-delay: calc(230ms + var(--i) * 16ms);
+.menu-list ul {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+  margin-block: auto;
 }
-@keyframes menu-name {
+.menu-list li {
+  animation: menu-card 0.38s var(--motion-ease-out) calc(200ms + var(--i) * 30ms) backwards;
+}
+@keyframes menu-card {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(60px) scale(0.86);
+  }
+  25% {
+    opacity: 1;
   }
 }
 .menu-row {
   position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  height: var(--row);
-  font-size: calc(var(--row) * 0.62);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  display: block;
+  height: var(--card);
+  border-radius: 10px;
+  color: #0f1115;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
-.menu-row::before {
+.menu-row:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+.menu-folder em,
+.mf-papers::before,
+.mf-papers::after {
+  position: absolute;
+  transition: transform 0.24s var(--motion-ease-out);
+}
+.mf-back {
+  inset: calc(var(--card) * 0.08) 0 0;
+  border-radius: 0 10px 10px;
+  background: var(--back);
+}
+.mf-back::before {
   content: "";
   position: absolute;
-  inset: 1px -14px;
-  z-index: -1;
-  border-radius: 12px;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 44%;
+  height: calc(var(--card) * 0.08 + 1px);
+  border-radius: 8px 8px 0 0;
+  background: inherit;
+}
+/* Two papers. They come out together, so each folder has one thing to move. */
+.mf-papers {
+  inset: calc(var(--card) * 0.125) 8% 45% 10%;
+  animation: menu-paper 0.42s var(--motion-ease-out) calc(420ms + var(--i) * 65ms) backwards;
+}
+.mf-papers::before,
+.mf-papers::after {
+  --line: calc(var(--card) * 0.03);
+  content: "";
+  top: 0;
+  left: 0;
+  width: 56%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(var(--back) 0 0) 7px calc(var(--line) * 2) / 42% var(--line) no-repeat, linear-gradient(#ccd2da 0 0) 7px calc(var(--line) * 4) / 68% calc(var(--line) * 0.6) no-repeat, #fff;
+  box-shadow: 0 1px 5px -1px rgb(15 17 21 / 0.4);
+  transform: rotate(-4deg);
+}
+.mf-papers::after {
+  top: 3px;
+  left: 43%;
+  transform: rotate(5deg);
+}
+@keyframes menu-paper {
+  from {
+    transform: translateY(75%);
+  }
+}
+/* The front, which leans forward */
+.mf-front {
+  inset: calc(var(--card) * 0.295) 0 0;
+  border-radius: 5px 10px 10px;
   background: var(--front);
-  opacity: 0;
-  transform: scaleX(0.72);
-  transform-origin: left;
-  transition: transform 0.26s var(--motion-ease-out), opacity 0.1s;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 -3px 8px -4px rgb(15 17 21 / 0.4);
+  transform: perspective(var(--far)) rotateX(-9deg);
+  transform-origin: bottom;
+}
+.mf-front svg {
+  position: absolute;
+  top: calc(var(--card) * 0.066);
+  left: calc(var(--card) * 0.066);
+  width: calc(var(--card) * 0.165);
+  height: calc(var(--card) * 0.165);
+  stroke-width: 1.75;
 }
 .menu-name {
-  transition: transform 0.26s var(--motion-ease-out);
+  position: absolute;
+  bottom: calc(var(--card) * 0.06);
+  left: calc(var(--card) * 0.075);
+  font-size: clamp(13.5px, 3.8vw, 17px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
 }
 .menu-row > i {
-  margin-left: auto;
-  color: var(--muted-foreground);
-  font-size: 15px;
+  position: absolute;
+  top: calc(var(--card) * 0.37);
+  right: calc(var(--card) * 0.075);
+  font-size: max(13.5px, var(--card) * 0.085);
   font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-weight: 600;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
-/* The section you are in keeps a small mark in its colour. */
+/* The section you are in */
 .menu-row[data-here] .menu-name::after {
   content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-left: 12px;
-  border-radius: 3px;
-  background: var(--back);
-  vertical-align: middle;
-}
-.menu-row:is([data-lit], :active) {
-  color: #0f1115;
-}
-.menu-row:is([data-lit], :active)::before {
-  opacity: 1;
-  transform: none;
-}
-.menu-row:is([data-lit], :active) > i {
-  color: #0f1115;
-}
-.menu-row[data-lit] .menu-name {
-  transform: translateX(8px);
-}
-.menu-row:is([data-lit], :active)[data-here] .menu-name::after {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
   background: #0f1115;
 }
-.menu-row:focus-visible::before {
-  outline: 2px solid var(--foreground);
-  outline-offset: 2px;
+.menu-row:is([data-lit], :active) .mf-papers::before {
+  transform: translateY(calc(var(--card) * -0.1)) rotate(-8deg);
 }
+.menu-row:is([data-lit], :active) .mf-papers::after {
+  transform: translateY(calc(var(--card) * -0.12)) rotate(8deg);
+}
+.menu-row:is([data-lit], :active) .mf-front {
+  background: var(--lit);
+  transform: perspective(var(--far)) rotateX(-24deg);
+}
+
+/* The other pages */
 .menu-list p {
   display: flex;
-  gap: 26px;
+  justify-content: center;
+  gap: clamp(10px, calc(9vw - 18px), 30px);
   color: var(--muted-foreground);
   font-size: 15px;
-  animation: menu-name 0.32s var(--motion-ease-out) 0.42s backwards;
+  white-space: nowrap;
+  animation: menu-links 0.32s var(--motion-ease-out) 0.42s backwards;
+}
+@keyframes menu-links {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
 }
 .menu-list p a {
   display: flex;
@@ -232,207 +313,27 @@
     transform: translateY(calc(100% + 36px));
   }
 }
-/* Small screens: each section is a small folder. They open one after the other, and the one that is tapped opens wide. */
-.menu-folder {
-  display: none;
-}
-@media (max-width: 959.98px) {
-  .menu {
-    --cols: 3;
-    --rows: 4;
-    --gap: 10px;
-    --most: 152px;
-    --links: 52px;
-    --card: clamp(104px, calc((100svh - var(--bar) - var(--links) - env(safe-area-inset-bottom) - (var(--rows) - 1) * var(--gap) - 6px) / var(--rows)), var(--most));
-  }
-  .menu-list {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    width: 100%;
-    max-width: 760px;
-    margin-inline: auto;
-  }
-  .menu-list ul {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--gap);
-    margin-block: auto;
-  }
-  .menu-list li {
-    animation: menu-card 0.38s var(--motion-ease-out) calc(200ms + var(--i) * 30ms) backwards;
-  }
-  @keyframes menu-card {
-    from {
-      opacity: 0;
-      transform: translateY(60px) scale(0.86);
-    }
-    25% {
-      opacity: 1;
-    }
-  }
-  .menu-list p {
-    justify-content: center;
-    gap: clamp(10px, calc(9vw - 18px), 30px);
-    white-space: nowrap;
-  }
-  .menu-row,
-  .menu-row:is([data-lit], :active) {
-    display: block;
-    height: var(--card);
-    color: #0f1115;
-  }
-  .menu-row::before {
-    content: none;
-  }
-  .menu-folder {
-    display: block;
-  }
-  .menu-folder em,
-  .mf-papers::before,
-  .mf-papers::after {
-    position: absolute;
-    transition: transform 0.24s var(--motion-ease-out);
-  }
-  /* The back, with its tab */
-  .mf-back {
-    inset: 11px 0 0;
-    border-radius: 0 10px 10px;
-    background: var(--back);
-  }
-  .mf-back::before {
-    content: "";
-    position: absolute;
-    bottom: calc(100% - 1px);
-    left: 0;
-    width: 44%;
-    height: 12px;
-    border-radius: 8px 8px 0 0;
-    background: inherit;
-  }
-  /* Two papers. They come out together, so each folder has one thing to move. */
-  .mf-papers {
-    inset: 17px 8% 45% 10%;
-    animation: menu-paper 0.42s var(--motion-ease-out) calc(420ms + var(--i) * 65ms) backwards;
-  }
-  .mf-papers::before,
-  .mf-papers::after {
-    content: "";
-    top: 0;
-    left: 0;
-    width: 56%;
-    height: 100%;
-    border-radius: 3px;
-    background: linear-gradient(var(--back) 0 0) 7px 8px / 42% 4px no-repeat, linear-gradient(#ccd2da 0 0) 7px 16px / 68% 2.5px no-repeat, #fff;
-    box-shadow: 0 1px 5px -1px rgb(15 17 21 / 0.4);
-    transform: rotate(-4deg);
-  }
-  .mf-papers::after {
-    top: 3px;
-    left: 43%;
-    transform: rotate(5deg);
-  }
-  @keyframes menu-paper {
-    from {
-      transform: translateY(75%);
-    }
-  }
-  /* The front, which leans forward */
-  .mf-front {
-    inset: 40px 0 0;
-    border-radius: 5px 10px 10px;
-    background: var(--front);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 -3px 8px -4px rgb(15 17 21 / 0.4);
-    transform: perspective(340px) rotateX(-9deg);
-    transform-origin: bottom;
-  }
-  .menu-folder svg {
-    position: absolute;
-    top: 9px;
-    left: 9px;
-    width: 22px;
-    height: 22px;
-    stroke-width: 1.75;
-  }
-  .menu-name {
-    position: absolute;
-    bottom: 8px;
-    left: 10px;
-    font-size: clamp(13.5px, 3.8vw, 17px);
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    white-space: nowrap;
-  }
-  .menu-row[data-lit] .menu-name {
-    transform: none;
-  }
-  .menu-row > i,
-  .menu-row:is([data-lit], :active) > i {
-    position: absolute;
-    top: 50px;
-    right: 10px;
-    color: #0f1115;
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-  /* The section you are in */
-  .menu-row[data-here] .menu-name::after {
-    position: absolute;
-    bottom: calc(100% + 4px);
-    left: 0;
-    width: 18px;
-    height: 4px;
-    margin: 0;
-    border-radius: 2px;
-    background: #0f1115;
-  }
-  .menu-row:is([data-lit], :active) .mf-papers::before {
-    transform: translateY(-13px) rotate(-8deg);
-  }
-  .menu-row:is([data-lit], :active) .mf-papers::after {
-    transform: translateY(-16px) rotate(8deg);
-  }
-  .menu-row:is([data-lit], :active) .mf-front {
-    background: var(--lit);
-    transform: perspective(340px) rotateX(-24deg);
-  }
-  .menu-row:focus-visible {
-    border-radius: 10px;
-    outline: 2px solid var(--foreground);
-    outline-offset: 2px;
-  }
-}
-@media (min-width: 600px) and (max-width: 959.98px) {
+/* Wider screens */
+@media (min-width: 600px) {
   .menu {
     --cols: 4;
     --rows: 3;
     --gap: 16px;
     --most: 190px;
   }
-}
-@media (min-width: 600px) and (max-width: 959.98px) and (min-height: 700px) {
-  .mf-front {
-    inset: 56px 0 0;
-  }
-  .menu-folder svg {
-    top: 13px;
-    left: 13px;
-    width: 30px;
-    height: 30px;
-  }
   .menu-name {
-    bottom: 13px;
-    left: 14px;
-    font-size: 20px;
-  }
-  .menu-row > i,
-  .menu-row:is([data-lit], :active) > i {
-    top: 72px;
-    right: 15px;
-    font-size: 16px;
+    font-size: clamp(15px, var(--card) * 0.112, 26px);
   }
 }
-@media (min-width: 600px) and (max-width: 959.98px) and (max-height: 500px) {
+@media (min-width: 960px) {
+  .menu {
+    --gap: clamp(16px, 2.6svh, 28px);
+    --far: calc(var(--card) * 5);
+    --most: 250px;
+  }
+}
+/* Low screens, such as a phone on its side */
+@media (min-width: 600px) and (max-height: 500px) {
   .menu {
     --cols: 6;
     --rows: 2;
@@ -449,106 +350,5 @@
   }
   .menu-rising {
     display: none;
-  }
-}
-
-/* The folder beside the names, on wide screens */
-.menu-side {
-  display: none;
-}
-@media (min-width: 960px) {
-  .menu-scroll:has(.menu-side) {
-    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-    column-gap: 6vw;
-  }
-  .menu-top {
-    grid-column: 1 / -1;
-  }
-  .menu-list {
-    max-width: 440px;
-  }
-  .menu-side {
-    position: relative;
-    display: block;
-    align-self: center;
-    justify-self: center;
-    width: min(100%, 540px, 66svh);
-    aspect-ratio: 1.22;
-    margin-top: 40px;
-    color: #0f1115;
-    perspective: 1200px;
-    animation: menu-name 0.42s var(--motion-ease-out) 0.3s backwards;
-  }
-}
-.ms-back,
-.ms-front {
-  position: absolute;
-  background: var(--back);
-  transition: background-color 0.18s, transform 0.3s var(--motion-ease-out);
-}
-.ms-back {
-  inset: 0;
-  border-radius: 0 18px 18px 18px;
-}
-.ms-back::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: 0;
-  width: 38%;
-  height: 38px;
-  border-radius: 14px 14px 0 0;
-  background: inherit;
-}
-.ms-front {
-  inset: 24% 0 0;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(20px, 2.4vw, 32px);
-  border-radius: 8px 18px 18px;
-  background: var(--front);
-  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), 0 -6px 18px -8px rgb(15 17 21 / 0.4);
-  transform-origin: bottom;
-}
-.menu-side[data-open] .ms-front {
-  transform: rotateX(-12deg);
-}
-.ms-front svg {
-  width: 56px;
-  height: 56px;
-  stroke-width: 1.4;
-}
-.ms-front b {
-  margin-top: auto;
-  font-size: clamp(26px, 2.6vw, 38px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-.ms-front span {
-  margin-top: 6px;
-  font-size: 17px;
-  line-height: 1.4;
-}
-.ms-paper {
-  position: absolute;
-  bottom: 62%;
-  left: calc(5% + var(--n) * 31%);
-  width: calc(25% * var(--wide));
-  overflow: hidden;
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 4px 14px -4px rgb(15 17 21 / 0.4);
-  transform: rotate(var(--lean));
-  animation: ms-out 0.36s var(--motion-ease-out) calc(var(--n) * 35ms) backwards;
-}
-.ms-paper svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-@keyframes ms-out {
-  from {
-    transform: translateY(75%);
   }
 }
