@@ -1,4 +1,4 @@
-/* Three small footers for the homepage. Each has five links and one thing that moves. */
+/* Small footers for the homepage: five links, and one thing that moves. */
 .ft {
   --pad: clamp(16px, 3.2vw, 56px);
   position: relative;
@@ -31,50 +31,50 @@
 }
 .ft-fine {
   position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  display: grid;
+  place-items: center;
   margin-inline: calc(var(--pad) * -1);
-  padding: 8px var(--pad);
-  border-top: 1px solid var(--border);
-  background: var(--background);
+  height: 60px;
   color: var(--muted-foreground);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14px;
 }
 .ft-fine button {
+  position: absolute;
+  right: calc(var(--pad) - 14px);
   display: grid;
-  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -14px;
   cursor: pointer;
 }
 .ft-fine button:hover {
   color: var(--foreground);
 }
 .ft-fine svg {
-  width: 17px;
+  width: 15px;
 }
 .ft :is(a, button):focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
 
-/* 1. One folder */
+/* A folder */
 .ff-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 24px 48px;
 }
-.ff-say {
+.ft-say {
   display: grid;
   align-content: center;
   gap: 18px;
   padding-block: 48px;
+}
+/* The ground the folder stands on. */
+.ff-row {
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline: var(--pad);
+  border-bottom: 1px solid var(--border);
 }
 .ff-folder {
   --w: 340px;
@@ -82,7 +82,8 @@
   width: var(--w);
   height: 300px;
   margin-right: clamp(0px, 5vw, 90px);
-  overflow: hidden;
+  /* Papers go in below the edge, and a tall one may stand out above. */
+  clip-path: inset(-60px 0 0);
 }
 .ff-back,
 .ff-front {
@@ -143,78 +144,14 @@
   height: auto;
 }
 
-/* 2. Outlined folders */
-.lf-stack {
-  --step: 46px;
-  display: grid;
-  margin-inline: calc(var(--pad) * -1);
-  padding-top: 76px;
-}
-.lf-folder {
-  position: relative;
-  height: var(--step);
-  border-top: 1.5px solid var(--groove);
-  background: var(--background);
-  outline-offset: -4px;
-  --groove: color-mix(in oklab, var(--foreground) 34%, var(--background));
-}
-.lf-tab {
-  position: absolute;
-  bottom: calc(100% - 0.5px);
-  left: calc(var(--pad) + var(--tab) * (100% - 2 * var(--pad) - 176px));
-  display: grid;
-  align-items: center;
-  width: 176px;
-  height: 40px;
-  padding: 2px 34px 0 18px;
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.lf-tab svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: var(--background);
-  stroke: var(--groove);
-  stroke-width: 1.5;
-}
-/* The colour comes up inside the tab like paper in a folder. */
-.lf-tab::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--front);
-  clip-path: path("M0 40V12A12 12 0 0 1 12 0H143q9 0 13 9l18 31z");
-  transform: translateY(102%);
-  transition: transform 0.45s var(--motion-ease-in-out);
-}
-.lf-tab > span {
-  position: relative;
-  z-index: 2;
-  transition: color 0.3s;
-}
-.lf-folder[data-up] .lf-tab::before {
-  transform: none;
-}
-.lf-folder[data-up] .lf-tab > span {
-  color: #0f1115;
-}
-.lf .ft-fine {
-  border-top: 0;
-}
-
-/* 3. The name */
-.bn-top {
+/* The name */
+.bn .ft-say {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 18px 48px;
-  padding-top: 48px;
+  padding-bottom: 0;
 }
 .bn-name {
   position: relative;
@@ -243,6 +180,38 @@
   background: var(--cta);
 }
 
+/* Both: the folder is wider, and the name fills its front. */
+.ff-both .ff-folder {
+  --w: min(46vw, 760px);
+  --in: calc(var(--w) * 0.05);
+  --size: calc((var(--w) - 2 * var(--in)) * 0.2255);
+  --front-h: calc(var(--size) * 0.86 + 2 * var(--in) + 8px);
+  height: calc(var(--front-h) + 196px);
+  margin-right: 0;
+}
+.ff-both .ff-front {
+  display: block;
+  height: var(--front-h);
+  padding: calc(var(--in) + var(--size) * 0.14 + 4px) var(--in) 0;
+}
+.ff-both .ff-back {
+  height: calc(var(--front-h) + 28px);
+}
+.ff-both .ff-back::before {
+  width: 30%;
+}
+.ff-both .ff-paper {
+  bottom: calc(var(--front-h) - 52px);
+}
+.ff-both .bn-name {
+  isolation: isolate;
+  margin-top: 0;
+  font-size: var(--size);
+}
+.ff-both .bn-tab {
+  background: #fff;
+}
+
 @media (max-width: 760px) {
   .ft-links {
     gap: 0 22px;
@@ -251,9 +220,24 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-  .ff-say {
+  .ft-say,
+  .bn .ft-say {
     gap: 12px;
-    padding-block: 36px 20px;
+    padding-top: 36px;
+  }
+  .ft-say {
+    padding-bottom: 20px;
+  }
+  .ff-both .ff-folder {
+    --w: calc(100vw - 2 * var(--pad));
+    height: calc(var(--front-h) + 124px);
+    margin-inline: 0;
+  }
+  .ff-both .ff-paper {
+    bottom: calc(var(--front-h) - 38px);
+  }
+  .ff-both .ff-back {
+    height: calc(var(--front-h) + 20px);
   }
   .ff-folder {
     --w: 250px;
@@ -270,10 +254,6 @@
     bottom: 62px;
     width: calc(126px * var(--wide));
     margin-left: calc(-63px * var(--wide));
-  }
-  .bn-top {
-    gap: 12px;
-    padding-top: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

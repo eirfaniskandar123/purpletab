@@ -2,10 +2,12 @@
 
 import { Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { type RefObject, useEffect, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useState } from "react";
+import { AdSlot } from "@/components/AdSlot";
 import { GUIDES_HREF } from "@/guides/list";
+import "./footers.css";
 
-export const LINKS = [
+const LINKS = [
   ["Guides", GUIDES_HREF],
   ["About", "/about"],
   ["Contact", "/contact"],
@@ -36,28 +38,34 @@ export function useSteps(box: RefObject<HTMLElement | null>, ms: number): [numbe
   return [step, { paused, toggle: () => setPaused(!paused) }];
 }
 
-export function Links() {
+/** What stands beside or above the drawing in every version. */
+export function Say() {
   return (
-    <nav aria-label="LocalTab" className="ft-links">
-      {LINKS.map(([name, href]) => (
-        <Link key={href} href={href}>
-          {name}
-        </Link>
-      ))}
-    </nav>
+    <div className="ft-say">
+      <p className="ft-line">Your files stay with you.</p>
+      <nav aria-label="LocalTab" className="ft-links">
+        {LINKS.map(([name, href]) => (
+          <Link key={href} href={href}>
+            {name}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }
 
-/** The small print, and the button that stops the animation. */
-export function Fine({ loop }: { loop: Loop }) {
+/** The footer around a drawing: the ad's place above it, and under it the year and the button that stops the animation. */
+export function Foot({ loop, children }: { loop: Loop; children: ReactNode }) {
   return (
-    <div className="ft-fine">
-      <p>
-        © {new Date().getFullYear()} LocalTab. Bootstrap+ is made by LocalTab and is not affiliated with Bootstrap.
-      </p>
-      <button type="button" onClick={loop.toggle} aria-label={loop.paused ? "Play animation" : "Pause animation"}>
-        {loop.paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      </button>
-    </div>
+    <footer className="ft">
+      <AdSlot id="footer" className="mt-10" />
+      {children}
+      <div className="ft-fine">
+        <p>© {new Date().getFullYear()} LocalTab</p>
+        <button type="button" onClick={loop.toggle} aria-label={loop.paused ? "Play animation" : "Pause animation"}>
+          {loop.paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        </button>
+      </div>
+    </footer>
   );
 }
