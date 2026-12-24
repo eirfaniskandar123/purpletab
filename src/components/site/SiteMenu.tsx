@@ -72,6 +72,8 @@ export function SiteMenu({ className, Side }: { className?: string; Side?: Compo
         <Menu className="size-4" aria-hidden="true" /> <span>Menu</span>
       </Dialog.Trigger>
       <Dialog.Portal>
+        {/* Nothing to see: Radix keeps the page behind from scrolling through this layer. */}
+        <Dialog.Overlay className="menu-under" />
         <Dialog.Content
           className="menu"
           aria-describedby={undefined}

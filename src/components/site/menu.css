@@ -10,6 +10,11 @@
   overflow: hidden;
   outline: none;
 }
+.menu-under {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+}
 .menu-rising,
 .menu-page {
   position: absolute;

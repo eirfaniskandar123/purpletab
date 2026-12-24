@@ -264,12 +264,15 @@ test("the menu covers the screen, lights the name that is pointed at, and gives 
   await expect(close).toBeFocused();
   expect(await close.boundingBox()).toEqual(place);
   await expect(menu.locator("[data-lit]")).toHaveCount(0);
+  // The page behind stays where it is.
+  await expect(page.locator("body")).toHaveAttribute("data-scroll-locked");
   await menu.getByRole("link", { name: /^PDF/ }).hover();
   await expect(menu.locator("[data-lit]")).toHaveText(/^PDF/);
   await expect(menu.locator(".menu-side")).toContainText("PDF tools");
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(button).toBeFocused();
+  await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
 });
 
 test("phone menu lists the sections", async ({ page }) => {
