@@ -61,6 +61,8 @@ Each tool turns its settings into one `ImageJob` (`src/lib/image/types.ts`):
 
 "Continue with" and the drop zones on the home and section pages store `File` objects in memory and navigate client-side. The next tool reads them on mount with `useHandoff`. Nothing is persisted.
 
+The Image tools page is an open folder (`src/components/folder`). It has the homepage's bar and footer, listed in `NotHome.tsx`. Each tool's small picture is in `photo-art.tsx`, and a unit test fails if one is missing. The photo in the pictures is a CSS variable, so a chosen photo replaces the balloon on every paper whose tool can open it.
+
 `src/tools/open-with.ts` decides which tools can open the dropped files, and `FileStart.tsx` shows them. A new tool that takes files needs `accept` in the registry or a line in `OPENS`, and must call `useHandoff`.
 
 ### Remove metadata

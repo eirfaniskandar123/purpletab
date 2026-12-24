@@ -2,14 +2,17 @@
 
 import { usePathname } from "next/navigation";
 
-/** The usual top bar and footer. The homepage has its own, so they're left out there. */
+/** Pages with the homepage's bar and footer. They bring their own, and mark their main part between the two. */
+const OWN = ["/", "/image-tools"];
+
+/** The usual top bar and footer, on every other page. */
 export function NotHome({ children }: { children: React.ReactNode }) {
-  return usePathname() === "/" ? null : children;
+  return OWN.includes(usePathname()) ? null : children;
 }
 
-/** The main part of a page. The homepage marks its own, between its bar and its footer. */
+/** The main part of a page. */
 export function PageMain({ children }: { children: React.ReactNode }) {
-  if (usePathname() === "/") return children;
+  if (OWN.includes(usePathname())) return children;
   return (
     <main id="main" className="relative flex-1">
       {children}

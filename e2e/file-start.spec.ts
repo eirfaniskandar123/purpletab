@@ -20,7 +20,7 @@ const choose = (page: Page, files: Upload[]) => page.locator('main input[type="f
 const panel = (page: Page) => page.getByRole("dialog");
 
 const CASES: [string, string, () => Promise<Upload[]> | Upload[]][] = [
-  ["a picture", "/image-tools", () => [pngWithBox("photo.png")]],
+  ["a picture", "/pdf-tools", () => [pngWithBox("photo.png")]],
   ["an SVG", "/design-tools", () => [SVG]],
   ["two pictures", "/creator-tools", () => [pngWithBox("a.png"), pngWithBox("b.png", 300, 200)]],
   ["a PDF", "/pdf-tools", async () => [await pdf("report.pdf")]],
@@ -92,7 +92,7 @@ test("dropping anywhere on the page asks what to do, with the section's tools fi
 });
 
 test("shows where to drop while a file is over the page", async ({ page }) => {
-  await page.goto("/image-tools");
+  await page.goto("/pdf-tools");
   await page.getByRole("button", { name: "Choose files" }).waitFor();
   const veil = page.locator("[data-drop-here]");
   await expect(async () => {
@@ -137,7 +137,7 @@ test("mixed files and files that are too big get a plain answer", async ({ page 
 });
 
 test("a pasted picture opens the panel, and pasted text stays in the filter box", async ({ page }) => {
-  await page.goto("/image-tools");
+  await page.goto("/pdf-tools");
   const paste = (on: string) =>
     page.locator(on).first().evaluate((el) => {
       const data = new DataTransfer();
@@ -145,7 +145,7 @@ test("a pasted picture opens the panel, and pasted text stays in the filter box"
       data.setData("text/plain", "hello");
       el.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, clipboardData: data }));
     });
-  await page.getByLabel("Filter Image tools").first().waitFor();
+  await page.getByLabel("Filter PDF tools").first().waitFor();
   await paste('input[type="search"]');
   await expect(panel(page)).toHaveCount(0);
   await paste("main");

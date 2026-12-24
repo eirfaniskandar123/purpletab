@@ -1,0 +1,61 @@
+/* The colours of the drawings on the papers (papers.tsx). --kind is the colour of the section. */
+.p-kind {
+  fill: var(--kind);
+}
+.p-half {
+  opacity: 0.55;
+}
+.p-soft {
+  fill: color-mix(in oklab, var(--kind) 22%, #fff);
+}
+.p-ink {
+  fill: #0f1115;
+}
+.p-white {
+  fill: #fff;
+}
+.p-grey {
+  fill: #e3e6eb;
+}
+.p-line,
+.p-line-w,
+.p-kind-line,
+.p-stroke,
+.p-rule,
+.p-holes,
+.p-zip {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p-line {
+  stroke: #c3c9d2;
+  stroke-width: 3;
+}
+.p-line-w {
+  stroke: #fff;
+  stroke-width: 3.5;
+}
+.p-kind-line {
+  stroke: var(--kind);
+  stroke-width: 3.5;
+}
+.p-stroke {
+  stroke: #0f1115;
+  stroke-width: 2.5;
+}
+.p-rule {
+  stroke: #d5dae1;
+}
+.p-holes {
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-dasharray: 5 6;
+  stroke-linecap: butt;
+}
+.p-zip {
+  stroke: #0f1115;
+  stroke-width: 9;
+  stroke-dasharray: 4 4;
+  stroke-linecap: butt;
+}

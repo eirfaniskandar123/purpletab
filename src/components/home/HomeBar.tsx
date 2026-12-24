@@ -7,9 +7,10 @@ import { Logo } from "@/components/site/Logo";
 import { ModeSwitch } from "@/components/site/ModeSwitch";
 import { SiteMenu } from "@/components/site/SiteMenu";
 import { openSiteSearch, SiteSearch } from "@/components/site/SiteSearch";
+import "./bar.css";
 
 /**
- * The homepage's bar. It lies on the first screen and scrolls away with it, so the folders keep the room. At the footer it
+ * The bar of the homepage and the folder pages. It lies on the first screen and scrolls away with it, so the folders keep the room. At the footer it
  * slides in from the top, so the search and the menu are at hand there too.
  */
 export function HomeBar() {

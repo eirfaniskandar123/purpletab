@@ -236,7 +236,9 @@ test("navbar: hovering a section previews it and blurs the page; clicking opens 
 });
 
 test("section pages and tool pages share the section's sidebar", async ({ page }) => {
-  await page.goto("/image-tools");
+  await page.goto("/pdf-tools");
+  await expect(page.getByRole("complementary", { name: "PDF tools" }).locator("summary", { hasText: "Organise" })).toBeVisible();
+  await page.goto("/crop-image");
   const side = page.getByRole("complementary", { name: "Image tools" });
   await expect(side.locator("summary", { hasText: "Make smaller" })).toBeVisible();
   await side.getByLabel("Filter Image tools").fill("heic");

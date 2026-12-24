@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { PaperId } from "./loose";
+import "./papers.css";
 
 /**
  * The loose papers on the homepage: small drawings of the work people bring. Each is a white sheet with one colour,
