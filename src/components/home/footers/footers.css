@@ -83,7 +83,8 @@
   height: 300px;
   margin-right: clamp(0px, 5vw, 90px);
   /* Papers go in below the edge, and a tall one may stand out above. */
-  clip-path: inset(-60px 0 0);
+  clip-path: inset(-60px 0 1px);
+  margin-bottom: -1px;
 }
 .ff-back,
 .ff-front {
@@ -131,12 +132,14 @@
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 0 0 1px rgb(15 17 21 / 0.12);
+  visibility: hidden;
   transform: translateY(115%);
-  transition: transform 0.42s var(--motion-ease-in);
+  transition: transform 0.42s var(--motion-ease-in), visibility 0s 0.42s;
 }
 .ff-paper[data-out] {
+  visibility: visible;
   transform: rotate(var(--lean));
-  transition: transform 0.7s 0.42s var(--motion-ease-out);
+  transition: transform 0.7s 0.42s var(--motion-ease-out), visibility 0s 0.42s;
 }
 .ff-paper svg {
   display: block;
