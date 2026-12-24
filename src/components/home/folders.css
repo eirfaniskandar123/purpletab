@@ -212,7 +212,7 @@
   z-index: 40;
   cursor: grabbing;
 }
-.home-top :is(.home-loose, .home-peek) svg {
+.home-loose svg {
   display: block;
   width: 100%;
   height: auto;
@@ -276,9 +276,6 @@
   stroke-width: 9;
   stroke-dasharray: 4 4;
   stroke-linecap: butt;
-}
-.home-peek {
-  display: none;
 }
 
 /* The folders, side by side. Each keeps a strip of its own to point at; the ones after the open folder move right. */
@@ -838,6 +835,10 @@
     --at: calc(13vw + var(--n) * 25vw - 10px);
     cursor: auto;
   }
+  /* They come up from the middle, and go back in there. */
+  .home-loose:not([data-out]) {
+    --at: calc(50vw - 10px);
+  }
   .home-folders {
     height: auto;
     padding: 0 10px;
@@ -846,42 +847,6 @@
     display: block;
     overflow: hidden;
     min-height: 0;
-  }
-  .home-peek {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-evenly;
-    height: 78px;
-    margin: 14px 18px -24px;
-  }
-  .home-peek div {
-    flex: none;
-    overflow: hidden;
-    border-radius: 4px;
-    background: #fff;
-    /* The edge keeps a paper apart from a folder of the same colour. */
-    box-shadow: 0 0 0 2px #fff, 0 4px 12px rgb(15 17 21 / 0.35);
-    animation: home-peek 0.36s var(--motion-ease-out) backwards;
-  }
-  .home-peek div:nth-child(1) {
-    rotate: -6deg;
-  }
-  .home-peek div:nth-child(2) {
-    rotate: 4deg;
-    animation-delay: 50ms;
-  }
-  .home-peek div:nth-child(3) {
-    rotate: -3deg;
-    animation-delay: 100ms;
-  }
-  .home-peek div:nth-child(4) {
-    rotate: 7deg;
-    animation-delay: 150ms;
-  }
-  @keyframes home-peek {
-    from {
-      transform: translateY(90%);
-    }
   }
   .home-folder {
     position: relative;
@@ -954,7 +919,7 @@
     position: relative;
     inset: auto;
     z-index: 1;
-    margin: 0 10px;
+    margin: 14px 10px 0;
     padding: 0 8px;
     border-radius: 9px;
     box-shadow: 0 -3px 10px rgb(15 17 21 / 0.22);

@@ -15,7 +15,6 @@ import { openWith } from "@/tools/open-with";
 import { LIVE_TOOLS } from "@/tools/registry";
 import { FOLDERS, folderFor, folderForTypes, KIND, ON_SHEET, toolsInFolder, WIDE } from "./folders";
 import { LoosePapers } from "./LoosePapers";
-import { useWide } from "./useWide";
 import "./folders.css";
 
 const wide = () => matchMedia(WIDE).matches;
@@ -23,7 +22,6 @@ const wide = () => matchMedia(WIDE).matches;
 /** The homepage's first screen: a small bar, the search, and a drawer of folders, one for each section. */
 export function HomeHeader() {
   const router = useRouter();
-  const big = useWide();
   const [open, setOpen] = useState(-1);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [asking, setAsking] = useState<File[]>([]);
@@ -184,7 +182,7 @@ export function HomeHeader() {
           <LoosePapers open={open} />
           <ul ref={list} className="home-folders" aria-label="Tools by section" onKeyDown={onArrows} onPointerOver={onOver} onFocus={onKeys} onClickCapture={onHit}>
             {FOLDERS.map((f, i) => (
-              <FolderCard key={f.id} folder={f} i={i} open={open === i} after={open >= 0 && i > open} peek={!big} mine={picked?.at === i ? picked : null} onAll={setAsking} />
+              <FolderCard key={f.id} folder={f} i={i} open={open === i} after={open >= 0 && i > open} mine={picked?.at === i ? picked : null} onAll={setAsking} />
             ))}
           </ul>
         </div>

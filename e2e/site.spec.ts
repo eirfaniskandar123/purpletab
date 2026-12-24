@@ -115,6 +115,9 @@ test("home on a phone: a tap opens a folder, and a second tap closes it", async 
     await page.getByRole("link", { name: /^PDF tools, / }).click();
     await expect(openFolder(page).getByRole("link", { name: "Merge PDF" })).toBeVisible({ timeout: 1500 });
   }).toPass();
+  // One set of papers: those above the folders change to the open folder's.
+  await expect(page.locator(".home-loose[data-out]")).toHaveCount(4);
+  await expect(openFolder(page).locator(".home-loose")).toHaveCount(0);
   await expect(openFolder(page).getByRole("link", { name: /^All \d+ PDF tools$/ })).toHaveAttribute("href", "/pdf-tools");
   await page.getByRole("link", { name: /^PDF tools, / }).click();
   await expect(openFolder(page)).toHaveCount(0);

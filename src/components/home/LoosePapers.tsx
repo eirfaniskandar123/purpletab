@@ -4,7 +4,6 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FOLDERS, KIND } from "./folders";
 import { LOOSE, type PaperId, papersOf, REST, spots } from "./loose";
 import { PaperArt, PAPERS } from "./papers";
-import { useWide } from "./useWide";
 
 /** Each paper's own lean, height and distance, so four of them never line up. */
 const WAY = [
@@ -18,10 +17,8 @@ const WAY = [
  * The papers around the drawer. Those that belong to the open folder come out of it, and the rest go back in. They move a
  * little with the mouse, and a mouse can pick one up. They are for show, so screen readers and the keyboard skip them.
  */
-export function LoosePapers({ open: opened }: { open: number }) {
+export function LoosePapers({ open }: { open: number }) {
   const box = useRef<HTMLDivElement>(null);
-  // In the stack on phones an open folder shows its own papers, so the ones on top stay as they are.
-  const open = useWide() ? opened : -1;
   const folder = FOLDERS[open]?.id;
   const out = papersOf(folder);
   // Papers on their way back in keep their colour. Setting it on the few that show, not on the box, keeps this quick.
