@@ -90,7 +90,7 @@ export function HomeFooter() {
               rows={2}
               maxLength={REQUEST_MAX}
               value={text}
-              placeholder="Turn my bank statement into an Excel sheet"
+              placeholder="Make a shopping list from my recipes"
               aria-describedby="ask-note"
               aria-invalid={empty || undefined}
               onFocus={() => setWriting(true)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { FolderCard, type Picked } from "@/components/home/FolderCard";
 import { RecentTools } from "@/components/home/RecentTools";
 import { DropVeil, FileDialog, useFileDrop } from "@/components/site/FileStart";
@@ -15,7 +15,7 @@ import "./folders.css";
 const wide = () => matchMedia(WIDE).matches;
 
 /** The homepage's first screen: what the site is, and a drawer of folders, one for each section. */
-export function HomeHeader() {
+export function HomeHeader({ behind }: { behind?: (open: number) => ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(-1);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -114,6 +114,7 @@ export function HomeHeader() {
     <div className="home-top">
       {/* The page takes on the colour of the open folder. */}
       <div className={open >= 0 ? "home-tint is-on" : "home-tint"} style={open >= 0 ? ({ "--kind": KIND[FOLDERS[open].id] } as CSSProperties) : undefined} aria-hidden="true" />
+      {behind?.(open)}
       <main id="main" className="home-main">
         <div className="home-say">
           <h1>Free tools that work right here in this tab</h1>

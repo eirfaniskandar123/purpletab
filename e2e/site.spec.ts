@@ -122,7 +122,7 @@ test("home: asking for a tool opens an email with the words in it", async ({ pag
   const mails: string[] = [];
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.enable");
-  cdp.on("Page.frameRequestedNavigation", (e) => mails.push(e.url));
+  cdp.on("Page.frameRequestedNavigation", (e) => e.url.startsWith("mailto:") && mails.push(e.url));
   await expect(async () => {
     await foot.getByRole("button", { name: "Request tool" }).click();
     await expect(foot.getByText("Write what the tool should do first.")).toBeVisible({ timeout: 1000 });
