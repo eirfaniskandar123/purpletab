@@ -21,7 +21,7 @@ export function HopName({ step }: { step: number }) {
     const at = step % ROUND;
     const el = tab.current!;
     if (!step || at > 8) return;
-    const letters = [...box.current!.querySelectorAll<HTMLElement>(".bn-letter")];
+    const letters = [...box.current!.querySelectorAll<HTMLElement>(".hop-letter")];
     const size = parseFloat(getComputedStyle(box.current!).fontSize);
     let to = { x: 0, y: 0 };
     if (at > 0 && at < 8) {
@@ -48,13 +48,13 @@ export function HopName({ step }: { step: number }) {
   }, [step]);
 
   return (
-    <div ref={box} className="bn-name" aria-hidden="true">
+    <div ref={box} className="hop-name" aria-hidden="true">
       {NAME.map((l, i) => (
-        <span key={i} className="bn-letter">
+        <span key={i} className="hop-letter">
           {l}
         </span>
       ))}
-      <span ref={tab} className="bn-tab" />
+      <span ref={tab} className="hop-tab" />
     </div>
   );
 }

@@ -214,28 +214,6 @@ export const PAPERS: Record<PaperId, Paper> = {
       </>
     ),
   },
-  mug: {
-    size: [96, 104],
-    art: (
-      <>
-        <path className="p-soft" d="M0 0h96v104H0z" />
-        <path className="p-kind p-half" d="M0 76h96v28H0z" />
-        <path className="p-ink" d="M28 38h32v36a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z" />
-        <path className="p-stroke" d="M61 46h5a8 8 0 0 1 0 18h-5M36 30c0-6 5-5 5-11M48 30c0-6 5-5 5-11" />
-      </>
-    ),
-  },
-  link: {
-    size: [128, 74],
-    art: (
-      <>
-        <rect className="p-soft" x="9" y="24" width="110" height="26" rx="13" />
-        <circle className="p-kind" cx="23" cy="37" r="5" />
-        <path className="p-kind-line" d="M37 37h58" />
-        <path className="p-line" d="M12 12h34M12 62h52" />
-      </>
-    ),
-  },
 };
 
 export function PaperArt({ id }: { id: PaperId }) {

@@ -1,4 +1,4 @@
-export type PaperId = "photo" | "cutout" | "post" | "sign" | "page" | "scan" | "grid" | "chart" | "ui" | "swatches" | "code" | "vector" | "qr" | "type" | "film" | "wave" | "zip" | "cite" | "mug" | "link";
+export type PaperId = "photo" | "cutout" | "post" | "sign" | "page" | "scan" | "grid" | "chart" | "ui" | "swatches" | "code" | "vector" | "qr" | "type" | "film" | "wave" | "zip" | "cite";
 
 /** The papers that come out of each folder, and those that lie around when none is open. */
 const OUT: Record<string, PaperId[]> = {

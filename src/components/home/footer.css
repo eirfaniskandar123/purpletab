@@ -1,0 +1,202 @@
+/* The homepage's footer: a few links, and a folder with the name on its front. */
+.home-foot {
+  --pad: clamp(16px, 3.2vw, 56px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-inline: var(--pad);
+}
+/* The line under it is the ground the folder stands on. */
+.foot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 48px;
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline: var(--pad);
+  border-bottom: 1px solid var(--border);
+}
+.foot-say {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding-block: 48px;
+}
+.foot-say p {
+  font-size: clamp(30px, 3.6vw, 56px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.foot-say nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(22px, 2.2vw, 34px);
+}
+.foot-say a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.foot-say a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* The folder. Its size follows from its width, so the name always fills the front. */
+.foot-folder {
+  --w: min(46vw, 760px);
+  --in: calc(var(--w) * 0.05);
+  --size: calc((var(--w) - 2 * var(--in)) * 0.2255);
+  --front-h: calc(var(--size) * 0.86 + 2 * var(--in) + 8px);
+  --room: 196px;
+  --back-h: 28px;
+  --deep: 52px;
+  --p: 168px;
+  position: relative;
+  width: var(--w);
+  height: calc(var(--front-h) + var(--room));
+  margin-bottom: -1px;
+  /* Papers go in below the edge, and a tall one may stand out above. */
+  clip-path: inset(-60px 0 1px);
+}
+.foot-back,
+.foot-front {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  /* Changes while no paper is out. */
+  transition: background-color 0.14s 0.36s;
+}
+.foot-back {
+  height: calc(var(--front-h) + var(--back-h));
+  border-radius: 0 14px 0 0;
+  background: var(--back);
+}
+.foot-back::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 30%;
+  height: 26px;
+  background: inherit;
+  clip-path: polygon(0 100%, 0 38%, 2% 14%, 8% 0, 80% 0, 86% 10%, 100% 100%);
+}
+.foot-front {
+  height: var(--front-h);
+  padding: calc(var(--in) + var(--size) * 0.14 + 4px) var(--in) 0;
+  border-radius: 6px 14px 0 0;
+  background: var(--front);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.3);
+  color: #0f1115;
+}
+.foot-paper {
+  position: absolute;
+  bottom: calc(var(--front-h) - var(--deep));
+  left: 50%;
+  width: calc(var(--p) * var(--wide));
+  margin-left: calc(var(--p) * var(--wide) / -2);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 17 21 / 0.12);
+  visibility: hidden;
+  transform: translateY(115%);
+  transition: transform 0.42s var(--motion-ease-in), visibility 0s 0.42s;
+}
+.foot-paper[data-out] {
+  visibility: visible;
+  transform: rotate(var(--lean));
+  transition: transform 0.7s 0.42s var(--motion-ease-out), visibility 0s 0.42s;
+}
+.foot-paper svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The name on it, and the square that hops over the letters */
+.hop-name {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: space-between;
+  height: 0.8em;
+  font-size: var(--size);
+  font-weight: 700;
+  line-height: 0.74;
+  letter-spacing: 0;
+  user-select: none;
+}
+.hop-letter {
+  transform-origin: bottom;
+}
+.hop-tab {
+  position: absolute;
+  bottom: 0.27em;
+  left: 0.305em;
+  z-index: -1;
+  width: 0.22em;
+  height: 0.22em;
+  border-radius: 0.07em;
+  background: #fff;
+}
+
+.foot-fine {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 60px;
+  margin-inline: calc(var(--pad) * -1);
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.foot-fine button {
+  position: absolute;
+  right: calc(var(--pad) - 14px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.foot-fine button:hover {
+  color: var(--foreground);
+}
+.foot-fine svg {
+  width: 15px;
+}
+.home-foot :is(a, button):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .foot-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .foot-say {
+    gap: 12px;
+    padding-block: 36px 20px;
+  }
+  .foot-folder {
+    --w: calc(100vw - 2 * var(--pad));
+    --room: 124px;
+    --back-h: 20px;
+    --deep: 38px;
+    --p: 126px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-foot * {
+    transition: none;
+  }
+  .foot-fine button {
+    display: none;
+  }
+}

@@ -1,18 +1,14 @@
-/* The homepage: one full screen with a drawer of folders, and a footer where files ride through a tab. */
-.home-top,
-.home-foot {
+/* The homepage: one full screen with a drawer of folders. */
+.home-top {
   --on: #0f1115;
   --drawer: #0f1115;
-  --groove: #3a414d;
   --shade: rgb(15 17 21 / 0.45);
   --pad: clamp(16px, 3.2vw, 56px);
   /* How wide the drawer is, for things that move by a part of it. */
   --across: calc(100vw - 2 * var(--pad));
 }
-.dark .home-top,
-.dark .home-foot {
+.dark .home-top {
   --drawer: #1a1d23;
-  --groove: #454c59;
 }
 .home-top {
   position: relative;
@@ -531,242 +527,11 @@
   text-underline-offset: 4px;
 }
 
-/* The footer: the links, then files on a belt in front of a stack of outlined folders. */
-.home-foot {
-  position: relative;
-  overflow: clip;
-  padding: 0 var(--pad);
-  background: var(--drawer);
-  color: #f4f5f7;
-}
-.foot-links {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.6fr);
-  gap: 36px clamp(24px, 5vw, 88px);
-  padding: 64px 0 76px;
-}
-.foot-links > div {
-  display: grid;
-  align-content: start;
-  gap: 22px;
-}
-.foot-links p {
-  max-width: 17ch;
-  font-size: clamp(28px, 2.9vw, 48px);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-}
-.foot-links h2 {
-  margin-bottom: 8px;
-  font-weight: 600;
-}
-.foot-links li {
-  break-inside: avoid;
-}
-.foot-links li a {
-  display: block;
-  padding: 5px 0;
-  color: #a9afb9;
-  font-size: 15px;
-}
-.foot-links li a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.foot-columns {
-  columns: 2;
-  column-gap: 24px;
-}
-.foot-line {
-  position: relative;
-  height: 27px;
-  margin-inline: calc(var(--pad) * -1);
-  border-top: 1px solid var(--groove);
-  background: var(--drawer);
-}
-.foot-tab {
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: calc(var(--pad) + var(--tab) * (100% - 2 * var(--pad) - 172px));
-  width: 172px;
-  height: 36px;
-  overflow: visible;
-  fill: var(--drawer);
-  stroke: var(--groove);
-}
-.foot-behind .foot-line:last-child {
-  height: 60px;
-}
-
-/* The belt. Both halves are placed from the middle, so a file is behind the tab when it changes. */
-.belt {
-  --gap: 268px;
-  --lap: calc(var(--gap) * 7);
-  --p: 118px;
-  --time: 49s;
-  position: relative;
-  height: 300px;
-  margin: -96px calc(var(--pad) * -1) 0;
-  overflow: clip;
-}
-.belt-half {
-  position: absolute;
-  inset-block: 0;
-  width: 50%;
-  overflow: hidden;
-}
-.belt-out {
-  left: 50%;
-}
-.belt-track {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  width: calc(var(--lap) * 2);
-  animation: belt var(--time) linear infinite paused;
-}
-.belt-in .belt-track {
-  right: 0;
-  left: auto;
-}
-.belt-out .belt-track {
-  left: calc(var(--lap) * -1);
-}
-.belt[data-run] :is(.belt-track, .belt-tab > svg:last-child) {
-  animation-play-state: running;
-}
-@keyframes belt {
-  to {
-    transform: translateX(var(--lap));
-  }
-}
-.belt-file {
-  display: grid;
-  flex: none;
-  justify-items: center;
-  align-content: end;
-  width: var(--gap);
-  height: 240px;
-}
-.belt-file > div {
-  width: calc(var(--p) * var(--size));
-  overflow: hidden;
-  border-radius: 5px;
-  background: #fff;
-  rotate: var(--tilt);
-  transition: translate 0.25s var(--motion-ease-out);
-}
-.belt-file:hover > div {
-  translate: 0 -14px;
-}
-.belt-file svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.belt-file span {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 46px;
-  margin-top: 14px;
-  border-top: 1px solid var(--groove);
-  color: #a9afb9;
-  font-size: 14px;
-}
-.belt-tab {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 236px;
-  height: 252px;
-  margin-left: -118px;
-  padding-top: 30px;
-}
-.belt-tab > svg:first-child {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: var(--drawer);
-  stroke: #7b8494;
-  stroke-width: 1.5;
-}
-.belt-tab > svg:first-child path {
-  vector-effect: non-scaling-stroke;
-}
-.belt-tab span {
-  position: absolute;
-  top: 11px;
-  left: 20px;
-  font-size: 15px;
-  font-weight: 600;
-}
-/* The mark takes a bite each time a file is behind it. */
-.belt-tab > svg:last-child {
-  position: relative;
-  transform-origin: 50% 90%;
-  animation: belt-bite calc(var(--time) / 7) linear infinite paused;
-}
-@keyframes belt-bite {
-  0%,
-  38%,
-  62%,
-  100% {
-    transform: none;
-  }
-  46% {
-    transform: scale(1.1, 0.84);
-  }
-  54% {
-    transform: scale(0.95, 1.1);
-  }
-}
-.belt-pause {
-  position: absolute;
-  top: 0;
-  right: var(--pad);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 44px;
-  color: #a9afb9;
-  font-size: 14px;
-  cursor: pointer;
-}
-.belt-pause:hover {
-  color: #fff;
-}
-.belt-pause svg {
-  width: 16px;
-}
-.foot-fine {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-  margin-inline: calc(var(--pad) * -1);
-  padding: 20px var(--pad) 24px;
-  border-top: 1px solid var(--groove);
-  background: var(--drawer);
-  color: #a9afb9;
-  font-size: 13.5px;
-}
-
-.home-top :is(a, button):focus-visible,
-.home-foot :is(a, button):focus-visible {
+.home-top :is(a, button):focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
-.home-lip a:focus-visible,
-.home-foot :is(a, button):focus-visible {
+.home-lip a:focus-visible {
   outline-color: #fff;
 }
 .home-sheet :is(a, button):focus-visible {
@@ -934,58 +699,11 @@
     height: 46px;
     font-size: 16px;
   }
-  .foot-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 44px 0 60px;
-  }
-  .foot-links > div {
-    grid-column: 1 / -1;
-  }
-  .foot-links li a {
-    padding-block: 9px;
-  }
-  .belt {
-    --gap: 190px;
-    --p: 84px;
-    height: 236px;
-  }
-  .belt-file {
-    height: 190px;
-  }
-  .belt-tab {
-    width: 164px;
-    height: 196px;
-    margin-left: -82px;
-  }
-  .belt-tab > svg:last-child {
-    width: 60px;
-  }
-}
-@media (max-width: 640px) {
-  .foot-links {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .belt {
-    --gap: 164px;
-    --p: 72px;
-  }
-  .belt-tab {
-    width: 148px;
-    margin-left: -74px;
-  }
-  .belt-tab span {
-    left: 14px;
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-top,
-  .home-top *,
-  .home-foot * {
+  .home-top * {
     animation: none;
     transition: none;
-  }
-  .belt-pause {
-    display: none;
   }
 }

@@ -94,18 +94,28 @@ test("home: files held over the page open their folder before they are dropped, 
   await expect(openFolder(page).getByRole("link", { name: "Theme Builder" })).toBeVisible();
 });
 
-test("home: the files in the footer ride while they are on the screen, and can be paused", async ({ page }) => {
+test("home: the folder in the footer moves while it is on the screen, and can be paused", async ({ page }) => {
   await page.goto("/");
-  const track = page.locator(".belt-track").first();
-  const pause = page.getByRole("button", { name: "Pause animation" });
-  await expect(track).toHaveCSS("animation-play-state", "paused");
-  await pause.scrollIntoViewIfNeeded();
-  await expect(track).toHaveCSS("animation-play-state", "running");
-  await pause.click();
-  await expect(track).toHaveCSS("animation-play-state", "paused");
+  const foot = page.getByRole("contentinfo");
+  const tab = foot.locator(".hop-tab");
+  const at = () => tab.evaluate((el) => Math.round(el.getBoundingClientRect().x));
+  const home = await at();
+  await expect(foot.locator(".foot-paper[data-out]")).toHaveCount(1);
+  await foot.scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(at).not.toBe(home);
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  // The hop that was on its way still lands.
+  await page.waitForTimeout(900);
+  const rest = await at();
+  await page.waitForTimeout(1500);
+  expect(await at()).toBe(rest);
   await page.getByRole("button", { name: "Play animation" }).click();
-  await expect(track).toHaveCSS("animation-play-state", "running");
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Get a PDF under an upload limit" })).toHaveAttribute("href", "/guides/pdf-upload-limit");
+  await expect.poll(at).not.toBe(rest);
+
+  await expect(foot.getByRole("link")).toHaveText(["Guides", "About", "Contact", "Privacy Policy", "Terms of Use"]);
+  await expect(foot).toContainText(`© ${new Date().getFullYear()} LocalTab`);
+  await expect(foot).not.toContainText("Bootstrap");
 });
 
 test("home on a phone: a tap opens a folder, and a second tap closes it", async ({ page }) => {

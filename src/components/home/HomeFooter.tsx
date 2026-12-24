@@ -1,86 +1,87 @@
-import Link from "next/link";
-import type { CSSProperties } from "react";
-import { AdSlot } from "@/components/AdSlot";
-import { Logo } from "@/components/site/Logo";
-import { GUIDE_LIST, guideHref, GUIDES_HREF } from "@/guides/list";
-import { FileBelt } from "./FileBelt";
-import { FOLDERS } from "./folders";
+"use client";
 
-const PAGES = [
+import { Pause, Play } from "lucide-react";
+import Link from "next/link";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { AdSlot } from "@/components/AdSlot";
+import { GUIDES_HREF } from "@/guides/list";
+import { KIND, shadesOf } from "./folders";
+import { HopName, ROUND } from "./HopName";
+import type { PaperId } from "./loose";
+import { PaperArt, PAPERS } from "./papers";
+import "./footer.css";
+
+const LINKS = [
+  ["Guides", GUIDES_HREF],
   ["About", "/about"],
   ["Contact", "/contact"],
   ["Privacy Policy", "/privacy"],
   ["Terms of Use", "/terms"],
 ];
+/** The papers that take turns, and the section whose colour the folder has meanwhile. */
+const TURNS: [PaperId, string][] = [
+  ["photo", "image"],
+  ["sign", "pdf"],
+  ["grid", "data"],
+  ["film", "media"],
+];
+const STEP = 640;
 
-/** The outline of a folder across the whole page, with its tab at x, from 0 to 1. What stands behind it stays hidden. */
-function Outline({ x }: { x: number }) {
-  return (
-    <div className="foot-line" style={{ "--tab": x } as CSSProperties}>
-      <svg className="foot-tab" viewBox="0 0 172 36">
-        <path d="M.5 36V11.5a11 11 0 0 1 11-11h131q8 0 11 7l12 28.5" />
-      </svg>
-    </div>
-  );
-}
-
-/** The homepage's footer: the links, and files riding through a tab in front of a stack of outlined folders. */
+/**
+ * The homepage's footer: five links, and a folder with the name on its front. A square hops over the letters, and each time it
+ * is back in its corner the next paper comes out. It only moves while it is on the screen, and stays still with reduced motion.
+ */
 export function HomeFooter() {
+  const box = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const see = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
+    see.observe(box.current!);
+    return () => see.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!seen || paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setStep((n) => n + 1), STEP);
+    return () => clearInterval(timer);
+  }, [seen, paused]);
+  const now = Math.floor((step + 1) / ROUND) % TURNS.length;
+
   return (
     <footer className="home-foot">
-      <AdSlot id="footer" className="pt-10" />
-      <div className="foot-links">
-        <div>
-          <Logo />
-          <p>Nothing is uploaded. Every tool runs in your browser.</p>
+      <AdSlot id="footer" className="mt-10" />
+      <div className="foot-row">
+        <div className="foot-say">
+          <p>Your files stay with you.</p>
+          <nav aria-label="LocalTab">
+            {LINKS.map(([name, href]) => (
+              <Link key={href} href={href}>
+                {name}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Tools">
-          <h2>Tools</h2>
-          <ul className="foot-columns">
-            {FOLDERS.map((f) => (
-              <li key={f.id}>
-                <Link href={f.href}>{f.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Guides">
-          <h2>Guides</h2>
-          <ul>
-            {GUIDE_LIST.map((g) => (
-              <li key={g.slug}>
-                <Link href={guideHref(g)}>{g.title}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href={GUIDES_HREF}>All guides</Link>
-            </li>
-          </ul>
-        </nav>
-        <nav aria-label="LocalTab">
-          <h2>LocalTab</h2>
-          <ul>
-            {PAGES.map(([name, href]) => (
-              <li key={href}>
-                <Link href={href}>{name}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-
-      <div className="foot-stage">
-        <div className="foot-behind" aria-hidden="true">
-          {[0.74, 0.47, 0.2, 0.62, 0.34].map((x) => (
-            <Outline key={x} x={x} />
-          ))}
+        <div ref={box} className="foot-folder" style={shadesOf(TURNS[now][1]) as CSSProperties} aria-hidden="true">
+          <div className="foot-back" />
+          {TURNS.map(([id, kind], i) => {
+            const [w, h] = PAPERS[id].size;
+            return (
+              <div key={id} className="foot-paper" data-out={i === now || undefined} style={{ "--kind": KIND[kind], "--wide": Math.sqrt(w / h).toFixed(3), "--lean": `${[-5, 4, -3, 6][i]}deg` } as CSSProperties}>
+                <PaperArt id={id} />
+              </div>
+            );
+          })}
+          <div className="foot-front">
+            <HopName step={step} />
+          </div>
         </div>
-        <FileBelt />
       </div>
-
       <div className="foot-fine">
-        <span>© {new Date().getFullYear()} LocalTab</span>
-        <span>Bootstrap+ is made by LocalTab and is not affiliated with Bootstrap.</span>
+        <p>© {new Date().getFullYear()} LocalTab</p>
+        <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play animation" : "Pause animation"}>
+          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        </button>
       </div>
     </footer>
   );
