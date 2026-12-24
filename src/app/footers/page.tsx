@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { IndexFooter } from "@/components/home/footers/IndexFooter";
-import { NameFooter } from "@/components/home/footers/NameFooter";
-import { ReceiptFooter } from "@/components/home/footers/ReceiptFooter";
-import { HomeFooter } from "@/components/home/HomeFooter";
+import { BigNameFooter } from "@/components/home/footers/BigNameFooter";
+import { FolderFooter } from "@/components/home/footers/FolderFooter";
+import { LinesFooter } from "@/components/home/footers/LinesFooter";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { FooterIdeas } from "./FooterIdeas";
 
@@ -13,7 +12,7 @@ export default function Page() {
   return (
     <>
       <HomeHeader />
-      <FooterIdeas footers={{ now: <HomeFooter />, name: <NameFooter />, receipts: <ReceiptFooter />, drawer: <IndexFooter /> }} />
+      <FooterIdeas footers={{ folder: <FolderFooter />, lines: <LinesFooter />, name: <BigNameFooter /> }} />
     </>
   );
 }
