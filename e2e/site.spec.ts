@@ -275,6 +275,19 @@ test("the menu covers the screen, lights the name that is pointed at, and gives 
   await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
 });
 
+test("the phone menu shows a folder for each section on one screen, with the other pages below", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/tools");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(menu.locator(".menu-folder")).toHaveCount(12);
+  for (const name of [/^Image/, /^Guides/, "All tools", "About", "Contact", "Privacy", "Terms"]) await expect(menu.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+  expect(await menu.locator(".menu-scroll").evaluate((e) => [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth])).toEqual([0, 0]);
+  await menu.getByRole("link", { name: "Terms" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(menu).toHaveCount(0);
+});
+
 test("phone menu lists the sections", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tools");

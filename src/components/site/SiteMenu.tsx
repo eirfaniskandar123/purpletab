@@ -1,13 +1,13 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu } from "lucide-react";
+import { BookOpen, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from "react";
 import { shadesOf } from "@/components/home/shades";
 import { GUIDE_LIST, GUIDES_HREF } from "@/guides/list";
-import { AI_HREF, AI_TOOLS } from "@/tools/ai-tools";
+import { AI_HREF, AI_ICON, AI_TOOLS } from "@/tools/ai-tools";
 import { barSections, hasPage, liveItemsOf, moreSections, type Section, sectionOfHref } from "@/tools/sections";
 import { Logo } from "./Logo";
 import "./menu.css";
@@ -17,12 +17,12 @@ export const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s
 
 /** The menu, in the same order as the bar: the main sections, AI tools, the rest, then the guides. */
 function menuRows() {
-  const row = (s: Section) => ({ id: s.id as string, name: s.name, href: sectionLink(s), count: liveItemsOf(s).length, of: "tools" });
+  const row = (s: Section) => ({ id: s.id as string, name: s.name, href: sectionLink(s), icon: s.icon, count: liveItemsOf(s).length, of: "tools" });
   return [
     ...barSections().map(row),
-    { id: "ai", name: "AI tools", href: AI_HREF, count: AI_TOOLS.length, of: "tools" },
+    { id: "ai", name: "AI tools", href: AI_HREF, icon: AI_ICON, count: AI_TOOLS.length, of: "tools" },
     ...moreSections().map(row),
-    { id: "guides", name: "Guides", href: GUIDES_HREF, count: GUIDE_LIST.length, of: "guides" },
+    { id: "guides", name: "Guides", href: GUIDES_HREF, icon: BookOpen, count: GUIDE_LIST.length, of: "guides" },
   ];
 }
 
@@ -30,6 +30,8 @@ const MORE = [
   ["All tools", "/tools"],
   ["About", "/about"],
   ["Contact", "/contact"],
+  ["Privacy", "/privacy"],
+  ["Terms", "/terms"],
 ];
 
 const ROWS = menuRows();
@@ -42,7 +44,8 @@ const rowOf = (path: string) => (path === AI_HREF ? "ai" : path.startsWith(GUIDE
 
 /**
  * The Menu button, and the menu that covers the screen: folders rise from below, and the last one holds every section.
- * `Side` is a picture of the section that is pointed at. It stands beside the names where there is room.
+ * Wide screens list the names, with `Side` next to them: a picture of the section that is pointed at. Smaller screens show each
+ * section as a small folder, which opens by itself because a finger can't point.
  */
 export function SiteMenu({ className, Side }: { className?: string; Side?: ComponentType<{ id: string | null }> }) {
   const path = usePathname();
@@ -108,7 +111,14 @@ export function SiteMenu({ className, Side }: { className?: string; Side?: Compo
                         onBlur={() => setLit(null)}
                         onClick={() => (path === r.href ? setOpen(false) : setLit(r.id))}
                       >
-                        <span>{r.name}</span>
+                        <span className="menu-folder" aria-hidden="true">
+                          <em className="mf-back" />
+                          <em className="mf-papers" />
+                          <em className="mf-front">
+                            <r.icon />
+                          </em>
+                        </span>
+                        <span className="menu-name">{r.name}</span>
                         <i>
                           {r.count}
                           <span className="sr-only"> {r.of}</span>
