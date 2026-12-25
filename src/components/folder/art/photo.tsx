@@ -1,45 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { BASE, Box, Lines, Photo, RED, Tag } from "./kit";
 
-/**
- * The picture of each tool on the Image tools page: the same photo, changed by that tool.
- * The photo comes from CSS variables (folder-page.css).
- * `an` names the movement that plays once when the picture shows. Sizes are parts of the picture (% and cqw).
- */
-type Style = CSSProperties;
-type Move = "grow" | "shrink" | "show" | "rise" | "wipe" | "turn" | "fill" | "cut" | "slide" | "gone" | "tip";
-
-/** Where a moving part starts: how far off, or how large. */
-interface Start {
-  dx?: string;
-  dy?: string;
-  from?: number;
-}
-
-const moved = (an: Move | undefined, { dx, dy, from, ...style }: Style & Start) => (an ? { ...style, "--fp-do": `fp-${an}`, "--fp-dx": dx, "--fp-dy": dy, "--fp-from": from } : style) as Style;
-
-/** Any shape. */
-const Box = ({ an, className = "", children, ...style }: { an?: Move; className?: string; children?: ReactNode } & Style & Start) => (
-  <i className={`${className}${an ? " fp-an" : ""}`} style={moved(an, style)}>
-    {children}
-  </i>
-);
-/** The photo, or a part of it. */
-const Photo = ({ className = "", ...rest }: Parameters<typeof Box>[0]) => <Box className={`fp-photo ${className}`} {...rest} />;
-/** The black label with a file type. */
-const Tag = ({ children, an = "rise", className = "", ...style }: { an?: Move; className?: string; children: ReactNode } & Style) => (
-  <span className={`fp-tag fp-an ${className}`} style={moved(an, { right: "9%", bottom: "9%", ...style })}>
-    {children}
-  </span>
-);
-/** Lines drawn over the photo, on a 120 by 90 sheet. */
-const Lines = ({ children, d, width = 2.4 }: { children?: ReactNode; d?: string; width?: number }) => (
-  <svg viewBox="0 0 120 90" fill="none" stroke="#0f1115" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
-    {d ? <path d={d} /> : children}
-  </svg>
-);
-
-const BASE = { inset: "13% 15%", borderRadius: 2 } as const;
-const RED = "#dc3a40";
+/** The Image tools: the same photo, changed by each tool. */
 
 /** Nine tiles that move apart. */
 const TILES = Array.from({ length: 9 }, (_, i) => {

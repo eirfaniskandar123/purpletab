@@ -59,7 +59,7 @@
   image-rendering: pixelated;
 }
 
-/* The names, and one photo in a folder */
+/* The names, and one picture in a folder */
 .fp-names {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(360px, 33vw, 620px);
@@ -71,16 +71,17 @@
 .fp-tools {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
-  gap: clamp(14px, 2.6svh, 28px) clamp(8px, 1vw, 20px);
+  /* A column with a long name takes some room from the others. */
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  gap: 0 clamp(8px, 1vw, 20px);
+  align-items: start;
   margin-left: -12px;
 }
-.fp-tools section:nth-of-type(3) {
-  grid-area: 1 / 2 / 3 / 3;
+.fp-tools[data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
 }
-.fp-tools section:nth-of-type(4) {
-  grid-area: 1 / 3 / 3 / 4;
+.fp-col section + section {
+  margin-top: clamp(14px, 2.6svh, 28px);
 }
 .fp-tools h2 {
   padding: 0 12px 6px;
@@ -168,7 +169,7 @@
   line-height: 1.4;
 }
 
-/* The small picture of each tool (photo-art.tsx) */
+/* The small picture of each tool (art/) */
 .fp-art {
   position: relative;
   container-type: size;
@@ -187,6 +188,11 @@
 }
 .fp-art > .fp-icon {
   padding: 28%;
+}
+/* Parts of a drawing turn and grow around their own middle. */
+.fp-art g.fp-an {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .fp-photo {
   background-image: var(--fp-pic);
@@ -317,25 +323,33 @@
   margin-top: 12px;
   color: var(--muted-foreground);
 }
-.fp-formats {
+.fp-which {
   margin-top: 28px;
   border-top: 1px solid var(--border);
 }
-.fp-formats li {
+.fp-which li {
   display: grid;
-  grid-template-columns: minmax(110px, 0.55fr) 1fr 1fr;
+  grid-template-columns: minmax(200px, 0.8fr) 1fr 1fr;
   gap: 4px 24px;
   align-items: baseline;
   padding: 14px 0;
   border-bottom: 1px solid var(--border);
 }
-.fp-formats b {
+.fp-which.fp-formats li {
+  grid-template-columns: minmax(110px, 0.55fr) 1fr 1fr;
+}
+.fp-which b {
   font-size: clamp(22px, 2vw, 30px);
   font-weight: 600;
   letter-spacing: -0.03em;
 }
-.fp-formats span + span {
+.fp-which span + span {
   color: var(--muted-foreground);
+}
+.fp-which a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 .fp-two {
   display: grid;
@@ -475,6 +489,12 @@
   outline-offset: -3px;
 }
 
+@media (max-width: 1100px) {
+  .fp-tools a {
+    font-size: 17px;
+  }
+}
+
 /* Phones and tablets, and anything without a mouse */
 @media (max-width: 999.98px), (hover: none) {
   .fp-names {
@@ -529,6 +549,9 @@
     display: block;
     margin: 0 8px;
   }
+  .fp-col section + section {
+    margin-top: 0;
+  }
   .fp-tools h2 {
     padding: 22px 14px 6px;
     font-size: 16px;
@@ -540,7 +563,10 @@
   }
 }
 @media (max-width: 760px) {
-  .fp-formats li {
+  .fp-which li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fp-which.fp-formats li {
     grid-template-columns: 78px 1fr;
   }
   .fp-formats span + span {

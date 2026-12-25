@@ -49,7 +49,7 @@ const sectionLink = (s: Section) => (hasPage(s) ? s.href : (liveItemsOf(s)[0]?.h
 export function SectionPage({ id }: { id: SectionId }) {
   const s = sectionById(id)!;
   const guide = GUIDE[id];
-  const related = (RELATED[id] ?? []).map((r) => SECTIONS.find((x) => x.id === r)!).filter((r) => liveItemsOf(r).length);
+  const related = (id === "bootstrap" ? [] : RELATED[id]).map((r) => SECTIONS.find((x) => x.id === r)!).filter((r) => liveItemsOf(r).length);
   return (
     <SectionLayout section={id} current={s.href}>
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6">
@@ -123,7 +123,7 @@ export function SectionPage({ id }: { id: SectionId }) {
                 <table className="w-full text-[14.5px]">
                   <thead>
                     <tr className="text-left text-[13px] text-muted-foreground">
-                      <th className="px-4 py-2.5 font-medium">{guide.first ?? "Format"}</th>
+                      <th className="px-4 py-2.5 font-medium">{guide.formats ? "Format" : "Tool"}</th>
                       <th className="px-4 py-2.5 font-medium">Best for</th>
                       <th className="px-4 py-2.5 font-medium">Good to know</th>
                     </tr>

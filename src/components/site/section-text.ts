@@ -2,11 +2,19 @@ import type { SectionId } from "@/tools/sections";
 
 /** The words on the section pages. */
 
-/** "Which format to use" and the like, one for each section. */
-export const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: string; rows?: [string, string, string][] }>> = {
+/** "Which format to use" and the like: a name, what it is best for, and something good to know. */
+export interface Help {
+  h: string;
+  p: string;
+  /** The names are short file formats, not tools. */
+  formats?: boolean;
+  rows: [string, string, string][];
+}
+export const GUIDE: Partial<Record<SectionId, Help>> = {
   image: {
     h: "Which image format to use",
     p: "Each format suits a different job. Pick by where the picture will go.",
+    formats: true,
     rows: [
       ["JPG", "Photos to share or email", "Small files, no transparency"],
       ["PNG", "Logos, screenshots, flat colour", "Keeps transparency and sharp edges"],
@@ -17,7 +25,6 @@ export const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: st
   },
   pdf: {
     h: "Which PDF tool to use",
-    first: "Tool",
     p: "Pick by what you need to do with the file.",
     rows: [
       ["Merge PDF", "Several files that belong together", "Keeps text and links"],
@@ -35,7 +42,6 @@ export const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: st
   text: {
     h: "Which text tool to use",
     p: "Pick by what you need to do with your text.",
-    first: "Tool",
     rows: [
       ["Word counter", "Essays, posts and forms with a limit", "Counts as you type"],
       ["Case converter", "Text typed in caps, or code names", "Title Case to snake_case"],
@@ -47,7 +53,6 @@ export const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: st
   data: {
     h: "Which data tool to use",
     p: "Pick by what you need to do with your file.",
-    first: "Tool",
     rows: [
       ["Combine Excel files", "The same sheet from several people or months", "Matches the columns by name"],
       ["Split a sheet", "One long sheet to share out by branch or month", "A file for each, in a ZIP"],
@@ -64,17 +69,18 @@ export const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: st
   file: {
     h: "Which file tool to use",
     p: "Pick by what you need to do with your files.",
-    first: "Tool",
     rows: [
       ["ZIP maker & opener", "Several files to send as one, or a ZIP to open", "Saves files one at a time"],
+      ["Batch rename", "Hundreds of photos called IMG_0001", "Can use the date a photo was taken"],
       ["File hash", "A download to check before you open it", "MD5, SHA-1, SHA-256, SHA-512"],
+      ["What is this file?", "A file that has no ending or won’t open", "Reads the first bytes, not the name"],
+      ["Duplicate finder", "A folder with too many copies", "Finds photos that look alike too"],
       ["Encrypt a file", "Private files for the cloud or a USB stick", "AES-256, with a password"],
     ],
   },
   media: {
     h: "Which media tool to use",
     p: "Pick by what you need to do with your video or sound.",
-    first: "Tool",
     rows: [
       ["Compress video", "A video too large to send", "Fits it under the size you pick"],
       ["Trim video & audio", "A long file with one good part", "Exact, or fast with no quality lost"],
@@ -85,32 +91,66 @@ export const GUIDE: Partial<Record<SectionId, { h: string; p: string; first?: st
     ],
   },
   creator: {
-    h: "Which link tool to use",
-    p: "Pick by what you want people to do when they tap your link.",
-    first: "Tool",
+    h: "Which creator tool to use",
+    p: "Pick by what you are about to share.",
     rows: [
       ["Link cleaner", "Sharing a link you were sent", "Removes utm_, fbclid and share codes"],
       ["UTM link builder", "Seeing which post or email brought visits", "Same words every time, in lower case"],
       ["WhatsApp link generator", "Chats from your bio, site or a poster", "Opens a chat with your number"],
-      ["Email & SMS link maker", "A Contact us button", "Subject and message filled in"],
       ["Calendar event maker", "Events, classes and launches", "Right time in every time zone"],
-      ["Link extractor", "Every link in a page, email or document", "Duplicates removed, CSV export"],
+      ["Caption helper", "One caption for several apps", "Shows what fits, and what shows before “more”"],
+      ["Thumbnail maker", "A YouTube video that needs clicks", "See it at the sizes people see"],
+      ["Carousel maker", "Tips or a story told in slides", "Pictures for Instagram, a PDF for LinkedIn"],
+      ["Feed planner", "Seeing your grid before you post", "Up to 60 photos, no login"],
+      ["Safe zones", "Text on a vertical video", "Marks what the buttons cover"],
+      ["Vertical video", "A wide video for TikTok, Reels or Shorts", "Pick the part that shows"],
     ],
   },
   research: {
     h: "Which research tool to use",
     p: "Pick by where you are in your study.",
-    first: "Tool",
     rows: [
       ["Sample size calculator", "Before you start: how many people to ask", "Surveys and A/B tests"],
       ["Random groups", "Splitting people into groups or study arms", "Fair shuffle, CSV export"],
-      ["Statistics calculator", "After: what your numbers say", "Averages, spread, t test"],
+      ["Remove personal details", "Data with names in it that you want to share", "Swaps people for codes you can keep"],
+      ["Statistics calculator", "What your numbers say", "Averages, spread, t test"],
+      ["Charts from CSV", "A chart for a paper or a poster", "Error bars, at 300 or 600 dpi"],
+      ["CSV to table", "Results to paste into Word or LaTeX", "Three lines, the way APA asks"],
+      ["Journal figure", "Several pictures as one figure with A, B and C", "Checks the size and dpi a journal wants"],
+      ["Equation editor", "A formula for a paper or slides", "PNG or SVG, and the LaTeX"],
+      ["Citation generator", "References in APA, MLA, Harvard and more", "Finds a paper by its DOI"],
+      ["BibTeX & RIS converter", "Moving references between programs", "Takes out repeats and tidies the keys"],
     ],
   },
-  design: { h: "Colours that stay readable", p: "Text needs a contrast of at least 4.5 to 1 against its background. The colour tools check this, and every colour can go straight into Theme Builder." },
+  design: {
+    h: "Which design tool to use",
+    p: "Pick by what you are making. Text needs a contrast of at least 4.5 to 1 against its background, and the colour tools check it for you.",
+    rows: [
+      ["Color palette", "Colours to match a photo or a logo", "HEX, RGB and HSL, most common first"],
+      ["Contrast checker", "Text on a coloured background", "Suggests the closest colour that passes"],
+      ["Color blindness check", "Charts and maps that use colour", "Shows which colours get mixed up"],
+      ["Gradient generator", "A background for a page or a button", "Up to 8 colours, with no dull grey middle"],
+      ["CSS effects", "Glass, glow and loading shimmer", "A few lines of CSS, nothing to install"],
+      ["Icon Refactor", "An app or a website that needs its icons", "Every size from one image, in a ZIP"],
+      ["SVG optimizer", "Icons saved from a drawing program", "Up to 100 files, checked before and after"],
+      ["Patterns & backgrounds", "A quiet background behind a heading", "12 patterns, as CSS, PNG or SVG"],
+      ["Link preview image", "The picture under a shared link", "1200 × 630, with the tags to copy"],
+    ],
+  },
 };
-/** Sections to go to next. */
-export const RELATED: Partial<Record<SectionId, SectionId[]>> = { image: ["pdf", "design", "creator", "media"], pdf: ["image", "text"], text: ["design", "data"], data: ["text", "file"], file: ["data", "pdf"], media: ["image", "file"], design: ["image", "bootstrap"], creator: ["image", "text"], research: ["data", "text"] };
+/** Folders to open next. */
+export const RELATED: Record<Exclude<SectionId, "bootstrap"> | "ai", string[]> = {
+  image: ["pdf", "design", "creator", "media"],
+  pdf: ["image", "data", "file", "text"],
+  design: ["image", "bootstrap", "creator", "text"],
+  creator: ["image", "media", "design", "text"],
+  data: ["research", "pdf", "text", "file"],
+  text: ["data", "design", "creator", "research"],
+  file: ["pdf", "data", "image", "media"],
+  media: ["creator", "image", "ai", "file"],
+  research: ["data", "text", "pdf", "design"],
+  ai: ["image", "text", "media", "creator"],
+};
 
 const DEFAULT_FAQ: [string, string][] = [
   ["Are my files uploaded?", "No. Every tool runs inside your browser tab, so your files stay on your device."],

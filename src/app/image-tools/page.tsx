@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ImagePage } from "@/components/folder/ImagePage";
+import { FolderPage } from "@/components/folder/FolderPage";
 
 export const metadata: Metadata = {
   title: "Image tools",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ImagePage />;
+  return <FolderPage id="image" />;
 }
