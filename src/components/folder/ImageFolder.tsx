@@ -2,26 +2,15 @@
 
 import { Upload } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { openAskTool } from "@/components/home/AskTool";
-import { DropVeil, FileDialog, useFileDrop } from "@/components/site/FileStart";
-import { setHandoff } from "@/lib/store/handoff";
+import { DropVeil, FileDialog } from "@/components/site/FileStart";
 import { cn } from "@/lib/utils";
-import { kindOf, openWith } from "@/tools/open-with";
-import { liveItemsOf, popularOf, sectionById } from "@/tools/sections";
-import { type OwnPhoto, readPhoto } from "./own-photo";
+import { S, TOOLS } from "./image-tools";
 import { PHOTO_ART } from "./photo-art";
+import { useOwnPhoto } from "./use-own-photo";
 
-const S = sectionById("image")!;
-const POPULAR = popularOf(S).filter((i) => i.live);
-/** The most used first, then the rest in the order of their groups. */
-const TOOLS = [...POPULAR, ...liveItemsOf(S).filter((i) => !POPULAR.includes(i))].map((i) => ({
-  ...i,
-  slug: i.href.slice(1),
-  big: POPULAR.includes(i),
-  group: S.groups.find((g) => g.items.includes(i))!.name,
-}));
 const ALL = "All";
 /** Phones have room for one word on each tab. */
 const SHORT: Record<string, string> = { "Make smaller": "Smaller", "Change format": "Format", "Fix & edit": "Edit", "Make graphics": "Create" };
@@ -48,44 +37,7 @@ export function ImageFolder() {
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState(ALL);
-  const [files, setFiles] = useState<File[]>([]);
-  const [photo, setPhoto] = useState<OwnPhoto | null>(null);
-  /** Files that are asked about in the dialog instead. */
-  const [asking, setAsking] = useState<File[]>([]);
-  const [error, setError] = useState("");
-  /** Counts the choices, so a slow photo never takes the place of a newer one. */
-  const turn = useRef(0);
-
-  const fits = useMemo(() => {
-    if (!files.length) return null;
-    const { tools } = openWith(files, S.id);
-    return { slugs: new Set(tools.map((t) => t.slug)), count: tools.length };
-  }, [files]);
-
-  const clear = () => {
-    turn.current++;
-    setFiles([]);
-    setPhoto(null);
-  };
-  const take = (list: File[], why: string) => {
-    setError(why);
-    if (!list.length) return;
-    clear();
-    const here = openWith(list, S.id).tools.some((t) => TOOLS.some((x) => x.slug === t.slug));
-    // Other kinds of files, and pictures no image tool can open, get the list of tools that can.
-    if (!here || !list.every((f) => kindOf(f) === "image")) return setAsking(list);
-    const mine = turn.current;
-    setFiles(list);
-    readPhoto(list[0]).then(
-      (p) => (mine === turn.current ? setPhoto(p) : URL.revokeObjectURL(p.url)),
-      () => {
-        if (mine !== turn.current) return;
-        clear();
-        setError("This browser can't show that picture. Try a JPG or PNG.");
-      },
-    );
-  };
-  const over = useFileDrop(take);
+  const { files, photo, fits, error, over, asking, setAsking, take, clear, what, vars, sample, bring } = useOwnPhoto();
 
   useEffect(() => {
     if (!photo) return;
@@ -94,7 +46,6 @@ export function ImageFolder() {
       const { top, bottom, width } = p.getBoundingClientRect();
       if (width && top < innerHeight && bottom > 0) play(p, k++ * 0.03);
     }
-    return () => URL.revokeObjectURL(photo.url);
   }, [photo]);
 
   // Each picture shows its change once when it comes into view. Phones have no pointer to ask for it.
@@ -133,8 +84,6 @@ export function ImageFolder() {
   };
 
   const one = files.length === 1;
-  const what = one ? "photo" : `${files.length} photos`;
-  const vars = photo ? ({ "--fp-pic": `url("${photo.url}")`, "--fp-cut": `url("${photo.url}")`, "--fp-dots": `url("${photo.dots}")`, ...(!photo.clear && { "--fp-mask": "var(--fp-oval)" }) } as CSSProperties) : undefined;
 
   return (
     <div style={vars}>
@@ -202,18 +151,17 @@ export function ImageFolder() {
       <section className="fp-folder" aria-label="Tools">
         <ul ref={grid} className="fp-grid">
           {TOOLS.map((t) => {
-            const fit = fits?.slugs.has(t.slug);
             return (
               <li key={t.slug} hidden={tab !== ALL && t.group !== tab} className={cn(t.big && "fp-big")}>
                 <Link
                   href={t.href}
                   className="fp-paper"
-                  onClick={() => fit && setHandoff(files)}
+                  onClick={() => bring(t.slug)}
                   onPointerEnter={(e) => e.pointerType === "mouse" && play(e.currentTarget)}
                   onFocus={(e) => e.currentTarget.matches(":focus-visible") && play(e.currentTarget)}
                 >
                   {/* A tool that can't open the photo keeps the balloon, and opens empty. */}
-                  <div className="fp-art" data-sample={(fits && !fit) || undefined} aria-hidden="true">
+                  <div className="fp-art" data-sample={sample(t.slug) || undefined} aria-hidden="true">
                     {PHOTO_ART[t.slug] ?? <t.icon className="fp-icon" />}
                   </div>
                   <div>

@@ -1,6 +1,6 @@
 import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { shadesOf } from "@/components/home/shades";
@@ -14,13 +14,13 @@ import "./folder-page.css";
 const GUIDES = ["photos-for-online-forms", "remove-private-details", "phone-photos-to-pdf"].map((slug) => getGuide(slug)!);
 
 /** The Image tools page: the open Image folder with a paper for each tool, and some help below it. */
-export function ImagePage() {
+export function ImagePage({ children = <ImageFolder /> }: { children?: ReactNode }) {
   const formats = GUIDE.image!;
   return (
     <>
       <HomeBar />
       <main id="main" className="fp" style={shadesOf("image") as CSSProperties}>
-        <ImageFolder />
+        {children}
         <div className="fp-ad">
           <Ad />
         </div>
