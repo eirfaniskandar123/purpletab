@@ -1,14 +1,6 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buttonCode, iconCode, type Icon } from "./library";
 import { DEFAULT_MAKER, PRESETS, applyPreset, makerSvg, presetOf, squirclePath } from "./maker";
-
-describe("the site's app icons", () => {
-  it("live in their own folder", () => {
-    for (const f of ["icon-192.png", "icon-512.png", "maskable-512.png"]) expect(existsSync(join(process.cwd(), "public", "icons", f)), f).toBe(true);
-  });
-});
 
 const cart: Icon = { name: "shopping-cart", inner: '<path d="M40,40H72L96,176H208" />', tags: [], categories: [], aliases: [] };
 

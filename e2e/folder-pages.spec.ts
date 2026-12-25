@@ -115,3 +115,38 @@ test.describe("each folder on a phone", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     });
 });
+
+for (const width of [320, 360, 402])
+  test(`section pages at ${width} px: the folder keeps one height and shows every description in full`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const context = await browser.newContext({ viewport: { width, height: 740 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    for (const id of ["image", "pdf", "design", "creator", "data", "text", "file", "media", "research", "ai"]) {
+      await page.goto(`/${id}-tools`);
+      await expect(page.locator(".fp-tools a[data-on]")).toHaveCount(1);
+      const seen = await page.evaluate(async () => {
+        const stage = document.querySelector(".fp-stage")!;
+        const heights = new Set<number>();
+        const picked = new Set<string>();
+        const cut: string[] = [];
+        const rows = [...document.querySelectorAll(".fp-tools a")];
+        for (const row of rows) {
+          // The folder moves with the page until it sticks, so this takes a few steps near the top.
+          for (let i = 0; i < 20; i++) {
+            const left = row.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 58;
+            scrollBy({ top: left, behavior: "instant" });
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            if (Math.abs(left) < 2) break;
+          }
+          const name = document.querySelector(".fp-tools a[data-on]")!.textContent!;
+          const text = document.querySelector(".fp-stage-front p")!;
+          picked.add(name);
+          heights.add(Math.round(stage.getBoundingClientRect().height));
+          if (text.scrollHeight > text.clientHeight + 1) cut.push(name);
+        }
+        return { heights: heights.size, cut, missed: rows.length - picked.size };
+      });
+      expect(seen, id).toEqual({ heights: 1, cut: [], missed: 0 });
+    }
+    await context.close();
+  });

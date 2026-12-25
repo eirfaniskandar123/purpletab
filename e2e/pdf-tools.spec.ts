@@ -88,12 +88,10 @@ test("PDF to JPG: pick pages and download them as a ZIP", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("PDF section: has its own page and a navbar item", async ({ page }) => {
+test("PDF section: has its own page and opens its tools", async ({ page }) => {
   await page.goto("/pdf-tools");
   await expect(page.getByRole("heading", { level: 1, name: "PDF tools" })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "PDF", exact: true })).toBeVisible();
-  const side = page.getByRole("complementary", { name: "PDF tools" });
-  await side.getByRole("link", { name: "Merge PDF" }).click();
+  await page.locator(".fp-tools").getByRole("link", { name: "Merge PDF" }).click();
   await expect(page).toHaveURL(/\/merge-pdf$/);
 });
 

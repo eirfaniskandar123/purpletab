@@ -58,12 +58,10 @@ test("JSON formatter: keeps numbers, points at mistakes, downloads", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("Text & code section: has its own page and sits under More", async ({ page }) => {
+test("Text & code section: has its own page and opens its tools", async ({ page }) => {
   await page.goto("/text-tools");
   await expect(page.getByRole("heading", { level: 1, name: "Text & code tools" })).toBeVisible();
-  const side = page.getByRole("complementary", { name: "Text & code tools" });
-  await side.locator("summary", { hasText: "Developer" }).click();
-  await side.getByRole("link", { name: "JSON formatter" }).click();
+  await page.locator(".fp-tools").getByRole("link", { name: "JSON formatter" }).click();
   await expect(page).toHaveURL(/\/json-formatter$/);
 });
 

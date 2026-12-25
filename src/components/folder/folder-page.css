@@ -620,6 +620,27 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Small phones: the folder stays one height for every tool, so the list doesn't move under a finger. */
+@media (max-width: 389.98px) {
+  .fp-stage {
+    min-height: 164px;
+  }
+  .fp-stage-front p {
+    -webkit-line-clamp: 5;
+  }
+}
+@media (max-width: 339.98px) {
+  .fp-stage {
+    min-height: 184px;
+  }
+  .fp-stage-front b {
+    font-size: 18px;
+  }
+  .fp-stage-front p {
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fp *,
   .fp *::before {
