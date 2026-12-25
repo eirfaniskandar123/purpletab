@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SectionPage } from "@/components/site/SectionPage";
+import { FolderPage } from "@/components/folder/FolderPage";
 
 export const metadata: Metadata = {
   title: "Design tools",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SectionPage id="design" />;
+  return <FolderPage id="design" />;
 }

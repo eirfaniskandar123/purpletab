@@ -22,7 +22,8 @@ export function FolderNames({ view }: { view: FolderView }) {
     setFiles(dropped);
   });
   const [on, setOn] = useState<string | null>(null);
-  const tool = view.columns.flat().flatMap((g) => g.tools).find((t) => t.slug === on);
+  const tools = view.columns.flat().flatMap((g) => g.tools);
+  const tool = tools.find((t) => t.slug === on);
   const title = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -105,7 +106,7 @@ export function FolderNames({ view }: { view: FolderView }) {
             <p>{tool ? tool.short : "Point at a name to see what it does."}</p>
           </div>
         </div>
-        <div ref={list} className="fp-tools" data-columns={view.columns.length} onPointerLeave={() => point(null, 160)}>
+        <div ref={list} className="fp-tools" data-columns={view.columns.length} data-few={tools.length < 8 || undefined} onPointerLeave={() => point(null, 160)}>
           <i ref={block} className="fp-block" aria-hidden="true" />
           {view.columns.map((column) => (
             <div key={column[0].name} className="fp-col">

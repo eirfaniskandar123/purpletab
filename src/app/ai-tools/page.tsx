@@ -1,11 +1,8 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ToolTile } from "@/components/site/ToolTile";
+import { FolderPage } from "@/components/folder/FolderPage";
 import { GuideParts } from "@/components/tool/ToolGuide";
-import { Badge } from "@/components/ui/badge";
 import { AI_GUIDE } from "@/tools/guides";
-import { AI_HREF, AI_ICON, AI_TOOLS } from "@/tools/ai-tools";
+import { AI_HREF } from "@/tools/ai-tools";
 
 export const metadata: Metadata = {
   title: "AI tools: free, in your browser, no upload",
@@ -21,54 +18,21 @@ const EXPECT = [
 
 export default function Page() {
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 pb-16 pt-8 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-foreground">
-          Home
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page" className="text-foreground">
-          AI tools
-        </span>
-      </nav>
-      <div className="motion-enter flex flex-wrap items-center gap-4">
-        <ToolTile icon={AI_ICON} size="lg" />
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-1">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI tools</h1>
-          <p className="max-w-prose text-muted-foreground">Tools that understand your pictures and sound. The AI runs in your browser, so your files stay on your device.</p>
-        </div>
-      </div>
-      <ul className="grid gap-4 md:grid-cols-2">
-        {AI_TOOLS.map((t) => (
-          <li key={t.slug}>
-            <Link href={`/${t.slug}`} className="motion-lift flex h-full items-start gap-4 rounded-2xl border border-border bg-card p-5">
-              <ToolTile icon={t.icon} />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-semibold">{t.name}</h2>
-                  {t.slug !== "remove-background" && <Badge variant="outline">New</Badge>}
-                </span>
-                <span className="text-sm leading-relaxed text-muted-foreground">{t.slug === "remove-background" ? "Cut out the subject of a photo." : t.short}</span>
-              </span>
-              <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <section aria-labelledby="expect" className="flex flex-col gap-4">
-        <h2 id="expect" className="text-xl font-semibold">
-          What to expect
-        </h2>
-        <dl className="grid gap-x-8 gap-y-5 md:grid-cols-3">
+    <FolderPage id="ai">
+      <section className="fp-sec">
+        <h2>What to expect</h2>
+        <ul className="fp-which fp-expect">
           {EXPECT.map(([t, d]) => (
-            <div key={t} className="flex flex-col gap-1">
-              <dt className="font-semibold">{t}</dt>
-              <dd className="text-sm leading-relaxed text-muted-foreground">{d}</dd>
-            </div>
+            <li key={t}>
+              <b>{t}</b>
+              <span>{d}</span>
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
-      <GuideParts parts={AI_GUIDE} />
-    </div>
+      <div className="fp-help">
+        <GuideParts parts={AI_GUIDE} />
+      </div>
+    </FolderPage>
   );
 }

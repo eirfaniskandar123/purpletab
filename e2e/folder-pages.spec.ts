@@ -63,3 +63,55 @@ test.describe("on a phone", () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
   });
 });
+
+const PAGES: [string, string, number][] = [
+  ["/image-tools", "Image tools", 26],
+  ["/pdf-tools", "PDF tools", 16],
+  ["/design-tools", "Design tools", 12],
+  ["/creator-tools", "Creator tools", 26],
+  ["/data-tools", "Excel & data tools", 16],
+  ["/text-tools", "Text & code tools", 20],
+  ["/file-tools", "File tools", 6],
+  ["/media-tools", "Media tools", 12],
+  ["/research-tools", "Research tools", 11],
+  ["/ai-tools", "AI tools", 4],
+];
+
+for (const [path, title, count] of PAGES) {
+  test(`${title}: every name fits, its picture shows, and the page has one bar and one footer`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(names(page)).toHaveCount(count);
+    await expect(page.getByRole("banner")).toHaveCount(1);
+    await expect(page.getByRole("contentinfo")).toHaveCount(1);
+    await expect(page.locator(".fp-next a")).toHaveCount(4);
+    const last = names(page).last();
+    await expect(async () => {
+      await page.mouse.move(2, 2);
+      await last.hover();
+      await expect(said(page)).toHaveText(await last.innerText(), { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+    // A drawing, not the tool's icon.
+    await expect(page.locator(".fp-stage .fp-icon")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
+    // No name runs into the next column or under the folder.
+    const over = await page.evaluate(() => {
+      const folder = document.querySelector(".fp-stage")!.getBoundingClientRect().left;
+      return [...document.querySelectorAll<HTMLElement>(".fp-tools a")].filter((a) => a.scrollWidth > a.clientWidth || a.getBoundingClientRect().right > folder).map((a) => a.textContent);
+    });
+    expect(over).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test.describe("each folder on a phone", () => {
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+  for (const [path, title] of PAGES)
+    test(`${title}: starts with the first name, and nothing runs off the side`, async ({ page }) => {
+      await page.goto(path);
+      await expect(said(page)).toHaveText(await names(page).first().innerText(), { timeout: 20_000 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    });
+});

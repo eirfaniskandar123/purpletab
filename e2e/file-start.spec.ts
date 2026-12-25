@@ -16,8 +16,13 @@ async function pdf(name: string): Promise<Upload> {
   return { name, mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) };
 }
 
-const choose = (page: Page, files: Upload[]) => page.locator('main input[type="file"], input[type="file"]').first().setInputFiles(files);
 const panel = (page: Page) => page.getByRole("dialog");
+/** Drops the files on the page, once it listens. */
+const give = (page: Page, files: Upload[]) =>
+  expect(async () => {
+    await drop(page, files);
+    await expect(panel(page)).toBeVisible({ timeout: 1000 });
+  }).toPass();
 
 const CASES: [string, string, () => Promise<Upload[]> | Upload[]][] = [
   ["a picture", "/pdf-tools", () => [pngWithBox("photo.png")]],
@@ -39,7 +44,7 @@ for (const [what, from, make] of CASES) {
     const errors = watchErrors(page);
     const files = await make();
     await page.goto(from);
-    await choose(page, files);
+    await give(page, files);
     const more = panel(page).getByRole("button", { name: /^Show all/ });
     if (await more.isVisible()) await more.click();
     const tiles = panel(page).getByRole("listitem");
@@ -47,7 +52,7 @@ for (const [what, from, make] of CASES) {
     expect(names.length).toBeGreaterThan(2);
     for (const name of names) {
       await page.goto(from);
-      await choose(page, files);
+      await give(page, files);
       if (await more.isVisible()) await more.click();
       await tiles.filter({ has: page.locator("b", { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\&]/g, "\\$&")}$`) }) }).getByRole("button").click();
       await expect(page, name).not.toHaveURL((u) => u.pathname === from);
@@ -73,11 +78,7 @@ for (const [what, from, make] of CASES) {
 
 test("dropping anywhere on the page asks what to do, with the section's tools first", async ({ page }) => {
   await page.goto("/pdf-tools");
-  await page.getByRole("button", { name: "Choose files" }).waitFor();
-  await expect(async () => {
-    await drop(page, [pngWithBox("photo.png")]);
-    await expect(panel(page)).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await give(page, [pngWithBox("photo.png")]);
   await expect(panel(page)).toContainText("photo.png");
   await expect(panel(page)).toContainText("What do you want to do with it?");
   const first = panel(page).getByRole("listitem").first().getByRole("button");
@@ -85,7 +86,7 @@ test("dropping anywhere on the page asks what to do, with the section's tools fi
   await expect(first).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Choose files" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   // Nothing was handed over, so a tool opened later starts empty.
   await page.getByRole("main").getByRole("link", { name: /^Image to PDF/ }).first().click();
   await expect(page.getByText("Drop images to turn into a PDF")).toBeVisible({ timeout: 20_000 });
@@ -93,7 +94,6 @@ test("dropping anywhere on the page asks what to do, with the section's tools fi
 
 test("shows where to drop while a file is over the page", async ({ page }) => {
   await page.goto("/pdf-tools");
-  await page.getByRole("button", { name: "Choose files" }).waitFor();
   const veil = page.locator("[data-drop-here]");
   await expect(async () => {
     await page.locator("footer").first().evaluate((el) => {
@@ -136,7 +136,7 @@ test("mixed files and files that are too big get a plain answer", async ({ page 
   await expect(panel(page)).toContainText("Some tools aren't listed because this file is too big for them.");
 });
 
-test("a pasted picture opens the panel, and pasted text stays in the filter box", async ({ page }) => {
+test("a pasted picture opens the panel, and pasted text stays in the search box", async ({ page }) => {
   await page.goto("/pdf-tools");
   const paste = (on: string) =>
     page.locator(on).first().evaluate((el) => {
@@ -145,9 +145,14 @@ test("a pasted picture opens the panel, and pasted text stays in the filter box"
       data.setData("text/plain", "hello");
       el.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, clipboardData: data }));
     });
-  await page.getByLabel("Filter PDF tools").first().waitFor();
-  await paste('input[type="search"]');
+  await expect(async () => {
+    await paste("main");
+    await expect(panel(page)).toContainText("shot.png", { timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
-  await paste("main");
-  await expect(panel(page)).toContainText("shot.png");
+  await page.keyboard.press("Control+k");
+  await panel(page).locator("input").first().waitFor();
+  await paste('[role="dialog"] input');
+  await expect(page.getByText("shot.png")).toHaveCount(0);
 });

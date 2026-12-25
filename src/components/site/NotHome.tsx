@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 
 /** Pages with the homepage's bar and footer. They bring their own, and mark their main part between the two. */
-const OWN = ["/", "/image-tools", "/pdf-tools"];
+const OWN = ["/", ...["image", "pdf", "design", "creator", "ai", "data", "text", "file", "media", "research"].map((id) => `/${id}-tools`)];
 
 /** The usual top bar and footer, on every other page. */
 export function NotHome({ children }: { children: React.ReactNode }) {

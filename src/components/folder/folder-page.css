@@ -62,7 +62,7 @@
 /* The names, and one picture in a folder */
 .fp-names {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(360px, 33vw, 620px);
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 33vw, 620px);
   grid-template-rows: auto 1fr;
   column-gap: clamp(32px, 4vw, 72px);
   align-items: start;
@@ -100,6 +100,11 @@
   letter-spacing: -0.025em;
   white-space: nowrap;
   transition: color 0.12s;
+}
+/* A folder with few tools has room for larger names. */
+.fp-tools[data-few] a {
+  height: clamp(46px, 7.6svh, 72px);
+  font-size: clamp(23px, 2.35vw, 42px);
 }
 .fp-tools a[data-on] {
   color: var(--on);
@@ -351,10 +356,39 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
+.fp-which.fp-expect li {
+  grid-template-columns: minmax(240px, 0.6fr) 1fr;
+}
+/* Longer help, in two columns of text. */
+.fp-help {
+  padding: clamp(40px, 5vw, 72px) var(--pad) 0;
+}
+.fp-help > div {
+  display: block;
+  columns: 2 440px;
+  column-gap: clamp(40px, 6vw, 96px);
+}
+.fp-help section {
+  margin-bottom: 44px;
+  break-inside: avoid;
+}
+.fp-help h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: -0.03em;
+}
 .fp-two {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(40px, 6vw, 96px);
+}
+/* Without guides, the questions stand beside their heading. */
+.fp-two > :only-child {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.fp-two > :only-child .fp-list {
+  margin-top: 0;
 }
 .fp-list {
   margin-top: 22px;
@@ -489,7 +523,7 @@
   outline-offset: -3px;
 }
 
-@media (max-width: 1100px) {
+@media (min-width: 1000px) and (max-width: 1100px) and (hover: hover) {
   .fp-tools a {
     font-size: 17px;
   }
@@ -556,7 +590,8 @@
     padding: 22px 14px 6px;
     font-size: 16px;
   }
-  .fp-tools a {
+  .fp-tools a,
+  .fp-tools[data-few] a {
     height: 50px;
     padding: 0 14px;
     font-size: 24px;
@@ -564,6 +599,9 @@
 }
 @media (max-width: 760px) {
   .fp-which li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fp-which.fp-expect li {
     grid-template-columns: minmax(0, 1fr);
   }
   .fp-which.fp-formats li {
@@ -574,6 +612,9 @@
   }
   .fp-two {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .fp-two > :only-child {
+    row-gap: 22px;
   }
   .fp-next {
     grid-template-columns: repeat(2, minmax(0, 1fr));

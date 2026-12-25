@@ -1,10 +1,13 @@
 import { Blocks, Smile, SwatchBook } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CopyButton } from "@/components/ui-library/Code";
 import { UI_COMPONENTS } from "@/lib/ui-theme/components";
 import { RELEASES, UI_RELEASE } from "@/lib/ui-theme/versions";
+import { Ad } from "./Ad";
 import { SectionLayout } from "./SectionLayout";
-import { Ad, H2 } from "./SectionPage";
+
+const H2 = ({ children }: { children: ReactNode }) => <h2 className="mb-3 mt-10 text-xl font-semibold tracking-tight">{children}</h2>;
 
 const SETUP = `<link rel="stylesheet" href="css/ui.css">\n<script src="js/ui.js" defer></script>`;
 

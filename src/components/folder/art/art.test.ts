@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { liveItemsOf, sectionById } from "@/tools/sections";
+import { AI_TOOLS } from "@/tools/ai-tools";
+import { liveItemsOf, SECTIONS } from "@/tools/sections";
 
 const DIR = "src/components/folder/art/";
 
@@ -10,7 +11,7 @@ describe("the pictures in the folders", () => {
     const drawn = readdirSync(DIR)
       .filter((f) => f.endsWith(".tsx"))
       .flatMap((f) => [...(readFileSync(DIR + f, "utf8").split(/export const [A-Z]+_ART[^\n]*/)[1] ?? "").matchAll(/^ {2}"?([a-z][a-z0-9-]*)"?: /gm)].map((m) => m[1]));
-    const tools = (["image", "pdf"] as const).flatMap((id) => liveItemsOf(sectionById(id)!).map((i) => i.href.slice(1)));
+    const tools = [...SECTIONS.filter((s) => s.id !== "bootstrap").flatMap((s) => liveItemsOf(s).map((i) => i.href.slice(1))), ...AI_TOOLS.map((t) => t.slug)];
     expect(drawn.sort()).toEqual([...new Set(tools)].sort());
   });
 });

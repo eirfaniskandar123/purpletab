@@ -59,11 +59,11 @@ Each tool turns its settings into one `ImageJob` (`src/lib/image/types.ts`):
 
 ### Handoff (`src/lib/store/handoff.ts`)
 
-"Continue with" and the drop zones on the home and section pages store `File` objects in memory and navigate client-side. The next tool reads them on mount with `useHandoff`. Nothing is persisted.
+"Continue with" and files dropped on the homepage or a section page store `File` objects in memory and navigate client-side. The next tool reads them on mount with `useHandoff`. Nothing is persisted.
 
-The Image tools page (`src/components/folder`) shows the names of the tools beside one photo in a folder. It has the homepage's bar and footer, listed in `NotHome.tsx`. Pointing at a name shows what that tool does to the photo. On phones the photo stays at the top, and scrolling picks the name. Each tool's picture is in `photo-art.tsx`, and a unit test fails if one is missing.
+The section pages and the AI tools page (`src/components/folder`) show the names of the tools beside one picture in a folder. Bootstrap+ has its own page. They have the homepage's bar and footer, listed in `NotHome.tsx`. Pointing at a name shows what that tool does. On phones the picture stays at the top, and scrolling picks the name. `folders.tsx` puts each page together on the server and says which groups go in which column. The pictures are drawn in `art/`, one for each tool, and a unit test fails if one is missing.
 
-`src/tools/open-with.ts` decides which tools can open the dropped files, and `FileStart.tsx` shows them. A new tool that takes files needs `accept` in the registry or a line in `OPENS`, and must call `useHandoff`.
+`src/tools/open-with.ts` decides which tools can open the dropped files, and `FileDialog` in `FileStart.tsx` shows them. A new tool that takes files needs `accept` in the registry or a line in `OPENS`, and must call `useHandoff`.
 
 ### Remove metadata
 

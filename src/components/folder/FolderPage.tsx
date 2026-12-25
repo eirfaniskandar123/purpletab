@@ -87,12 +87,13 @@ export function FolderPage({ id, children }: { id: FolderId; children?: ReactNod
           <h2>Open another folder</h2>
           <div className="fp-next">
             {next.map((f) => (
-              <Link key={f.id} href={f.href} aria-label={`${f.title}, ${f.count} tools`} style={shadesOf(f.id) as CSSProperties}>
+              <Link key={f.id} href={f.href} aria-label={f.id === "bootstrap" ? undefined : `${f.title}, ${f.count} tools`} style={shadesOf(f.id) as CSSProperties}>
                 <i className="fp-next-back" />
                 <i className="fp-next-sheet" />
                 <i className="fp-next-sheet" />
                 <i className="fp-next-front" />
-                <em>{f.count}</em>
+                {/* Bootstrap+ holds components, so a number of tools says little. */}
+                {f.id !== "bootstrap" && <em>{f.count}</em>}
                 <b>{f.title}</b>
               </Link>
             ))}

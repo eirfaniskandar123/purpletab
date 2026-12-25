@@ -107,53 +107,6 @@ export function FileDialog({ files, section, onClose, onReturn }: { files: File[
   );
 }
 
-/**
- * Drop files anywhere on the page, choose them or paste them, then pick what to do with them.
- * The tool opens with the files already in it. On a section's page, that section's tools come first.
- */
-export function FileStart({ section, title, note, className }: { section?: SectionId; title: string; note: string; className?: string }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<File[]>([]);
-  const [error, setError] = useState("");
-  const over = useFileDrop((list, why) => {
-    setError(why);
-    setFiles(list);
-  });
-
-  return (
-    <div className={cn("rounded-2xl border bg-card px-5 py-8 text-center transition-colors", over ? "border-foreground" : "border-border", className)}>
-      <input
-        ref={input}
-        type="file"
-        multiple
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(e) => {
-          setError("");
-          setFiles(Array.from(e.target.files ?? []));
-          e.target.value = "";
-        }}
-      />
-      <Upload className="mx-auto size-7 text-muted-foreground" aria-hidden="true" />
-      <p className="mt-2 text-lg font-semibold">{title}</p>
-      <Button className="mt-3 px-5 text-base" onClick={() => input.current?.click()}>
-        Choose files
-      </Button>
-      <p className="mt-3 text-[13px] text-muted-foreground">
-        {note} <span className="pointer-coarse:hidden">You can drop anywhere on this page.</span>
-      </p>
-      {error && (
-        <p role="alert" className="mx-auto mt-3 max-w-md text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <DropVeil over={over} />
-      <FileDialog files={files} section={section} onClose={() => setFiles([])} onReturn={() => input.current?.parentElement?.querySelector("button")?.focus()} />
-    </div>
-  );
-}
-
 function Panel({ files, section, onReturn }: { files: File[]; section?: SectionId; onReturn: () => void }) {
   const router = useRouter();
   const list = useRef<HTMLUListElement>(null);

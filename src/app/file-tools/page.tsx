@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SectionPage } from "@/components/site/SectionPage";
+import { FolderPage } from "@/components/folder/FolderPage";
 
 export const metadata: Metadata = {
   title: "File tools: ZIP, checksums and encryption",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SectionPage id="file" />;
+  return <FolderPage id="file" />;
 }
