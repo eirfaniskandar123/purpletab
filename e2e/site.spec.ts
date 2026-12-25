@@ -232,7 +232,10 @@ test("navbar: hovering a section previews it and blurs the page; clicking opens 
   await page.keyboard.press("Escape");
   await bar.getByRole("link", { name: "Design", exact: true }).click();
   await expect(page).toHaveURL(/\/design-tools$/);
-  await expect(bar.getByRole("link", { name: "Design", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design tools");
+  // The folder pages have the homepage's bar. This one marks the section you are in.
+  await page.goto("/bootstrap");
+  await expect(bar.getByRole("link", { name: "Bootstrap+", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("tool pages have their section's sidebar", async ({ page }) => {
