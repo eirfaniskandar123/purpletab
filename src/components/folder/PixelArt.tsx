@@ -2,11 +2,12 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { noise } from "@/components/home/behind/scene";
-import type { ImageTool } from "../image-tools";
-import { PHOTO_ART } from "../photo-art";
+import type { ImageTool } from "./image-tools";
+import { PHOTO_ART } from "./photo-art";
 
 const COLS = 16;
 const ROWS = 12;
+/** How long the squares take to cover the picture, and again to clear. */
 const HALF = 170;
 /** The folder's blues. */
 const BLUES = [
@@ -16,17 +17,8 @@ const BLUES = [
   [168, 207, 255],
 ];
 
-/** What a tool does to the photo. Without a tool it is the photo as it was. */
-export function Art({ tool, sample }: { tool: ImageTool | null; sample: boolean }) {
-  return (
-    <div className="fp-art fp-play" data-sample={sample || undefined} style={{ "--fp-wait": "0.1s" } as CSSProperties} aria-hidden="true">
-      {tool ? (PHOTO_ART[tool.slug] ?? <tool.icon className="fp-icon" />) : <i className="fp-photo" style={{ inset: 0 }} />}
-    </div>
-  );
-}
-
-/** The same, and one picture turns into the next in squares. */
-export function PixelArt({ tool, sample }: { tool: ImageTool | null; sample: (slug: string) => boolean }) {
+/** What a tool does to the photo. Without a tool it is the photo as it was. One picture turns into the next in squares. */
+export function PixelArt({ tool }: { tool: ImageTool | null }) {
   const [shown, setShown] = useState(tool);
   const canvas = useRef<HTMLCanvasElement>(null);
   const now = useRef({ to: tool, start: 0, frame: 0 });
@@ -64,9 +56,11 @@ export function PixelArt({ tool, sample }: { tool: ImageTool | null; sample: (sl
   useEffect(() => () => cancelAnimationFrame(now.current.frame), []);
 
   return (
-    <div className="fi-pix">
-      <Art key={shown?.slug ?? "photo"} tool={shown} sample={!!shown && sample(shown.slug)} />
-      <canvas ref={canvas} width={COLS} height={ROWS} aria-hidden="true" />
+    <div className="fp-pix">
+      <div key={shown?.slug ?? "photo"} className="fp-art fp-play" style={{ "--fp-wait": "0.1s" } as CSSProperties}>
+        {shown ? (PHOTO_ART[shown.slug] ?? <shown.icon className="fp-icon" />) : <i className="fp-photo" style={{ inset: 0 }} />}
+      </div>
+      <canvas ref={canvas} width={COLS} height={ROWS} />
     </div>
   );
 }

@@ -1,14 +1,12 @@
 import { liveItemsOf, popularOf, sectionById } from "@/tools/sections";
 
 export const S = sectionById("image")!;
-const POPULAR = popularOf(S).filter((i) => i.live);
-/** The most used first, then the rest in the order of their groups. */
-export const TOOLS = [...POPULAR, ...liveItemsOf(S).filter((i) => !POPULAR.includes(i))].map((i) => ({
-  ...i,
-  slug: i.href.slice(1),
-  big: POPULAR.includes(i),
-  group: S.groups.find((g) => g.items.includes(i))!.name,
-}));
+const POPULAR = popularOf(S);
+export const TOOLS = liveItemsOf(S).map((i) => ({ ...i, slug: i.href.slice(1) }));
 export type ImageTool = (typeof TOOLS)[number];
 /** Each group starts with its most used tools. */
-export const GROUPS = S.groups.map((g) => ({ name: g.name, tools: TOOLS.filter((t) => t.group === g.name) }));
+export const GROUPS = S.groups.map((g) => {
+  const tools = TOOLS.filter((t) => g.items.some((i) => i.href === t.href));
+  const top = (t: ImageTool) => POPULAR.some((p) => p.href === t.href);
+  return { name: g.name, tools: [...tools.filter(top), ...tools.filter((t) => !top(t))] };
+});

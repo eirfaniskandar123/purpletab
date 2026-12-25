@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * The small picture on each paper of the Image folder: the same photo, changed by that tool.
- * The photo comes from CSS variables (folder-page.css), so a visitor's own photo can take the balloon's place.
- * `an` names the movement that plays once when the paper comes into view. Sizes are parts of the picture (% and cqw).
+ * The picture of each tool on the Image tools page: the same photo, changed by that tool.
+ * The photo comes from CSS variables (folder-page.css).
+ * `an` names the movement that plays once when the picture shows. Sizes are parts of the picture (% and cqw).
  */
 type Style = CSSProperties;
 type Move = "grow" | "shrink" | "show" | "rise" | "wipe" | "turn" | "fill" | "cut" | "slide" | "gone" | "tip";

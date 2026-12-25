@@ -40,5 +40,5 @@ export function Ground({ id }: { id: string }) {
       mode.disconnect();
     };
   }, [id]);
-  return <canvas ref={ref} className="fi-ground" aria-hidden="true" />;
+  return <canvas ref={ref} className="fp-ground" aria-hidden="true" />;
 }

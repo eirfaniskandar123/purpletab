@@ -2,16 +2,9 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { PencilLine, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { REQUEST_MAX, requestMail } from "@/lib/request";
 import { CONTACT_EMAIL } from "@/lib/site";
-
-const OPEN_EVENT = "localtab:ask-tool";
-
-/** Goes to the footer and opens its request form. Used by "Missing a tool?" higher up the page. */
-export function openAskTool() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
-}
 
 /**
  * "Request a tool": a button, and a small form that opens above it. `onWords` gets what is being written while the form is
@@ -38,19 +31,6 @@ export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; 
     }
     onWords(on && !filed ? text : "");
   };
-  const box = useRef<HTMLDivElement>(null);
-  const latest = useRef(turn);
-  useEffect(() => {
-    latest.current = turn;
-  });
-  useEffect(() => {
-    const onAsk = () => {
-      box.current!.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      latest.current(true);
-    };
-    window.addEventListener(OPEN_EVENT, onAsk);
-    return () => window.removeEventListener(OPEN_EVENT, onAsk);
-  }, []);
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) {
@@ -71,7 +51,7 @@ export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; 
 
   return (
     <Dialog.Root open={open} onOpenChange={turn} modal={false}>
-      <div ref={box} className="ask">
+      <div className="ask">
         <Dialog.Trigger className="ask-button">
           <PencilLine aria-hidden="true" />
           Request a tool
