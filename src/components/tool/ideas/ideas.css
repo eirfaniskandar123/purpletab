@@ -1,0 +1,540 @@
+/* Tool pages, three designs to compare. Only until one is chosen. */
+.ti-page {
+  position: relative;
+}
+.ti-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  justify-content: center;
+  padding: 6px 8px;
+  background: #0f1115;
+  color: #b9c0ca;
+  font-size: 14px;
+}
+.ti-switch span {
+  display: flex;
+}
+.ti-switch a {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.ti-switch a:hover {
+  color: #fff;
+}
+.ti-switch a[aria-current] {
+  background: #fff;
+  color: #0f1115;
+  font-weight: 600;
+}
+
+.ti {
+  padding-inline: var(--pad);
+}
+.ti-head h1 {
+  font-size: clamp(34px, 4.2vw, 60px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.ti-head p {
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: clamp(16px, 1.25vw, 19px);
+}
+.ti-back {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--on);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ti-back svg {
+  width: 17px;
+  transition: transform 0.2s var(--motion-ease-out);
+}
+.ti-back:hover svg {
+  transform: translateX(-4px);
+}
+.ti a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* The tool */
+.ti-work {
+  min-width: 0;
+}
+.ti-work .motion-enter {
+  animation: none;
+}
+/* "Need something else?": the way back stands on the folder. */
+.ti-work > div > [data-start] ~ p:last-child {
+  display: none;
+}
+.ti-work [data-start] {
+  border: 0;
+  background: none;
+}
+.ti-work [data-start] .drop-icon {
+  display: none;
+}
+.ti-work [data-start] button {
+  height: 52px;
+  padding-inline: 26px;
+  font-size: 17px;
+}
+.ti-work .dz-title {
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: -0.03em;
+}
+.ti-work .dz-hint {
+  max-width: 34ch;
+  text-wrap: balance;
+}
+
+/* 1 Folder: the tool is the sheet in an open folder. The flap drops away with the first file. */
+.ti-folder .ti-head {
+  padding: clamp(4px, 1.4svh, 18px) 0 clamp(16px, 2.6svh, 28px);
+}
+.ti-folder .ti-box {
+  position: relative;
+  margin-top: 40px;
+  padding: 10px;
+  border-radius: 0 16px 16px;
+  background: var(--back);
+}
+.ti-folder .ti-back {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: 41px;
+  padding: 0 22px 0 16px;
+  border-radius: 12px 12px 0 0;
+  background: var(--back);
+}
+.ti-paper {
+  padding: clamp(10px, 1.4vw, 20px);
+  border-radius: 9px;
+  background: var(--background);
+}
+.ti-art {
+  display: none;
+}
+.ti-flap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 0;
+  margin: 0 -10px;
+  padding: 0 24px;
+  overflow: hidden;
+  border-radius: 5px 16px 16px;
+  background: var(--front);
+  color: var(--on);
+  font-size: 16px;
+  font-weight: 500;
+  transition: height 0.35s var(--motion-ease-out), margin 0.35s var(--motion-ease-out);
+}
+.ti-folder:has([data-start]) .ti-box {
+  padding: 14px 10px 0;
+}
+.ti-folder:has([data-start]) .ti-paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  margin: 0 clamp(4px, 2vw, 34px);
+  padding: 14px 14px 46px;
+  background: var(--card);
+}
+.ti-folder:has([data-start]) .ti-art {
+  display: block;
+  width: 100%;
+  max-width: calc((100svh - 400px) * 1.333);
+  margin-inline: auto;
+}
+.ti-folder:has([data-start]) .ti-flap {
+  height: 78px;
+  margin-top: -32px;
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), 0 -6px 16px -8px rgb(15 17 21 / 0.4);
+}
+
+/* 2 Tabs: the tools of the group are the tabs of one folder. */
+.ti-tabs {
+  padding-inline: 0;
+}
+.ti-row {
+  display: flex;
+  gap: clamp(14px, 2vw, 32px);
+  align-items: end;
+  margin-top: 8px;
+  padding-inline: var(--pad);
+}
+.ti-row .ti-back {
+  height: 46px;
+  color: var(--foreground);
+}
+.ti-row .ti-near {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ti-row .ti-near a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border-radius: 10px 10px 0 0;
+  background: color-mix(in oklab, var(--front) 34%, var(--background));
+  font-size: 15.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ti-row .ti-near a:hover {
+  background: color-mix(in oklab, var(--front) 60%, var(--background));
+}
+.ti-row .ti-near a[aria-current] {
+  height: 46px;
+  margin-top: 0;
+  background: var(--front);
+  color: var(--on);
+  font-weight: 600;
+}
+.ti-body {
+  background: var(--front);
+}
+.ti-body .ti-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  align-items: baseline;
+  padding: 16px var(--pad) 14px;
+  color: var(--on);
+}
+.ti-body .ti-head h1 {
+  font-size: clamp(28px, 2.6vw, 40px);
+}
+.ti-body .ti-head p {
+  margin: 0;
+  color: inherit;
+}
+.ti-sheet {
+  min-height: calc(100svh - 250px);
+  padding: clamp(12px, 1.6vw, 24px) var(--pad);
+  background: var(--background);
+}
+.ti-sheet:has([data-start]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+}
+.ti-sheet:has([data-start]) .ti-art {
+  display: block;
+  width: 100%;
+  max-width: calc((100svh - 310px) * 1.333);
+  margin-inline: auto;
+}
+
+/* 3 Split: the names of the tools beside the folder that takes the file. */
+.ti-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.ti-cols > * {
+  min-width: 0;
+}
+.ti-side .ti-back {
+  height: 40px;
+  color: var(--muted-foreground);
+}
+.ti-side .ti-near {
+  display: flex;
+  gap: 2px;
+  margin: 14px 0 0 -12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ti-side .ti-near a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ti-side .ti-near a:hover {
+  background: color-mix(in oklab, var(--front) 34%, transparent);
+}
+.ti-side .ti-near a[aria-current] {
+  background: var(--front);
+  color: var(--on);
+}
+.ti-frame {
+  display: none;
+}
+.ti-split:has([data-start]) .ti-stage {
+  position: relative;
+  margin-top: 30px;
+  border-radius: 0 16px 16px;
+  background: var(--back);
+}
+.ti-split:has([data-start]) .ti-stage::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 34%;
+  height: 31px;
+  border-radius: 12px 12px 0 0;
+  background: var(--back);
+}
+.ti-split:has([data-start]) .ti-frame {
+  display: block;
+  max-width: calc((100svh - 420px) * 1.333);
+  margin: 0 auto -24px;
+  padding: 18px 10px 34px;
+  transform: rotate(-1.2deg);
+}
+.ti-split:has([data-start]) .ti-front {
+  position: relative;
+  border-radius: 5px 16px 16px;
+  background: var(--front);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), 0 -6px 16px -8px rgb(15 17 21 / 0.4);
+  color: var(--on);
+}
+.ti-split [data-start] {
+  min-height: 0;
+  padding: 20px;
+}
+.ti-split [data-start] .dz-hint {
+  color: inherit;
+}
+.ti-split [data-start] button {
+  background: #0f1115;
+  color: #fff;
+}
+@media (min-width: 1000px) {
+  .ti-split:has([data-start]) .ti-cols {
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 44vw, 760px);
+    gap: clamp(32px, 5vw, 90px);
+  }
+  .ti-split:has([data-start]) .ti-near {
+    flex-direction: column;
+    align-items: start;
+    margin-top: 26px;
+  }
+  .ti-split:has([data-start]) .ti-near a {
+    height: clamp(40px, 6svh, 54px);
+    font-size: clamp(20px, 1.8vw, 30px);
+  }
+  /* With a file, the title and the names make room. */
+  .ti-split:not(:has([data-start])) .ti-head {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+  }
+}
+
+/* The help */
+.ti-steps {
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  counter-reset: step;
+}
+.ti-steps li {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 17px;
+  counter-increment: step;
+}
+.ti-steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 20px;
+  color: var(--muted-foreground);
+  font-size: 22px;
+  font-weight: 600;
+}
+.ti-about {
+  display: grid;
+  gap: 14px;
+  max-width: 68ch;
+  margin-top: 22px;
+  color: var(--muted-foreground);
+}
+.ti-next {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 32px);
+  margin-top: 24px;
+}
+.ti-next .fp-art {
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 14px rgb(15 17 21 / 0.18);
+  transition: transform 0.25s var(--motion-ease-out);
+}
+.ti-next a:is(:hover, :focus-visible) .fp-art {
+  transform: translateY(-5px) rotate(-1deg);
+}
+.ti-next b {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+/* Nothing to drop or paste on a touch screen. */
+@media (hover: none) {
+  .ti-work :is(.dz-title, .dz-paste, .dz-more) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .ti-switch a {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .ti {
+    padding-inline: 8px;
+  }
+  .ti-tabs {
+    padding-inline: 0;
+  }
+  .ti-head {
+    padding-inline: 8px;
+  }
+  .ti-folder:has([data-start]) .ti-paper {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0 4px;
+    padding: 10px 10px 44px;
+  }
+  .ti-folder .ti-box {
+    padding: 6px;
+  }
+  .ti-folder .ti-paper {
+    padding: 6px;
+  }
+  .ti-work [data-start] {
+    min-height: 0;
+    padding: 18px 8px;
+  }
+  .ti-side .ti-back,
+  .ti-side .ti-near {
+    margin-left: 0;
+    padding-inline: 8px;
+  }
+  .ti-side .ti-near a:first-of-type {
+    margin-left: -4px;
+  }
+  .ti-row {
+    display: block;
+  }
+  .ti-row .ti-near {
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: 8px;
+  }
+  .ti-sheet {
+    min-height: 0;
+    padding: 8px;
+  }
+  .ti-sheet:has([data-start]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 14px;
+  }
+  /* The button stays on the first screen of a small phone. */
+  .ti-folder:has([data-start]) .ti-art {
+    max-width: calc((100svh - 385px) * 1.333);
+  }
+  .ti-sheet:has([data-start]) .ti-art {
+    max-width: min(320px, calc((100svh - 430px) * 1.333));
+  }
+  .ti-split:has([data-start]) .ti-frame {
+    max-width: calc((100svh - 500px) * 1.333);
+  }
+  .ti-next {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Files as rows: a small picture, the name, and the buttons. */
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) {
+    padding: 14px;
+  }
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) > :is(ul, ol) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 66px;
+    padding-right: 46px;
+  }
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) li > div:first-child {
+    position: static;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) li > div:first-child > div {
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+  }
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) li > div:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) li button[aria-label^="Remove"] {
+    top: 50%;
+    right: 6px;
+    margin-top: -18px;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The main button stays at hand (AtHand.tsx). Its own place keeps its height, so nothing moves. */
+  .ti-work[data-bar] aside :has(> button[class~="h-12"][class~="bg-cta"]) {
+    padding-bottom: 80px;
+  }
+  .ti-work[data-bar] aside button[class~="h-12"][class~="bg-cta"] {
+    position: fixed;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: 14px;
+    z-index: 40;
+    height: 52px;
+    box-shadow: 0 6px 22px rgb(15 17 21 / 0.35);
+  }
+}

@@ -114,6 +114,8 @@ export function Dropzone({
   return (
     <div
       data-over={over}
+      // The frame around a tool (ToolPage) looks different until there is a file.
+      data-start={compact ? undefined : ""}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -135,7 +137,7 @@ export function Dropzone({
       {compact ? (
         <>
           <CloudUpload aria-hidden="true" className="size-5 text-muted-foreground" />
-          <span className="text-muted-foreground">Drop more files, paste with Ctrl + V, or</span>
+          <span className="dz-more text-muted-foreground">Drop more files, paste with Ctrl + V, or</span>
           <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
             Browse
           </Button>
@@ -145,9 +147,14 @@ export function Dropzone({
           <span className="drop-icon grid size-16 place-items-center rounded-full bg-accent text-accent-foreground shadow-[0_0_32px_var(--glow)]">
             <CloudUpload aria-hidden="true" className="size-7" />
           </span>
-          <p className="text-lg font-semibold">{title}</p>
-          <p className="text-sm text-muted-foreground">
-            {hint ?? `${acceptLabel(accept)} · ${multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"} · or paste with Ctrl + V`}
+          <p className="dz-title text-lg font-semibold">{title}</p>
+          <p className="dz-hint text-sm text-muted-foreground">
+            {hint ?? (
+              <>
+                {acceptLabel(accept)} · {multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"}
+                <span className="dz-paste"> · or paste with Ctrl + V</span>
+              </>
+            )}
           </p>
           <Button className="mt-2" onClick={() => input.current?.click()}>
             Choose {multiple ? noun[1] : noun[0]}
