@@ -11,53 +11,38 @@ import { getTool, type ToolDef } from "@/tools/registry";
 import { liveItemsOf, sectionOfHref } from "@/tools/sections";
 import { ToolGuide } from "../ToolGuide";
 import { AtHand, Here } from "./AtHand";
+import { ANSWER, type Design, DESIGNS, type Kind, KINDS, TRY } from "./kinds";
 import "@/components/folder/folder-page.css";
 import "./ideas.css";
-
-export const DESIGNS = [
-  ["folder", "1 Folder"],
-  ["tabs", "2 Tabs"],
-  ["split", "3 Split"],
-] as const;
-export type Design = (typeof DESIGNS)[number][0];
-export const TRY = [
-  ["compress-image", "Compress image"],
-  ["merge-pdf", "Merge PDF"],
-  ["qr-code-generator", "QR code"],
-  ["flowchart-maker", "Flowchart"],
-] as const;
 
 /** A tool page in one of the designs. The tool itself is the same in all of them. */
 export function ToolIdea({ design, slug, children }: { design: Design; slug: string; children: ReactNode }) {
   const tool = getTool(slug)!;
+  const kind = (Object.keys(DESIGNS) as Kind[]).find((k) => DESIGNS[k].some(([id]) => id === design))!;
   const section = sectionOfHref(`/${slug}`)!;
   const live = liveItemsOf(section).map((i) => i.href);
   const near = section.groups.find((g) => g.items.some((i) => i.href === `/${slug}`))!.items.filter((i) => live.includes(i.href));
-  const names = (
-    <nav aria-label="Tools like this one" className="ti-near">
-      <Here />
-      {near.map((i) => (
-        <Link key={i.href} href={i.href} aria-current={i.href === `/${slug}` ? "page" : undefined}>
-          {i.name}
-        </Link>
-      ))}
-    </nav>
-  );
-  const back = (
-    <Link href={section.href} className="ti-back">
-      <ArrowLeft aria-hidden="true" />
-      {section.title}
-    </Link>
-  );
-  const head = (
-    <div className="ti-head">
-      <h1>{tool.name}</h1>
-      <p>{tool.short}</p>
-    </div>
-  );
-  const art = (
-    <div className="ti-art fp-art fp-play" aria-hidden="true">
-      {ART[slug]}
+  const answer = ANSWER[slug];
+  const side = (
+    <div className="ti-side">
+      <Link href={section.href} className="ti-back">
+        <ArrowLeft aria-hidden="true" />
+        {section.title}
+      </Link>
+      <div className="ti-head">
+        <h1>{tool.name}</h1>
+        <p>{tool.short}</p>
+      </div>
+      {kind !== "steps" && (
+        <nav aria-label="Tools like this one" className="ti-near" data-many={near.length > 8 || undefined}>
+          <Here />
+          {near.map((i) => (
+            <Link key={i.href} href={i.href} aria-current={i.href === `/${slug}` ? "page" : undefined}>
+              {i.name}
+            </Link>
+          ))}
+        </nav>
+      )}
     </div>
   );
   const work = <AtHand>{children}</AtHand>;
@@ -66,7 +51,15 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
     <>
       <nav aria-label="Designs to compare" className="ti-switch">
         <span>
-          {DESIGNS.map(([id, label]) => (
+          <Link href="/tool-ideas">All</Link>
+          {(Object.keys(KINDS) as Kind[]).map((k) => (
+            <Link key={k} href={`/tool-ideas/${DESIGNS[k][0][0]}/${TRY[k][0][0]}`} aria-current={k === kind ? "page" : undefined}>
+              {KINDS[k].name}
+            </Link>
+          ))}
+        </span>
+        <span>
+          {DESIGNS[kind].map(([id, label]) => (
             <Link key={id} href={`/tool-ideas/${id}/${slug}`} aria-current={id === design ? "page" : undefined}>
               {label}
             </Link>
@@ -74,7 +67,7 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
           <Link href={`/${slug}`}>Now</Link>
         </span>
         <span>
-          {TRY.map(([id, label]) => (
+          {TRY[kind].map(([id, label]) => (
             <Link key={id} href={`/tool-ideas/${design}/${id}`} aria-current={id === slug ? "page" : undefined}>
               {label}
             </Link>
@@ -84,53 +77,28 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
       <div className="ti-page">
         <HomeBar />
         <main id="main" className="fp" style={shadesOf(section.id) as CSSProperties}>
-          <div className={`fp-top ti ti-${design}`}>
+          <div className={`fp-top ti ti-${design} ti-is-${kind}`} data-answer={answer?.at}>
             <Ground id={section.id} />
-            {design === "folder" && (
-              <>
-                {head}
-                <div className="ti-box">
-                  {back}
-                  <div className="ti-paper">
-                    {art}
-                    {work}
-                  </div>
-                  <div className="ti-flap" aria-hidden="true">
-                    Your files stay on your device.
-                  </div>
-                </div>
-              </>
-            )}
-            {design === "tabs" && (
-              <>
-                <div className="ti-row">
-                  {back}
-                  {names}
-                </div>
-                <div className="ti-body">
-                  {head}
-                  <div className="ti-sheet">
-                    {art}
-                    {work}
-                  </div>
-                </div>
-              </>
-            )}
-            {design === "split" && (
-              <div className="ti-cols">
-                <div className="ti-side">
-                  {back}
-                  {head}
-                  {names}
-                </div>
+            <div className="ti-cols">
+              {side}
+              {kind === "type" ? (
+                <>
+                  <b className="ti-label ti-label-in">{answer.input}</b>
+                  <i className="ti-fold" aria-hidden="true" />
+                  <b className="ti-label ti-label-out">{answer.label}</b>
+                  {work}
+                </>
+              ) : kind === "steps" ? (
+                work
+              ) : (
                 <div className="ti-stage">
                   <div className="ti-frame" aria-hidden="true">
                     <div className="fp-art fp-play">{ART[slug]}</div>
                   </div>
                   <div className="ti-front">{work}</div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
           <Help tool={tool} slug={slug} />
         </main>
@@ -149,7 +117,7 @@ function Help({ tool, slug }: { tool: ToolDef; slug: string }) {
       <div className="fp-sec fp-two">
         <section>
           <h2>How to use it</h2>
-          <ol className="ti-steps">
+          <ol className="ti-how">
             {tool.howTo?.map((s) => (
               <li key={s}>{s}</li>
             ))}
